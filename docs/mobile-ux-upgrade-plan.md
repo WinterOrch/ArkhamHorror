@@ -2,7 +2,21 @@
 
 - 适用端：第二版前端（`frontend/`，部署后 3000 端口）
 - 分支：`mobile-ux`（fork: WinterOrch/ArkhamHorror，基于 upstream main `7f1e094`）
-- 状态：方案已按源码审计修订 → 按 P0→P4 分阶段实施
+- 状态：**P0–P3 已完成并验收通过；P4 已按务实裁剪实施**（代码/配置/清单落地，真机与资产管线项留档受阻）。交付总结与待真机验证清单见 `docs/mobile-ux-delivery.md`。
+
+### 阶段状态与提交对照
+
+| 阶段 | 状态 | 提交（mobile-ux） |
+|---|---|---|
+| P0 文字地基 | ✅ 完成 | `22c3f0c`（字号/卡宽/字体栈）、`b27a826`（字号扫描脚本）、`cf67ce8`（CJK 覆盖验证留档） |
+| P1 手势与阅读路径 | ✅ 完成 | `71fe3cb`（捏合/惯性/仲裁）、`9d406a4`（MobileCardSheet）、`434f7d2`（CardOverlay 全屏化/下滑关闭/二次捏合）、`cba220e`（评审修正） |
+| P2 手机布局重排 | ✅ 完成 | `1fc8305`（三段式+底部 tab）、`e371a92`（dvh+安全区）、`d6190a2`（模态底部抽屉化）、`879b3d7`（单列页面+手牌条）、`cbb93dd`（评审修正） |
+| P3 设置与打磨 | ✅ 完成 | `fccad73`（移动偏好设置）、`47961ba`（触控反馈/44px pip/reduced-motion）、`07cb8f5`（skill 色板对比度修正） |
+| P4 性能与回归固化 | ✅ 本次完成（裁剪后） | 见 `docs/mobile-ux-delivery.md` 提交清单 |
+
+**P4 本次完成项**：卡图管线调查结论留档（`docs/mobile-card-images.md`，无变体管线，不做假 srcset）；Playwright 移动冒烟基建（`frontend/tests/mobile-smoke/`，6 视口 30 条断言实跑通过，游戏内规格需后端自动跳过）；CI 固化（`.github/workflows/mobile-checks.yml`：字号扫描预算门槛 + 单测必跑，冒烟手动触发）；断点清单（`docs/mobile-breakpoints.md`，256 条，只清单不改动）；交付总结。
+
+**P4 受阻项（如实留档）**：卡图 srcset 落地（上游无尺寸变体，资产管线不在本克隆）；字体按需子集化（`fonts-src/` 工具链不在磁盘）；Lighthouse 门槛（本环境无真机/无法跑 Lighthouse，接入步骤见交付文档）；真机验证清单全部项（见交付文档）。
 
 ---
 

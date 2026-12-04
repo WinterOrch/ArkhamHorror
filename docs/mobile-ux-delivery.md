@@ -1,0 +1,117 @@
+# 移动端升级交付总结（mobile-ux，P0–P4）
+
+- 仓库：fork `WinterOrch/ArkhamHorror`，分支 `mobile-ux`，基于 upstream main `7f1e094`。
+- 方案与验收标准：`docs/mobile-ux-upgrade-plan.md`（§3 硬性规范、§5 设备矩阵）。
+- 本文档：全部提交清单、四阶段成果、基线验证结果、**待真机验证清单**、部署步骤、受阻项留档。
+
+## 1. 提交清单（mobile-ux，自 upstream 基线起）
+
+| 提交 | 内容 |
+|---|---|
+| `4420b10` | docs：移动升级方案与验收标准 |
+| `853b7bd` | docs：源码审计后方案修订 |
+| `22c3f0c` | **P0** 移动字号地基（body 16px、按钮 14px+命中区、卡宽 72px 双公式、地点卡图 76px、微型字号收敛、zh CJK 回退栈） |
+| `b27a826` | **P0** 字号扫描脚本 `scripts/check-font-sizes.cjs` |
+| `cf67ce8` | docs：NotoSans CJK 覆盖验证（subset 不含 CJK，系统回退栈） |
+| `71fe3cb` | **P1** 棋盘捏合缩放、平移惯性、显式手势仲裁 |
+| `9d406a4` | **P1** 地点/敌人/资产点按底部抽屉 `MobileCardSheet.vue` |
+| `434f7d2` | **P1** CardOverlay 移动全屏化 + 下滑关闭 + 预览二次捏合 |
+| `cba220e` | P1 评审修正 |
+| `1fc8305` | **P2.1** 竖屏三段式布局 + 底部玩家 tab |
+| `e371a92` | **P2.2** game-main dvh 高度 + 固定底栏安全区 |
+| `d6190a2` | **P2.3** SkillTest/Choice/Question 模态手机底部抽屉化 |
+| `879b3d7` | **P2.4** Home/Rooms/Deck/Cards/Settings 单列重排 + 手牌条 ≥96px |
+| `cbb93dd` | P2 评审修正 |
+| `fccad73` | **P3.1** 游戏设置"移动端偏好"（默认缩放/密度/手势开关） |
+| `47961ba` | **P3.2** 触控反馈、44px modifier-pip、reduced-motion 补齐 |
+| `07cb8f5` | **P3.3** skill 色板对比度修正（手机断点内） |
+| `bc74b0d` | **P4.2** Playwright 移动冒烟基建 + CI workflow + 扫描脚本预算门槛 |
+| `b7bc8c7` | **P4.1/3** 卡图管线调查留档 + 断点清单 |
+| （本提交） | **P4.5** 方案状态更新 + 交付总结 |
+
+## 2. 四阶段成果摘要
+
+- **P0 文字地基**：body 恒 16px（仅 ≤800 横屏预期内抬升）；手机按钮 14px + `::after` 外扩命中区 ≥44px；`--card-width` 手机 72px（含 `autoScaleCards` 双覆盖）、地点卡图 76px、token 计数 16.1px；Investigator/Asset/ChaosBag/PlayerTabs/GameLog/FormattedEntry 微型字号收敛；zh 系统 CJK 回退栈 + 行高 1.5/字距 0；扫描脚本兜底（177 条既有告警基线）。
+- **P1 手势与阅读**：捏合缩放接入既有 `locationsZoom`（0.25–6×，持久化）、平移惯性、手势仲裁显式化（`touchGestures.ts` 纯函数 + 单测）；点按卡面 → `MobileCardSheet` 底部抽屉；长按 200ms 预览保留；CardOverlay 全屏 + 下滑关闭 + 二次捏合。
+- **P2 布局**：竖屏三段式（顶栏/棋盘/底部 tab 玩家区）；`game-main` dvh（vh 回退在前，保留 epic-bar 项）+ 安全区；模态底部抽屉化；五个页面单列重排；手牌横滑条 `--hand-card-width: clamp(96px, 26vw, 120px)`。
+- **P3 设置与打磨**：`mobilePreferences`（localStorage + 响应式，复用 `isMobile.ts`）+ 设置 Mobile tab；`:active` 反馈、reduced-motion、44px pip；skill 色板 WCAG 修正（AbilityButton 4.92:1、图标 ≥3:1，均在 800px 内）。
+- **P4 性能与回归固化（本次，务实裁剪）**：
+  - ✅ 卡图管线调查：上游**无尺寸变体**（单文件 AVIF，短边 940px；变体路径实测 404），不做假 srcset；证据与 w360/w720 变体建议见 `docs/mobile-card-images.md`。
+  - ✅ 移动冒烟基建：`frontend/tests/mobile-smoke/`（Playwright，6 视口项目），SignIn 无后端断言 **实跑 30 通过**；游戏内规格（tab 栏可见性、dvh 贴合）需后端，未设 `MOBILE_SMOKE_GAME_URL` 时自动跳过（24 条）。
+  - ✅ CI 固化：`.github/workflows/mobile-checks.yml` —— 字号扫描（`--max-warnings 177` 预算门槛，新增告警即失败）+ 单测必跑；冒烟为 `workflow_dispatch` 手动 job（可自起 vite dev 跑无后端部分）；Lighthouse 标注 manual。
+  - ✅ 断点清单：`docs/mobile-breakpoints.md`（256 条 @media，文件:行号:条件:归类；768×29 / 700×18 / 900×10 等杂散簇收敛建议，只清单不改动）。
+  - ⛔ 受阻：卡图 srcset 落地（资产管线不在本克隆）；字体子集化（见 §6）；Lighthouse 实测（无真机/无 Lighthouse 环境）；真机验证清单（§4）。
+
+## 3. 基线验证结果（P4 收尾时实测，与既定基线逐项一致，零新增）
+
+| 检查 | 基线 | 本次实测 | 结论 |
+|---|---|---|---|
+| `npm run tc` | 52 既有错误 | **52 error TS** | ✅ 零新增 |
+| `npm run lint` | 1 错误（AdminBoard.vue:522）+ 66 警告 | **1 error + 66 warnings**（同一处 AdminBoard.vue:522） | ✅ 零新增 |
+| `npm test` | 18/18 | **18 pass / 0 fail** | ✅ 全过 |
+| `node scripts/check-font-sizes.cjs` | 177 告警 | **177 violation(s)** | ✅ 零新增 |
+| 移动冒烟（新增） | — | **30 passed / 24 skipped**（skip 均为需后端的游戏内规格） | ✅ |
+| 扫描预算门槛（新增） | — | `--max-warnings 177` 退出 0；`--max-warnings 176` 退出 1 | ✅ 门槛有效 |
+
+冒烟实跑环境说明：本环境 8080 端口被无关服务占用，vite dev 起在 **8082**，以 `MOBILE_SMOKE_BASE_URL=http://127.0.0.1:8082` 运行；Chromium 官方 CDN 下载超时，改用 `PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright` 安装 headless shell；系统缺 libatk 等库且无 root，用 `apt-get download` + `dpkg -x` 解包到 `/tmp/pw-deps/root` 后以 `LD_LIBRARY_PATH` 启动（详见 §7）。**以上均为环境使能手段，未改动任何被测代码语义**；/health 桩是规格内声明的测试手段（SignIn 唯一的后端依赖）。
+
+桌面零回归证据（自动化部分）：844×390 与 1440×900 项目断言桌面分支值全部通过（body 16px、按钮 12px、`--card-width` 41.1/56px、token 25px、无移动 `::after` 命中区）。≥801px 全量截图 diff 与 harness 快照为操作员步骤，列入 §4 待办。
+
+## 4. 待真机验证清单（汇总 P1/P2/P3/P4 输出，本环境无法执行）
+
+设备矩阵（方案 §5）：360×640 安卓小屏、390×844 iPhone 12/13/14、414×896 大屏、667×375 与 844×390 横屏、768×1024 平板竖屏、≥1024 桌面（含 1440×900）。
+
+**P1 手势与阅读（真机）**
+- [ ] 单指平移 + 惯性手感（含速度衰减自然度）
+- [ ] 双指捏合缩放锚定（中点不漂移）、接入 0.25–6× 与持久化
+- [ ] 双击缩放切换沿用既有 toggleZoom
+- [ ] 长按 200ms 大图预览 / 点按底部抽屉两条路径并存无冲突
+- [ ] 手势仲裁零误触：双指归棋盘、单指空白归平移、卡上位移归拖拽/静止归长按
+- [ ] CardOverlay 下滑关闭、预览内二次捏合放大
+- [ ] 缩放状态跨刷新保持（localStorage）
+
+**P2 布局（真机）**
+- [ ] 核心回合流程单手完成：抽卡→打出→移动→调查→技能检定→结束回合
+- [ ] 移动浏览器地址栏收展（dvh）不遮挡底部操作区
+- [ ] 刘海/_home 指示条安全区（`env(safe-area-inset-*)`）
+- [ ] 底部抽屉与底部 tab 栏避让、模态按钮拇指可达
+- [ ] 手牌横滑条卡宽 ≥96px、点按放大
+- [ ] 360×640 无页面级横滚（冒烟已覆盖 SignIn，游戏内待真机）
+
+**P3 设置与打磨（真机）**
+- [ ] 移动偏好三项（默认缩放/密度/手势开关）生效且跨刷新保持
+- [ ] `:active` 触控反馈、reduced-motion 下惯性/飞卡关闭
+- [ ] 44px modifier-pip 命中手感
+- [ ] skill 色板修正后的实际观感（对比度计算已过，观感待确认）
+
+**P4 性能与回归（真机/实验室）**
+- [ ] Lighthouse（Moto G Power 模拟）Performance ≥85、Accessibility ≥90
+- [ ] 手机首屏图片传输 ≤1.5MB 实测（当前单尺寸卡图管线，见 `docs/mobile-card-images.md`）
+- [ ] zh 文案系统 CJK 回退渲染：放大态无截断、无错字体、无负字距
+- [ ] ≥801px 桌面截图 diff 为零 + harness 快照（操作员采集）
+- [ ] 667×375 横屏 body 16px 预期内变化单独截图存档评审
+- [ ] 游戏内冒烟规格实跑：`MOBILE_SMOKE_GAME_URL` 指向真实对局（含登录 storageState）
+
+## 5. 部署步骤
+
+现部署拉取的是 upstream 预构建镜像，**不含 fork 改动**，合入后必须本地重建：
+
+```sh
+docker compose build web && docker compose up -d web
+```
+
+- 前端构建链：`prebuild`（slim-cards）→ `vite build` → `postbuild`（precompress gz/br）。
+- 开发回路：`cd frontend && npm ci && npm run dev`（端口 8080，vite 代理 `^/api`、`^/health` → 127.0.0.1:3002）。
+- 真机访问：`npm run dev -- --host`，手机同网段访问 `http://<主机IP>:8080`。
+- CI：`mobile-checks.yml` 在 push/PR 到 `mobile-ux`/`main` 时跑字号扫描+单测；冒烟在 Actions 页手动 dispatch（可选 `base_url`/`game_url` 输入）。
+
+## 6. 受阻项留档：字体按需子集化
+
+方案 §4 P4 项 1 的"zh 常用字集子集化"**本次未实施**：`frontend/fonts-src/`（含 NotoSans.ttf 母体）与 `frontend/scripts/build-fonts.sh` 工具链不在本部分克隆磁盘上（skip-worktree），且子集化需要 fonttools/pyftsubset 工具链与字体母体，本环境不具备。P0 已完成的替代保障：`#app` 字体栈补 `"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei"` 系统 CJK 回退（zh 不落西文 webfont），`font-display: swap` + 400 preload 已有。后续实施路径：取回 fonts-src 工具链 → 以 zh 常用字集（如通用规范汉字表一级 3500 字）pyftsubset 出 `NotoSansSC-400/700` woff2 → fonts.css 增 `@font-face`（unicode-range 限定 CJK）→ 验证桌面西文渲染不变。
+
+## 7. 环境使能手段复现记录（供后续会话复用，不入仓库）
+
+1. **Playwright 浏览器**：官方 CDN 在本网络超时；`PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright npx playwright install chromium --only-shell` 成功（headless shell 足够跑无头冒烟）。
+2. **系统库（无 root）**：`apt-get download libatk1.0-0 libatk-bridge2.0-0 libxdamage1 libgbm1 libxkbcommon0 libatspi2.0-0 libwayland-server0` → `dpkg -x` 到 `/tmp/pw-deps/root` → 运行时 `LD_LIBRARY_PATH=/tmp/pw-deps/root/usr/lib/x86_64-linux-gnu`。
+3. **dev server 使能**：部分克隆缺 locales/data/digests/scripts 等 skip-worktree 文件，按 `git ls-files -v frontend | grep '^S'` 清单经 jsDelivr（@7f1e094）物化到原路径（skip-worktree 标志保持，git 不感知、不提交）；个别 >50MB 限制/403 文件经 raw.githubusercontent 重试补齐。**验证基线前已将物化文件全部移除，恢复原始磁盘状态**，§3 基线数字即在该状态下实测。
+4. **package-lock.json**：原为 skip-worktree；为提交 @playwright/test 依赖必须更新锁文件，已单独解除该文件的 skip-worktree（**仅此一文件**，locales 等一律未动），内容=上游锁+3 个 playwright 条目，无其他版本漂移。
