@@ -193,6 +193,65 @@ function placeModal({ resetAnchor = false } = {}) {
   }
 }
 
+/* ── Phone bottom sheets (plan §3.4 / §4 P2) ────────────────────────────────
+ * At <=800px the skill-test and choice/question windows dock to the bottom
+ * edge (CSS below). Their header becomes a swipe handle in the
+ * MobileCardSheet.vue sense: a downward swipe past the same 80px threshold
+ * minimizes the window -- the close affordance these prompts already have.
+ * Desktop keeps the drag-the-header window untouched. */
+const sheetMedia = window.matchMedia('(max-width: 800px)')
+const SHEET_SWIPE_MINIMIZE_PX = 80
+let sheetSwipe: { pointerId: number; startY: number } | null = null
+
+function isBottomSheet(el: HTMLElement) {
+  return sheetMedia.matches && !inlineModals.value
+    && !!el.querySelector(':scope > .content > .skill-test, :scope > .content > .choice-modal-wrapper')
+}
+
+function startSheetSwipe(e: PointerEvent, el: HTMLElement) {
+  if (e.pointerType !== 'touch') return
+  sheetSwipe = { pointerId: e.pointerId, startY: e.clientY }
+  el.setPointerCapture(e.pointerId)
+  el.style.transition = 'none'
+  el.addEventListener('pointermove', sheetSwipeMove)
+  el.addEventListener('pointerup', endSheetSwipe, { once: true })
+  el.addEventListener('pointercancel', cancelSheetSwipe, { once: true })
+}
+
+function sheetSwipeMove(e: PointerEvent) {
+  if (!sheetSwipe || e.pointerId !== sheetSwipe.pointerId) return
+  const el = draggable.value
+  if (!el) return
+  const dy = Math.max(0, e.clientY - sheetSwipe.startY)
+  el.style.transform = dy > 0 ? `translateY(${dy}px)` : ''
+}
+
+function endSheetSwipe(e: PointerEvent) {
+  const el = draggable.value
+  const swipe = sheetSwipe
+  sheetSwipe = null
+  if (el) {
+    el.removeEventListener('pointermove', sheetSwipeMove)
+    el.removeEventListener('pointercancel', cancelSheetSwipe)
+    el.style.transition = ''
+    el.style.transform = ''
+    if (swipe) { try { el.releasePointerCapture(swipe.pointerId) } catch {} }
+  }
+  if (swipe && e.pointerId === swipe.pointerId && e.clientY - swipe.startY > SHEET_SWIPE_MINIMIZE_PX) {
+    minimize()
+  }
+}
+
+function cancelSheetSwipe() {
+  const el = draggable.value
+  sheetSwipe = null
+  if (el) {
+    el.removeEventListener('pointermove', sheetSwipeMove)
+    el.style.transition = ''
+    el.style.transform = ''
+  }
+}
+
 function drag(e: PointerEvent) {
   const target = e.target as HTMLElement | null
   if (!target || target.closest('.minimize-btn')) return
@@ -202,6 +261,10 @@ function drag(e: PointerEvent) {
   if (!el) return
 
   e.preventDefault()
+  if (isBottomSheet(el)) {
+    startSheetSwipe(e, el)
+    return
+  }
   isDragging.value = true
   dragPointerId = e.pointerId
   el.setPointerCapture(e.pointerId)
@@ -358,7 +421,9 @@ onBeforeUnmount(() => {
   const el = draggable.value
   if (el) {
     el.removeEventListener('pointermove', elementDrag as any)
+    el.removeEventListener('pointermove', sheetSwipeMove)
   }
+  sheetSwipe = null
   resizeObserver?.disconnect()
   window.removeEventListener('resize', handleWindowResize)
   document.removeEventListener('arkham:restore-draggable', onRestoreRequest)
@@ -809,6 +874,64 @@ function onRestoreRequest(event: Event) {
   &:has(.card-pool-picker.pool--guardian) {
     --pool-accent: var(--guardian);
     --pool-accent-rgb: 92, 180, 253;
+  }
+}
+
+/* Phone bottom sheets (plan §3.4 / §4 P2): the skill test and the
+ * choice/question modal dock to the bottom edge, thumb-reachable, with
+ * MobileCardSheet's scrim colour, top corners and safe-area padding. The
+ * !important pins beat the inline left/top/position placeModal keeps writing;
+ * the scrim is a spread shadow, so -- exactly as behind the floating desktop
+ * window -- the board around the prompt stays interactive and a tap outside
+ * cannot dismiss a question that must be answered. Minimized windows and the
+ * inline-modals document flow keep their existing behaviour, and >800px never
+ * matches this block. */
+@media (max-width: 800px) {
+  .draggable:not(.inline-modal):not(.minimized):has(> .content > .skill-test),
+  .draggable:not(.inline-modal):not(.minimized):has(> .content > .choice-modal-wrapper) {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 85vh;
+    max-height: 85dvh;
+    border-radius: 16px 16px 0 0;
+    background: rgba(20, 21, 26, 0.97);
+    box-shadow: 0 0 0 100vmax rgba(5, 6, 9, 0.6);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: transform 0.2s ease;
+
+    > header {
+      border-radius: 16px 16px 0 0;
+      cursor: default;
+      /* The header is the swipe-down handle; no native pan may claim it. */
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    > header .minimize-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    > .content {
+      min-height: 0;
+      overscroll-behavior: contain;
+    }
+
+    .content :deep(button) {
+      min-height: 44px;
+    }
+  }
+}
+
+@media (max-width: 800px) and (prefers-reduced-motion: reduce) {
+  .draggable:not(.inline-modal):not(.minimized):has(> .content > .skill-test),
+  .draggable:not(.inline-modal):not(.minimized):has(> .content > .choice-modal-wrapper) {
+    transition: none;
   }
 }
 
