@@ -1015,6 +1015,23 @@ onBeforeUnmount(() => {
   background: var(--button-2-highlight);
 }
 
+/* Touch press feedback (plan §3.3): these surfaces dress their own controls,
+   so the global button:active fill never reaches them. */
+@media (max-width: 800px) {
+  .settings-tab:active {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .segmented label:active {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .segmented input[type='radio']:checked + label:active {
+    background: var(--button-1-highlight);
+  }
+}
+
 @media (max-width: 700px) {
   .settings-header,
   .settings-footer {

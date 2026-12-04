@@ -1466,7 +1466,9 @@ function applyGameUpdate(updatedGame: Arkham.Game, locked: boolean) {
     startViewTransition?: (callback: () => Promise<void>) => { ready: Promise<void>; finished: Promise<void> }
   }
 
-  if (previousGame && entitiesMoved(previousGame, nextGame) && transitionDocument.startViewTransition) {
+  // Reduced motion skips the board-movement morph just like the card flights
+  // above (plan §3.5); the update itself applies either way.
+  if (previousGame && entitiesMoved(previousGame, nextGame) && transitionDocument.startViewTransition && !settings.prefersReducedMotion) {
     const transition = transitionDocument.startViewTransition(apply)
     // A skipped animation must not reject an otherwise successful game update.
     void transition.ready.catch(() => {})

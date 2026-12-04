@@ -1803,6 +1803,12 @@ watchEffect(() => {
   pointer-events: none;
   animation: fadeIn 0.5s;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-overlay {
+    animation: none;
+  }
+}
 /* A third column beside the card and its text, so the magnified card keeps its
    full size and the list grows downward instead of over it. */
 .card-modifiers {

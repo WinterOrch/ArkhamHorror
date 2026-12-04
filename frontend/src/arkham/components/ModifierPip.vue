@@ -212,6 +212,20 @@ const title = computed(() =>
 
 /* A mouse hits a 13px dot without help; reclaim the rest for the card. */
 @media (max-width: 800px) {
+  /* 44px touch target (plan §3.3): the pip box is --modifier-pip-size (32px
+     here) and the visible dot stays 15px; an invisible skirt makes up the
+     difference. Same technique as base.css's global button skirt, stated
+     here from the 44px floor so the pip keeps its target even if the token
+     is retuned. */
+  .modifier-pip {
+    position: relative;
+  }
+
+  .modifier-pip::after {
+    content: "";
+    position: absolute;
+    inset: calc((44px - var(--modifier-pip-size, 32px)) / -2);
+  }
 
   .modifier-pip__count {
     width: 15px;

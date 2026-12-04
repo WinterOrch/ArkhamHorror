@@ -2276,6 +2276,14 @@ function closeHand() {
   }
 }
 
+/* Reduced motion: the drawer snaps open/closed instead of sliding (plan §3.5).
+   .hand-area-IsMobile only exists on phone viewports. */
+@media (max-width: 800px) and (prefers-reduced-motion: reduce) {
+  .hand-area-IsMobile {
+    transition: none;
+  }
+}
+
 /* The mobile hand's debug buttons, top-left over the hand. */
 .hand-debug-mobile {
   position: absolute;

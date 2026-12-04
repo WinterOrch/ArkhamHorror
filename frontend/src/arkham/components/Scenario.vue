@@ -5268,4 +5268,15 @@ tokens.json), so nothing here may repaint them. */
     }
   }
 }
+
+/* Reduced motion: zoom (the .location-cards transform transition), location
+   moves and tarot rotations snap instead of animating (plan §3.5). Last in
+   the file so it wins on source order over the rules it overrides. */
+@media (prefers-reduced-motion: reduce) {
+  .location-cards,
+  .map-move,
+  .tarot-card-container {
+    transition: none;
+  }
+}
 </style>

@@ -379,7 +379,8 @@ function minimize() {
     }
   }
 
-  if (!document.startViewTransition) {
+  // Reduced motion snaps between the two rects instead of morphing (plan §3.5).
+  if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     doMinimize()
     return
   }

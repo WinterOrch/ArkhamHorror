@@ -86,6 +86,16 @@ h2.title {
   box-shadow: var(--card-shadow);
 }
 
+/* Touch press feedback for card faces (plan §3.3): board locations, enemies,
+   assets and hand cards are img.card, not buttons, so the global button
+   :active fill never reaches them. Brightness rather than a scale transform:
+   cards carry placement transforms of their own. Desktop has no such rule. */
+@media (max-width: 800px) {
+  img.card:active {
+    filter: brightness(1.15);
+  }
+}
+
 .about-dead {
   font-family: "AboutDead";
   text-align: center;
