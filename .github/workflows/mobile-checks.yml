@@ -48,6 +48,12 @@ jobs:
         run: npm ci
       - name: Mobile font-size scan (baseline budget 177)
         run: npm run check:mobile-fonts -- --max-warnings 177
+      - name: Generate slim card data
+        # frontend/public/cards/ is a gitignored build artifact (normally produced
+        # by the prebuild hook). Unit tests read it directly (dbCards.test.mjs),
+        # and `npm test` triggers no prebuild, so a fresh CI checkout must slim
+        # explicitly or the data-dependent tests fail on missing files.
+        run: npm run slim-cards
       - name: Unit tests
         run: npm test
 
