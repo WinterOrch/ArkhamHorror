@@ -32,7 +32,7 @@
 | `ab0d1ee` | **CI 修复（A）**：mobile-checks 单测前补 slim-cards 生成步骤（干净工作树验证，§8.3） |
 | `e00343b` | **护栏（C）**：check:worktree 预检脚本（skip-worktree+磁盘缺失检测，§8.1） |
 | `7b185dc` | **台账（D）**：skip-worktree 事故复盘、数据恢复记录、7 红上游归因与基线方案（§8，后获批准落地见下行） |
-| （本行 sha 由后继 docs 回填提交写入） | **基线落地（B，已批准）**：upstream-red-baseline.json 7 项固化 + check:upstream-baseline 门禁（新红/转绿销账/改名评审三向均红）+ CI step + 台账 §8.4 更新 |
+| `4ce9c7c` | **基线落地（B，已批准）**：upstream-red-baseline.json 7 项固化 + check:upstream-baseline 门禁（新红/转绿销账/改名评审三向均红）+ CI step + 台账 §8.4 更新 |
 
 ## 2. 四阶段成果摘要
 
