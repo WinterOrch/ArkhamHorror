@@ -111,6 +111,7 @@ import Campaign from '@/arkham/components/Campaign.vue'
 import CampaignLog from '@/arkham/components/CampaignLog.vue'
 import CampaignSettings from '@/arkham/components/CampaignSettings.vue'
 import CardOverlay from '@/arkham/components/CardOverlay.vue'
+import MobileCardSheet from '@/arkham/components/MobileCardSheet.vue'
 import CardView from '@/arkham/components/Card.vue'
 import MultiplayerLobby from '@/arkham/components/MultiplayerLobby.vue'
 import GameLog from '@/arkham/components/GameLog.vue'
@@ -3138,6 +3139,7 @@ onUnmounted(() => {
       />
     </div>
     <CardOverlay />
+    <MobileCardSheet v-if="game && playerId" :game="game" :player-id="playerId" @choose="choose" />
     <div
       v-if="realityAcidLightActive"
       class="reality-acid-flashlight"

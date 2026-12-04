@@ -13,7 +13,8 @@ import { imgsrc } from '@/arkham/helpers'
 import { cardArt, cardImage, sourceCardCode } from '@/arkham/cardImages'
 import { useGameChoices, useStickyChoicesSource, useGameChoicesTooltip } from '@/arkham/composables/useGameChoices'
 import { useCardFlip } from '@/arkham/composables/useCardFlip'
-import { AbilityLabel, AbilityMessage, Message, MessageType } from '@/arkham/types/Message'
+import { AbilityLabel, AbilityMessage, Message } from '@/arkham/types/Message'
+import { isEnemyAbilityForId, isEnemyCardActionForId } from '@/arkham/cardActions'
 import AbilitiesMenu from '@/arkham/components/AbilitiesMenu.vue'
 import MissingCardBadge from '@/arkham/components/MissingCardBadge.vue';
 import ModifierPip from '@/arkham/components/ModifierPip.vue'
@@ -124,7 +125,7 @@ const sourceTooltip = computed<string | false>(() => {
 const choices = useGameChoices(() => props.game, () => props.playerId)
 
 function isCardActionForId(c: Message, enemyId: string): boolean {
-  return c.tag === MessageType.TARGET_LABEL && c.target.contents === enemyId
+  return isEnemyCardActionForId(c, enemyId)
 }
 
 function isCardAction(c: Message): boolean {
@@ -172,41 +173,7 @@ const referenceCards = computed(() => props.enemy.referenceCards)
 const hasSpiritAura = computed(() => isManifestedSpiritEnemy(props.enemy, props.game))
 
 function isAbilityForId(v: Message, enemyId: string): v is AbilityLabel {
-  if (v.tag === MessageType.FIGHT_LABEL && v.enemyId === enemyId) {
-    return true
-  }
-
-  if (v.tag === MessageType.FIGHT_LABEL_WITH_SKILL && v.enemyId === enemyId) {
-    return true
-  }
-
-  if (v.tag === MessageType.EVADE_LABEL && v.enemyId === enemyId) {
-    return true
-  }
-
-  if (v.tag === MessageType.EVADE_LABEL_WITH_SKILL && v.enemyId === enemyId) {
-    return true
-  }
-
-  if (v.tag === MessageType.ENGAGE_LABEL && v.enemyId === enemyId) {
-    return true
-  }
-
-  if (v.tag !== MessageType.ABILITY_LABEL) {
-    return false
-  }
-
-  const { source } = v.ability
-
-  if (source.sourceTag === 'ProxySource') {
-    if ("contents" in source.source) {
-      return source.source.contents === enemyId
-    }
-  } else if (source.tag === 'EnemySource') {
-    return source.contents === enemyId
-  }
-
-  return false
+  return isEnemyAbilityForId(v, enemyId)
 }
 
 function isAbility(v: Message): v is AbilityLabel {

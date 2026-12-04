@@ -14,8 +14,8 @@ import { useCardFlip } from '@/arkham/composables/useCardFlip'
 import DebugLocation from '@/arkham/components/debug/Location.vue'
 import ModifierPip from '@/arkham/components/ModifierPip.vue'
 import { locationShroudReading, presentableModifiers, toWireModifiers, wireModifierRows } from '@/arkham/modifierDisplay'
-import { AbilityLabel, AbilityMessage, Message, MessageType } from '@/arkham/types/Message'
-import { actionsToList } from '@/arkham/types/Action'
+import { AbilityLabel, AbilityMessage, Message } from '@/arkham/types/Message'
+import { isLocationAbility, isLocationCardAction } from '@/arkham/cardActions'
 import ConcealedCard from '@/arkham/components/ConcealedCard.vue'
 import FlameWrap from '@/arkham/components/FlameWrap.vue'
 import KeyToken from '@/arkham/components/Key.vue'
@@ -120,21 +120,7 @@ const important = computed<Important[]>(() => {
 })
 
 function isCardAction(c: Message): boolean {
-  if (c.tag === 'TargetLabel') return c.target.contents === id.value
-  if (c.tag === 'GridLabel') return c.gridLabel === props.location.label
-
-  // we also allow the move action to cause card interaction
-  if (c.tag == 'AbilityLabel' && 'contents' in c.ability.source) {
-    return (
-      c.ability.type.tag === 'ActionAbility' &&
-      actionsToList(c.ability.type.actions).includes('Move') &&
-      c.ability.source.contents === id.value &&
-      c.ability.index === 104 &&
-      abilities.value.length == 1
-    )
-  }
-
-  return false
+  return isLocationCardAction(c, id.value, props.location.label, abilities.value.length)
 }
 
 const concealed = computed(() =>
@@ -190,37 +176,7 @@ async function chooseAbility(ability: number) {
 }
 
 function isAbility(v: Message): v is AbilityLabel {
-  if (v.tag === MessageType.FIGHT_LABEL && v.enemyId === id.value) {
-    return true
-  }
-
-  if (v.tag === MessageType.FIGHT_LABEL_WITH_SKILL && v.enemyId === id.value) {
-    return true
-  }
-
-  if (v.tag === MessageType.EVADE_LABEL && v.enemyId === id.value) {
-    return true
-  }
-
-  if (v.tag === MessageType.EVADE_LABEL_WITH_SKILL && v.enemyId === id.value) {
-    return true
-  }
-
-  if (v.tag !== 'AbilityLabel') {
-    return false
-  }
-
-  const { source } = v.ability
-
-  if (source.sourceTag === 'ProxySource') {
-    if ('contents' in source.source) {
-      return source.source.contents === id.value
-    }
-  } else if (source.tag === 'LocationSource') {
-    return source.contents === id.value
-  }
-
-  return false
+  return isLocationAbility(v, id.value)
 }
 
 const abilities = computed(() => {

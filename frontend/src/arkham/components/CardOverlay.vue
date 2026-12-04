@@ -12,7 +12,7 @@ import {
 } from 'vue'
 import { cardImg, formatContent, imgsrc, isLocalized, toCamelCase, withoutLanguageRoot } from '@/arkham/helpers'
 import { useUnwatermarked, warmCards } from '@/arkham/unwatermark'
-import { homebrewTokenMap } from '@/arkham/homebrewAssets'
+import { cardPreviewImage, dbCardPreview, emptyDbCardPreview } from '@/arkham/cardPreview'
 import { originalArt } from '@/arkham/artVariants'
 import { hasEngineCardDef } from '@/arkham/customCards'
 import { BugAntIcon } from '@heroicons/vue/20/solid'
@@ -297,7 +297,7 @@ const queueHover = (el: HTMLElement) => {
   const delay = el.dataset.delay ? parseInt(el.dataset.delay, 10) : 0
   // Probe before the overlay opens rather than after, so a card whose art is
   // missing is already known broken by the time `card` is read.
-  const probe = getImage(el)
+  const probe = cardPreviewImage(el)
   if (probe) loadAR(probe)
   hoverTimer = window.setTimeout(() => {
     hoveredElement.value = el
@@ -442,30 +442,7 @@ onUnmounted(() => {
  * Image lookup & orientation
  * ========================================================================== */
 
-const getImage = (el: HTMLElement, depth = 0): string | null => {
-  if (depth > 3) return null // avoid runaway recursion
-
-  if (el.dataset.imageId) return cardImg(el.dataset.imageId)
-
-  if (el instanceof HTMLImageElement && el.classList.contains('card') && !el.closest('.revelation')) {
-    return el.src || null
-  }
-
-  if (el instanceof HTMLDivElement && el.classList.contains('card')) {
-    const bg = el.style.backgroundImage
-    if (!bg || bg === 'none') return null
-    return bg.slice(4, -1).replaceAll('"', '') // strip url("...")
-  }
-
-  if (el.dataset.target) {
-    const target = document.querySelector<HTMLElement>(`[data-id="${el.dataset.target}"]`)
-    return target ? getImage(target, depth + 1) : null
-  }
-
-  return el.dataset.image ?? null
-}
-
-// getImage and the class/dataset readers below pull straight off the DOM, which is
+// cardPreviewImage and the class/dataset readers below pull straight off the DOM, which is
 // not a reactive source: a card that changes face under a stationary cursor (the
 // act/agenda stack popover's flip button) left the overlay on the old image. Bump a
 // counter whenever the hovered element's own attributes change and depend on it.
@@ -486,7 +463,7 @@ onUnmounted(() => { hoveredObserver?.disconnect(); hoveredObserver = null })
 
 const card = computed<string | null>(() => {
   void hoveredVersion.value
-  const raw = hoveredElement.value ? getImage(hoveredElement.value) : null
+  const raw = hoveredElement.value ? cardPreviewImage(hoveredElement.value) : null
   const src = raw ? resolveRedirect(raw) : null
   // Every part of the overlay hangs off this, so a URL known to 404 turns the
   // whole magnifier off rather than framing a broken image. See `imgBroken`.
@@ -1205,118 +1182,21 @@ const dbCardData = computed<boolean>(() =>
   !!(dbCardName.value || dbCardTypeName.value || dbCardFactionName.value || dbCardTraits.value || dbCardText.value || dbCardCustomizationText.value || dbCardFlavor.value)
 )
 
-const TOKEN_MAP: Record<string, string> = {
-  '[action]': '<span class="action-icon"></span>',
-  '[fast]': '<span class="fast-icon"></span>',
-  '[free]': '<span class="free-icon"></span>',
-  '[reaction]': '<span class="reaction-icon"></span>',
-  '[willpower]': '<span class="willpower-icon"></span>',
-  '[intellect]': '<span class="intellect-icon"></span>',
-  '[combat]': '<span class="combat-icon"></span>',
-  '[agility]': '<span class="agility-icon"></span>',
-  '[wild]': '<span class="wild-icon"></span>',
-  '[guardian]': '<span class="guardian-icon"></span>',
-  '[seeker]': '<span class="seeker-icon"></span>',
-  '[rogue]': '<span class="rogue-icon"></span>',
-  '[mystic]': '<span class="mystic-icon"></span>',
-  '[survivor]': '<span class="survivor-icon"></span>',
-  '[elder_sign]': '<span class="elder-sign"></span>',
-  '[auto_fail]': '<span class="auto-fail"></span>',
-  '[skull]': '<span class="skull-icon"></span>',
-  '[cultist]': '<span class="cultist-icon"></span>',
-  '[tablet]': '<span class="tablet-icon"></span>',
-  '[elder_thing]': '<span class="elder-thing-icon"></span>',
-  '[bless]': '<span class="bless-icon"></span>',
-  '[curse]': '<span class="curse-icon"></span>',
-  '[frost]': '<span class="frost-icon"></span>',
-  '[blood]': '<span class="blood-icon"></span>',
-  '[per_investigator]': '<span class="per-player"></span>',
-  '[seal_a]': '<span class="seal-a-icon"></span>',
-  '[seal_b]': '<span class="seal-b-icon"></span>',
-  '[seal_c]': '<span class="seal-c-icon"></span>',
-  '[seal_d]': '<span class="seal-d-icon"></span>',
-  '[seal_e]': '<span class="seal-e-icon"></span>',
-  '[day]': '<span class="day-icon"></span>',
-  '[night]': '<span class="night-icon"></span>',
-  '[codex]': '<span class="codex-icon"></span>',
-  ...homebrewTokenMap,
-}
-
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const tokenRE = new RegExp(Object.keys(TOKEN_MAP).map(escapeRegExp).join('|'), 'g')
-const replaceText = (text: string): string => !text ? '' :
-  text
-    .replaceAll('[[', '<span style="font-style: italic; font-weight: bold">')
-    .replaceAll(']]', '</span>')
-    .replaceAll('<i>', '<span style="font-style: italic;">')
-    .replaceAll('</i>', '</span>')
-    .replace(tokenRE, (m) => TOKEN_MAP[m] ?? m)
-
-const getCardName = (dbCard: ArkhamDBCard, needBack: boolean): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
-  if (dbCard.name === dbCard.real_name) return null
-  let name = (needBack ? (dbCard.double_sided ? (dbCard.back_name || dbCard.name) : dbCard.back_name) : dbCard.name) || null
-  if (!name) return null
-  if (!needBack && dbCard.subname) name = `${name}: ${dbCard.subname}`
-  if ((dbCard.xp || 0) > 0) name = `${name} (${dbCard.xp})`
-  if (dbCard.is_unique) name = `*${name}`
-  return name
-}
-
-const getCardTypeName = (dbCard: ArkhamDBCard,): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
-  const t = dbCard.type_name || null
-  return t ? replaceText(t) : null
-}
-
-const getCardFactionName = (dbCard: ArkhamDBCard,): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
-  const t = dbCard.faction_name || null
-  return t ? replaceText(t) : null
-}
-
-const getCardFactionCode = (dbCard: ArkhamDBCard,): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
-  return dbCard.faction_code || null
-}
-
-const getCardTraits = (dbCard: ArkhamDBCard, needBack: boolean): string | null =>
-  (!card.value || isLocalized(card.value)) ? null :
-    (needBack ? (dbCard.double_sided ? (dbCard.back_traits || dbCard.traits) : dbCard.back_traits) : dbCard.traits) || null
-
-const getCardText = (dbCard: ArkhamDBCard, needBack: boolean): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
-  const t = needBack ? (dbCard.back_text || null) : (dbCard.text || null)
-  return t ? replaceText(t) : null
-}
-
-const getCardFlavor = (dbCard: ArkhamDBCard, needBack: boolean): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
-  const t = needBack ? (dbCard.back_flavor || null) : (dbCard.flavor || null)
-  return t ? replaceText(t) : null
-}
-
-const getCardCustomizationText = (dbCard: ArkhamDBCard): string | null =>
-  (!card.value || isLocalized(card.value)) ? null : replaceText(dbCard.customization_text || '')
-
+/* The field extraction itself is shared with MobileCardSheet (cardPreview.ts);
+ * only the localization guard and the ref wiring are this component's own. */
 const applyDbCard = (dbCard: ArkhamDBCard, needBack: boolean, tabooSuffix: string | undefined) => {
-  const name = getCardName(dbCard, needBack)
-  const type = getCardTypeName(dbCard)
-  const faction = getCardFactionName(dbCard)
-  const factionCode = getCardFactionCode(dbCard)
-  const traits = getCardTraits(dbCard, needBack)
-  const text = getCardText(dbCard, needBack)
-  const flavor = getCardFlavor(dbCard, needBack)
-  const cust = getCardCustomizationText(dbCard)
+  const fields = !card.value || isLocalized(card.value)
+    ? emptyDbCardPreview()
+    : dbCardPreview(dbCard, needBack, tabooSuffix)
 
-  dbCardName.value = name ? `${tabooSuffix ? '[Taboo] ' : ''}${name}` : ''
-  dbCardTypeName.value = type ?? ''
-  dbCardFactionName.value = faction ?? ''
-  dbCardFactionCode.value = factionCode ?? ''
-  dbCardTraits.value = traits ?? ''
-  dbCardText.value = text ?? ''
-  dbCardFlavor.value = flavor ?? ''
-  dbCardCustomizationText.value = cust ?? ''
+  dbCardName.value = fields.name
+  dbCardTypeName.value = fields.typeName
+  dbCardFactionName.value = fields.factionName
+  dbCardFactionCode.value = fields.factionCode
+  dbCardTraits.value = fields.traits
+  dbCardText.value = fields.text
+  dbCardFlavor.value = fields.flavor
+  dbCardCustomizationText.value = fields.customizationText
 }
 
 /* We reached `front` through the `<code>b` alias, so the hovered face is a back, and a

@@ -70,6 +70,10 @@
      preview, a modal or a toast. */
   --z-board-smoke-puff: var(--z-index-9999);
   --z-card-hover-overlay: var(--z-index-20000);
+  /* The mobile tap bottom sheet (MobileCardSheet.vue) is the touch reading
+   * path; it never coexists with the long-press magnifier, so it shares its
+   * layer rather than outranking it. */
+  --z-mobile-card-sheet: var(--z-index-20000);
   --z-tooltip: var(--z-index-25000);
   --z-card-hover-overlay-over-popover: var(--z-index-30000);
   --z-modal-overlay: var(--z-index-30000);

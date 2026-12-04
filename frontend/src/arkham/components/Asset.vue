@@ -14,6 +14,7 @@ import { useGameChoices } from '@/arkham/composables/useGameChoices';
 import type { AbilityLabel, AbilityMessage, Message } from '@/arkham/types/Message';
 import type { AbilityType } from '@/arkham/types/Ability';
 import { MessageType } from '@/arkham/types/Message';
+import { isAssetAbility, isAssetCardAction } from '@/arkham/cardActions';
 import ScarletKey from '@/arkham/components/ScarletKey.vue';
 import DebugAsset from '@/arkham/components/debug/Asset.vue';
 import KeyToken from '@/arkham/components/Key.vue';
@@ -164,13 +165,7 @@ const dataImage = computed(() => {
 const choices = useGameChoices(() => props.game, () => props.playerId)
 
 function isCardAction(c: Message): boolean {
-  if (c.tag === MessageType.TARGET_LABEL) {
-    return c.target.contents === id.value || c.target.contents === props.asset.cardId
-      || `c${id.value}` === c.target.contents
-
-  }
-
-  return false
+  return isAssetCardAction(c, id.value, props.asset.cardId)
 }
 
 function canAdjustHealth(c: Message): boolean {
@@ -196,36 +191,7 @@ const sanityAction = computed(() => choices.value.findIndex(canAdjustSanity))
 const isSpirit = computed(() => isManifestedSpiritAsset(props.asset))
 
 function isAbility(v: Message): v is AbilityLabel {
-  if (v.tag === MessageType.FIGHT_LABEL && v.enemyId === id.value) {
-    return true
-  }
-
-  if (v.tag === MessageType.FIGHT_LABEL_WITH_SKILL && v.enemyId === id.value) {
-    return true
-  }
-
-  if ((v.tag === MessageType.EVADE_LABEL || v.tag === MessageType.EVADE_LABEL_WITH_SKILL) && v.enemyId === id.value) {
-    return true
-  }
-
-  if (v.tag !== MessageType.ABILITY_LABEL) {
-    return false
-  }
-
-  const { source } = v.ability;
-
-  if (source.sourceTag === 'ProxySource') {
-    if (source.source.tag === 'CardCodeSource') {
-      return 'contents' in source.originalSource && source.originalSource.contents === id.value
-    }
-    if ("contents" in source.source) {
-      return source.source.contents === id.value
-    }
-  } else if (source.tag === 'AssetSource') {
-    return source.contents === id.value && props.asset.placement.tag !== 'StillInDiscard'
-  }
-
-  return false
+  return isAssetAbility(v, id.value, props.asset.placement.tag)
 }
 
 const abilities = computed(() => {
