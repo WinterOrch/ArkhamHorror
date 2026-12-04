@@ -1036,20 +1036,50 @@ const handAreaMarginBottom = ref(handCardExposedHeight_MIN);
 const handAreaPointerEvents = ref('none');
 const stickyHand = ref(localStorage.getItem('arkhamStickyHand') !== 'false');
 
+/* Portrait phones dock the hand above the bottom player tabs (PlayerTabs.vue)
+ * and slide it away with a transform when closed; landscape keeps the exposed
+ * strip and its inline bottom offset. The class alone drives the portrait
+ * geometry so no JS measurement of the CSS-sized drawer is needed. */
+const portraitPhoneMedia = window.matchMedia('(max-width: 800px) and (orientation: portrait)');
+const isPortraitPhone = ref(portraitPhoneMedia.matches);
+const onPortraitPhoneChange = (event: MediaQueryListEvent) => { isPortraitPhone.value = event.matches };
+
+const handAreaBottom = computed(() => isPortraitPhone.value
+  ? undefined
+  : `calc(${handAreaMarginBottom.value}px + env(safe-area-inset-bottom, 0px))`);
+
+function setHandOpen(open: boolean) {
+  handAreaMarginBottom.value = open ? handCardExposedHeight_MAX : handCardExposedHeight_MIN;
+  handAreaPointerEvents.value = open ? 'auto' : 'none';
+  // The hand and the log drawer are mutually exclusive (P2): opening one
+  // closes the other. Closing broadcasts carry no playerId so every seat's
+  // drawer stands down. Mobile only -- the skill-test watch below also runs on
+  // desktop, where the log sidebar must stay untouched.
+  if (open && isMobile.value) {
+    document.dispatchEvent(new CustomEvent('arkham:mobile-log', { detail: { open: false } }));
+  }
+}
+
+/* The bottom tabs' hand button. Open/toggle requests name the seat whose drawer
+ * should move (all seats' Players stay mounted behind v-show tabs); a request
+ * without playerId is a broadcast close. */
+function onMobileHandEvent(event: Event) {
+  const detail = (event as CustomEvent<{ playerId?: string; open?: boolean; toggle?: boolean }>).detail;
+  if (detail.playerId !== undefined && detail.playerId !== props.investigator.playerId) return;
+  const open = detail.toggle ? handAreaPointerEvents.value !== 'auto' : detail.open === true;
+  setHandOpen(open);
+}
+
 onMounted(() => {
   if (isMobile) {
     document.addEventListener('click', toggleHandAreaMarginBottom)
+    document.addEventListener('arkham:mobile-hand', onMobileHandEvent)
+    portraitPhoneMedia.addEventListener('change', onPortraitPhoneChange)
     // Keep the hand open while interacting with the board. Assigning several
     // damage or horror should not require reopening the hand after each click.
     const isMinimized_SkillTest = inject('isMinimized_SkillTest', ref(false))
     watch([() => props.game.skillTest, isMinimized_SkillTest], ([newSkillTest,isMinimized]) => {
-      if (newSkillTest && !isMinimized) {
-        handAreaMarginBottom.value = handCardExposedHeight_MAX;
-        handAreaPointerEvents.value = 'auto';
-      } else {
-        handAreaMarginBottom.value = handCardExposedHeight_MIN;
-        handAreaPointerEvents.value = 'none';
-      }
+      setHandOpen(Boolean(newSkillTest) && !isMinimized);
     });
   }
 });
@@ -1057,6 +1087,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (isMobile) {
     document.removeEventListener('click', toggleHandAreaMarginBottom)
+    document.removeEventListener('arkham:mobile-hand', onMobileHandEvent)
+    portraitPhoneMedia.removeEventListener('change', onPortraitPhoneChange)
   }
 });
 
@@ -1067,18 +1099,18 @@ function toggleStickyHand() {
 
 function toggleHandAreaMarginBottom(event: Event) {
   const target = event.target as HTMLElement
+  // The bottom tabs drive the hand through arkham:mobile-hand; their click must
+  // not also run the click-away close below.
+  if (target.closest('.mobile-player-tabs')) return
   if (target.closest('.hand-area-IsMobile')) {
-    handAreaMarginBottom.value = handCardExposedHeight_MAX;
-    handAreaPointerEvents.value = 'auto'
+    setHandOpen(true)
   } else if (!stickyHand.value) {
-    handAreaMarginBottom.value = handCardExposedHeight_MIN;
-    handAreaPointerEvents.value = 'none'
+    setHandOpen(false)
   }
 }
 
 function closeHand() {
-  handAreaMarginBottom.value = handCardExposedHeight_MIN;
-  handAreaPointerEvents.value = 'none';
+  setHandOpen(false);
 }
 
 </script>
@@ -1519,8 +1551,11 @@ function closeHand() {
     <div
       v-if="isMobile"
       class="hand hand-area-IsMobile"
-      :class="{ 'hand-area--drop-target': handDraggedOver && handDropAccepts === true }"
-      :style="{ bottom: `calc(${handAreaMarginBottom}px + env(safe-area-inset-bottom, 0px))` }"
+      :class="{
+        'hand-area--drop-target': handDraggedOver && handDropAccepts === true,
+        'hand-area-IsMobile--open': handAreaPointerEvents === 'auto',
+      }"
+      :style="{ bottom: handAreaBottom }"
       @click="toggleHandAreaMarginBottom"
       @drop="onDropHand($event)"
       @dragover.prevent="onDragOverHand($event)"
@@ -2188,6 +2223,22 @@ function closeHand() {
   :deep(.card){
     width: calc(var(--card-width) * 4);
     min-width: calc(var(--card-width) * 4);
+  }
+}
+
+/* Portrait phones: the bottom player tabs replace the exposed hand strip. The
+ * drawer docks above the bar and slides fully below it when closed (the bar's
+ * --z-index-101 paints over the parked drawer). Transform-driven so the JS
+ * strip-offset math stays landscape-only. */
+@media (max-width: 800px) and (orientation: portrait) {
+  .hand-area-IsMobile {
+    bottom: calc(var(--mobile-player-tabs-height) + env(safe-area-inset-bottom, 0px));
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+
+  .hand-area-IsMobile--open {
+    transform: translateY(0);
   }
 }
 

@@ -2445,7 +2445,20 @@ const toggleSidebar = function () {
   showSidebar.value = !showSidebar.value
   if (!isMobileViewport()) {
     setGameLocalStorageItem(props.gameId, 'showSidebar', JSON.stringify(showSidebar.value))
+  } else if (showSidebar.value) {
+    // The log drawer and the hand drawer are mutually exclusive (P2 bottom
+    // tabs); the no-playerId broadcast closes every seat's hand.
+    document.dispatchEvent(new CustomEvent('arkham:mobile-hand', { detail: { open: false } }))
   }
+}
+
+/* The portrait bottom tabs' log button (PlayerTabs.vue). {toggle:true} flips
+ * the drawer; {open} forces a state -- the hand drawer broadcasts close when
+ * it opens. Only the mobile bar dispatches these, so desktop is untouched. */
+function onMobileLogEvent(event: Event) {
+  const detail = (event as CustomEvent<{ open?: boolean; toggle?: boolean }>).detail
+  const open = detail.toggle ? !showSidebar.value : detail.open === true
+  if (open !== showSidebar.value) toggleSidebar()
 }
 
 // Undo
@@ -3075,6 +3088,7 @@ onMounted(() => {
   document.addEventListener('mousemove', onMove, { passive: true })
   if (realityAcidLightActive.value) connectFocusLightObserver()
   document.addEventListener('keydown', handleKeyPress)
+  document.addEventListener('arkham:mobile-log', onMobileLogEvent)
   window.addEventListener('arkham-setting-change', handleSettingChange)
 })
 
@@ -3082,6 +3096,7 @@ onBeforeRouteLeave(() => close())
 onUnmounted(() => {
   document.removeEventListener('keydown', handleKeyPress)
   document.removeEventListener('mousemove', onMove)
+  document.removeEventListener('arkham:mobile-log', onMobileLogEvent)
   focusLightObserver?.disconnect()
   focusLightObserver = null
   if (focusLightAnimationFrame !== null) cancelAnimationFrame(focusLightAnimationFrame)
@@ -4196,6 +4211,17 @@ onUnmounted(() => {
   flex: 1;
 }
 
+/* Portrait phones: the fixed bottom player tabs (PlayerTabs.vue) own the last
+   --mobile-player-tabs-height + safe-area of the viewport, so the board's
+   height gives it back. In the flex-sized case #player-zone's matching
+   padding-bottom keeps the player area clear of the bar instead. */
+@media (max-width: 800px) and (orientation: portrait) {
+  .game-main {
+    height: calc(100vh - 80px - var(--epic-bar-height, 0px) - var(--mobile-player-tabs-height) - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - 80px - var(--epic-bar-height, 0px) - var(--mobile-player-tabs-height) - env(safe-area-inset-bottom, 0px));
+  }
+}
+
 #game.game--inline-modals .game-main {
   flex: 0 0 auto;
 }
@@ -5034,6 +5060,27 @@ header {
 .game-bar-item:hover {
   background: rgba(0, 0, 0, 0.21);
   color: var(--title);
+}
+
+/* Portrait phone top bar (plan §3.4): one row, at most 48px tall. The menus
+ * scroll sideways inside the bar rather than wrapping it into two rows; the
+ * dropdowns are absolutely positioned against .router-container, so the
+ * bar's overflow does not clip them. */
+@media (max-width: 800px) and (orientation: portrait) {
+  .game-bar {
+    flex-shrink: 0;
+    max-height: 48px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .game-bar > div {
+    flex-shrink: 0;
+  }
+
+  .game-bar div button {
+    white-space: nowrap;
+  }
 }
 
 .shortcuts-modal {

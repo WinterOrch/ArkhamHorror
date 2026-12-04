@@ -284,6 +284,49 @@ function unwindSwitchStack(tabs: Set<string>) {
 
 const tabbableInvestigators = computed(() => [...investigators.value, ...inactiveInvestigators.value])
 
+/* ── Portrait-phone bottom tabs (plan §3.4 / §4 P2) ─────────────────────────
+ * Launcher-style switches over the existing surfaces, not a second set of
+ * panels: the hand drawer (Player.vue), the board itself, the skill-test
+ * window (Draggable) and the log sidebar (Game.vue). Each button dispatches
+ * an arkham:* CustomEvent the owning component listens for; hand and log are
+ * mutually exclusive, enforced by the owners broadcasting close on open.
+ * The bar is display:none outside portrait <=800px, so landscape phones and
+ * desktop never dispatch these events. */
+const selectedInvestigator = computed(() =>
+  tabbableInvestigators.value.find(i => i.playerId === selectedTab.value)
+)
+
+/* Borrowed from the debug namespace because there is no general "Hand" key;
+ * the wording ("Hand" / "手牌") is correct in every locale. Swap for a proper
+ * key if upstream ever adds one. */
+const mobileHandLabel = computed(() => t('debug.deck.toHand'))
+const mobileAreaLabel = computed(() =>
+  selectedInvestigator.value
+    ? getInvestigatorName(selectedInvestigator.value.name.title).split(' ')[0]
+    : ''
+)
+
+function toggleMobileHand() {
+  document.dispatchEvent(new CustomEvent('arkham:mobile-hand', {
+    detail: { playerId: selectedTab.value, toggle: true },
+  }))
+}
+
+function showMobileArea() {
+  document.dispatchEvent(new CustomEvent('arkham:mobile-hand', { detail: { open: false } }))
+  document.dispatchEvent(new CustomEvent('arkham:mobile-log', { detail: { open: false } }))
+}
+
+function focusMobileSkillTest() {
+  document.dispatchEvent(new CustomEvent('arkham:restore-draggable', {
+    detail: { selector: '.skill-test' },
+  }))
+}
+
+function toggleMobileLog() {
+  document.dispatchEvent(new CustomEvent('arkham:mobile-log', { detail: { toggle: true } }))
+}
+
 function seatShortcutIndex(event: KeyboardEvent): number | null {
   const code = /^(?:Digit|Numpad)([1-4])$/.exec(event.code)
   if (code) return Number(code[1]) - 1
@@ -579,6 +622,12 @@ watch(
         @choose="$emit('choose', $event)"
       />
     </Tab>
+    <nav v-if="isMobile" class="mobile-player-tabs">
+      <button type="button" @click="toggleMobileHand">{{ mobileHandLabel }}</button>
+      <button type="button" @click="showMobileArea">{{ mobileAreaLabel }}</button>
+      <button type="button" :disabled="!game.skillTest" @click="focusMobileSkillTest">{{ $t('skillTestTitle') }}</button>
+      <button type="button" @click="toggleMobileLog">{{ $t('gameBar.viewLog') }}</button>
+    </nav>
   </div>
 </template>
 
@@ -771,6 +820,48 @@ ul.tabs__header > li.inactive {
 
 .glow-effect {
   box-shadow: inset 0 -10px 20px -10px rgba(0, 255, 0, 0.7); /* Inset shadow for glow effect */
+}
+
+/* Fixed bottom bar, portrait phones only. Sits above the hand drawer
+ * (--z-index-100) so the closed drawer slides away behind it. Total height is
+ * --mobile-player-tabs-height plus the home-indicator inset; the player zone
+ * reserves the same space (Scenario.vue #player-zone). */
+.mobile-player-tabs {
+  display: none;
+}
+
+@media (max-width: 800px) and (orientation: portrait) {
+  .mobile-player-tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-index-101);
+    display: flex;
+    height: calc(var(--mobile-player-tabs-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--background-dark);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .mobile-player-tabs button {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    /* Secondary navigation label: the 12px floor, so four labels fit 360px. */
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-player-tabs button:active:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+  }
 }
 
 </style>

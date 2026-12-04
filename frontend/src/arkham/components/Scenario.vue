@@ -5031,6 +5031,11 @@ async function addChaosToken(face: any){
   @media (max-width: 800px) {
     padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
   }
+  /* Portrait phones: the bottom player tabs (PlayerTabs.vue) replace the hand
+     strip, so reserve their height instead. */
+  @media (max-width: 800px) and (orientation: portrait) {
+    padding-bottom: calc(var(--mobile-player-tabs-height) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 #totals {

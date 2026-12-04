@@ -3,6 +3,14 @@
 
   --nav-height: 36px;
 
+  /* Height of the portrait phone's bottom player tabs (PlayerTabs.vue), without
+     the safe-area inset. 0px anywhere the bar does not exist, so desktop and
+     landscape formulas that add it are unchanged. */
+  --mobile-player-tabs-height: 0px;
+  @media (max-width: 800px) and (orientation: portrait) {
+    --mobile-player-tabs-height: 48px;
+  }
+
   /* The modifier pip's hit area. It is centred ON a card's corner, so half of
      it hangs outside the card -- any clipping ancestor has to reserve
      --modifier-pip-overhang or the top row of a board loses its pips.

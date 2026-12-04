@@ -338,6 +338,7 @@ onMounted(async () => {
     })
     resizeObserver.observe(el)
     window.addEventListener('resize', handleWindowResize)
+    document.addEventListener('arkham:restore-draggable', onRestoreRequest)
   }
 })
 
@@ -360,6 +361,7 @@ onBeforeUnmount(() => {
   }
   resizeObserver?.disconnect()
   window.removeEventListener('resize', handleWindowResize)
+  document.removeEventListener('arkham:restore-draggable', onRestoreRequest)
   document.body.style.userSelect = ''
   if (raf) {
     cancelAnimationFrame(raf)
@@ -375,6 +377,16 @@ function moveUp() {
   if (el) {
     el.style.zIndex = '100'
   }
+}
+
+/* The portrait phone's bottom tabs (PlayerTabs.vue) ask the window holding a
+ * given surface to come back: restore it if minimized, then raise it. Only the
+ * mobile bar dispatches this event, so desktop behaviour is untouched. */
+function onRestoreRequest(event: Event) {
+  const selector = (event as CustomEvent<{ selector?: string }>).detail?.selector
+  if (!selector || !draggable.value?.querySelector(selector)) return
+  if (isMinimized.value) minimize()
+  moveUp()
 }
 </script>
 
