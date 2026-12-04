@@ -14,6 +14,9 @@ import { useSettings, type DrawSpotlightMode } from '@/stores/settings'
 import { keybindingProfile, setKeybindingProfile, type KeybindingProfile } from '@/arkham/keybindings'
 import CardOptionsSettings from '@/arkham/components/CardOptionsSettings.vue'
 import ScopedSetting from '@/arkham/components/ScopedSetting.vue'
+import { IsMobile } from '@/arkham/isMobile'
+import { BOARD_ZOOM_MAX, BOARD_ZOOM_MIN } from '@/arkham/touchGestures'
+import type { MobileCardDensity } from '@/arkham/mobilePreferences'
 
 const props = defineProps<{
   game: Game
@@ -56,6 +59,72 @@ const autoScaleCards = computed({
   get: () => settings.autoScaleCards,
   set: (value: boolean) => settings.setAutoScaleCards(value),
 })
+
+/* Mobile preferences (plan §4 P3). The tab only exists on a phone viewport --
+ * every setting behind it is consumed inside the 800px breakpoint (tokens.css,
+ * Scenario.vue's touch paths), so showing it on desktop would be a panel of
+ * no-ops. */
+const { isMobile } = IsMobile()
+
+const mobileBoardZoom = computed({
+  get: () => settings.mobileBoardZoom,
+  set: (value: number) => settings.setMobileBoardZoom(value),
+})
+
+const mobileCardDensity = computed({
+  get: () => settings.mobileCardDensity,
+  set: (value: MobileCardDensity) => settings.setMobileCardDensity(value),
+})
+
+const mobilePinchZoom = computed({
+  get: () => settings.mobilePinchZoom,
+  set: (value: boolean) => settings.setMobilePinchZoom(value),
+})
+
+const mobilePanInertia = computed({
+  get: () => settings.mobilePanInertia,
+  set: (value: boolean) => settings.setMobilePanInertia(value),
+})
+
+function onMobileZoomInput(event: Event) {
+  mobileBoardZoom.value = parseFloat((event.target as HTMLInputElement).value)
+}
+
+/* No upstream keys exist for these rows (game_bar.json has no mobile/zoom/
+ * gesture entries), so the labels live here in en/zh, the fallback the P2
+ * review settled on for new mobile-only wording. Other locales read English;
+ * swap for proper keys if upstream ever adds them. */
+const MOBILE_SETTINGS_TEXT = {
+  en: {
+    tab: 'Mobile',
+    boardZoomTitle: 'Default Board Zoom',
+    boardZoomDesc: 'Zoom a game starts at on this phone when it has no saved zoom of its own.',
+    densityTitle: 'Card Density',
+    densityDesc: 'Compact fits more of the board on screen with smaller cards; Standard keeps the larger phone card size.',
+    densityCompact: 'Compact',
+    densityStandard: 'Standard',
+    pinchTitle: 'Pinch To Zoom',
+    pinchDesc: 'Zoom the board with two fingers.',
+    inertiaTitle: 'Pan Inertia',
+    inertiaDesc: 'The board keeps gliding briefly after a flick.',
+  },
+  zh: {
+    tab: '移动端',
+    boardZoomTitle: '棋盘默认缩放',
+    boardZoomDesc: '当一局游戏没有已保存的缩放时，手机上棋盘以此缩放开始。',
+    densityTitle: '卡面信息密度',
+    densityDesc: '缩略以更小的卡牌容纳更多棋盘；标准保持较大的手机卡牌尺寸。',
+    densityCompact: '缩略',
+    densityStandard: '标准',
+    pinchTitle: '双指捏合缩放',
+    pinchDesc: '用双指捏合缩放棋盘。',
+    inertiaTitle: '平移惯性',
+    inertiaDesc: '快速拖动松手后，棋盘会短暂滑行。',
+  },
+}
+const mobileText = computed(() =>
+  locale.value.startsWith('zh') ? MOBILE_SETTINGS_TEXT.zh : MOBILE_SETTINGS_TEXT.en,
+)
 
 // Same global / per-game pairing as extraAnimations above, tri-state for the
 // same reason: "not in this scenario" and "not ever" are different wishes.
@@ -110,7 +179,7 @@ const headerStyle = computed(() => {
   return { '--class-color': `var(--${cls}-extra-dark, var(--${cls}, var(--background-dark)))` }
 })
 
-const { t, te } = useI18n()
+const { t, te, locale } = useI18n()
 const debug = useDebug()
 const investigator = computed(() => {
   return Object.values(props.game.investigators).find(i => i.playerId === props.playerId)
@@ -225,9 +294,17 @@ const setOptionEnabled = async (o: RecommendedToggle, enabled: boolean) => {
  * the scope badge on each row says who it affects. The tablist wiring mirrors
  * components/SettingsForm.vue, the one place the pattern already existed.
  */
-const TABS = ['table', 'pacing', 'soundMotion', 'cards', 'shared'] as const
+const TABS = ['table', 'pacing', 'soundMotion', 'cards', 'shared', 'mobile'] as const
 type TabId = (typeof TABS)[number]
 const activeTab = ref<TabId>('table')
+const visibleTabs = computed<readonly TabId[]>(() =>
+  TABS.filter((tab) => tab !== 'mobile' || isMobile.value),
+)
+
+// A resize across the breakpoint must not strand the panel on a hidden tab.
+watch(isMobile, (mobile) => {
+  if (!mobile && activeTab.value === 'mobile') activeTab.value = 'table'
+})
 
 /* Which tab each deep-linkable row lives on. `focusSetting` (SkillTest.vue asks
  * for 'skipTriggers') would otherwise scroll to a row on a panel that is not
@@ -238,16 +315,17 @@ const settingTabs: Record<string, TabId> = {
 }
 
 function navigateTabs(event: KeyboardEvent) {
-  const index = TABS.indexOf(activeTab.value)
+  const tabs = visibleTabs.value
+  const index = tabs.indexOf(activeTab.value)
   const next = {
-    ArrowLeft: (index - 1 + TABS.length) % TABS.length,
-    ArrowRight: (index + 1) % TABS.length,
+    ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+    ArrowRight: (index + 1) % tabs.length,
     Home: 0,
-    End: TABS.length - 1,
+    End: tabs.length - 1,
   }[event.key]
   if (next === undefined) return
   event.preventDefault()
-  activeTab.value = TABS[next]
+  activeTab.value = tabs[next]
 }
 
 const settingRefs: Record<string, HTMLElement | null> = {}
@@ -305,7 +383,7 @@ onBeforeUnmount(() => {
 
     <div class="settings-tabs" role="tablist" @keydown="navigateTabs">
       <button
-        v-for="tab in TABS"
+        v-for="tab in visibleTabs"
         :key="tab"
         type="button"
         class="settings-tab"
@@ -316,7 +394,7 @@ onBeforeUnmount(() => {
         :tabindex="activeTab === tab ? 0 : -1"
         :class="{ 'settings-tab--active': activeTab === tab }"
         @click="activeTab = tab"
-      >{{ $t(`gameBar.settings.tabs.${tab}`) }}</button>
+      >{{ tab === 'mobile' ? mobileText.tab : $t(`gameBar.settings.tabs.${tab}`) }}</button>
     </div>
 
     <div class="settings-body">
@@ -578,6 +656,83 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </section>
+
+      <!-- Phone-only preferences (plan §4 P3); the tab is hidden above 800px. -->
+      <section
+        class="settings-section"
+        role="tabpanel"
+        id="settings-panel-mobile"
+        aria-labelledby="settings-tab-mobile"
+        v-show="activeTab === 'mobile'"
+      >
+        <div class="toggle-list">
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-name">{{ mobileText.boardZoomTitle }}</div>
+              <div class="toggle-desc">{{ mobileText.boardZoomDesc }}</div>
+              <div class="toggle-scope">{{$t('gameBar.settings.scope.browser')}}</div>
+            </div>
+            <div class="toggle-control zoom-control">
+              <input
+                type="range"
+                id="opt-mobileBoardZoom"
+                :min="BOARD_ZOOM_MIN"
+                :max="BOARD_ZOOM_MAX"
+                step="0.05"
+                :value="mobileBoardZoom"
+                :aria-label="mobileText.boardZoomTitle"
+                @input="onMobileZoomInput"
+              />
+              <span class="zoom-value">{{ mobileBoardZoom.toFixed(2) }}×</span>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-name">{{ mobileText.densityTitle }}</div>
+              <div class="toggle-desc">{{ mobileText.densityDesc }}</div>
+              <div class="toggle-scope">{{$t('gameBar.settings.scope.browser')}}</div>
+            </div>
+            <div class="segmented toggle-control">
+              <input type="radio" id="opt-mobileCardDensity-compact" name="opt-mobileCardDensity" :checked="mobileCardDensity === 'compact'" @change="mobileCardDensity = 'compact'" />
+              <label for="opt-mobileCardDensity-compact">{{ mobileText.densityCompact }}</label>
+              <input type="radio" id="opt-mobileCardDensity-standard" name="opt-mobileCardDensity" :checked="mobileCardDensity === 'standard'" @change="mobileCardDensity = 'standard'" />
+              <label for="opt-mobileCardDensity-standard">{{ mobileText.densityStandard }}</label>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-name">{{ mobileText.pinchTitle }}</div>
+              <div class="toggle-desc">{{ mobileText.pinchDesc }}</div>
+              <div class="toggle-scope">{{$t('gameBar.settings.scope.browser')}}</div>
+            </div>
+            <div class="segmented toggle-control">
+              <input type="radio" id="opt-mobilePinchZoom-on" name="opt-mobilePinchZoom" :checked="mobilePinchZoom" @change="mobilePinchZoom = true" />
+              <label for="opt-mobilePinchZoom-on">{{ $t('On') }}</label>
+              <input type="radio" id="opt-mobilePinchZoom-off" name="opt-mobilePinchZoom" :checked="!mobilePinchZoom" @change="mobilePinchZoom = false" />
+              <label for="opt-mobilePinchZoom-off">{{ $t('Off') }}</label>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-name">{{ mobileText.inertiaTitle }}</div>
+              <div class="toggle-desc">
+                {{ mobileText.inertiaDesc }}
+                <template v-if="settings.prefersReducedMotion">{{ $t('gameBar.settings.extraAnimationsReducedMotion') }}</template>
+              </div>
+              <div class="toggle-scope">{{$t('gameBar.settings.scope.browser')}}</div>
+            </div>
+            <div class="segmented toggle-control">
+              <input type="radio" id="opt-mobilePanInertia-on" name="opt-mobilePanInertia" :checked="mobilePanInertia" @change="mobilePanInertia = true" />
+              <label for="opt-mobilePanInertia-on">{{ $t('On') }}</label>
+              <input type="radio" id="opt-mobilePanInertia-off" name="opt-mobilePanInertia" :checked="!mobilePanInertia" @change="mobilePanInertia = false" />
+              <label for="opt-mobilePanInertia-off">{{ $t('Off') }}</label>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
     <button class="settings-footer" @click="closeSettings">{{$t('close')}}</button>
@@ -758,6 +913,29 @@ onBeforeUnmount(() => {
   min-width: 150px;
   flex-shrink: 0;
   justify-self: end;
+}
+
+/* The default-zoom slider: same range as the board's own zoom slider
+   (touchGestures BOARD_ZOOM_MIN/MAX), with the resolved value beside it. */
+.zoom-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zoom-control input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  /* A 44px-tall track box keeps the thumb a thumb-sized target. */
+  min-height: 44px;
+  accent-color: var(--button-1);
+}
+
+.zoom-value {
+  min-width: 5ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
 
 .toggle-icon {

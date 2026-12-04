@@ -91,7 +91,8 @@ import { useCardStore } from '@/stores/cards'
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { localizedInvestigatorName } from '@/arkham/investigatorName'
-import { IsMobile } from '@/arkham/isMobile';
+import { IsMobile, isMobileViewport } from '@/arkham/isMobile';
+import { resolveInitialBoardZoom } from '@/arkham/mobilePreferences';
 import {
   allowsStagePan,
   anchoredScroll,
@@ -320,7 +321,13 @@ const enableCosmicEmissaryAnimation = ref(
     ? getGameLocalStorageItem(props.game.id, 'disableCosmicEmissaryAnimation') !== 'true'
     : getGameLocalStorageItem(props.game.id, 'enableCosmicEmissaryAnimation') !== 'false'
 )
-const locationsZoom = ref(parseFloat(getGameLocalStorageItem(props.game.id, 'locationsZoom') ?? '1'))
+// A game's own persisted zoom always wins; the mobile default zoom preference
+// only fills in for a game that has none, and only on a phone (plan §4 P3).
+const locationsZoom = ref(resolveInitialBoardZoom(
+  getGameLocalStorageItem(props.game.id, 'locationsZoom'),
+  settingsStore.mobileBoardZoom,
+  isMobileViewport(),
+))
 // Persisted alongside locationsZoom: a remount with the zoom restored but the toggle reset
 // would make the next double-tap zoom "in" again instead of back out.
 const doubleZoomActive = ref(getGameLocalStorageItem(props.game.id, 'doubleZoomActive') === 'true')
@@ -898,10 +905,11 @@ function stopPanInertia() {
 }
 
 /* Touch-only release fling. Skipped entirely under prefers-reduced-motion
- * (plan §3.5); a mouse pan keeps its pre-P1 stop-on-lift behaviour. */
+ * (plan §3.5) or when the mobile pan-inertia switch is off; a mouse pan keeps
+ * its pre-P1 stop-on-lift behaviour. */
 function startPanInertia(scroller: HTMLElement, velocity: GesturePoint) {
   stopPanInertia()
-  if (reducedMotionMq.matches || inertiaDone(velocity)) return
+  if (reducedMotionMq.matches || !settingsStore.mobilePanInertia || inertiaDone(velocity)) return
   let v = velocity
   let last = performance.now()
   const step = (now: number) => {
@@ -997,7 +1005,9 @@ function onStagePointerDown(event: PointerEvent) {
   if (event.pointerType === 'touch') {
     stageTouches.set(event.pointerId, { x: event.clientX, y: event.clientY })
     if (stageTouches.size === 2) {
-      beginStagePinch(scroller)
+      // With the pinch switch off the second finger is simply ignored: the
+      // first finger's pending pan stays valid and keeps its meaning.
+      if (settingsStore.mobilePinchZoom) beginStagePinch(scroller)
       return
     }
     if (stageTouches.size > 2) return

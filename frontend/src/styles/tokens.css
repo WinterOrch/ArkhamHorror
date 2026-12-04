@@ -200,6 +200,19 @@
     --card-width: 72px;
     --card-height: calc(72px / var(--card-aspect));
   }
+
+  /* Compact card density (settings store, plan §4 P3): an explicit opt-in to
+     desktop-sized board cards so more of the board fits a phone screen.
+     Standard (no class) keeps the 72px readability floor above. Only the card
+     box shrinks -- token counts keep --card-token-width 26px (the 16px digit
+     floor) and the hand strip keeps --hand-card-width. Both auto-scale
+     spellings are overridden for the same reason as above; this block must
+     stay after them to win on source order at equal specificity. */
+  :root.arkham-mobile-compact-cards,
+  :root.arkham-auto-scale-cards.arkham-mobile-compact-cards {
+    --card-width: 60px;
+    --card-height: calc(60px / var(--card-aspect));
+  }
 }
 
 @property --glow-rotation {

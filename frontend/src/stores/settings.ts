@@ -6,6 +6,12 @@ import {
   setGameLocalStorageItem,
 } from '@/arkham/localStorage'
 import { isDevBuild } from '@/arkham/displayRules'
+import {
+  readMobileBoardZoom,
+  readMobileCardDensity,
+  readMobileGestureEnabled,
+  type MobileCardDensity,
+} from '@/arkham/mobilePreferences'
 
 const EPIC_MULTIPLAYER_KEY = 'epicMultiplayerEnabled'
 
@@ -33,6 +39,22 @@ const AUTO_SCALE_CARDS_CLASS = 'arkham-auto-scale-cards'
 function applyAutoScaleCards(enabled: boolean) {
   if (typeof document === 'undefined') return
   document.documentElement.classList.toggle(AUTO_SCALE_CARDS_CLASS, enabled)
+}
+
+/* Mobile preferences (plan §4 P3), the same localStorage + root-class pattern
+ * as autoScaleCards above. The class is on <html> for the same reason: the
+ * card tokens are read by overlays and flight placeholders teleported to
+ * <body>. The tokens.css branch that consumes it is wrapped in the 800px
+ * breakpoint, so the class is inert on desktop. */
+const MOBILE_BOARD_ZOOM_KEY = 'arkhamMobileBoardZoom'
+const MOBILE_CARD_DENSITY_KEY = 'arkhamMobileCardDensity'
+const MOBILE_COMPACT_CARDS_CLASS = 'arkham-mobile-compact-cards'
+const MOBILE_PINCH_ZOOM_KEY = 'arkhamMobilePinchZoom'
+const MOBILE_PAN_INERTIA_KEY = 'arkhamMobilePanInertia'
+
+function applyMobileCardDensity(density: MobileCardDensity) {
+  if (typeof document === 'undefined') return
+  document.documentElement.classList.toggle(MOBILE_COMPACT_CARDS_CLASS, density === 'compact')
 }
 
 /* Show the cards you draw from your own deck, enlarged, the way an encounter
@@ -221,6 +243,39 @@ export const useSettings = defineStore("settings", () => {
     applyAutoScaleCards(enabled)
   }
 
+  // Zoom a phone board starts at when the game has no saved zoom of its own.
+  const mobileBoardZoom = ref(readMobileBoardZoom(localStorage.getItem(MOBILE_BOARD_ZOOM_KEY)))
+
+  function setMobileBoardZoom(value: number) {
+    mobileBoardZoom.value = readMobileBoardZoom(String(value))
+    localStorage.setItem(MOBILE_BOARD_ZOOM_KEY, String(mobileBoardZoom.value))
+  }
+
+  const mobileCardDensity = ref<MobileCardDensity>(
+    readMobileCardDensity(localStorage.getItem(MOBILE_CARD_DENSITY_KEY)),
+  )
+  applyMobileCardDensity(mobileCardDensity.value)
+
+  function setMobileCardDensity(density: MobileCardDensity) {
+    mobileCardDensity.value = density
+    localStorage.setItem(MOBILE_CARD_DENSITY_KEY, density)
+    applyMobileCardDensity(density)
+  }
+
+  // P1 board gestures, on unless explicitly turned off.
+  const mobilePinchZoom = ref(readMobileGestureEnabled(localStorage.getItem(MOBILE_PINCH_ZOOM_KEY)))
+  const mobilePanInertia = ref(readMobileGestureEnabled(localStorage.getItem(MOBILE_PAN_INERTIA_KEY)))
+
+  function setMobilePinchZoom(enabled: boolean) {
+    mobilePinchZoom.value = enabled
+    localStorage.setItem(MOBILE_PINCH_ZOOM_KEY, String(enabled))
+  }
+
+  function setMobilePanInertia(enabled: boolean) {
+    mobilePanInertia.value = enabled
+    localStorage.setItem(MOBILE_PAN_INERTIA_KEY, String(enabled))
+  }
+
   const showBonded = ref(false)
 
   function toggleShowBonded() {
@@ -248,6 +303,14 @@ export const useSettings = defineStore("settings", () => {
     setHideInertCards,
     autoScaleCards,
     setAutoScaleCards,
+    mobileBoardZoom,
+    setMobileBoardZoom,
+    mobileCardDensity,
+    setMobileCardDensity,
+    mobilePinchZoom,
+    setMobilePinchZoom,
+    mobilePanInertia,
+    setMobilePanInertia,
     customCardsEnabled,
     setCustomCardsEnabled,
     inlineModals,
