@@ -37,6 +37,7 @@
 | `054b456` | **zh-cn P1（2/4）**：新建 zh-cn/modifiers.json（modifierPanel 6 条）+ zh-cn.ts 接线 2 行 |
 | `abf3b8d` | **zh-cn P1（3/4）**：P5 硬编码 aria-label 抽取（Prompt/DayTimeTracker/EventRow）+ en/zh-cn 毒堇谷战役 label.day/night |
 | `b61e761` | **zh-cn P1（4/4）台账**：复核裁决/修复落实/干跑与实施验证数字/S 位暂存方式留档 + 方案・译文表・复核存档（docs/zh-cn-p1/）；玩家面静态覆盖 1212/1212=100%，门禁仍绿 |
+| （本行 sha 由后继 docs 回填提交写入） | **P4 冒烟规格修复（已批准）**：game-board beforeEach 门 `#game`→`#game.first()`（上游嵌套双 id="game"：Game.vue 外层 + StandaloneScenario/Campaign/Scenario/ReplayGame 内层，strict mode 必双匹配；首次真跑 24 红全因此，非前端回归）；断言不动，真跑 24/24 过（zh-cn、6 视口）+ sign-in 对照 30/30 |
 
 ## 2. 四阶段成果摘要
 

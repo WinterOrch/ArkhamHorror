@@ -23,7 +23,11 @@ test.skip(!gameUrl, 'needs a running backend and an active game: set MOBILE_SMOK
 
 test.beforeEach(async ({ page }) => {
   await page.goto(gameUrl)
-  await expect(page.locator('#game')).toBeVisible({ timeout: 30000 })
+  // Upstream markup nests TWO id="game" divs: the Game.vue outer wrapper plus an
+  // inner one in StandaloneScenario/Campaign/Scenario/ReplayGame, so a bare '#game'
+  // locator always double-matches in a live game and fails expect's strict mode.
+  // .first() gates on the outer wrapper; assertions below are unchanged.
+  await expect(page.locator('#game').first()).toBeVisible({ timeout: 30000 })
 })
 
 test('body stays 16px in game', async ({ page }) => {
