@@ -28,6 +28,7 @@
 | `bc74b0d` | **P4.2** Playwright 移动冒烟基建 + CI workflow + 扫描脚本预算门槛 |
 | `b7bc8c7` | **P4.1/3** 卡图管线调查留档 + 断点清单 |
 | `ac6ec46` | **P4.5** 方案状态更新 + 交付总结 |
+| `8ed1406` | **P4 评审修正**：游戏规格横屏 tab 栏断言改为隐藏、锁文件 3 条目 resolved 改回 npmjs（integrity 逐一校验）、断点清单 rem 归类、workflow storageState 通道、本文档 sha 回填与 P2 排序（本行 sha 由其后继一行式 docs 回填提交写入） |
 
 ## 2. 四阶段成果摘要
 
