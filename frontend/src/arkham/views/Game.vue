@@ -4226,6 +4226,16 @@ onUnmounted(() => {
   flex: 0 0 auto;
 }
 
+/* Inline-modals mode sizes .game-main by height and lets the page scroll;
+   #player-zone's padding-bottom already reserves the fixed tab bar at the
+   document end, so the height must not subtract it a second time. */
+@media (max-width: 800px) and (orientation: portrait) {
+  #game.game--inline-modals .game-main {
+    height: calc(100vh - 80px - var(--epic-bar-height, 0px));
+    height: calc(100dvh - 80px - var(--epic-bar-height, 0px));
+  }
+}
+
 .socketWarning {
   backdrop-filter: blur(3px);
   background-color: rgba(0, 0, 0, 0.8);

@@ -148,7 +148,9 @@ function avoidOverlapPosition(modalWidth: number, modalHeight: number, maxLeft: 
 
 function placeModal({ resetAnchor = false } = {}) {
   const el = draggable.value
-  if (inlineModals.value || !el || isMinimized.value || isDragging.value) return
+  // sheetSwipe: a swipe-down gesture owns the transform; placeModal must not
+  // fight it with its own transform/position writes mid-gesture.
+  if (inlineModals.value || !el || isMinimized.value || isDragging.value || sheetSwipe) return
 
   const { maxLeft, maxTop, modalWidth, modalHeight } = viewportBounds(el)
 
@@ -879,30 +881,40 @@ function onRestoreRequest(event: Event) {
 
 /* Phone bottom sheets (plan §3.4 / §4 P2): the skill test and the
  * choice/question modal dock to the bottom edge, thumb-reachable, with
- * MobileCardSheet's scrim colour, top corners and safe-area padding. The
- * !important pins beat the inline left/top/position placeModal keeps writing;
- * the scrim is a spread shadow, so -- exactly as behind the floating desktop
- * window -- the board around the prompt stays interactive and a tap outside
- * cannot dismiss a question that must be answered. Minimized windows and the
- * inline-modals document flow keep their existing behaviour, and >800px never
- * matches this block. */
+ * MobileCardSheet's scrim colour and top corners. The !important pins beat
+ * the inline left/top/position placeModal keeps writing; the scrim is a
+ * spread shadow, so -- exactly as behind the floating desktop window -- the
+ * board around the prompt stays interactive and a tap outside cannot dismiss
+ * a question that must be answered. Minimized windows and the inline-modals
+ * document flow keep their existing behaviour, and >800px never matches this
+ * block. */
 @media (max-width: 800px) {
   .draggable:not(.inline-modal):not(.minimized):has(> .content > .skill-test),
   .draggable:not(.inline-modal):not(.minimized):has(> .content > .choice-modal-wrapper) {
+    /* The sheet is teleported to #modal, so its z-index lives in the ROOT
+       stacking context -- above the whole .scenario-body that contains the
+       hand drawer and the bottom tabs. It must therefore never geometrically
+       cover them: landscape keeps Player.vue's 50px exposed hand strip
+       reachable below the sheet; the portrait block below swaps in the tab
+       bar height, and the open hand drawer lifts it further. */
+    --sheet-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
     position: fixed !important;
     left: 0 !important;
     right: 0 !important;
     top: auto !important;
-    bottom: 0 !important;
+    bottom: var(--sheet-bottom) !important;
     width: 100% !important;
     max-width: 100% !important;
-    max-height: 85vh;
-    max-height: 85dvh;
+    max-height: min(85vh, calc(100vh - var(--sheet-bottom) - 8px));
+    max-height: min(85dvh, calc(100dvh - var(--sheet-bottom) - 8px));
     border-radius: 16px 16px 0 0;
     background: rgba(20, 21, 26, 0.97);
     box-shadow: 0 0 0 100vmax rgba(5, 6, 9, 0.6);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    transition: transform 0.2s ease;
+    /* The scrim stops at the sheet's bottom edge so the hand strip / tab bar
+       below stay undimmed as well as clickable. The lift already includes the
+       home-indicator inset, so no extra safe-area padding is needed. */
+    clip-path: inset(-100vmax -100vmax 0 -100vmax);
+    transition: transform 0.2s ease, bottom 0.2s ease;
 
     > header {
       border-radius: 16px 16px 0 0;
@@ -925,6 +937,32 @@ function onRestoreRequest(event: Event) {
     .content :deep(button) {
       min-height: 44px;
     }
+  }
+}
+
+/* Portrait: dock above the bottom player tabs (PlayerTabs.vue). When the hand
+   drawer is open -- Player.vue's setHandOpen toggles the root class -- lift
+   above the drawer too, so committing cards from hand during a skill test
+   stays a one-screen flow. The drawer height formula mirrors Player.vue's
+   .hand-area-IsMobile height. */
+@media (max-width: 800px) and (orientation: portrait) {
+  .draggable:not(.inline-modal):not(.minimized):has(> .content > .skill-test),
+  .draggable:not(.inline-modal):not(.minimized):has(> .content > .choice-modal-wrapper) {
+    --sheet-bottom: calc(var(--mobile-player-tabs-height) + env(safe-area-inset-bottom, 0px));
+  }
+
+  html.arkham-mobile-hand-open .draggable:not(.inline-modal):not(.minimized):has(> .content > .skill-test),
+  html.arkham-mobile-hand-open .draggable:not(.inline-modal):not(.minimized):has(> .content > .choice-modal-wrapper) {
+    --sheet-bottom: calc(var(--mobile-player-tabs-height) + env(safe-area-inset-bottom, 0px) + var(--hand-card-width, 96px) / var(--card-aspect) + 16px);
+  }
+}
+
+/* Landscape: the open drawer sits at bottom 0 + inset (Player.vue's MAX
+   offset), so the sheet lifts by the full drawer height. */
+@media (max-width: 800px) and (orientation: landscape) {
+  html.arkham-mobile-hand-open .draggable:not(.inline-modal):not(.minimized):has(> .content > .skill-test),
+  html.arkham-mobile-hand-open .draggable:not(.inline-modal):not(.minimized):has(> .content > .choice-modal-wrapper) {
+    --sheet-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--hand-card-width, 96px) / var(--card-aspect) + 16px);
   }
 }
 

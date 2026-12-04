@@ -1031,11 +1031,15 @@ const playAreaCollapsed = ref(false)
 
 /* Mirrors the drawer's CSS height: --hand-card-width is clamp(96px, 26vw,
  * 120px), cards keep the --card-aspect (0.705) ratio, plus 16px of chrome.
- * The landscape strip offset below exposes the top 50px of this box. */
-const handCardHeight = Math.min(Math.max(96, 0.26 * window.innerWidth), 120) / 0.705 + 16;
-const handCardExposedHeight_MIN = `${-(handCardHeight - 50)}`;
-const handCardExposedHeight_MAX = `0`;
-const handAreaMarginBottom = ref(handCardExposedHeight_MIN);
+ * Recomputed on resize so rotating across the clamp's ends keeps the
+ * landscape exposed strip at 50px without a reload. */
+function measureHandCardHeight() {
+  return Math.min(Math.max(96, 0.26 * window.innerWidth), 120) / 0.705 + 16;
+}
+const handCardHeight = ref(measureHandCardHeight());
+const handCardExposedHeight_MIN = computed(() => -(handCardHeight.value - 50));
+const handCardExposedHeight_MAX = 0;
+const handAreaMarginBottom = ref(handCardExposedHeight_MIN.value);
 const handAreaPointerEvents = ref('none');
 const stickyHand = ref(localStorage.getItem('arkhamStickyHand') !== 'false');
 
@@ -1052,14 +1056,29 @@ const handAreaBottom = computed(() => isPortraitPhone.value
   : `calc(${handAreaMarginBottom.value}px + env(safe-area-inset-bottom, 0px))`);
 
 function setHandOpen(open: boolean) {
-  handAreaMarginBottom.value = open ? handCardExposedHeight_MAX : handCardExposedHeight_MIN;
+  handAreaMarginBottom.value = open ? handCardExposedHeight_MAX : handCardExposedHeight_MIN.value;
   handAreaPointerEvents.value = open ? 'auto' : 'none';
   // The hand and the log drawer are mutually exclusive (P2): opening one
   // closes the other. Closing broadcasts carry no playerId so every seat's
   // drawer stands down. Mobile only -- the skill-test watch below also runs on
   // desktop, where the log sidebar must stay untouched.
-  if (open && isMobile.value) {
-    document.dispatchEvent(new CustomEvent('arkham:mobile-log', { detail: { open: false } }));
+  if (isMobile.value) {
+    // Bottom sheets (Draggable.vue) lift above the open drawer via this root
+    // class; the sheet lives in the root stacking context and would otherwise
+    // paint over the drawer.
+    document.documentElement.classList.toggle('arkham-mobile-hand-open', open);
+    if (open) {
+      document.dispatchEvent(new CustomEvent('arkham:mobile-log', { detail: { open: false } }));
+    }
+  }
+}
+
+/* Keep the closed drawer's offset in step with the CSS-sized drawer when the
+   viewport crosses the hand-card clamp's ends (rotation). */
+function onHandWindowResize() {
+  handCardHeight.value = measureHandCardHeight();
+  if (handAreaPointerEvents.value !== 'auto') {
+    handAreaMarginBottom.value = handCardExposedHeight_MIN.value;
   }
 }
 
@@ -1078,6 +1097,7 @@ onMounted(() => {
     document.addEventListener('click', toggleHandAreaMarginBottom)
     document.addEventListener('arkham:mobile-hand', onMobileHandEvent)
     portraitPhoneMedia.addEventListener('change', onPortraitPhoneChange)
+    window.addEventListener('resize', onHandWindowResize)
     // Keep the hand open while interacting with the board. Assigning several
     // damage or horror should not require reopening the hand after each click.
     const isMinimized_SkillTest = inject('isMinimized_SkillTest', ref(false))
@@ -1092,6 +1112,8 @@ onBeforeUnmount(() => {
     document.removeEventListener('click', toggleHandAreaMarginBottom)
     document.removeEventListener('arkham:mobile-hand', onMobileHandEvent)
     portraitPhoneMedia.removeEventListener('change', onPortraitPhoneChange)
+    window.removeEventListener('resize', onHandWindowResize)
+    document.documentElement.classList.remove('arkham-mobile-hand-open')
   }
 });
 
@@ -2223,10 +2245,12 @@ function closeHand() {
   background: var(--background-dark);
   transition: bottom 0.3s ease;
   overflow: hidden;
-  :deep(.card){
-    width: var(--hand-card-width, 96px);
-    min-width: var(--hand-card-width, 96px);
-  }
+
+  /* Redefine the card size locally so every card renderer inside the strip --
+     including HandCard's own scoped .card rule -- picks up the >=96px hand
+     size without depending on stylesheet injection order. The board's global
+     --card-width is untouched. */
+  --card-width: var(--hand-card-width, 96px);
 
   /* The as-if-in-hand phantom stack keeps pace with the strip's own card size. */
   .phantom-hand-card-frame,

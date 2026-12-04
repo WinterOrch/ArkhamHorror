@@ -852,8 +852,10 @@ ul.tabs__header > li.inactive {
     border: 0;
     border-radius: 0;
     background: transparent;
-    /* Secondary navigation label: the 12px floor, so four labels fit 360px. */
-    font-size: 12px;
+    /* Primary navigation labels: the 14px action-text floor (plan §3.2, P0's
+       visible-button assertion). Four labels fit 360px; long locales fall
+       back to the ellipsis below. */
+    font-size: 14px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
