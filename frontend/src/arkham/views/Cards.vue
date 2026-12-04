@@ -988,8 +988,11 @@ const stepCard = (delta: number) => {
   max-width: unset;
   margin: 0;
   overflow: hidden;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     flex-direction: column;
+    /* dvh tracks the phone's collapsing address bar; the base vh declaration
+       above stays as the fallback. */
+    height: calc(100dvh - var(--nav-height));
   }
 }
 
@@ -1015,7 +1018,7 @@ const stepCard = (delta: number) => {
     }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     position: fixed;
     right: 0;
     top: 0;
@@ -1130,7 +1133,7 @@ const stepCard = (delta: number) => {
     transform: translateY(-50%);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     display: none;
   }
 }
@@ -1142,7 +1145,7 @@ const stepCard = (delta: number) => {
 
 .sidebar-overlay {
   display: none;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     &.visible {
       display: block;
       position: fixed;
@@ -1155,7 +1158,7 @@ const stepCard = (delta: number) => {
 
 .sidebar-close {
   display: none;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     display: flex;
     align-self: flex-start;
     margin: 8px auto 0 8px;
@@ -1189,7 +1192,7 @@ const stepCard = (delta: number) => {
 
 .sidebar-toggle {
   display: none;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     display: flex;
     order: 3;
   }
@@ -1202,14 +1205,14 @@ const stepCard = (delta: number) => {
     opacity: 0.7;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     display: none;
   }
 }
 
 .toggle-arrow {
   display: none;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     display: inline-block;
     font-size: 0.65em;
     opacity: 0.7;
@@ -1372,7 +1375,7 @@ header {
   backdrop-filter: blur(6px);
   z-index: var(--z-index-1);
 
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     gap: 6px;
     padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
   }
@@ -1388,7 +1391,7 @@ header {
     max-width: 360px;
     min-width: 0;
 
-    @media (max-width: 768px) {
+    @media (max-width: 800px) {
       max-width: none;
     }
 
@@ -1550,7 +1553,7 @@ header {
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 800px) {
   .desktop-card-pool {
     display: none;
   }

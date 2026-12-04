@@ -122,7 +122,7 @@ async function sync(deck: Arkham.Deck) {
   margin: 0 auto;
   box-sizing: border-box;
   padding: 20px 20px 10px;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     width: 100%;
     min-width: unset;
     padding: 20px 12px 10px;
@@ -144,7 +144,7 @@ async function sync(deck: Arkham.Deck) {
     margin: 0;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     flex-wrap: wrap;
     gap: 8px;
   }

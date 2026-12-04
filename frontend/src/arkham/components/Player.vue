@@ -1029,7 +1029,10 @@ function debugAddSlot(slotType: DebugSlotType) {
 
 const playAreaCollapsed = ref(false)
 
-const handCardHeight = Math.min(7 * window.innerWidth / 50 + 114, 340);
+/* Mirrors the drawer's CSS height: --hand-card-width is clamp(96px, 26vw,
+ * 120px), cards keep the --card-aspect (0.705) ratio, plus 16px of chrome.
+ * The landscape strip offset below exposes the top 50px of this box. */
+const handCardHeight = Math.min(Math.max(96, 0.26 * window.innerWidth), 120) / 0.705 + 16;
 const handCardExposedHeight_MIN = `${-(handCardHeight - 50)}`;
 const handCardExposedHeight_MAX = `0`;
 const handAreaMarginBottom = ref(handCardExposedHeight_MIN);
@@ -2216,13 +2219,20 @@ function closeHand() {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  height: calc(var(--card-height) * 4);
+  height: calc(var(--hand-card-width, 96px) / var(--card-aspect) + 16px);
   background: var(--background-dark);
   transition: bottom 0.3s ease;
   overflow: hidden;
   :deep(.card){
-    width: calc(var(--card-width) * 4);
-    min-width: calc(var(--card-width) * 4);
+    width: var(--hand-card-width, 96px);
+    min-width: var(--hand-card-width, 96px);
+  }
+
+  /* The as-if-in-hand phantom stack keeps pace with the strip's own card size. */
+  .phantom-hand-card-frame,
+  .phantom-hand-card {
+    width: var(--hand-card-width, 96px);
+    min-width: var(--hand-card-width, 96px);
   }
 }
 

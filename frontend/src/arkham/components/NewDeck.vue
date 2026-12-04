@@ -795,4 +795,23 @@ async function createDeck() {
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
+
+/* Phone: stack the creation form -- portrait above the fields, source tabs
+   wrapping -- so the single-column page never overflows a 360px viewport. */
+@media (max-width: 800px) {
+  .form-body {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .new-deck .portrait {
+    align-self: center;
+    height: 140px;
+    margin-right: 0;
+  }
+
+  .sources {
+    flex-wrap: wrap;
+  }
+}
 </style>

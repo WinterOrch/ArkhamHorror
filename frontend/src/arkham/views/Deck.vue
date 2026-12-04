@@ -631,7 +631,7 @@ watch(deckRef, (el) => {
   max-width: unset;
   margin: 0;
   overflow: hidden;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     height: auto;
     overflow-x: hidden;
     overflow-y: visible;
@@ -644,7 +644,7 @@ watch(deckRef, (el) => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     overflow: visible;
   }
 }
@@ -720,7 +720,7 @@ watch(deckRef, (el) => {
   top: -1px;
   flex-shrink: 0;
   align-items: flex-start;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     --deck-pad: 12px;
     position: static;
     padding: 10px 0 0;
@@ -741,7 +741,7 @@ watch(deckRef, (el) => {
   border-radius: 10px;
   box-shadow: 1px 1px 6px rgba(0, 0, 0, 0.45);
   margin-left: var(--deck-pad);
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     width: 72px;
     border-radius: 6px;
   }
@@ -761,7 +761,7 @@ watch(deckRef, (el) => {
   flex-direction: column;
   gap: 8px;
   flex: 1;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     min-width: 0;
     gap: 4px;
   }
@@ -772,7 +772,7 @@ watch(deckRef, (el) => {
   font-size: 2em;
   margin: 0;
   padding: 0;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     font-size: 1.1em;
   }
 }

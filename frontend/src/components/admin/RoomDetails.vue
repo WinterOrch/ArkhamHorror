@@ -382,7 +382,7 @@ td.warn {
   opacity: 0.7;
 }
 
-@media (max-width: 620px) {
+@media (max-width: 800px) {
   table {
     display: block;
     overflow-x: auto;

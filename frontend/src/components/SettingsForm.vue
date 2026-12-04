@@ -336,6 +336,17 @@ const updateLanguage = async (a: Event) => {
 </template>
 
 <style scoped>
+/* Phone: the shared .page-content shrink-wraps (fit-content in layout.css);
+   the settings column should span the viewport with a readable gutter instead
+   of sizing itself to its longest unbreakable row. */
+@media (max-width: 800px) {
+  .page-content {
+    width: 100%;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
 h3 {
   font-size: 1.1em;
   font-weight: bold;

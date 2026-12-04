@@ -336,7 +336,7 @@ h2 {
   text-transform: uppercase;
   font-family: teutonic, sans-serif;
   margin: 0;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     font-size: 1.5em;
   }
 }
@@ -376,7 +376,7 @@ h2 {
      the height of a long games list, or it cannot stick. */
   align-items: start;
   gap: 20px;
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     width: 100%;
     padding: 20px 12px 10px;
     box-sizing: border-box;
@@ -528,7 +528,7 @@ header {
     opacity: 1;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 800px) {
     padding: 6px 9px;
     font-size: 0.75em;
   }
@@ -623,7 +623,7 @@ header {
   min-width: 220px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 800px) {
   .main-header {
     flex-direction: column;
     align-items: stretch;

@@ -129,7 +129,7 @@ strong {
   color: color-mix(in srgb, var(--delete) 35%, white);
 }
 
-@media (max-width: 620px) {
+@media (max-width: 800px) {
   .room {
     align-items: stretch;
     grid-template-columns: 1fr;
