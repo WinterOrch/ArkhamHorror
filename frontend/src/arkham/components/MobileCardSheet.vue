@@ -577,9 +577,9 @@ onUnmounted(() => {
     1px -1px 0 #000;
 }
 
-.mobile-card-sheet__badge--fight { top: 9%; left: 26%; }
-.mobile-card-sheet__badge--health { top: 8%; left: 50%; transform: translateX(-50%); font-size: 26px; }
-.mobile-card-sheet__badge--evade { top: 9%; left: 66%; }
+.mobile-card-sheet__badge--fight { top: 11%; left: 30%; }
+.mobile-card-sheet__badge--health { top: 10%; left: 50%; transform: translateX(-50%); font-size: 26px; }
+.mobile-card-sheet__badge--evade { top: 11%; left: 68%; }
 
 .mobile-card-sheet__chips {
   display: flex;

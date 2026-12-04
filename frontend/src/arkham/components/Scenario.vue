@@ -937,6 +937,9 @@ function beginStagePinch(scroller: HTMLElement) {
   }
   document.dispatchEvent(new Event('arkham:clear-card-overlay'))
   suppressNextStageClick = true
+  // Manual zoom takes over from the double-tap toggle, same as the +/- buttons:
+  // its saved level/scroll are stale once the fingers move the zoom.
+  setDoubleZoomActive(false)
 
   const mid = pinchMidpoint(pointA, pointB)
   const zoom = locationsZoom.value || 1
@@ -984,6 +987,12 @@ function onStagePointerDown(event: PointerEvent) {
   if (event.button !== 0) return
   const scroller = scrollerRef.value
   if (!scroller) return
+  // A new gesture invalidates leftover click suppression: a pinch synthesizes
+  // no click, and a micro-drag's click may have been consumed by the tap sheet
+  // before this scroller's capture handler ran -- either would otherwise
+  // swallow the next legitimate click. Pinch-time suppression is re-armed by
+  // beginStagePinch below and by onStageClick's stagePinch branch.
+  suppressNextStageClick = false
   stopPanInertia()
   if (event.pointerType === 'touch') {
     stageTouches.set(event.pointerId, { x: event.clientX, y: event.clientY })
@@ -3778,15 +3787,6 @@ async function addChaosToken(face: any){
   }
 }
 
-/* Touch owns the board on mobile (plan §3.3): pointer events must survive the
- * gesture so JS can pan with inertia and pinch into locationsZoom. Desktop
- * keeps `manipulation` and its native wheel/scrollbar behaviour. */
-@media (max-width: 800px), (pointer: coarse) {
-  .location-cards-scroller {
-    touch-action: none;
-  }
-}
-
 .location-cards-scroller {
   flex: 1;
   min-height: 0;
@@ -3802,6 +3802,16 @@ async function addChaosToken(face: any){
   gap: 16px;
   align-items: safe center;
   justify-content: safe center;
+}
+
+/* Touch owns the board on mobile (plan §3.3): pointer events must survive the
+ * gesture so JS can pan with inertia and pinch into locationsZoom. Desktop
+ * keeps `manipulation` and its native wheel/scrollbar behaviour. Must stay
+ * AFTER the base rule: equal specificity, so source order decides the cascade. */
+@media (max-width: 800px), (pointer: coarse) {
+  .location-cards-scroller {
+    touch-action: none;
+  }
 }
 
 .player-location-zones {
