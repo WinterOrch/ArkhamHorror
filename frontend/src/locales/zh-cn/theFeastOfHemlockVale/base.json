@@ -86,7 +86,9 @@
     },
     "dawnOfTheFinalDay": {
       "searchForRandomBasicMadnessWeakness": "从收藏中找出一张随机基础疯狂弱点，将其加入你的牌组"
-    }
+    },
+    "day": "昼",
+    "night": "夜"
   },
   "remembered": {
     "youAreRunningAnErrand": "你正在跑腿办事",

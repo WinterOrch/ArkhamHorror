@@ -92,7 +92,9 @@
     },
     "dawnOfTheFinalDay": {
       "searchForRandomBasicMadnessWeakness": "Search the collection for a random basic Madness weakness and add it to your deck"
-    }
+    },
+    "day": "Day",
+    "night": "Night"
   },
   "remembered": {
     "youAreRunningAnErrand": "You are running an errand",
