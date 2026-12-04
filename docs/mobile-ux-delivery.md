@@ -31,7 +31,8 @@
 | `8ed1406` | **P4 评审修正**：游戏规格横屏 tab 栏断言改为隐藏、锁文件 3 条目 resolved 改回 npmjs（integrity 逐一校验）、断点清单 rem 归类、workflow storageState 通道、本文档 sha 回填与 P2 排序（本行 sha 由其后继一行式 docs 回填提交写入） |
 | `ab0d1ee` | **CI 修复（A）**：mobile-checks 单测前补 slim-cards 生成步骤（干净工作树验证，§8.3） |
 | `e00343b` | **护栏（C）**：check:worktree 预检脚本（skip-worktree+磁盘缺失检测，§8.1） |
-| `7b185dc` | **台账（D）**：skip-worktree 事故复盘、数据恢复记录、7 红上游归因与基线待批方案（§8） |
+| `7b185dc` | **台账（D）**：skip-worktree 事故复盘、数据恢复记录、7 红上游归因与基线方案（§8，后获批准落地见下行） |
+| （本行 sha 由后继 docs 回填提交写入） | **基线落地（B，已批准）**：upstream-red-baseline.json 7 项固化 + check:upstream-baseline 门禁（新红/转绿销账/改名评审三向均红）+ CI step + 台账 §8.4 更新 |
 
 ## 2. 四阶段成果摘要
 
@@ -165,7 +166,14 @@ docker compose build web && docker compose up -d web
 | Doom of Arkham Part II intro（#5597） | 断言 intro 含 `<span class="elder-thing-icon"></span>` 旧标记；上游 HEAD 提交"Let a card answer for its own icons without a zone"改了图标渲染 → 断言过期 |
 | ultimatumsAndBoonsZh | 纯数据漂移：`src/locales/zh/gameBoard/ultimatumsAndBoons.json`（繁体）缺 en 已有的 BoonOfAtonement/BoonOfBliss 等 12+ 条目，磁盘文件与 HEAD 一致 → 上游翻译缺口 |
 
-本地环境残缺假象部分（agesUnwoundLog、scenarioLocalization）已随恢复转绿，**无需基线**。上述 7 个属上游损坏，合法修复只能改上游测试断言/架构或补繁体翻译（均被本任务约束禁止或超出范围）→ **书面化基线方案待审批**（建议：CI 暂以"7 个已知上游红"为记录基线，门禁只对这 7 个之外的新红失败；不改测试、不删测试，清单与归因固化在本节，上游修复后逐项销账）。未获批准前不落地任何门禁放宽。
+本地环境残缺假象部分（agesUnwoundLog、scenarioLocalization）已随恢复转绿，**无需基线**。上述 7 个属上游损坏，合法修复只能改上游测试断言/架构或补繁体翻译（均被本任务约束禁止或超出范围）。
+
+**书面化基线：已获监督方批准并落地（2026-12-04，对抗性评审通过：上游等价输入无生成数据 = 10 红 = 7 上游 + 3 数据，归因实证成立）**：
+
+- 清单：`frontend/tests/upstream-red-baseline.json`（tracked，7 个测试名精确固化，逐条归因摘要 + upstream ref `7f1e094`）。
+- 门禁：`npm run check:upstream-baseline`（`scripts/check-upstream-red-baseline.cjs`），CI 在 Unit tests 之后新增同名 step（Unit tests 步 continue-on-error，门禁步为唯一裁决）。全量重跑 suite（不改不跳过任何测试，TAP 解析失败集合），三种情况均红：①清单外新红；②清单项转绿（**强制销账**：修复提交内必须同步删除对应条目）；③清单项不存在/改名（强制评审）。输出差异明细。
+- 销账规则：上游修复或本仓合法修复使某项转绿时，在**同一提交**内删除该条目；清单只减不增（新增需监督方书面批准）；上游 main 前进后若归因失效，按③强制评审处理。
+- 本地验证：当前树门禁通过（199 顶层 + 6 子测试 = 205，7 红恰等清单）；人为新红实验（临时改 mobilePreferences 断言）门禁红 ✓，还原后 hash 一致 ✓；人为"清单项转绿"实验门禁红（强制销账路径）✓。
 
 ### 8.5 本次交付门数字
 

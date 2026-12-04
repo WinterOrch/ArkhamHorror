@@ -55,7 +55,17 @@ jobs:
         # explicitly or the data-dependent tests fail on missing files.
         run: npm run slim-cards
       - name: Unit tests
+        # Exits 1 on the 7 supervisor-approved upstream-red tests (tests/
+        # upstream-red-baseline.json); the baseline gate step below is the
+        # actual pass/fail authority, so this step must not abort the job.
+        continue-on-error: true
         run: npm test
+      - name: Upstream-red baseline gate
+        # Re-runs the full suite unchanged and requires the failing set to
+        # equal the approved baseline EXACTLY: new reds, turned-green entries
+        # (force write-off) and absent/renamed entries (force review) all fail.
+        # See docs/mobile-ux-delivery.md §8.4.
+        run: npm run check:upstream-baseline
 
   mobile-smoke:
     name: Playwright mobile smoke (manual)

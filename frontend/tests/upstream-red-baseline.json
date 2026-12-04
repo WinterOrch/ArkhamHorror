@@ -1,0 +1,52 @@
+{
+  "$comment": [
+    "Written baseline of KNOWN upstream-red unit tests, approved by the supervisor",
+    "on 2026-12-04 (docs/mobile-ux-delivery.md §8.4). These tests fail identically",
+    "on upstream main because upstream's own refactor/data drift outpaced its test",
+    "assertions; every input file is byte-identical to the upstream ref below.",
+    "The CI gate (scripts/check-upstream-red-baseline.cjs) fails on: (a) any NEW",
+    "red outside this list, (b) any listed test turning green (force write-off:",
+    "remove the entry in the same commit that fixes it), (c) any listed test",
+    "missing/renamed (force review). Never edit/skip upstream tests to appease it."
+  ],
+  "upstreamRef": "7f1e094bd407b90c9cd177d8f20046a3a9c1202a",
+  "upstreamRepo": "WinterOrch/ArkhamHorror",
+  "approved": "2026-12-04, supervisor (adversarial review: upstream-equivalent inputs without generated data = 10 red = 7 upstream + 3 data)",
+  "tests": [
+    {
+      "name": "Chinese game creation translates every Ultimatum and Boon option",
+      "file": "tests/ultimatumsAndBoonsZh.test.mjs",
+      "attribution": "Upstream data drift: src/locales/zh/gameBoard/ultimatumsAndBoons.json (Traditional Chinese) lacks 12+ entries present in en (BoonOfAtonement, BoonOfBliss, ...); on-disk files match upstream HEAD."
+    },
+    {
+      "name": "official and homebrew achievement names, descriptions and checklists resolve in Chinese",
+      "file": "tests/zhCnAchievements.test.mjs",
+      "attribution": "Upstream lazy-load refactor (locales/campaigns.ts, import.meta.glob) removed homebrew scopes (circusExMortis, ...) from the boot catalog; test still asserts boot-catalog exposure."
+    },
+    {
+      "name": "Simplified Chinese Hemlock Vale scenarios keep the namespaces used by the game",
+      "file": "tests/zhCnLocaleLoading.test.mjs",
+      "attribution": "Same lazy-load refactor: theFeastOfHemlockVale.* no longer in en.ts/zh-cn.ts boot catalog (verified: en boot 238 keys, scope absent); test asserts boot exposure."
+    },
+    {
+      "name": "Simplified Chinese Hemlock Vale scenarios preserve campaign-level translations",
+      "file": "tests/zhCnLocaleLoading.test.mjs",
+      "attribution": "Same lazy-load refactor: theFeastOfHemlockVale base scope absent from boot catalog."
+    },
+    {
+      "name": "Simplified Chinese exposes both Heart of the Elders parts and their return variants",
+      "file": "tests/zhCnLocaleLoading.test.mjs",
+      "attribution": "Same lazy-load refactor: theForgottenAge/returnToTheForgottenAge heartOfTheElders scopes absent from boot catalog."
+    },
+    {
+      "name": "Reference-sourced Chinese translations are exposed at their documented game paths",
+      "file": "tests/zhCnLocaleLoading.test.mjs",
+      "attribution": "Same lazy-load refactor: manifest runtimePaths (e.g. againstTheWendigo.scenario.epilogue.intro) resolve against the boot catalog, which no longer carries homebrew/campaign scopes."
+    },
+    {
+      "name": "the Doom of Arkham Part II intro names the token it adds (#5597)",
+      "file": "tests/localeIconPlaceholders.test.mjs",
+      "attribution": "Upstream HEAD commit 'Let a card answer for its own icons without a zone' changed icon rendering; test still asserts the old <span class=\"elder-thing-icon\"></span> markup."
+    }
+  ]
+}
