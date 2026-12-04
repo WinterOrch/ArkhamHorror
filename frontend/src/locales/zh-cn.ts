@@ -1,4 +1,5 @@
 import base from '@/locales/zh-cn/base.json'
+import modifiers from '@/locales/zh-cn/modifiers.json'
 import { homebrewTraits } from '@/locales/homebrew'
 import log from '@/locales/zh-cn/log.json'
 import event from '@/locales/zh-cn/event.json'
@@ -15,6 +16,7 @@ import campaignNames from '@/locales/zh-cn/campaignNames.json'
 
 export default 
 { ...base,
+  ...modifiers,
   ...campaignLog, 
   ...gameBoard, 
   ...cardOption,

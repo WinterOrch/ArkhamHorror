@@ -1,0 +1,10 @@
+{
+  "modifierPanel": {
+    "count": "{count} 个修正值",
+    "countPlural": "{count} 个修正值",
+    "more": "还有 {count} 个",
+    "none": "没有修正此卡牌的效果。",
+    "open": "显示修正值",
+    "source": "来源"
+  }
+}
