@@ -31,7 +31,7 @@ needs-review 22 条处置：**批准 15 / 改译 7（F1,F2,F3,F5,F6,F7,F10）/ �
 | 1 | `778916f` | i18n(zh-cn): P1 player-facing UI translations（base 384 / event 12 / game_bar 10 / label 3 / log 2 = 411 条，只增不改） | 5 files, +477 −12 |
 | 2 | `054b456` | i18n(zh-cn): add modifiers.json with modifierPanel + wire import（6 条 + zh-cn.ts 2 行） | 2 files, +12 |
 | 3 | `abf3b8d` | i18n: extract hardcoded aria-labels（Prompt/DayTimeTracker/EventRow + en/zh-cn 战役 label.day/night） | 5 files, +10 −6 |
-| 4 | （本行 sha 由后继 docs 回填提交写入） | docs: zh-cn P1 delivery ledger + needs-review dispositions（本台账 + 方案/译文表/复核存档 + §1 清单行） | docs only |
+| 4 | `b61e761` | docs: zh-cn P1 delivery ledger + needs-review dispositions（本台账 + 方案/译文表/复核存档 + §1 清单行） | 5 files, +4136 |
 
 行级删除全部为追加键导致的行尾逗号标点变化（逐行核验，0 处内容删除）；叶子级断言 0 覆盖 / 0 删除 / 0 修改。
 
