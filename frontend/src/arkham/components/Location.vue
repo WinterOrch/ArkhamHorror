@@ -946,6 +946,11 @@ img.card.source-highlight {
 
 .card.card--locations {
   width: min(calc(10vw + 20px), 60px);
+  /* Match the .location-column width formula on phones: the vw formula would
+     leave a 59px card image floating in a 76px column. */
+  @media (max-width: 800px) {
+    width: calc(var(--card-width) + 4px);
+  }
 }
 
 .location-column :deep(.enemy) {

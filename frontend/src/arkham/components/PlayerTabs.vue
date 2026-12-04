@@ -599,7 +599,7 @@ ul.tabs__header {
   padding-top: 5px;
   font-size: min(16px, 2vw);
   @media (max-width: 800px) and (orientation: portrait) {
-    font-size: min(16px, 3vw);
+    font-size: 14px;
   }
 }
 
@@ -617,6 +617,10 @@ ul.tabs__header > li {
     display: block;
     width: fit-content;
     padding: 5px 10px;
+    /* Taller thumb target on phones; desktop padding unchanged. */
+    @media (max-width: 800px) and (orientation: portrait) {
+      padding: 12px 10px;
+    }
   }
 }
 

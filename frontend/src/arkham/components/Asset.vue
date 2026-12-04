@@ -740,6 +740,10 @@ const wireStats = computed(() => (statRows.value.length ? JSON.stringify(statRow
   letter-spacing: 0.02em;
   text-align: center;
   text-transform: uppercase;
+  @media (max-width: 800px) {
+    font-size: 12px;
+    white-space: normal;
+  }
 }
 
 /* Says what clicking does. Red and an X are already spoken for by damage, so

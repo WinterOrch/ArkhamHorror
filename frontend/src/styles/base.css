@@ -9,14 +9,19 @@ body {
   color: var(--neutral-extra-dark);
   min-height: 100vh;
   background: var(--background);
-  font-size: min(16px, 2vw);
-  @media (max-width: 800px) and (orientation: portrait) {
-    font-size: initial;
-  }
+  /* Constant 16px. Above 800px the old min(16px, 2vw) already resolved to 16px
+     (2vw >= 16), and portrait phones had an `initial` exemption, so only
+     <= 800px landscape changes -- an intended readability fix, not a desktop
+     regression. rem never depended on this: html has no font-size. */
+  font-size: 16px;
 }
 
 #app {
-  font-family: "Noto Sans", Avenir, Helvetica, Arial, sans-serif;
+  /* The bundled Noto Sans subset carries no CJK (build-fonts.sh subsets to
+     Latin + Vietnamese), so zh text falls through to the system CJK faces
+     named here. Latin glyphs still hit Noto Sans first, leaving desktop
+     western rendering unchanged. */
+  font-family: "Noto Sans", "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   width: 100%;
@@ -43,7 +48,8 @@ button {
   /* The platform UI face renders crisper at this size than the body font: none of
      the bundled faces is a UI sans, they are all display/flavour faces. */
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: min(12px, 2vw);
+  /* Above 800px the old min(12px, 2vw) already resolved to 12px. */
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
   color: var(--text);
@@ -77,6 +83,32 @@ button:disabled {
 button:focus-visible {
   outline: 2px solid var(--select);
   outline-offset: 2px;
+}
+
+/* Phone hit areas: 32px of button plus a 6px invisible pseudo-element skirt
+   on every side reaches the 44px touch target without changing the visual
+   size of the dense board buttons. Desktop has no such rule. */
+@media (max-width: 800px) {
+  button {
+    position: relative;
+    min-height: 32px;
+    font-size: 14px;
+  }
+
+  button::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+
+/* zh locale: dense strokes need room, not tracking. Matches both `zh` and
+   `zh-cn` (the locale codes main.ts writes to <html lang>). */
+@media (max-width: 800px) {
+  html[lang|="zh"] #app {
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
 }
 
 /* The press shrinks the button under the pointer, so a click aimed at its outer

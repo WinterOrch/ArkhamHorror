@@ -916,6 +916,9 @@ i.action {
   }
   :deep(.action) {
     font-size: 0.35rem;
+    @media (max-width: 800px) {
+      font-size: 12px;
+    }
   }
 }
 

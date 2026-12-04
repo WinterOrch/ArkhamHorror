@@ -169,6 +169,27 @@
   --card-height: min(calc(3.545vw + 28.36px), max(85.08px, calc(6.302vh + 28.36px)));
 }
 
+/* Phone floor: readability first, panning covers the overflow (the board
+   already has single-finger pan). 72px keeps card-linked sizes
+   (calc(var(--card-width) * k)) legible without touching them one by one.
+   The auto-scale class must be overridden too -- it outranks a bare :root
+   rule, so without its own branch here autoScaleCards users would still get
+   ~30px cards. Desktop keeps both formulas above untouched. */
+@media (max-width: 800px) {
+  :root {
+    --card-width: 72px;
+    --card-height: calc(72px / var(--card-aspect));
+    /* Token counts render at width * 0.62 (components.css), so 26px puts the
+       digits at 16.1px -- the number-size floor. */
+    --card-token-width: 26px;
+  }
+
+  :root.arkham-auto-scale-cards {
+    --card-width: 72px;
+    --card-height: calc(72px / var(--card-aspect));
+  }
+}
+
 @property --glow-rotation {
   syntax: '<angle>';
   inherits: false;

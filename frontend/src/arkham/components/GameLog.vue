@@ -305,6 +305,9 @@ watch(
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid var(--box-border);
   border-radius: 4px;
+  @media (max-width: 800px) {
+    font-size: 14px;
+  }
 }
 
 .game-log__input::placeholder {
@@ -333,6 +336,9 @@ watch(
   border-radius: 4px;
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease;
+  @media (max-width: 800px) {
+    font-size: 12px;
+  }
 }
 
 .game-log__send:hover:not(:disabled) {

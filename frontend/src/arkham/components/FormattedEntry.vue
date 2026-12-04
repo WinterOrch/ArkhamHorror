@@ -137,6 +137,9 @@ export default defineComponent({
   line-height: 1.4;
   opacity: 0.75;
   margin-top: 0.35em;
+  @media (max-width: 800px) {
+    font-size: 14px;
+  }
 }
 
 .footnote:first-of-type, :deep(.footnote:first-of-type) {
@@ -358,6 +361,9 @@ export default defineComponent({
   vertical-align: super;
   line-height: 0;
   padding-left: 1px;
+  @media (max-width: 800px) {
+    font-size: 12px;
+  }
 }
 
 .censor, :deep(.censor) {

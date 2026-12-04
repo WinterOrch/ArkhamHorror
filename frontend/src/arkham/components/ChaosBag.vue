@@ -588,6 +588,9 @@ const choose = (idx: number) => emit('choose', idx)
   font-size: 8px;
   font-weight: 400;
   line-height: 1;
+  @media (max-width: 800px) {
+    font-size: 12px;
+  }
 }
 
 /* Debug: the slots are draggable onto a card to seal the token there. */
