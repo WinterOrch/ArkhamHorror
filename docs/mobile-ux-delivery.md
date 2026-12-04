@@ -29,6 +29,9 @@
 | `b7bc8c7` | **P4.1/3** 卡图管线调查留档 + 断点清单 |
 | `ac6ec46` | **P4.5** 方案状态更新 + 交付总结 |
 | `8ed1406` | **P4 评审修正**：游戏规格横屏 tab 栏断言改为隐藏、锁文件 3 条目 resolved 改回 npmjs（integrity 逐一校验）、断点清单 rem 归类、workflow storageState 通道、本文档 sha 回填与 P2 排序（本行 sha 由其后继一行式 docs 回填提交写入） |
+| `ab0d1ee` | **CI 修复（A）**：mobile-checks 单测前补 slim-cards 生成步骤（干净工作树验证，§8.3） |
+| `e00343b` | **护栏（C）**：check:worktree 预检脚本（skip-worktree+磁盘缺失检测，§8.1） |
+| （本行 sha 由后继 docs 回填提交写入） | **台账（D）**：skip-worktree 事故复盘、数据恢复记录、7 红上游归因与基线待批方案（§8） |
 
 ## 2. 四阶段成果摘要
 
@@ -116,5 +119,56 @@ docker compose build web && docker compose up -d web
 
 1. **Playwright 浏览器**：官方 CDN 在本网络超时；`PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright npx playwright install chromium --only-shell` 成功（headless shell 足够跑无头冒烟）。
 2. **系统库（无 root）**：`apt-get download libatk1.0-0 libatk-bridge2.0-0 libxdamage1 libgbm1 libxkbcommon0 libatspi2.0-0 libwayland-server0` → `dpkg -x` 到 `/tmp/pw-deps/root` → 运行时 `LD_LIBRARY_PATH=/tmp/pw-deps/root/usr/lib/x86_64-linux-gnu`。
-3. **dev server 使能**：部分克隆缺 locales/data/digests/scripts 等 skip-worktree 文件，按 `git ls-files -v frontend | grep '^S'` 清单经 jsDelivr（@7f1e094）物化到原路径（skip-worktree 标志保持，git 不感知、不提交）；个别 >50MB 限制/403 文件经 raw.githubusercontent 重试补齐。**验证基线前已将物化文件全部移除，恢复原始磁盘状态**，§3 基线数字即在该状态下实测。
+3. **dev server 使能**：部分克隆缺 locales/data/digests/scripts 等 skip-worktree 文件，按 `git ls-files -v frontend | grep '^S'` 清单经 jsDelivr（@7f1e094）物化到原路径（skip-worktree 标志保持，git 不感知、不提交）；个别 >50MB 限制/403 文件经 raw.githubusercontent 重试补齐。~~验证基线前已将物化文件全部移除，恢复原始磁盘状态~~ **⚠️ 此做法已废弃并确认为事故根源（见 §8）：移除物化文件会让单测因 ENOENT/缺翻译而红，且 `git status` 因 skip-worktree 位仍显示干净，制造"上游红"假象。物化文件必须保留。**§3 基线数字即在该状态下实测。
 4. **package-lock.json**：原为 skip-worktree；为提交 @playwright/test 依赖必须更新锁文件，已单独解除该文件的 skip-worktree（**仅此一文件**，locales 等一律未动），内容=上游锁+3 个 playwright 条目，无其他版本漂移。评审修正：3 条目的 resolved 已由 npmmirror 改回 registry.npmjs.org（本环境 npm 配置registry 为镜像所致），改前逐一下载 npmjs 源站 tarball 校验 sha512 与锁内 integrity 一致，镜像与源站字节相同。
+
+## 8. skip-worktree 事故复盘与 CI 修复（2026-12-04，修复会话）
+
+### 8.1 事故复盘（C 项护栏的由来）
+
+本克隆为 `--filter=blob:none` 部分克隆，13,393 个 tracked 文件带 skip-worktree 索引位。前序会话按 §7.3 物化文件测基线后**又将物化文件删除**以"恢复原始磁盘状态"，造成：
+
+- 磁盘缺失 11,779 个 tracked 文件（含 backend/arkham-api/library 全部 9,503 个 Haskell 源、homebrew 数据、harness fixtures、`tests/localeKeyReferences.test.mjs` 等），而 `git status` 因 skip-worktree 位**仍显示干净**（假干净）。
+- 本地单测 9 红被误归因为"上游自带"。实际其中 2 个（agesUnwoundLog 的 editor 覆盖测试、scenarioLocalization 的 locale-keys 测试）纯属本地缺 backend 文件的 ENOENT；恢复后即绿。
+- 另有 5 个 skipped 测试（modifierCoverage/modifierLabels，`t.skip('backend checkout not present')`）在 CI 全量 checkout 下会实际运行——本地"全绿"口径与 CI 不等价。
+
+**护栏（本次落地）**：`frontend/scripts/check-worktree-health.cjs`（`npm run check:worktree`）只读索引（`git ls-files -v`，无 blob 访问、无网络），检测 skip-worktree+磁盘缺失并以非零退出码报警。规则写入脚本头注释：①禁止删除物化文件"恢复磁盘状态"；②禁止批量清除 skip-worktree 位（会让 git 看到上万幻影变更，须逐文件经批准）；③禁用 `git ls-tree -l`/`git archive`/对缺失路径 `git checkout` 等触发 promisor 懒拉取的命令（github.com 被墙，会挂起）。
+
+### 8.2 数据恢复记录
+
+缺失 11,779 → 213。恢复途径（全部经 `git hash-object` 对照 HEAD blob sha 校验，抽查 25/25 一致）：
+
+1. 本机既有完整副本 `/home/kumiko/arkham-horror`：8,170 个文件 hash 一致直接复制（70 个版本不一致者弃用，改走网络）。
+2. cdn.jsdelivr.net/gh/WinterOrch/ArkhamHorror@bbf135d：约 3,380 个（并发限流 ~3-5 req/s，403 退避重试）。
+3. api.github.com contents API（base64）：4 个 jsDelivr 持续 403 的文件（Skill/Cards 3 个 .hs + localeKeyReferences.test.mjs）。
+4. codeload.github.com 可达但 ~64KB/s，233MB 仓库 tarball 需小时级，弃用；github.com git 协议与 raw 不通（promisor 懒拉取不可用）。
+
+残留 213 个均非测试必需：mcp/references 146、frontend/public/img 37、migrations 17、部署脚本等（清单 `/tmp/missing-final.txt`，后续可按同法补齐）。skip-worktree 位一律未动，`git status` 无幻影变更。**是否逐文件清位待审批，本次未清。**
+
+### 8.3 CI 修复（A 项）与干净工作树验证
+
+`mobile-checks.yml` 的 Unit tests 前新增 `npm run slim-cards` 步骤：`frontend/public/cards/` 是 gitignore 生成产物（正常由 prebuild 钩子产出），`npm test` 不触发 prebuild，全新 checkout 必缺 → dbCards.test.mjs 3 个 Carnevale 测试红。其余生成物（src/digests/*.json）均为 tracked，无需额外步骤。
+
+验证（干净工作树 + node_modules 符号链接，/tmp/ah-clean，排除 public/cards）：
+
+- 未加生成步骤语义：dbCards 6 tests → 3 fail（复现 CI 红）。
+- 加步骤后完整 job 序列：font scan 177/177 预算内通过；slim-cards 131,490,255 → 69,186,492 bytes（gz 15,016,973 / br 9,264,800）；npm test **205 tests，198 pass，7 fail，0 skipped**，与主工作树全量结果逐项一致。
+
+### 8.4 剩余 7 红归因（B 项结论：上游红，非本地假象）
+
+恢复后仍红的 7 个测试，其测试文件与全部输入（locales/backend/homebrew/harness）与 upstream main（7f1e094，经 api.github.com 确认为 WinterOrch/ArkhamHorror 当前 main）**字节一致**（分支对这些目录零改动，hash 抽查 25/25 匹配 HEAD），故在 main 上必然同红：
+
+| 测试 | 机制 |
+| --- | --- |
+| zhCnLocaleLoading ×4（Hemlock Vale namespaces/campaign-level、Heart of the Elders、Reference-sourced） | 上游将 campaign/homebrew 文案改为 `locales/campaigns.ts` 懒加载（import.meta.glob），boot catalog（en.ts/zh-cn.ts default）不再含这些 scope（实测 en boot 238 keys，无 theFeastOfHemlockVale/circusExMortis）；测试仍断言 boot catalog 暴露这些路径 → 上游测试未随重构更新 |
+| zhCnAchievements（official+homebrew 中文解析） | 同上：circusExMortis 等 homebrew scope 不在 boot catalog |
+| Doom of Arkham Part II intro（#5597） | 断言 intro 含 `<span class="elder-thing-icon"></span>` 旧标记；上游 HEAD 提交"Let a card answer for its own icons without a zone"改了图标渲染 → 断言过期 |
+| ultimatumsAndBoonsZh | 纯数据漂移：`src/locales/zh/gameBoard/ultimatumsAndBoons.json`（繁体）缺 en 已有的 BoonOfAtonement/BoonOfBliss 等 12+ 条目，磁盘文件与 HEAD 一致 → 上游翻译缺口 |
+
+本地环境残缺假象部分（agesUnwoundLog、scenarioLocalization）已随恢复转绿，**无需基线**。上述 7 个属上游损坏，合法修复只能改上游测试断言/架构或补繁体翻译（均被本任务约束禁止或超出范围）→ **书面化基线方案待审批**（建议：CI 暂以"7 个已知上游红"为记录基线，门禁只对这 7 个之外的新红失败；不改测试、不删测试，清单与归因固化在本节，上游修复后逐项销账）。未获批准前不落地任何门禁放宽。
+
+### 8.5 本次交付门数字
+
+- `npm run check:mobile-fonts -- --max-warnings 177`：276 files scanned，177 violations（=预算，通过）。
+- `npm test`（主工作树与干净模拟一致）：205 tests / 198 pass / 7 fail（全部上游归因，见 §8.4）/ 0 skipped。
+- `npm run check:worktree`：213 缺失（均非测试必需，清单见 §8.2），测试关键路径缺失=0。
