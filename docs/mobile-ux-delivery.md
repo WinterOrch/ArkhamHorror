@@ -31,7 +31,7 @@
 | `8ed1406` | **P4 评审修正**：游戏规格横屏 tab 栏断言改为隐藏、锁文件 3 条目 resolved 改回 npmjs（integrity 逐一校验）、断点清单 rem 归类、workflow storageState 通道、本文档 sha 回填与 P2 排序（本行 sha 由其后继一行式 docs 回填提交写入） |
 | `ab0d1ee` | **CI 修复（A）**：mobile-checks 单测前补 slim-cards 生成步骤（干净工作树验证，§8.3） |
 | `e00343b` | **护栏（C）**：check:worktree 预检脚本（skip-worktree+磁盘缺失检测，§8.1） |
-| （本行 sha 由后继 docs 回填提交写入） | **台账（D）**：skip-worktree 事故复盘、数据恢复记录、7 红上游归因与基线待批方案（§8） |
+| `7b185dc` | **台账（D）**：skip-worktree 事故复盘、数据恢复记录、7 红上游归因与基线待批方案（§8） |
 
 ## 2. 四阶段成果摘要
 
