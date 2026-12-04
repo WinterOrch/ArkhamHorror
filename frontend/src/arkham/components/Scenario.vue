@@ -92,6 +92,20 @@ import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { localizedInvestigatorName } from '@/arkham/investigatorName'
 import { IsMobile } from '@/arkham/isMobile';
+import {
+  allowsStagePan,
+  anchoredScroll,
+  decayVelocity,
+  inertiaDone,
+  pinchDistance,
+  pinchMidpoint,
+  pinchZoom,
+  pushVelocitySample,
+  releaseVelocity,
+  type GesturePoint,
+  type StageTargetKind,
+  type VelocitySample,
+} from '@/arkham/touchGestures'
 const { t, te } = useI18n();
 /* Card-row titles arrive as English labels from the cards that open them
  * ("Cards Underneath") or as a scenario deck's key ("ExplorationDeck"). */
@@ -231,8 +245,33 @@ let cosmicEmissaryResizeObserver: ResizeObserver | null = null
 let hiddenLocationActionObserver: MutationObserver | null = null
 let hiddenLocationActionResizeObserver: ResizeObserver | null = null
 let hiddenLocationActionRaf: number | null = null
-let stagePan: { pointerId: number, startX: number, startY: number, scrollLeft: number, scrollTop: number, moved: boolean } | null = null
+let stagePan: { pointerId: number, pointerType: string, startX: number, startY: number, scrollLeft: number, scrollTop: number, moved: boolean, samples: VelocitySample[] } | null = null
 let suppressNextStageClick = false
+/* Board gesture arbitration (plan §3.3), explicit:
+ *   idle  -> one touch/blank-mouse down becomes `stagePan` (pending pan);
+ *   pan   -> movement past DRAG_THRESHOLD_PX pans the scroller, lift flings
+ *            with inertia (touch only);
+ *   pinch -> a second touch on the scroller cancels any pending pan and owns
+ *            the board: zoom follows the finger distance, scroll follows the
+ *            midpoint, and every click until lift is suppressed.
+ * A card drag (locationsUnlocked) stops propagation in onLocationPointerDown
+ * before any of this runs, so it always wins over pan/pinch for its finger.
+ * The long-press preview is CardOverlay's document-level timer; movement
+ * cancels it there, and pinch/pan start clears it via the shared event. */
+const stageTouches = new Map<number, GesturePoint>()
+let stagePinch: {
+  pointerIds: [number, number]
+  startDistance: number
+  startZoom: number
+  // Natural (unscaled) grid point under the midpoint at pinch start, plus the
+  // grid's content-space origin (invariant under scale with origin 0 0).
+  anchorNatX: number
+  anchorNatY: number
+  gridLayoutLeft: number
+  gridLayoutTop: number
+} | null = null
+let panInertiaRaf: number | null = null
+const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)')
 let cosmicEmissaryCompactRequest: number | null = null
 let cosmicEmissaryCompactForce = false
 
@@ -844,25 +883,118 @@ function proxyClippedLocationClick(event: MouseEvent) {
   }))
 }
 
+const STAGE_CONTROL_SELECTOR = 'button, a, input, select, textarea, [role="button"], .swarm-button-wrap, .v-popper__popper'
+const STAGE_CARD_SELECTOR = '.card, .card-frame, .enemy, .enemy--outer'
+
+function stageTargetKind(target: HTMLElement | null): StageTargetKind {
+  if (target?.closest(STAGE_CONTROL_SELECTOR)) return 'control'
+  if (target?.closest(STAGE_CARD_SELECTOR)) return 'card'
+  return 'blank'
+}
+
+function stopPanInertia() {
+  if (panInertiaRaf !== null) cancelAnimationFrame(panInertiaRaf)
+  panInertiaRaf = null
+}
+
+/* Touch-only release fling. Skipped entirely under prefers-reduced-motion
+ * (plan §3.5); a mouse pan keeps its pre-P1 stop-on-lift behaviour. */
+function startPanInertia(scroller: HTMLElement, velocity: GesturePoint) {
+  stopPanInertia()
+  if (reducedMotionMq.matches || inertiaDone(velocity)) return
+  let v = velocity
+  let last = performance.now()
+  const step = (now: number) => {
+    const dt = now - last
+    last = now
+    const beforeLeft = scroller.scrollLeft
+    const beforeTop = scroller.scrollTop
+    scroller.scrollLeft -= v.x * dt
+    scroller.scrollTop -= v.y * dt
+    v = decayVelocity(v, dt)
+    const moved = scroller.scrollLeft !== beforeLeft || scroller.scrollTop !== beforeTop
+    if (!moved || inertiaDone(v)) {
+      panInertiaRaf = null
+      return
+    }
+    panInertiaRaf = requestAnimationFrame(step)
+  }
+  panInertiaRaf = requestAnimationFrame(step)
+}
+
+function beginStagePinch(scroller: HTMLElement) {
+  const gridEl = (locationMap.value as any)?.$el ?? locationMap.value as HTMLElement | null
+  if (!gridEl) return
+  const entries = [...stageTouches.entries()]
+  const [idA, pointA] = entries[0]
+  const [idB, pointB] = entries[1]
+
+  // Two fingers own the board: cancel the pending single-finger pan and any
+  // long-press preview, and swallow the clicks this gesture will synthesize.
+  if (stagePan) {
+    if (scroller.hasPointerCapture(stagePan.pointerId)) scroller.releasePointerCapture(stagePan.pointerId)
+    stagePan = null
+  }
+  document.dispatchEvent(new Event('arkham:clear-card-overlay'))
+  suppressNextStageClick = true
+
+  const mid = pinchMidpoint(pointA, pointB)
+  const zoom = locationsZoom.value || 1
+  const gridRect = gridEl.getBoundingClientRect()
+  const scrollerRect = scroller.getBoundingClientRect()
+  stagePinch = {
+    pointerIds: [idA, idB],
+    startDistance: pinchDistance(pointA, pointB),
+    startZoom: zoom,
+    anchorNatX: (mid.x - gridRect.left) / zoom,
+    anchorNatY: (mid.y - gridRect.top) / zoom,
+    gridLayoutLeft: gridRect.left - scrollerRect.left + scroller.scrollLeft,
+    gridLayoutTop: gridRect.top - scrollerRect.top + scroller.scrollTop,
+  }
+  // Capture both fingers so moves keep arriving even off the scroller. The
+  // retargeted clicks are suppressed for the whole pinch (onStageClick).
+  for (const id of stagePinch.pointerIds) {
+    if (!scroller.hasPointerCapture(id)) scroller.setPointerCapture(id)
+  }
+}
+
+function updateStagePinch() {
+  const scroller = scrollerRef.value
+  if (!scroller || !stagePinch) return
+  const pointA = stageTouches.get(stagePinch.pointerIds[0])
+  const pointB = stageTouches.get(stagePinch.pointerIds[1])
+  if (!pointA || !pointB) return
+  const mid = pinchMidpoint(pointA, pointB)
+  const zoom = parseFloat(pinchZoom(stagePinch.startZoom, stagePinch.startDistance, pinchDistance(pointA, pointB)).toFixed(3))
+  const { anchorNatX, anchorNatY, gridLayoutLeft, gridLayoutTop } = stagePinch
+  // The existing watch persists locationsZoom; updateScrollMargins resizes the
+  // scroll area for the new scale before the anchor scroll can be applied.
+  locationsZoom.value = zoom
+  void updateScrollMargins().then(() => {
+    // A newer pinch move may have zoomed further while margins updated; only
+    // the latest zoom may place the scroll, or the board jitters backwards.
+    if (!stagePinch || locationsZoom.value !== zoom) return
+    const rect = scroller.getBoundingClientRect()
+    scroller.scrollLeft = anchoredScroll(gridLayoutLeft, anchorNatX, zoom, mid.x, rect.left)
+    scroller.scrollTop = anchoredScroll(gridLayoutTop, anchorNatY, zoom, mid.y, rect.top)
+  })
+}
+
 function onStagePointerDown(event: PointerEvent) {
   if (event.button !== 0) return
   const scroller = scrollerRef.value
   if (!scroller) return
+  stopPanInertia()
+  if (event.pointerType === 'touch') {
+    stageTouches.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (stageTouches.size === 2) {
+      beginStagePinch(scroller)
+      return
+    }
+    if (stageTouches.size > 2) return
+  }
   const target = event.target as HTMLElement | null
-  if (target?.closest([
-    'button',
-    'a',
-    'input',
-    'select',
-    'textarea',
-    '[role="button"]',
-    '.card',
-    '.card-frame',
-    '.enemy',
-    '.enemy--outer',
-    '.swarm-button-wrap',
-    '.v-popper__popper',
-  ].join(', '))) return
+  if (!allowsStagePan(stageTargetKind(target), event.pointerType)) return
   if (scroller.scrollWidth <= scroller.clientWidth && scroller.scrollHeight <= scroller.clientHeight) return
 
   // Do NOT capture the pointer here. Capturing on pointerdown retargets the
@@ -872,15 +1004,27 @@ function onStagePointerDown(event: PointerEvent) {
   // reaches whatever it lands on.
   stagePan = {
     pointerId: event.pointerId,
+    pointerType: event.pointerType,
     startX: event.clientX,
     startY: event.clientY,
     scrollLeft: scroller.scrollLeft,
     scrollTop: scroller.scrollTop,
     moved: false,
+    samples: [{ t: event.timeStamp, x: event.clientX, y: event.clientY }],
   }
 }
 
 function onStagePointerMove(event: PointerEvent) {
+  const touch = stageTouches.get(event.pointerId)
+  if (touch) {
+    touch.x = event.clientX
+    touch.y = event.clientY
+  }
+  if (stagePinch) {
+    if (event.cancelable) event.preventDefault()
+    updateStagePinch()
+    return
+  }
   if (!stagePan || stagePan.pointerId !== event.pointerId) return
   const scroller = scrollerRef.value
   if (!scroller) return
@@ -892,22 +1036,48 @@ function onStagePointerMove(event: PointerEvent) {
     // even if the pointer leaves the scroller. A click that never dragged is
     // never captured, so it isn't swallowed.
     scroller.setPointerCapture(event.pointerId)
+    // Movement owns the gesture: a touch that already opened the long-press
+    // preview gives it up to the pan (plan §3.3 arbitration).
+    if (stagePan.pointerType === 'touch') document.dispatchEvent(new Event('arkham:clear-card-overlay'))
   }
   if (!stagePan.moved) return
   event.preventDefault()
+  pushVelocitySample(stagePan.samples, { t: event.timeStamp, x: event.clientX, y: event.clientY })
   scroller.scrollLeft = stagePan.scrollLeft - dx
   scroller.scrollTop = stagePan.scrollTop - dy
 }
 
 function onStagePointerUp(event: PointerEvent) {
+  stageTouches.delete(event.pointerId)
+  if (stagePinch) {
+    const scroller = scrollerRef.value
+    if (scroller?.hasPointerCapture(event.pointerId)) scroller.releasePointerCapture(event.pointerId)
+    if (stagePinch.pointerIds.includes(event.pointerId)) {
+      // The surviving finger must lift and re-touch before panning again;
+      // re-arming a pan mid-gesture would jump the board.
+      if (stageTouches.size < 2) stagePinch = null
+      suppressNextStageClick = true
+    }
+    return
+  }
   if (!stagePan || stagePan.pointerId !== event.pointerId) return
   const scroller = scrollerRef.value
   if (scroller?.hasPointerCapture(event.pointerId)) scroller.releasePointerCapture(event.pointerId)
   suppressNextStageClick = stagePan.moved
+  if (stagePan.moved && stagePan.pointerType === 'touch' && scroller && event.type !== 'pointercancel') {
+    const v = releaseVelocity(stagePan.samples, event.timeStamp)
+    // Scroll moves against the finger, so the fling is the negated velocity.
+    startPanInertia(scroller, { x: -v.x, y: -v.y })
+  }
   stagePan = null
 }
 
 function onStageClick(event: MouseEvent) {
+  if (stagePinch) {
+    event.preventDefault()
+    event.stopPropagation()
+    return
+  }
   if (!suppressNextStageClick) return
   suppressNextStageClick = false
   event.preventDefault()
@@ -1100,6 +1270,9 @@ onBeforeUnmount(() => {
   if (hiddenLocationActionRaf !== null) cancelAnimationFrame(hiddenLocationActionRaf)
   hiddenLocationActionRaf = null
   stagePan = null
+  stagePinch = null
+  stageTouches.clear()
+  stopPanInertia()
   suppressNextStageClick = false
   if (cosmicEmissaryCompactRequest !== null) cancelAnimationFrame(cosmicEmissaryCompactRequest)
   cosmicEmissaryCompactRequest = null
@@ -2248,6 +2421,8 @@ function beforeLeave(e: Element) {
 }
 
 async function toggleZoom(e: MouseEvent) {
+  if (stagePinch) return
+  stopPanInertia()
   const scroller = scrollerRef.value
   const gridEl = (locationMap.value as any)?.$el ?? locationMap.value as HTMLElement | null
   if (!scroller || !gridEl) return
@@ -2325,6 +2500,7 @@ async function toggleZoom(e: MouseEvent) {
 
 async function handleZoomScroll(e: WheelEvent) {
   e.preventDefault()
+  stopPanInertia()
   if (e.deltaY > 0) {
     decreaseZoom()
   } else {
@@ -3599,6 +3775,15 @@ async function addChaosToken(face: any){
       grid-column: 2;
       grid-row: 1 / 3;
     }
+  }
+}
+
+/* Touch owns the board on mobile (plan §3.3): pointer events must survive the
+ * gesture so JS can pan with inertia and pinch into locationsZoom. Desktop
+ * keeps `manipulation` and its native wheel/scrollbar behaviour. */
+@media (max-width: 800px), (pointer: coarse) {
+  .location-cards-scroller {
+    touch-action: none;
   }
 }
 
