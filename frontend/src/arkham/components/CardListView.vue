@@ -298,6 +298,16 @@ i { font-style: normal; }
 .intellect { font-size: 1.3em; margin: 0 1px; color: var(--intellect); }
 .combat    { font-size: 1.3em; margin: 0 1px; color: var(--combat); }
 .agility   { font-size: 1.3em; margin: 0 1px; color: var(--agility); }
+
+/* Phone contrast (plan §3.5): the base skill hues only manage 1.52-2.62:1 on
+   the --box-background rows, under the 3:1 icon floor; the -light variants
+   keep the hue and clear it. Desktop keeps the base hues. */
+@media (max-width: 800px) {
+  .willpower { color: var(--willpower-light); }
+  .intellect { color: var(--intellect-light); }
+  .combat    { color: var(--combat-light); }
+  .agility   { color: var(--agility-light); }
+}
 .wild      { font-size: 1.3em; margin: 0 1px; color: var(--wild); }
 
 a {

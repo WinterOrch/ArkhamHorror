@@ -896,6 +896,16 @@ function damagedFallbackText(view: DamagedTargetView): string {
 .skill-icon.agility-icon   { color: var(--agility); }
 .skill-icon.wild-icon      { color: var(--wild); }
 
+/* Phone contrast (plan §3.5): the base skill hues only manage 1.69-2.92:1 on
+   this panel's near-black fills, under the 3:1 icon floor. The -light palette
+   variants keep the skill's hue and clear 8:1+. Desktop keeps the base hues. */
+@media (max-width: 800px) {
+  .skill-icon.willpower-icon { color: var(--willpower-light); }
+  .skill-icon.intellect-icon { color: var(--intellect-light); }
+  .skill-icon.combat-icon    { color: var(--combat-light); }
+  .skill-icon.agility-icon   { color: var(--agility-light); }
+}
+
 .skill-result--succeeded { color: #6fd56f; font-style: normal; opacity: 1; }
 .skill-result--failed    { color: #ff8888; font-style: normal; opacity: 1; }
 

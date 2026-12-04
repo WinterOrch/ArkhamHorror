@@ -671,6 +671,19 @@ const classObject = computed(() => {
   background-color: var(--willpower);
 }
 
+/* Phone contrast (plan §3.5): the white label on --willpower (#2c7fc0) is
+   4.28:1, under the 4.5:1 small-text floor; 92% toward black is 4.92:1.
+   Overriding the token on the button itself also darkens the willpower end of
+   every skill gradient below, whose worst point is that same fill. The hex is
+   --willpower's literal -- a custom property cannot reference itself. The
+   other three fills already pass (agility 4.68, combat 5.78, intellect 7.39).
+   Desktop keeps the token untouched. */
+@media (max-width: 800px) {
+  .button {
+    --willpower: color-mix(in srgb, #2c7fc0 92%, black);
+  }
+}
+
 :deep(.skill-intellect) {
   --skill-icon: "\0046";
 }
