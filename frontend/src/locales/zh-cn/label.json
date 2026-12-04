@@ -420,7 +420,10 @@
     "upTo": "至多{inner}",
     "use": "花费{count}个{useType}",
     "useAll": "花费全部{useType}",
-    "useUpTo": "花费{min}至{max}个{useType}"
+    "useUpTo": "花费{min}至{max}个{useType}",
+    "dream": "{count} 梦境 | {count} 梦境",
+    "flipAssetFacedown": "将支援翻至背面并放置 {count} 梦境 | 将支援翻至背面并放置 {count} 梦境",
+    "placeDream": "在梦境卡上放置 {count} 梦境 | 在梦境卡上放置 {count} 梦境"
   },
   "core2": {
     "cosmicEvils": {

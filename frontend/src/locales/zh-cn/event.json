@@ -46,6 +46,20 @@
     "role": {
       "organizer": "组织者",
       "player": "玩家"
+    },
+    "organizer": {
+      "firstReadyGroup": "第一个就绪分组",
+      "group": "分组",
+      "mainStreetHint": "调查员激活大街后，分组会显示在这里。结算交换将形成永久性的撤销屏障。",
+      "mainStreetSwap": "大街分组交换",
+      "offerReplication": "提供复制",
+      "replicateCondition": "复制状况",
+      "replicatingAberration": "复制畸变体",
+      "replicatingHint": "指定一个已被发现的状况。被选中的分组可以花费 1 点反制措施来取消它。",
+      "secondReadyGroup": "第二个就绪分组",
+      "selectGroup": "选择分组",
+      "swapInvestigators": "交换调查员",
+      "target": "目标"
     }
   }
 }

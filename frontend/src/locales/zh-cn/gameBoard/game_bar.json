@@ -99,7 +99,10 @@
     "customWeaknessEmpty": "你的卡牌库中没有自定义基础弱点。",
     "customWeaknessSelect": "选择卡牌组，将其中的基础弱点加入范围。",
     "customWeaknessSaveFailed": "无法保存弱点范围，请重试。",
-    "customWeaknessLoadFailed": "无法加载自定义弱点卡牌组，请重新打开设置后重试。"
+    "customWeaknessLoadFailed": "无法加载自定义弱点卡牌组，请重新打开设置后重试。",
+    "autoScaleCards": "在空间充裕的屏幕上允许卡牌放大到超过常规尺寸。卡牌绝不会缩小到低于正常尺寸——在宽度小于约 1600px 的显示器上此设置无效果。",
+    "autoScaleCardsTitle": "卡牌随屏幕缩放",
+    "customCardsTitle": "自定义卡牌"
   },
   "chaosBagStats": {
     "tokens": "{count}个混乱标记",
@@ -138,5 +141,12 @@
   "fileBugPart3": "上传的调试文件只包含最后 30 步，因此请确保你的问题在此范围内，或另外提供重现问题的信息。",
   "watching": "有 1 人正在观战 | 有 {count} 人正在观战",
   "rotateLayout": "旋转地点布局",
-  "campaign": "战役"
+  "campaign": "战役",
+  "bugBlocking": "修复前我无法继续游戏",
+  "bugFiled": "问题已提交",
+  "bugFiledBody": "已提交为报告 #{number}。回复会显示在那里和你的首页。",
+  "bugFiledOpen": "打开报告",
+  "bugFiling": "提交中…",
+  "redo": "重做",
+  "shortcutRedo": "重做上一次撤销"
 }
