@@ -7,6 +7,7 @@
   - **子断点**：800/801 与 600px 组合（手机 portrait 收紧档，方案 §3.1 认可）；
   - **特性查询**：不含宽度断点（pointer/hover/reduced-motion/orientation 等）；
   - **杂散项**：含其他宽度断点（收敛候选，本次不改）。
+  - rem 宽度写法按 1rem=16px 折算后归类：全源码仅 1 处 `max-width: 30rem`（=480px，`debug/OverlayEditor.vue:301`），归入杂散项并标注 debug 豁免（评审修正：初版误归入特性查询）。
 
 ## 1. 汇总
 
@@ -14,15 +15,15 @@
 |---|---|
 | 主断点（800/801） | 127 |
 | 子断点（600，含与 800 组合） | 14 |
-| 特性查询（无宽度） | 34 |
-| 杂散项（收敛候选） | 81 |
+| 特性查询（无宽度） | 33 |
+| 杂散项（收敛候选） | 82 |
 
 ### 宽度断点取值分布
 
 | 断点 | 出现次数 | 归类 |
 |---|---|---|
 | max-width: 300px | 2 | 杂散项（收敛候选） |
-| max-width: 480px | 1 | 杂散项（收敛候选） |
+| max-width: 480px | 2 | 杂散项（收敛候选；含 1 处 `30rem` 写法，debug 豁免） |
 | max-width: 520px | 2 | 杂散项（收敛候选） |
 | max-width: 560px | 4 | 杂散项（收敛候选） |
 | max-width: 600px | 14 | 手机 portrait 子断点 |
@@ -50,7 +51,7 @@
 2. **900px（10 处）**：CardBuilder（4）、Admin/AdminArchives/Report、WorldMap、StoryEntry、NewCampaign。多为桌面编辑器/管理页的窄桌面档，与移动判定无关；建议保留为"桌面内部分档"并注释说明，或并入 1024px 桌面档。**不得**把 800 归并到 900（会使 801–900px 抽屉行为与 isMobile 分裂，方案已否决）。
 3. **700px（18 处）**：Question/ChoiceModal/Settings/Game 等游戏内组件。700 与 800 之间的缝隙同样造成"JS 认为移动、CSS 仍桌面"。建议并入 800 主断点或 600 子断点（按语义二选一），逐个回归。
 4. **620/640/650px（7 处）**：与 600 子断点语义重叠（Admin 通知/用户、Marketplace 列表、Game 内联模态、CardChoicePicker）。建议并入 600。
-5. **520/560/480px（7 处）**：小屏收紧档，语义接近 600 子断点但更窄；可保留为组件内部微调，建议注释标明"组件内部档，非体系断点"。
+5. **520/560/480px（7 处，另含 1 处 debug 的 `30rem`=480px 豁免项，不计入收敛）**：小屏收紧档，语义接近 600 子断点但更窄；可保留为组件内部微调，建议注释标明"组件内部档，非体系断点"。
 6. **300px（2 处）**：极小屏兜底（CampaignLogSpecialRules、FormattedEntry），保留。
 7. **780/860px（2 处）**：StoryEntry 780、Admin/UI 860，孤例；建议并入 800。
 8. **1024/1100/1400/1500px（6 处）**：桌面增强档（Home、NewCampaign、GameOptions、StoryEntry），与移动体系无冲突，保留。
@@ -293,6 +294,7 @@
 | `src/views/AdminSubmissions.vue:614` | `@media (max-width: 700px)` |
 | `src/views/AdminUsers.vue:544` | `@media (max-width: 620px)` |
 | `src/views/Home.vue:406` | `@media (max-width: 1024px)` |
+| `src/arkham/components/debug/OverlayEditor.vue:301` | `@media (max-width: 30rem)` —— rem 宽度查询（=480px；debug 组件，收敛范围外，豁免） |
 | `src/views/Report.vue:883` | `@media (max-width: 900px)` |
 | `src/views/Watch.vue:58` | `@media (max-width: 768px)` |
 | `src/views/Watch.vue:87` | `@media (max-width: 768px)` |
@@ -324,7 +326,6 @@
 | `src/arkham/components/Scenario.vue:4826` | `@media not screen` |
 | `src/arkham/components/Scenario.vue:5275` | `@media (prefers-reduced-motion: reduce)` |
 | `src/arkham/components/SetPreview.vue:190` | `@media (prefers-reduced-motion: reduce)` |
-| `src/arkham/components/debug/OverlayEditor.vue:301` | `@media (max-width: 30rem)` |
 | `src/arkham/views/CardBuilder.vue:3237` | `@media (prefers-reduced-motion: reduce)` |
 | `src/arkham/views/CardBuilder.vue:3626` | `@media (pointer: coarse)` |
 | `src/arkham/views/Game.vue:4287` | `@media (prefers-color-scheme: dark)` |

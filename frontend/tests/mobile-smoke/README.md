@@ -51,8 +51,10 @@ SERVICE UNAVAILABLE panel — is measured. Asserted:
 
 `game-board.spec.mjs` asserts the in-game subset: body 16px, no page-level
 horizontal scroll, the bottom `nav.mobile-player-tabs` bar visible with its
-four buttons on ≤800px projects and absent on >800px, and `.game-main`
-fitting the viewport height (the P2 dvh layout). Gesture paths (pinch,
+four buttons on **portrait ≤800px** projects, rendered-but-hidden on ≤800px
+landscape (the bar's media branch is portrait-only, PlayerTabs.vue), and
+absent on >800px; plus `.game-main` fitting the viewport height (the P2 dvh
+layout). Gesture paths (pinch,
 inertia, long-press, swipe-close), safe-area behaviour and the address-bar
 collapse are **real-device items** — see the delivery doc's verification
 checklist (`docs/mobile-ux-delivery.md`).
@@ -62,4 +64,8 @@ checklist (`docs/mobile-ux-delivery.md`).
 `.github/workflows/mobile-checks.yml` runs the font-size scan (budget-gated)
 and the unit tests on every push/PR. The smoke suite is wired as a
 manual-dispatch job there because CI has no backend; run it locally against
-`vite dev` (sign-in specs) or a deployed server (game specs).
+`vite dev` (sign-in specs) or a deployed server (game specs). When dispatching
+with `game_url`, the session must come from the `MOBILE_SMOKE_STORAGE_STATE`
+repository secret (a Playwright storageState JSON) — the workflow writes it to
+a temp file and exports the env var the config reads; without it the game
+specs only work against an auth-free target.

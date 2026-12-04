@@ -17,8 +17,8 @@
 | `9d406a4` | **P1** 地点/敌人/资产点按底部抽屉 `MobileCardSheet.vue` |
 | `434f7d2` | **P1** CardOverlay 移动全屏化 + 下滑关闭 + 预览二次捏合 |
 | `cba220e` | P1 评审修正 |
-| `1fc8305` | **P2.1** 竖屏三段式布局 + 底部玩家 tab |
 | `e371a92` | **P2.2** game-main dvh 高度 + 固定底栏安全区 |
+| `1fc8305` | **P2.1** 竖屏三段式布局 + 底部玩家 tab |
 | `d6190a2` | **P2.3** SkillTest/Choice/Question 模态手机底部抽屉化 |
 | `879b3d7` | **P2.4** Home/Rooms/Deck/Cards/Settings 单列重排 + 手牌条 ≥96px |
 | `cbb93dd` | P2 评审修正 |
@@ -27,7 +27,7 @@
 | `07cb8f5` | **P3.3** skill 色板对比度修正（手机断点内） |
 | `bc74b0d` | **P4.2** Playwright 移动冒烟基建 + CI workflow + 扫描脚本预算门槛 |
 | `b7bc8c7` | **P4.1/3** 卡图管线调查留档 + 断点清单 |
-| （本提交） | **P4.5** 方案状态更新 + 交付总结 |
+| `ac6ec46` | **P4.5** 方案状态更新 + 交付总结 |
 
 ## 2. 四阶段成果摘要
 
@@ -56,6 +56,8 @@
 冒烟实跑环境说明：本环境 8080 端口被无关服务占用，vite dev 起在 **8082**，以 `MOBILE_SMOKE_BASE_URL=http://127.0.0.1:8082` 运行；Chromium 官方 CDN 下载超时，改用 `PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright` 安装 headless shell；系统缺 libatk 等库且无 root，用 `apt-get download` + `dpkg -x` 解包到 `/tmp/pw-deps/root` 后以 `LD_LIBRARY_PATH` 启动（详见 §7）。**以上均为环境使能手段，未改动任何被测代码语义**；/health 桩是规格内声明的测试手段（SignIn 唯一的后端依赖）。
 
 桌面零回归证据（自动化部分）：844×390 与 1440×900 项目断言桌面分支值全部通过（body 16px、按钮 12px、`--card-width` 41.1/56px、token 25px、无移动 `::after` 命中区）。≥801px 全量截图 diff 与 harness 快照为操作员步骤，列入 §4 待办。
+
+**评审修正后复跑（独立验收 FAIL 项修复）**：上表全部数字为修复后在原始磁盘态复跑结果，逐项不变；冒烟复跑仍 30 passed / 24 skipped。修复内容：① 游戏规格 667×375 横屏改为断言底部 tab 栏 **渲染但隐藏**（PlayerTabs.vue 基线 `display:none`，仅 portrait ≤800 媒体分支显示），竖屏三项目保留可见+4 按钮断言，README 同步；② 锁文件 3 个 playwright 条目的 resolved 从 npmmirror 改回 registry.npmjs.org（逐一下载 npmjs tarball 校验 sha512 与锁内 integrity 字节一致；未做全量 `npm ci` 重装，避免把本地 node_modules 换成上游锁版本而动摇基线测量环境，CI 的 npm ci 不受影响）；③ 断点清单 `30rem` 宽度查询改归杂散项（debug 豁免，计数 82/33 自洽）；④ workflow 增加 `MOBILE_SMOKE_STORAGE_STATE` secret → 临时文件 → env 透传，`game_url` 不再无会话通道；⑤ 本表 §1 回填 `ac6ec46`、P2.1/P2.2 按实际提交先后排序。
 
 ## 4. 待真机验证清单（汇总 P1/P2/P3/P4 输出，本环境无法执行）
 
@@ -114,4 +116,4 @@ docker compose build web && docker compose up -d web
 1. **Playwright 浏览器**：官方 CDN 在本网络超时；`PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright npx playwright install chromium --only-shell` 成功（headless shell 足够跑无头冒烟）。
 2. **系统库（无 root）**：`apt-get download libatk1.0-0 libatk-bridge2.0-0 libxdamage1 libgbm1 libxkbcommon0 libatspi2.0-0 libwayland-server0` → `dpkg -x` 到 `/tmp/pw-deps/root` → 运行时 `LD_LIBRARY_PATH=/tmp/pw-deps/root/usr/lib/x86_64-linux-gnu`。
 3. **dev server 使能**：部分克隆缺 locales/data/digests/scripts 等 skip-worktree 文件，按 `git ls-files -v frontend | grep '^S'` 清单经 jsDelivr（@7f1e094）物化到原路径（skip-worktree 标志保持，git 不感知、不提交）；个别 >50MB 限制/403 文件经 raw.githubusercontent 重试补齐。**验证基线前已将物化文件全部移除，恢复原始磁盘状态**，§3 基线数字即在该状态下实测。
-4. **package-lock.json**：原为 skip-worktree；为提交 @playwright/test 依赖必须更新锁文件，已单独解除该文件的 skip-worktree（**仅此一文件**，locales 等一律未动），内容=上游锁+3 个 playwright 条目，无其他版本漂移。
+4. **package-lock.json**：原为 skip-worktree；为提交 @playwright/test 依赖必须更新锁文件，已单独解除该文件的 skip-worktree（**仅此一文件**，locales 等一律未动），内容=上游锁+3 个 playwright 条目，无其他版本漂移。评审修正：3 条目的 resolved 已由 npmmirror 改回 registry.npmjs.org（本环境 npm 配置registry 为镜像所致），改前逐一下载 npmjs 源站 tarball 校验 sha512 与锁内 integrity 一致，镜像与源站字节相同。

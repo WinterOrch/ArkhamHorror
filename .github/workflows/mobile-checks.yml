@@ -21,7 +21,7 @@ on:
         required: false
         default: ""
       game_url:
-        description: "Optional active-game URL for the backend-dependent game specs"
+        description: "Optional active-game URL for the backend-dependent game specs (needs the MOBILE_SMOKE_STORAGE_STATE secret for auth)"
         required: false
         default: ""
 
@@ -75,6 +75,21 @@ jobs:
             sleep 2
           done
           echo "vite dev did not come up"; cat /tmp/vite-dev.log; exit 1
+      - name: Materialize session storage state (optional)
+        # game_url targets a real backend, which redirects signed-out visitors
+        # to sign-in. The session travels as the MOBILE_SMOKE_STORAGE_STATE
+        # repository secret (a Playwright storageState JSON); without it the
+        # game specs can only run against an auth-free target.
+        if: inputs.game_url != ''
+        env:
+          STORAGE_STATE_JSON: ${{ secrets.MOBILE_SMOKE_STORAGE_STATE }}
+        run: |
+          if [ -n "$STORAGE_STATE_JSON" ]; then
+            printf '%s' "$STORAGE_STATE_JSON" > "$RUNNER_TEMP/mobile-smoke-storage-state.json"
+            echo "MOBILE_SMOKE_STORAGE_STATE=$RUNNER_TEMP/mobile-smoke-storage-state.json" >> "$GITHUB_ENV"
+          else
+            echo "::warning::game_url is set but the MOBILE_SMOKE_STORAGE_STATE secret is empty; the game specs will fail auth unless the target is auth-free."
+          fi
       - name: Run mobile smoke suite
         env:
           MOBILE_SMOKE_BASE_URL: ${{ inputs.base_url || 'http://127.0.0.1:8080' }}
