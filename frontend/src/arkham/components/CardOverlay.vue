@@ -13,6 +13,7 @@ import {
 import { cardImg, formatContent, imgsrc, isLocalized, toCamelCase, withoutLanguageRoot } from '@/arkham/helpers'
 import { useUnwatermarked, warmCards } from '@/arkham/unwatermark'
 import { cardPreviewImage, dbCardPreview, emptyDbCardPreview } from '@/arkham/cardPreview'
+import { LONG_PRESS_MS, pinchDistance, pinchMidpoint, type GesturePoint } from '@/arkham/touchGestures'
 import { originalArt } from '@/arkham/artVariants'
 import { hasEngineCardDef } from '@/arkham/customCards'
 import { BugAntIcon } from '@heroicons/vue/20/solid'
@@ -228,6 +229,86 @@ let canDisablePress = false
 let currentPointerType = 'mouse'
 let dragActive = false
 const lastPointer = ref<{ clientX: number; clientY: number } | null>(null)
+/* Every touch finger currently down, anywhere. A second finger belongs to a
+ * pinch (board or preview), never to a new long-press -- plan §3.3 arbitration. */
+const activeTouchPointers = new Set<number>()
+
+/* =============================================================================
+ * Mobile preview gestures: swipe-down close + secondary pinch on the image
+ * ========================================================================== */
+
+const PREVIEW_ZOOM_MAX = 4
+const OVERLAY_SWIPE_CLOSE_PX = 80
+const cardImageEl = ref<HTMLElement | null>(null)
+const overlayZoom = ref(1)
+const overlayZoomOrigin = ref('50% 50%')
+const overlayDragY = ref(0)
+const overlayPointers = new Map<number, GesturePoint>()
+let overlayPinch: { startDistance: number; startZoom: number } | null = null
+let overlaySwipe: { pointerId: number; startX: number; startY: number } | null = null
+/* Set while a real swipe/pinch is in flight so the document-level tap-to-close
+ * (onPointerUp) does not dismiss the preview at the end of the gesture. */
+let overlayGestureMoved = false
+
+const onOverlayPointerDown = (e: PointerEvent) => {
+  if (!isMobile.value || e.pointerType !== 'touch') return
+  overlayPointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+  if (overlayPointers.size === 2) {
+    const [a, b] = [...overlayPointers.values()]
+    overlayPinch = { startDistance: pinchDistance(a, b), startZoom: overlayZoom.value }
+    overlaySwipe = null
+    overlayDragY.value = 0
+    overlayGestureMoved = true
+  } else if (overlayPointers.size === 1 && overlayZoom.value === 1 && (cardOverlay.value?.scrollTop ?? 0) === 0) {
+    // The swipe-down close is the unzoomed, unscrolled gesture; a scrolled
+    // long text scrolls back up instead of dismissing.
+    overlaySwipe = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY }
+  }
+  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+}
+
+const onOverlayPointerMove = (e: PointerEvent) => {
+  if (!isMobile.value || e.pointerType !== 'touch') return
+  const point = overlayPointers.get(e.pointerId)
+  if (!point) return
+  point.x = e.clientX
+  point.y = e.clientY
+  if (overlayPinch && overlayPointers.size >= 2) {
+    const [a, b] = [...overlayPointers.values()]
+    const ratio = overlayPinch.startDistance > 0 ? pinchDistance(a, b) / overlayPinch.startDistance : 1
+    overlayZoom.value = Math.min(PREVIEW_ZOOM_MAX, Math.max(1, overlayPinch.startZoom * ratio))
+    const rect = cardImageEl.value?.getBoundingClientRect()
+    if (rect && rect.width > 0 && rect.height > 0) {
+      const mid = pinchMidpoint(a, b)
+      overlayZoomOrigin.value = `${((mid.x - rect.left) / rect.width) * 100}% ${((mid.y - rect.top) / rect.height) * 100}%`
+    }
+    overlayGestureMoved = true
+    if (e.cancelable) e.preventDefault()
+  } else if (overlaySwipe && overlaySwipe.pointerId === e.pointerId) {
+    const dy = e.clientY - overlaySwipe.startY
+    if (Math.abs(dy) > 6 || Math.abs(e.clientX - overlaySwipe.startX) > 6) overlayGestureMoved = true
+    overlayDragY.value = Math.max(0, dy)
+  }
+}
+
+const onOverlayPointerUp = (e: PointerEvent) => {
+  if (e.pointerType !== 'touch') return
+  overlayPointers.delete(e.pointerId)
+  if (overlayPointers.size < 2) overlayPinch = null
+  if (overlaySwipe && overlaySwipe.pointerId === e.pointerId) {
+    const shouldClose = overlayDragY.value > OVERLAY_SWIPE_CLOSE_PX
+    overlaySwipe = null
+    overlayDragY.value = 0
+    if (shouldClose) clearOverlay()
+  }
+}
+
+const onOverlayPointerCancel = (e: PointerEvent) => {
+  overlayPointers.delete(e.pointerId)
+  overlayPinch = null
+  overlaySwipe = null
+  overlayDragY.value = 0
+}
 
 const clearTimer = (t: number | null) => (t !== null ? (clearTimeout(t), null) : null)
 
@@ -352,10 +433,21 @@ const onPointerDown = (e: PointerEvent) => {
   currentPointerType = e.pointerType
   dragActive = false
   if (e.pointerType === 'touch') {
+    activeTouchPointers.add(e.pointerId)
+    if (activeTouchPointers.size > 1) {
+      // Two fingers: a pinch owns the board/preview, not a long-press. A second
+      // finger on the preview itself is its secondary zoom -- keep it open.
+      pressTimer = clearTimer(pressTimer)
+      if (!(e.target as HTMLElement | null)?.closest?.('.card-overlay')) hoveredElement.value = null
+      return
+    }
+    // A press on the preview itself is its own gesture (swipe/pinch/tap), not
+    // a long-press on whatever board card happens to sit underneath it.
+    if ((e.target as HTMLElement | null)?.closest?.('.card-overlay')) return
     const el = targetFromEvent(e)
     if (!el) return
     pressTimer = clearTimer(pressTimer)
-    pressTimer = window.setTimeout(() => queueHover(el), 200) // long press
+    pressTimer = window.setTimeout(() => queueHover(el), LONG_PRESS_MS) // long press
   }
 }
 
@@ -364,6 +456,9 @@ const onPointerMove = (e: PointerEvent) => {
   currentPointerType = e.pointerType
   lastPointer.value = { clientX: e.clientX, clientY: e.clientY }
   if (e.pointerType === 'touch') {
+    // A swipe/pinch on the preview owns its moves; the location-preview
+    // cancel-on-move below must not dismiss the preview mid-gesture.
+    if (overlayPointers.size > 0) return
     if (hoveredElement.value?.classList.contains('card--locations')) {
       hoveredElement.value = null
     }
@@ -372,6 +467,12 @@ const onPointerMove = (e: PointerEvent) => {
 }
 
 const onPointerUp = (e: PointerEvent) => {
+  activeTouchPointers.delete(e.pointerId)
+  // A swipe/pinch just ended on the preview: it is not a tap-to-close.
+  if (overlayGestureMoved) {
+    overlayGestureMoved = false
+    return
+  }
   // A control layered on top of a card can change which face that card shows (the
   // act/agenda stack popover's flip button). Clicking it must leave the overlay up,
   // otherwise every click after the first dismisses it.
@@ -384,6 +485,11 @@ const onPointerUp = (e: PointerEvent) => {
   }
 }
 
+const onPointerCancel = (e: PointerEvent) => {
+  activeTouchPointers.delete(e.pointerId)
+  if (e.pointerType === 'touch') pressTimer = clearTimer(pressTimer)
+}
+
 const clearOverlay = () => {
   canDisablePress = false
   hoverTimer = clearTimer(hoverTimer)
@@ -392,6 +498,13 @@ const clearOverlay = () => {
   cosmicEmissaryTimer = clearTimer(cosmicEmissaryTimer)
   cosmicEmissaryTimerContext = null
   hoveredElement.value = null
+  overlayZoom.value = 1
+  overlayZoomOrigin.value = '50% 50%'
+  overlayDragY.value = 0
+  overlayPointers.clear()
+  overlayPinch = null
+  overlaySwipe = null
+  overlayGestureMoved = false
 }
 
 const onDragStart = () => {
@@ -415,6 +528,7 @@ onMounted(() => {
   document.addEventListener('pointerdown', onPointerDown, { passive: true })
   document.addEventListener('pointermove', onPointerMove, { passive: true })
   document.addEventListener('pointerup', onPointerUp, { passive: true })
+  document.addEventListener('pointercancel', onPointerCancel, { passive: true })
   document.addEventListener('mouseover', onMouseOver)
   document.addEventListener('mouseleave', onMouseLeave)
   document.addEventListener('dragstart', onDragStart)
@@ -428,6 +542,7 @@ onUnmounted(() => {
   document.removeEventListener('pointerdown', onPointerDown)
   document.removeEventListener('pointermove', onPointerMove)
   document.removeEventListener('pointerup', onPointerUp)
+  document.removeEventListener('pointercancel', onPointerCancel)
   document.removeEventListener('mouseover', onMouseOver)
   document.removeEventListener('mouseleave', onMouseLeave)
   document.removeEventListener('dragstart', onDragStart)
@@ -1251,10 +1366,22 @@ watchEffect(() => {
     <div
       class="card-overlay"
       ref="cardOverlay"
-      :style="{ top: overlayPosition.top + 'px', left: overlayPosition.left + 'px'}"
-      :class="{ sideways, tarot, isMobile, overPopover, overModal }"
+      :style="{
+        top: overlayPosition.top + 'px',
+        left: overlayPosition.left + 'px',
+        transform: isMobile && overlayDragY > 0 ? `translateY(${overlayDragY}px)` : undefined,
+      }"
+      :class="{ sideways, tarot, isMobile, overPopover, overModal, 'card-overlay--empty': !cardImage }"
+      @pointerdown="onOverlayPointerDown"
+      @pointermove="onOverlayPointerMove"
+      @pointerup="onOverlayPointerUp"
+      @pointercancel="onOverlayPointerCancel"
     >
-    <div class="card-image">
+    <div
+      class="card-image"
+      ref="cardImageEl"
+      :style="isMobile && overlayZoom > 1 ? { transform: `scale(${overlayZoom})`, transformOrigin: overlayZoomOrigin } : undefined"
+    >
       <svg
         v-if="cardImage"
         class="card-svg"
@@ -1819,12 +1946,74 @@ watchEffect(() => {
   width: 40px;
 }
 
+/* Mobile (hover:none + pointer:coarse): the preview becomes a full-screen
+ * reading layer -- interactive, so it can take the swipe-down close and the
+ * secondary pinch on the image. The empty overlay must never block the board
+ * now that it has pointer events. */
 .isMobile {
+  position: fixed;
   inset: 0 !important;
-  margin: auto;
-  align-self: center;
-  justify-content: center;
-  width: fit-content;
+  margin: 0;
+  width: auto;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  background: rgba(8, 9, 12, 0.78);
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.isMobile.card-overlay--empty {
+  display: none;
+}
+
+/* The image is the pinch zone: no browser gesture may claim its fingers. */
+.isMobile .card-image {
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.isMobile .card-svg {
+  max-width: calc(100vw - 32px);
+}
+
+.isMobile .card-data {
+  width: min(340px, calc(100vw - 32px));
+  aspect-ratio: auto;
+  min-height: 0;
+  flex-shrink: 0;
+}
+
+/* Plan §3.2: card detail text >= 14px on phones. */
+.isMobile .card-data-body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.isMobile .card-data-body .card-flavor {
+  font-size: 14px;
+}
+
+.isMobile .card-data-customization .card-data-body {
+  font-size: 14px;
+}
+
+.isMobile .card-errata {
+  width: auto;
+  max-width: calc(100vw - 32px);
+  font-size: 14px;
+}
+
+.isMobile .card-modifiers {
+  width: min(340px, calc(100vw - 32px));
+  flex-shrink: 0;
 }
 
 .playability-panel {

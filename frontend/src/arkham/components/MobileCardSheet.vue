@@ -77,6 +77,9 @@ let tapRecord: {
   duration: number | null
 } | null = null
 let activeTouches = 0
+/* The pointer kind behind the next click: a stale touch record must not turn a
+ * later mouse click (hybrid devices) into a sheet-opening tap. */
+let lastPointerType = ''
 
 const onDocumentPointerDown = (e: PointerEvent) => {
   if (e.pointerType !== 'touch') return
@@ -101,6 +104,7 @@ const onDocumentPointerMove = (e: PointerEvent) => {
 }
 
 const onDocumentPointerUp = (e: PointerEvent) => {
+  lastPointerType = e.pointerType
   if (e.pointerType !== 'touch') return
   activeTouches = Math.max(0, activeTouches - 1)
   if (tapRecord && e.pointerId === tapRecord.pointerId) {
@@ -187,6 +191,7 @@ const SHEET_TAP_BLOCKER = [
 
 const onDocumentClick = (e: MouseEvent) => {
   if (e.defaultPrevented || e.button !== 0 || sheetCard.value) return
+  if (lastPointerType !== 'touch') return
   const record = tapRecord
   if (!record || record.pointerCount !== 1 || record.duration === null) return
   const target = e.target as HTMLElement | null
