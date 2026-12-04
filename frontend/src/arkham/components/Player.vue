@@ -1520,7 +1520,7 @@ function closeHand() {
       v-if="isMobile"
       class="hand hand-area-IsMobile"
       :class="{ 'hand-area--drop-target': handDraggedOver && handDropAccepts === true }"
-      :style="{ bottom: `${handAreaMarginBottom}px` }"
+      :style="{ bottom: `calc(${handAreaMarginBottom}px + env(safe-area-inset-bottom, 0px))` }"
       @click="toggleHandAreaMarginBottom"
       @drop="onDropHand($event)"
       @dragover.prevent="onDragOverHand($event)"

@@ -5027,8 +5027,9 @@ async function addChaosToken(face: any){
   .player-info {
     flex: 1;
   }
+  /* Reserves the collapsed mobile hand strip plus the home-indicator inset. */
   @media (max-width: 800px) {
-    padding-bottom: 50px;
+    padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
   }
 }
 

@@ -4187,7 +4187,11 @@ onUnmounted(() => {
 
 .game-main {
   width: 100vw;
+  /* dvh keeps the player area above the browser chrome while a phone's address
+     bar collapses/expands; vh stays first as the fallback. On desktop the two
+     units resolve identically, so >800px is unchanged. */
   height: calc(100vh - 80px - var(--epic-bar-height, 0px));
+  height: calc(100dvh - 80px - var(--epic-bar-height, 0px));
   display: flex;
   flex: 1;
 }
@@ -4238,6 +4242,8 @@ onUnmounted(() => {
     z-index: var(--z-index-200);
     box-shadow: -2px 0 16px rgba(0, 0, 0, 0.45);
     animation: sidebar-slide-in 0.18s ease-out;
+    /* The log's say-row must clear the home indicator. */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   @media (prefers-color-scheme: dark) {
