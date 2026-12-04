@@ -33,6 +33,10 @@
 | `e00343b` | **护栏（C）**：check:worktree 预检脚本（skip-worktree+磁盘缺失检测，§8.1） |
 | `7b185dc` | **台账（D）**：skip-worktree 事故复盘、数据恢复记录、7 红上游归因与基线方案（§8，后获批准落地见下行） |
 | `4ce9c7c` | **基线落地（B，已批准）**：upstream-red-baseline.json 7 项固化 + check:upstream-baseline 门禁（新红/转绿销账/改名评审三向均红）+ CI step + 台账 §8.4 更新 |
+| `778916f` | **zh-cn P1（1/4）**：玩家面 UI 译文 411 条只增不改（base/event/game_bar/label/log；复核 approve-with-fixes F1–F10 已落实，详见 docs/zh-cn-p1-delivery.md） |
+| `054b456` | **zh-cn P1（2/4）**：新建 zh-cn/modifiers.json（modifierPanel 6 条）+ zh-cn.ts 接线 2 行 |
+| `abf3b8d` | **zh-cn P1（3/4）**：P5 硬编码 aria-label 抽取（Prompt/DayTimeTracker/EventRow）+ en/zh-cn 毒堇谷战役 label.day/night |
+| （本行 sha 由后继 docs 回填提交写入） | **zh-cn P1（4/4）台账**：复核裁决/修复落实/干跑与实施验证数字/S 位暂存方式留档 + 方案・译文表・复核存档（docs/zh-cn-p1/）；玩家面静态覆盖 1212/1212=100%，门禁仍绿 |
 
 ## 2. 四阶段成果摘要
 

@@ -1,0 +1,3369 @@
+{
+ "meta": {
+  "scope": "P1 player-facing UI static gaps + pageTitles",
+  "sourceAudit": "/tmp/audit-report.json gap_a_keys minus admin/debug namespaces minus reports.board.* (reports.board.title restored to P1 per review F8)",
+  "upstreamRef": "7f1e094bd407b90c9cd177d8f20046a3a9c1202a",
+  "branchHead": "d004d62",
+  "total": 417,
+  "needsReview": 22,
+  "movedToP3": [
+   "reports.board.awaiting.clear",
+   "reports.board.awaiting.set",
+   "reports.board.cardMenu",
+   "reports.board.confirmDeployed",
+   "reports.board.emptyColumn",
+   "reports.board.markDeployed",
+   "reports.board.markDeployedLong",
+   "reports.board.moveTo",
+   "reports.board.products.label",
+   "reports.board.scrollLeft",
+   "reports.board.scrollRight",
+   "reports.board.selection.clear",
+   "reports.board.selection.column",
+   "reports.board.selection.confirmDelete",
+   "reports.board.selection.count",
+   "reports.board.selection.delete",
+   "reports.board.showClosed",
+   "reports.board.sort.label"
+  ],
+  "review": "approve-with-fixes (zh-cn-plan-review.md); fixes F1-F10 applied; needsReview flags kept as historical audit trail, all 22 dispositioned"
+ },
+ "entries": [
+  {
+   "key": "apiKeys.caution",
+   "en": "Do not paste your login token into a tool instead. It never expires, covers everything you can do including deleting your account, and cannot be revoked by itself.",
+   "zh": "切勿改为把登录令牌粘贴到工具里。登录令牌永不过期，涵盖你的全部权限（包括删除账号），且无法单独吊销。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.colKey",
+   "en": "Key",
+   "zh": "密钥",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.colName",
+   "en": "Name",
+   "zh": "名称",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.colScopes",
+   "en": "Scopes",
+   "zh": "权限范围",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.colStatus",
+   "en": "Status",
+   "zh": "状态",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.copied",
+   "en": "Copied",
+   "zh": "已复制",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.copy",
+   "en": "Copy",
+   "zh": "复制",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.createFailed",
+   "en": "Could not create the key.",
+   "zh": "无法创建密钥。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.createKey",
+   "en": "Create key",
+   "zh": "创建密钥",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.creating",
+   "en": "Creating…",
+   "zh": "创建中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.done",
+   "en": "Done",
+   "zh": "完成",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.expiredOn",
+   "en": "expired {date}",
+   "zh": "{date} 已过期",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.expiresAfter",
+   "en": "Expires after (days, optional)",
+   "zh": "过期时间（天，可选）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.intro",
+   "en": "A key lets a tool — an MCP client, a script — write custom cards on your account without signing in as you. It carries only what you grant it, you can revoke it on its own, and you can see when it was last used.",
+   "zh": "密钥可以让工具（MCP 客户端、脚本）无需登录你的账号就写入自定义卡牌。它只携带你授予的权限，可以单独吊销，你也能看到它最近一次的使用时间。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.lastUsed",
+   "en": "last used {date}",
+   "zh": "最近使用：{date}",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.loadFailed",
+   "en": "Could not load your keys.",
+   "zh": "无法加载你的密钥。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.loading",
+   "en": "Loading…",
+   "zh": "加载中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.namePlaceholder",
+   "en": "Claude on my laptop",
+   "zh": "我笔记本上的 Claude",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.never",
+   "en": "never",
+   "zh": "从不",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.neverUsed",
+   "en": "never used",
+   "zh": "从未使用",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.noKeys",
+   "en": "No keys yet.",
+   "zh": "还没有密钥。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.none",
+   "en": "none",
+   "zh": "无",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.ready",
+   "en": "“{name}” is ready",
+   "zh": "“{name}”已就绪",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.revoke",
+   "en": "Revoke",
+   "zh": "吊销",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.revokeConfirm",
+   "en": "Revoke \"{name}\"? Anything using it stops working immediately.",
+   "zh": "吊销“{name}”？正在使用它的任何工具都会立即失效。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.revokeFailed",
+   "en": "Could not revoke the key.",
+   "zh": "无法吊销该密钥。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.revokedOn",
+   "en": "revoked {date}",
+   "zh": "{date} 已吊销",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.scopeRead",
+   "en": "Read my custom cards",
+   "zh": "读取我的自定义卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.scopeReadHint",
+   "en": "List sets, read card definitions.",
+   "zh": "列出卡集、读取卡牌定义。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.scopeWrite",
+   "en": "Create and change my custom cards",
+   "zh": "创建和修改我的自定义卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.scopeWriteHint",
+   "en": "Save cards, delete cards, create/rename/delete sets.",
+   "zh": "保存卡牌、删除卡牌、创建/重命名/删除卡集。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.sendItAs",
+   "en": "Send it as",
+   "zh": "发送方式",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：发送方式"
+  },
+  {
+   "key": "apiKeys.shownOnce",
+   "en": "This is the only time it is shown — only a hash of it is stored.",
+   "zh": "这是它唯一一次显示——服务器只保存它的哈希值。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.title",
+   "en": "API keys",
+   "zh": "API 密钥",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.whatFor",
+   "en": "What is it for?",
+   "zh": "用途是什么？",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "apiKeys.whatMayItDo",
+   "en": "What may it do?",
+   "zh": "它可以做什么？",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "cardsView.chapter",
+   "en": "Card chapter",
+   "zh": "卡牌章节",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "cardsView.custom",
+   "en": "Custom",
+   "zh": "自定义",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "cardsView.hideSets",
+   "en": "Hide card sets",
+   "zh": "隐藏卡集",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "cardsView.homebrew",
+   "en": "Homebrew",
+   "zh": "自制战役",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：自制战役"
+  },
+  {
+   "key": "cardsView.showSets",
+   "en": "Show card sets",
+   "zh": "显示卡集",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "classNames.neutral",
+   "en": "Neutral",
+   "zh": "中立",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.abTagline",
+   "en": "Deck builder and collection tracker",
+   "zh": "牌组构建与收藏管理工具",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.account",
+   "en": "Account",
+   "zh": "账号",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.asksForMore",
+   "en": "This app now asks for more than this connection was given. Reconnect to grant it — what you have already granted keeps working until you do.",
+   "zh": "此应用现在请求的权限超出了该连接已获得的授权。请重新连接以授予权限——在此之前，已授予的权限仍可继续使用。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.authorizationExpires",
+   "en": "Authorization expires",
+   "zh": "授权过期时间",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.checkConnection",
+   "en": "Check connection",
+   "zh": "检查连接",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.checking",
+   "en": "Checking…",
+   "zh": "检查中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.connect",
+   "en": "Connect arkham.build",
+   "zh": "连接 arkham.build",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.connected",
+   "en": "Connected",
+   "zh": "已连接",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.connectingWillAsk",
+   "en": "Connecting will ask arkham.build to let this app",
+   "zh": "连接时将请求 arkham.build 允许此应用",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.disconnect",
+   "en": "Disconnect",
+   "zh": "断开连接",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.disconnectConfirm",
+   "en": "Disconnect arkham.build? You can connect again at any time.",
+   "zh": "断开 arkham.build 连接？你可以随时重新连接。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.disconnectFailed",
+   "en": "Could not disconnect.",
+   "zh": "无法断开连接。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.disconnected",
+   "en": "Disconnected from arkham.build.",
+   "zh": "已断开 arkham.build 连接。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.intro",
+   "en": "Link this app to the services you keep decks on. Nothing is shared until you approve it, and you can take it back at any time.",
+   "zh": "将此应用与你存放牌组的服务关联。在你批准之前不会共享任何内容，且你可以随时收回授权。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.loading",
+   "en": "Loading…",
+   "zh": "加载中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.needsReconnecting",
+   "en": "Needs reconnecting",
+   "zh": "需要重新连接",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.noAnswer",
+   "en": "The connection did not answer. You may need to reconnect.",
+   "zh": "连接无响应。你可能需要重新连接。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.notConfiguredBanner",
+   "en": "This server has not been given arkham.build client credentials, so there is nothing to connect to yet.",
+   "zh": "此服务器尚未配置 arkham.build 客户端凭据，因此暂时没有可连接的服务。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.notConnected",
+   "en": "Not connected",
+   "zh": "未连接",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.opening",
+   "en": "Opening arkham.build…",
+   "zh": "正在打开 arkham.build…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.outcome.reported",
+   "en": "arkham.build reported: {outcome}",
+   "zh": "arkham.build 返回：{outcome}",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.passwordNote",
+   "en": "Your arkham.build password never reaches us. We are never granted the ability to delete a deck.",
+   "zh": "你的 arkham.build 密码绝不会发送给我们。我们永远不会获得删除牌组的权限。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.readFailed",
+   "en": "Could not read your arkham.build connection.",
+   "zh": "无法读取你的 arkham.build 连接。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.reconnect",
+   "en": "Reconnect",
+   "zh": "重新连接",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.startFailed",
+   "en": "Could not start the connection.",
+   "zh": "无法发起连接。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.stillToGrant",
+   "en": "Still to grant",
+   "zh": "尚待授予",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.title",
+   "en": "Connections",
+   "zh": "连接",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.unavailable",
+   "en": "Unavailable",
+   "zh": "不可用",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.works",
+   "en": "The connection works.",
+   "zh": "连接正常。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "connections.youHaveGranted",
+   "en": "You have granted",
+   "zh": "你已授予",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "customCardSets.reviewMarkAdded",
+   "en": "new",
+   "zh": "新增",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "customCardSets.reviewMarkChanged",
+   "en": "changed",
+   "zh": "已修改",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "customCardSets.reviewMarkRemoved",
+   "en": "dropped",
+   "zh": "已移除",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "customCardSets.reviewMarkUnchanged",
+   "en": "{count} unchanged",
+   "zh": "{count} 项未变",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckRestrictions.daisyTomes.description",
+   "en": "{name}'s deck must include at least {minimum} non-weakness Tome assets.",
+   "zh": "{name} 的牌组必须包含至少 {minimum} 张非弱点的书籍支援。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核 F1 改译：卡面 DB 81 张 Tome traits 全译\"书籍\"，以卡面 DB 为准（§3.9）；撤回\"典籍\"新术语"
+  },
+  {
+   "key": "deckRestrictions.parallel.description",
+   "en": "At least 1 investigator with parallel content must be chosen.",
+   "zh": "必须选择至少 1 名使用平行内容的调查员。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckRestrictions.requiresInvestigator",
+   "en": "This scenario requires {name}.",
+   "zh": "此剧本需要 {name}。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.applyOverlay",
+   "en": "Apply overlay",
+   "zh": "应用覆层",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.attachedToAncestralKnowledge",
+   "en": "Attached to Ancestral Knowledge (x {n})",
+   "zh": "附属于先祖知识（x {n}）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.attachedToBewitching",
+   "en": "Attached to Bewitching (x {n})",
+   "zh": "附属于摄魂抓魄（x {n}）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.attachedToMarket",
+   "en": "Attached to Market deck (x {n})",
+   "zh": "附属于地下市场牌库（x {n}）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核 F6 改译：09077=Underworld Market 卡名地下市场；游戏内 deck=牌库"
+  },
+  {
+   "key": "deckUi.attachedToStickToThePlan",
+   "en": "Attached to Stick to the Plan (x {n})",
+   "zh": "附属于原定计划（x {n}）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.brandedByEldritchBrand",
+   "en": "Branded by Eldritch Brand (x {n})",
+   "zh": "被惊悚烙刻烙印（x {n}）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核 F10 改译：受→被，润色"
+  },
+  {
+   "key": "deckUi.cancel",
+   "en": "Cancel",
+   "zh": "取消",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.checkEmailForReset",
+   "en": "Check your email inbox (and spam folder) for instructions on how to reset your password.",
+   "zh": "请查收邮件（含垃圾邮件文件夹），按其中说明重置密码。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.clear",
+   "en": "Clear",
+   "zh": "清空",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.deckRequirements",
+   "en": "Deck Requirements",
+   "zh": "牌组要求",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.editOverlay",
+   "en": "Edit overlay",
+   "zh": "编辑覆层",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.filterValidDecks",
+   "en": "Filter Valid Decks",
+   "zh": "筛选有效牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.fixInBuilder",
+   "en": "Fix in builder",
+   "zh": "在构建器中修复",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.hunchDeck",
+   "en": "Hunch Deck",
+   "zh": "直觉牌库",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.inSpiritDeck",
+   "en": "In Spirit deck (x {n})",
+   "zh": "在灵魂牌组中（x {n}）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.investigatorKilledOrInsane",
+   "en": "This investigator was killed or driven insane",
+   "zh": "该调查员已死亡或陷入疯狂",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.investigatorTaken",
+   "en": "This investigator is already taken",
+   "zh": "该调查员已被占用",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.layCustomCards",
+   "en": "Lay custom cards over this deck",
+   "zh": "将自定义卡牌叠加到此牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.loading",
+   "en": "Loading...",
+   "zh": "加载中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.logout",
+   "en": "Logout",
+   "zh": "退出登录",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.mainDeck",
+   "en": "Main Deck",
+   "zh": "主牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.missingCardTooltip",
+   "en": "This card has no definition in this game, so it does nothing. Open it in the card builder to restore it, or build it again if it was deleted.",
+   "zh": "此卡牌在本局游戏中没有定义，因此不产生任何效果。请在卡牌构建器中打开它以恢复；若已删除，则需重新构建。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.overlay",
+   "en": "Overlay",
+   "zh": "覆层",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：覆层为新术语锚点，14 条 deckUi 覆层词条随之定稿"
+  },
+  {
+   "key": "deckUi.overlayApplied",
+   "en": "Overlay applied",
+   "zh": "覆层已应用",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.overlayApplyError",
+   "en": "Could not apply the overlay",
+   "zh": "无法应用覆层",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.overlayBadgeTitle",
+   "en": "Overlay — this deck is laid over with custom cards",
+   "zh": "覆层——此牌组叠加了自定义卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.overlayDeckTitle",
+   "en": "This deck is laid over with custom cards",
+   "zh": "此牌组叠加了自定义卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.overlayHelpCampaign",
+   "en": "Overlays allow you to add custom cards to your deck to use during the campaign. If custom cards cost trauma or xp this will not be reflected in game.",
+   "zh": "覆层允许你在战役期间向牌组添加自定义卡牌。若自定义卡牌需要创伤或经验值花费，游戏中不会体现这些花费。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.overlayHelpDeck",
+   "en": "Custom cards, laid over this deck. Pick what to add below; take cards out with the − on each card in the list. The deck's own list is kept, so removing the overlay puts it back exactly as it was.",
+   "zh": "叠加到此牌组的自定义卡牌。在下方选择要添加的卡牌；用列表中每张卡上的 − 移除。牌组本身的列表保持不变，移除覆层即可完全恢复原样。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.overlayHelpGame",
+   "en": "Custom cards, laid over this deck for this game only. The deck itself is not changed.",
+   "zh": "仅本局游戏叠加到此牌组的自定义卡牌。牌组本身不会被修改。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.overlayRemoveError",
+   "en": "Could not remove the overlay",
+   "zh": "无法移除覆层",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.overlayRemoved",
+   "en": "Overlay removed",
+   "zh": "覆层已移除",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.overlaySaveError",
+   "en": "Could not save the overlay",
+   "zh": "无法保存覆层",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.putOneBack",
+   "en": "Put one back",
+   "zh": "放回一张",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.randomWeaknessPool",
+   "en": "Random basic weakness pool",
+   "zh": "随机基础弱点池",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.removeOverlay",
+   "en": "Remove overlay",
+   "zh": "移除覆层",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.removeOverlayTitle",
+   "en": "Remove the overlay — the deck's own list comes back exactly as it was",
+   "zh": "移除覆层——牌组本身的列表将完全恢复原样",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.replayControls",
+   "en": "Replay controls",
+   "zh": "回放控制",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.replayStepFailed",
+   "en": "Could not load this replay step.",
+   "zh": "无法加载此回放步骤。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.retry",
+   "en": "Retry",
+   "zh": "重试",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.selectAll",
+   "en": "Select all",
+   "zh": "全选",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.showingValidDecks",
+   "en": "Showing Valid Decks",
+   "zh": "正在显示有效牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.sideDeck",
+   "en": "Side Deck",
+   "zh": "副牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.taboo",
+   "en": "Taboo: {list}",
+   "zh": "禁卡表：{list}",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.tabooList",
+   "en": "Taboo List: {list}",
+   "zh": "禁卡表：{list}",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.takeOneOut",
+   "en": "Take one out",
+   "zh": "取出一张",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.unableToValidate",
+   "en": "Unable to validate deck",
+   "zh": "无法验证牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.validDecks",
+   "en": "Valid decks",
+   "zh": "有效牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.wasBranded",
+   "en": "{name} was branded",
+   "zh": "{name} 已被烙印",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.weaknessPoolAll",
+   "en": "All printed basic weaknesses",
+   "zh": "所有已印刷的基础弱点",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.weaknessPoolCustomSets",
+   "en": "1 custom set | {n} custom sets",
+   "zh": "1 个自定义卡集 | {n} 个自定义卡集",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.weaknessPoolHelp",
+   "en": "Select printed or custom sets. Leave all sets unselected to use the full printed pool.",
+   "zh": "选择已印刷或自定义卡集。全部不选则使用完整的已印刷弱点池。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "deckUi.weaknessPoolProducts",
+   "en": "{count} products selected",
+   "zh": "已选 {count} 个产品",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.firstReadyGroup",
+   "en": "First ready group",
+   "zh": "第一个就绪分组",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.group",
+   "en": "Group",
+   "zh": "分组",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.mainStreetHint",
+   "en": "Groups appear here after an investigator activates Main Street. Resolving the swap is a permanent undo barrier.",
+   "zh": "调查员激活大街后，分组会显示在这里。结算交换将形成永久性的撤销屏障。",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.mainStreetSwap",
+   "en": "Main Street group swap",
+   "zh": "大街分组交换",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.offerReplication",
+   "en": "Offer replication",
+   "zh": "提供复制",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.replicateCondition",
+   "en": "Replicate condition",
+   "zh": "复制状况",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.replicatingAberration",
+   "en": "Replicating Aberration",
+   "zh": "复制畸变体",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.replicatingHint",
+   "en": "Nominate a spotted condition. The chosen group may spend 1 countermeasure to cancel it.",
+   "zh": "指定一个已被发现的状况。被选中的分组可以花费 1 点反制措施来取消它。",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "needs-review",
+   "note": "复核 F5 改译：同屏 event.countermeasures=反制措施 实证；撤回\"反制标记\"新术语"
+  },
+  {
+   "key": "event.organizer.secondReadyGroup",
+   "en": "Second ready group",
+   "zh": "第二个就绪分组",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.selectGroup",
+   "en": "Select group",
+   "zh": "选择分组",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.swapInvestigators",
+   "en": "Swap investigators",
+   "zh": "交换调查员",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "event.organizer.target",
+   "en": "Target",
+   "zh": "目标",
+   "target": "src/locales/zh-cn/event.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "footer.avifUnsupported",
+   "en": "Your browser does not support AVIF images. Please update your browser or switch to a different one.",
+   "zh": "你的浏览器不支持 AVIF 图像。请更新浏览器或更换其他浏览器。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "footer.ffg",
+   "en": "Fantasy Flight Games (FFG)",
+   "zh": "Fantasy Flight Games (FFG)",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "footer.gameName",
+   "en": "Arkham Horror: The Card Game™",
+   "zh": "诡镇奇谈：卡牌版™",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "footer.updateBrowser",
+   "en": "Please update your browser",
+   "zh": "请更新你的浏览器",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameBar.bugBlocking",
+   "en": "I cannot carry on playing until this is fixed",
+   "zh": "修复前我无法继续游戏",
+   "target": "src/locales/zh-cn/gameBoard/game_bar.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameBar.bugFiled",
+   "en": "Bug Filed",
+   "zh": "问题已提交",
+   "target": "src/locales/zh-cn/gameBoard/game_bar.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameBar.bugFiledBody",
+   "en": "Filed as report #{number}. Replies land there, and on your home page.",
+   "zh": "已提交为报告 #{number}。回复会显示在那里和你的首页。",
+   "target": "src/locales/zh-cn/gameBoard/game_bar.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameBar.bugFiledOpen",
+   "en": "Open the report",
+   "zh": "打开报告",
+   "target": "src/locales/zh-cn/gameBoard/game_bar.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameBar.bugFiling",
+   "en": "Filing…",
+   "zh": "提交中…",
+   "target": "src/locales/zh-cn/gameBoard/game_bar.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameBar.redo",
+   "en": "Redo",
+   "zh": "重做",
+   "target": "src/locales/zh-cn/gameBoard/game_bar.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameBar.settings.autoScaleCards",
+   "en": "Let cards grow past their usual size on a screen with room to spare. They are never drawn smaller than normal — on a display under about 1600px wide this changes nothing.",
+   "zh": "在空间充裕的屏幕上允许卡牌放大到超过常规尺寸。卡牌绝不会缩小到低于正常尺寸——在宽度小于约 1600px 的显示器上此设置无效果。",
+   "target": "src/locales/zh-cn/gameBoard/game_bar.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameBar.settings.autoScaleCardsTitle",
+   "en": "Scale Cards To The Screen",
+   "zh": "卡牌随屏幕缩放",
+   "target": "src/locales/zh-cn/gameBoard/game_bar.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameBar.settings.customCardsTitle",
+   "en": "Custom Cards",
+   "zh": "自定义卡牌",
+   "target": "src/locales/zh-cn/gameBoard/game_bar.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameBar.shortcutRedo",
+   "en": "Redo the last undo",
+   "zh": "重做上一次撤销",
+   "target": "src/locales/zh-cn/gameBoard/game_bar.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.act",
+   "en": "Act",
+   "zh": "场景",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.actionBlocked",
+   "en": "This action cannot be spent while the restriction is active",
+   "zh": "限制生效期间无法执行此行动",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.agenda",
+   "en": "Agenda",
+   "zh": "密谋",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.anInvestigator",
+   "en": "an investigator",
+   "zh": "一名调查员",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.attachedCards",
+   "en": "Attached cards",
+   "zh": "附属卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.cards",
+   "en": "Cards",
+   "zh": "卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.cardsClickToView",
+   "en": "{label} ({count}) — click to view",
+   "zh": "{label}（{count}）——点击查看",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.cardsInTheAbyss",
+   "en": "{count} cards in The Abyss",
+   "zh": "深渊中有 {count} 张卡",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.cardsUnderneath",
+   "en": "Cards underneath",
+   "zh": "下方卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.choose",
+   "en": "Choose",
+   "zh": "选择",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.chooseTokensToCancel",
+   "en": "Choose token to cancel | Choose tokens to cancel",
+   "zh": "选择要取消的标记 | 选择要取消的标记",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.chooseTokensToIgnore",
+   "en": "Choose token to ignore | Choose tokens to ignore",
+   "zh": "选择要忽略的标记 | 选择要忽略的标记",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.chooseTokensToResolve",
+   "en": "Choose token to resolve | Choose tokens to resolve",
+   "zh": "选择要结算的标记 | 选择要结算的标记",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.clickToEnact",
+   "en": "Click to enact",
+   "zh": "点击执行",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.clickToViewDeck",
+   "en": "{base} — click to view deck",
+   "zh": "{base}——点击查看牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.closeHand",
+   "en": "Close hand",
+   "zh": "关闭手牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.confirm",
+   "en": "Confirm",
+   "zh": "确认",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.cthulhuDeckResolving",
+   "en": "Cthulhu deck card currently resolving",
+   "zh": "正在结算克苏鲁牌库卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.cthulhuRage",
+   "en": "Cthulhu's Rage",
+   "zh": "克苏鲁的愤怒",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": "复核 F4 改译：theDoomOfArkhamPartII 战役文案 3 处实证（Scenario.vue:2034 参考卡追踪器标签）"
+  },
+  {
+   "key": "gameUi.darkTraitRemoved",
+   "en": "The Dark trait is removed",
+   "zh": "黑暗特性已被移除",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.disableStickyHand",
+   "en": "Disable sticky hand",
+   "zh": "关闭手牌固定",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.distortion",
+   "en": "Distortion",
+   "zh": "扭曲",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：pointOfNoReturn 战役文案有\"扭曲\"实证（原\"无既有译名\"备注失实，F9 更正）"
+  },
+  {
+   "key": "gameUi.dreamZone",
+   "en": "Dreaming",
+   "zh": "梦境区",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：梦境区"
+  },
+  {
+   "key": "gameUi.dreamsRemaining",
+   "en": "No room left for another dreaming card | Room for {count} more dreaming card | Room for {count} more dreaming cards",
+   "zh": "没有空间容纳更多梦境卡 | 还可容纳 {count} 张梦境卡 | 还可容纳 {count} 张梦境卡",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.enableStickyHand",
+   "en": "Enable sticky hand",
+   "zh": "开启手牌固定",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.enactCard",
+   "en": "Enact card {code}",
+   "zh": "执行卡牌 {code}",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.encounterDeck",
+   "en": "Encounter deck",
+   "zh": "遭遇牌库",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.exitFullscreenLocations",
+   "en": "Exit fullscreen locations (Esc)",
+   "zh": "退出地点全屏（Esc）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.fullscreenLocations",
+   "en": "Expand locations to full screen",
+   "zh": "地点展开为全屏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.hidden",
+   "en": "Hidden",
+   "zh": "隐藏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.infestationBag",
+   "en": "Infestation Bag",
+   "zh": "蛛群滋生袋",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.letItRain",
+   "en": "Let it rain",
+   "zh": "降雨",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：雨景开关 tooltip（非卡名）（F9 更正原备注）"
+  },
+  {
+   "key": "gameUi.lightsBackOn",
+   "en": "Turn the lights back on",
+   "zh": "重新开灯",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.lightsOff",
+   "en": "Lights off",
+   "zh": "关灯",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.lightsOn",
+   "en": "Lights on",
+   "zh": "开灯",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.lockLocations",
+   "en": "Lock locations",
+   "zh": "锁定地点",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.mainStreet",
+   "en": "Main Street",
+   "zh": "大街",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.mia",
+   "en": "MIA",
+   "zh": "失踪",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.pendingCount",
+   "en": "{count} pending",
+   "zh": "{count} 待处理",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.playableAsIfInHand",
+   "en": "Out of play cards playable as if in hand",
+   "zh": "离场卡牌可如同在手牌中一样使用",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.predationBag",
+   "en": "Predation Bag",
+   "zh": "猎杀袋",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.rainOff",
+   "en": "Rain off",
+   "zh": "停止降雨",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.rainOn",
+   "en": "Rain on",
+   "zh": "开始降雨",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.readyCount",
+   "en": "{count} ready",
+   "zh": "{count} 就绪",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.cannotSpeak",
+   "en": "{name} cannot speak",
+   "zh": "{name} 无法说话",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.gibberish",
+   "en": "Gibberish only",
+   "zh": "只能胡言乱语",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.gibberishDetail",
+   "en": "The concept of language is devoured until the end of the investigation phase.",
+   "zh": "语言的概念被吞噬，直到调查阶段结束。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.noCrossCommits",
+   "en": "No cross-commits",
+   "zh": "禁止交叉投入",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.noCrossCommitsDetail",
+   "en": "Friendships are devoured until the end of the round.",
+   "zh": "友谊被吞噬，直到本轮结束。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.noDiscardPiles",
+   "en": "No discard piles",
+   "zh": "没有弃牌堆",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.noDiscardPilesDetail",
+   "en": "Until the end of the next mythos phase, cards that would be placed in an investigator discard pile are devoured instead.",
+   "zh": "直到下一个神话阶段结束，本应放入调查员弃牌堆的卡牌改为被吞噬。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.noFood",
+   "en": "No food or drinks",
+   "zh": "没有食物和饮料",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.noFoodDetail",
+   "en": "{damage}/3 damage dealt to Subject 8L-08",
+   "zh": "对个体代号8L-08 造成 {damage}/3 点伤害",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.noSpeaking",
+   "en": "No speaking/noise",
+   "zh": "禁止说话/出声",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.noSpeakingDetail",
+   "en": "One or more investigators cannot speak or make noise until the end of the round.",
+   "zh": "一名或多名调查员无法说话或出声，直到本轮结束。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.noTimekeeping",
+   "en": "No timekeeping",
+   "zh": "禁止计时",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.realityAcid.noTimekeepingDetail",
+   "en": "Until the agenda advances, investigators cannot use time-keeping devices, ask about the time, or trigger abilities on cards with “time,” “watch,” or “chrono” in their title.",
+   "zh": "直到密谋推进前，调查员不能使用计时设备、询问时间，或触发标题含“time”“watch”“chrono”的卡牌能力。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.replicating",
+   "en": "Replicating",
+   "zh": "复制中",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：复制中"
+  },
+  {
+   "key": "gameUi.resetLocations",
+   "en": "Reset location positions",
+   "zh": "重置地点位置",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.scenarioReminders",
+   "en": "Scenario reminders",
+   "zh": "剧本提示",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.selectTaskToPreview",
+   "en": "Select a task to preview its card.",
+   "zh": "选择一个任务以预览其卡牌。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.signOfTheGods",
+   "en": "Sign of the Gods",
+   "zh": "神迹",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核 F3 改译：theSearchForKadath 战役文案 3 处实证"
+  },
+  {
+   "key": "gameUi.someone",
+   "en": "Someone",
+   "zh": "某人",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.spectralEncounterDeck",
+   "en": "Spectral encounter deck",
+   "zh": "幽灵遭遇牌库",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：standalone.laidToRest 标题\"幽灵遭遇牌库\"逐字一致（F9 更正原备注）"
+  },
+  {
+   "key": "gameUi.spiritDeckTitle",
+   "en": "Spirit deck",
+   "zh": "灵魂牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.spiritualDisturbance",
+   "en": "Spiritual Disturbance",
+   "zh": "灵性扰动",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：灵性扰动（登记新术语）"
+  },
+  {
+   "key": "gameUi.spokeHastur",
+   "en": "Record that {name} spoke HASTUR aloud and take 1 horror.",
+   "zh": "记录 {name} 大声说出哈斯塔，并受到 1 点恐惧。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.spokeHasturOrTassilda",
+   "en": "Record that {name} spoke HASTUR or TASSILDA aloud and take 1 horror.",
+   "zh": "记录 {name} 大声说出哈斯塔或塔西尔达，并受到 1 点恐惧。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：darkMatter 战役文案有\"塔西尔达\"实证（原\"无既有实证\"备注失实，F9 更正）"
+  },
+  {
+   "key": "gameUi.stopRain",
+   "en": "Stop the rain",
+   "zh": "停止降雨",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.storyCards",
+   "en": "Story cards ({count})",
+   "zh": "剧情卡（{count}）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.storyCardsClickToView",
+   "en": "Story cards ({count}) — click to view",
+   "zh": "剧情卡（{count}）——点击查看",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.storyCardsNextToAct",
+   "en": "{count} story cards next to the act",
+   "zh": "场景旁有 {count} 张剧情卡",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.swarmCards",
+   "en": "Swarm Cards ({count})",
+   "zh": "蜂拥卡（{count}）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.swarmHostWarning",
+   "en": "This host cannot be defeated while it has swarm cards attached.",
+   "zh": "该宿主附有蜂拥卡时无法被击败。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.switchPerspective",
+   "en": "Switch to this investigator's perspective",
+   "zh": "切换为该调查员视角",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.theSilence",
+   "en": "The Silence",
+   "zh": "静默",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：静默"
+  },
+  {
+   "key": "gameUi.theSilenceBody",
+   "en": "If you look at the Cosmic Emissary enemy for more than 15 seconds at a time, you are",
+   "zh": "如果你单次注视宇宙密使敌人超过 15 秒，就会",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.theSilenceInsane",
+   "en": "driven insane.",
+   "zh": "陷入疯狂。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.tokensToAssign",
+   "en": "Tokens to assign",
+   "zh": "待分配的标记",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.totalClues",
+   "en": "Total Spendable Clues",
+   "zh": "可用线索总数",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.totalDoom",
+   "en": "Total Doom",
+   "zh": "毁灭总数",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.turnLightsOff",
+   "en": "Turn the lights off",
+   "zh": "关灯",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.underworldMarket",
+   "en": "Underworld Market",
+   "zh": "地下市场",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.unhandledTokenChoice",
+   "en": "Token choice was unhandled, please report with:",
+   "zh": "标记选择未被处理，请提交问题报告并附上：",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.unknownCard",
+   "en": "Unknown card",
+   "zh": "未知卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.unlockLocations",
+   "en": "Unlock locations to drag",
+   "zh": "解锁地点以拖动",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.use",
+   "en": "Use",
+   "zh": "使用",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.victory",
+   "en": "Victory {victory}.",
+   "zh": "胜利 {victory}。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.viewUnderworldMarket",
+   "en": "View Underworld Market known order",
+   "zh": "查看地下市场已知顺序",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "gameUi.willBeDefeated",
+   "en": "Will be defeated",
+   "zh": "将被击败",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "home.announcements",
+   "en": "Announcements",
+   "zh": "公告",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "home.community.body",
+   "en": "Join the Discord to ask rules questions, report problems, and find other investigators to play with.",
+   "zh": "加入 Discord 提问规则、反馈问题，并寻找其他调查员一起游戏。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "home.community.join",
+   "en": "Join the Discord",
+   "zh": "加入 Discord",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "home.community.title",
+   "en": "Community",
+   "zh": "社区",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "home.feedLabel",
+   "en": "Announcements and news",
+   "zh": "公告与新闻",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "home.loadingGame",
+   "en": "Loading…",
+   "zh": "加载中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "home.thirdEdition.title",
+   "en": "Third Edition",
+   "zh": "第三版",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "home.thirdEdition.visit",
+   "en": "Play Third Edition",
+   "zh": "游玩第三版",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "investigatorRow.noTaboo",
+   "en": "No taboo list",
+   "zh": "未设置禁卡表",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "investigatorRow.setTaboo",
+   "en": "Set taboo list",
+   "zh": "设置禁卡表",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "investigatorRow.tabooError",
+   "en": "Could not change the taboo list",
+   "zh": "无法更改禁卡表",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "label.cost.dream",
+   "en": "{count} Dream | {count} Dreams",
+   "zh": "{count} 梦境 | {count} 梦境",
+   "target": "src/locales/zh-cn/label.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "label.cost.flipAssetFacedown",
+   "en": "Flip facedown with {count} dream | Flip facedown with {count} dreams",
+   "zh": "将支援翻至背面并放置 {count} 梦境 | 将支援翻至背面并放置 {count} 梦境",
+   "target": "src/locales/zh-cn/label.json",
+   "status": "needs-review",
+   "note": "复核 F2 改译：cost.ts:236 / 后端 Cost.hs:392 实证——梦境放置在翻面支援上随其入梦境区，非消耗货币"
+  },
+  {
+   "key": "label.cost.placeDream",
+   "en": "Place {count} dream on a dreaming card | Place {count} dreams on a dreaming card",
+   "zh": "在梦境卡上放置 {count} 梦境 | 在梦境卡上放置 {count} 梦境",
+   "target": "src/locales/zh-cn/label.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "log.undoAcrossScenarioConfirm",
+   "en": "This entry is from an EARLIER SCENARIO. Undoing to it takes the whole campaign back out of the scenario you are playing, to just before \"{entry}\", and everything since — including any scenario you have finished — is lost for good. Are you sure?",
+   "zh": "此条目来自更早的剧本。撤销到该条目会让整个战役退出当前正在游玩的剧本，回到“{entry}”之前，此后的一切——包括已完成的剧本——都将永久丢失。确定吗？",
+   "target": "src/locales/zh-cn/log.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "log.undoAcrossScenarioConfirmPlain",
+   "en": "This entry is from an EARLIER SCENARIO. Undoing to it takes the whole campaign back out of the scenario you are playing, and everything since — including any scenario you have finished — is lost for good. Are you sure?",
+   "zh": "此条目来自更早的剧本。撤销到该条目会让整个战役退出当前正在游玩的剧本，此后的一切——包括已完成的剧本——都将永久丢失。确定吗？",
+   "target": "src/locales/zh-cn/log.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "modifierPanel.count",
+   "en": "{count} modifier",
+   "zh": "{count} 个修正值",
+   "target": "src/locales/zh-cn/modifiers.json (新建)",
+   "status": "needs-review",
+   "note": "复核批准：修正值（术语锚点，P2 统一）"
+  },
+  {
+   "key": "modifierPanel.countPlural",
+   "en": "{count} modifiers",
+   "zh": "{count} 个修正值",
+   "target": "src/locales/zh-cn/modifiers.json (新建)",
+   "status": "needs-review",
+   "note": "复核批准：修正值（术语锚点，P2 统一）"
+  },
+  {
+   "key": "modifierPanel.more",
+   "en": "+{count} more",
+   "zh": "还有 {count} 个",
+   "target": "src/locales/zh-cn/modifiers.json (新建)",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "modifierPanel.none",
+   "en": "Nothing is modifying this card.",
+   "zh": "没有修正此卡牌的效果。",
+   "target": "src/locales/zh-cn/modifiers.json (新建)",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "modifierPanel.open",
+   "en": "Show modifiers",
+   "zh": "显示修正值",
+   "target": "src/locales/zh-cn/modifiers.json (新建)",
+   "status": "needs-review",
+   "note": "复核批准：修正值（术语锚点，P2 统一）"
+  },
+  {
+   "key": "modifierPanel.source",
+   "en": "Source",
+   "zh": "来源",
+   "target": "src/locales/zh-cn/modifiers.json (新建)",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "nav.reports",
+   "en": "Reports",
+   "zh": "问题报告",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.allClasses",
+   "en": "All classes",
+   "zh": "所有职阶",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.allLevels",
+   "en": "All levels",
+   "zh": "所有等级",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.allPacks",
+   "en": "All expansions",
+   "zh": "所有扩展包",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.allTraits",
+   "en": "All traits",
+   "zh": "所有特性",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.allTypes",
+   "en": "All types",
+   "zh": "所有类型",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.choose",
+   "en": "Choose {name}",
+   "zh": "选择 {name}",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.class",
+   "en": "Class",
+   "zh": "职阶",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.clear",
+   "en": "Reset filters",
+   "zh": "重置筛选",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.collectionTitle",
+   "en": "Search your collection",
+   "zh": "搜索你的收藏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.customCards",
+   "en": "Custom cards",
+   "zh": "自定义卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.gridView",
+   "en": "Grid view",
+   "zh": "网格视图",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.includeCustom",
+   "en": "Include custom cards",
+   "zh": "包含自定义卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.level",
+   "en": "Level",
+   "zh": "等级",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.listView",
+   "en": "List view",
+   "zh": "列表视图",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.name",
+   "en": "Name",
+   "zh": "名称",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.noResults",
+   "en": "No matching cards",
+   "zh": "没有匹配的卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.original",
+   "en": "Original order",
+   "zh": "原始顺序",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.pack",
+   "en": "Expansion",
+   "zh": "扩展包",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.results",
+   "en": "{count} / {total} cards",
+   "zh": "{count} / {total} 张卡",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.search",
+   "en": "Search",
+   "zh": "搜索",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.searchPlaceholder",
+   "en": "Search cards…",
+   "zh": "搜索卡牌…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.sort",
+   "en": "Sort by",
+   "zh": "排序方式",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.trait",
+   "en": "Trait",
+   "zh": "特性",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.tryFilters",
+   "en": "Try another search or adjust your filters.",
+   "zh": "换个搜索词，或调整筛选条件。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.type",
+   "en": "Type",
+   "zh": "类型",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "questionFilter.view",
+   "en": "Card view",
+   "zh": "卡牌视图",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "registrationClosed.body",
+   "en": "This server is invite only and is not accepting new accounts right now.",
+   "zh": "此服务器仅限邀请，暂不开放新账号注册。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "registrationClosed.title",
+   "en": "Registration is closed",
+   "zh": "注册已关闭",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.blocking",
+   "en": "Blocks a game",
+   "zh": "阻碍游戏进行",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.blockingLong",
+   "en": "The reporter cannot carry on playing",
+   "zh": "报告者无法继续游戏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.board.title",
+   "en": "Board",
+   "zh": "报告看板",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": "复核 F8 移回 P1：Report.vue:52 玩家可达路由引用该键（fromBoard query 仅 AdminBoard 写入）"
+  },
+  {
+   "key": "reports.by",
+   "en": "by {who}",
+   "zh": "{who} 提交",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.byGithub",
+   "en": "by {who} on GitHub",
+   "zh": "{who} 在 GitHub 提交",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.byNobody",
+   "en": "filed on GitHub",
+   "zh": "在 GitHub 提交",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.confirmDeleteReply",
+   "en": "Take this reply down?",
+   "zh": "删除这条回复？",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.duplicateOf",
+   "en": "Duplicate of #{number}",
+   "zh": "与 #{number} 重复",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.file",
+   "en": "File a report",
+   "zh": "提交问题报告",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.filter.all",
+   "en": "All",
+   "zh": "全部",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.filter.closed",
+   "en": "Finished",
+   "zh": "已完成",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.filter.open",
+   "en": "Still open",
+   "zh": "进行中",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.game.export",
+   "en": "Download the export",
+   "zh": "下载导出文件",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.game.goneBody",
+   "en": "This game no longer exists.",
+   "zh": "此游戏已不存在。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.game.open",
+   "en": "Open the game",
+   "zh": "打开游戏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.game.openTable",
+   "en": "Open the table",
+   "zh": "打开牌桌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.game.playedOn",
+   "en": "{steps} steps have been played since",
+   "zh": "此后已进行 {steps} 步",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.game.step",
+   "en": "Reported at step",
+   "zh": "报告时步骤",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.game.title",
+   "en": "The game it came from",
+   "zh": "来源游戏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.hiddenFlag",
+   "en": "Hidden",
+   "zh": "已隐藏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.image.attach",
+   "en": "Add an image",
+   "zh": "添加图片",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.image.attached",
+   "en": "An image attached to this report",
+   "zh": "此报告附带的图片",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.image.failed",
+   "en": "That image could not be uploaded.",
+   "zh": "图片上传失败。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.image.hint",
+   "en": "Drop or paste a screenshot anywhere in the box",
+   "zh": "将截图拖入或粘贴到框内任意位置",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.image.notAnImage",
+   "en": "That file is not an image.",
+   "zh": "该文件不是图片。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.image.remove",
+   "en": "Take this image out of the reply",
+   "zh": "从回复中移除这张图片",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.image.uploading",
+   "en": "Uploading…",
+   "zh": "上传中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.kind.bug",
+   "en": "Bug",
+   "zh": "程序错误",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.kind.feature",
+   "en": "Feature request",
+   "zh": "功能建议",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.loadFailed",
+   "en": "That list could not be loaded. Try again in a moment.",
+   "zh": "列表加载失败。请稍后重试。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.loading",
+   "en": "Loading…",
+   "zh": "加载中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.log.dev",
+   "en": "Dev",
+   "zh": "开发者",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.log.fromGithub",
+   "en": "GitHub",
+   "zh": "GitHub",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.log.somebody",
+   "en": "Someone",
+   "zh": "某人",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.log.title",
+   "en": "Conversation",
+   "zh": "对话记录",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.blocking",
+   "en": "I cannot carry on playing until this is fixed",
+   "zh": "修复前我无法继续游戏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.bugHint",
+   "en": "Something the site got wrong",
+   "zh": "网站出错的地方",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.bugPlaceholder",
+   "en": "What you did, what you expected, and what happened instead.",
+   "zh": "你做了什么、期望发生什么、实际发生了什么。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.failed",
+   "en": "That report could not be filed.",
+   "zh": "问题报告提交失败。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.featureHint",
+   "en": "Something you would like it to do",
+   "zh": "你希望它具备的功能",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.featurePlaceholder",
+   "en": "What you would like to be able to do, and why.",
+   "zh": "你希望能够做什么，以及原因。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.filing",
+   "en": "Filing…",
+   "zh": "提交中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.game",
+   "en": "Which game",
+   "zh": "哪个游戏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.gameHint",
+   "en": "Attaching the game sends its last 30 steps along, which is usually the difference between a bug that can be fixed and one that cannot.",
+   "zh": "附上游戏会同时发送其最近 30 步记录，这通常决定了问题能否被修复。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.kind",
+   "en": "What is this?",
+   "zh": "这是什么类型？",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.noGame",
+   "en": "Not about a particular game",
+   "zh": "与特定游戏无关",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.similar",
+   "en": "Already reported?",
+   "zh": "已经有人报告过？",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.similarDismiss",
+   "en": "These are all different",
+   "zh": "这些都是不同的问题",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.similarHint",
+   "en": "If one of these is the same thing, say so there instead — a reply on the report that exists reaches the same people, and keeps the answer in one place.",
+   "zh": "如果其中有相同的问题，请改到那边回复——在已有报告下回复能触达同样的人，也让答案集中在一处。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.submit",
+   "en": "File it",
+   "zh": "提交",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.summary",
+   "en": "In one line",
+   "zh": "一句话概括",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.summaryPlaceholder",
+   "en": "What went wrong, briefly",
+   "zh": "简述出了什么问题",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.title",
+   "en": "File a report",
+   "zh": "提交问题报告",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.whatHappened",
+   "en": "What happened",
+   "zh": "发生了什么",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.new.whatYouWant",
+   "en": "What you would like",
+   "zh": "你希望怎样",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.news",
+   "en": "Something has happened since you last looked",
+   "zh": "自你上次查看后有了新动态",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.next",
+   "en": "Next",
+   "zh": "下一个",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.none",
+   "en": "Nothing here. Either everything is fixed, or nothing has been filed yet.",
+   "zh": "这里空空如也。要么问题都已修复，要么还没有人提交报告。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.notFound",
+   "en": "There is no report with that number.",
+   "zh": "没有该编号的报告。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.notify.failed",
+   "en": "That could not be changed. Try again in a moment.",
+   "zh": "修改失败。请稍后重试。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.notify.help",
+   "en": "Replies and status changes go to your account's email address. Off until you ask for them.",
+   "zh": "回复和状态变更会发送到你账号的邮箱。默认关闭，按需开启。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.notify.label",
+   "en": "Email me when this changes",
+   "zh": "有变化时给我发邮件",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.notify.title",
+   "en": "Email updates",
+   "zh": "邮件通知",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.pageOf",
+   "en": "Page {page} of {pages} — {total} reports",
+   "zh": "第 {page}/{pages} 页——共 {total} 份报告",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.panel.all",
+   "en": "All reports →",
+   "zh": "全部报告 →",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.panel.archive",
+   "en": "Archived ({count})",
+   "zh": "已归档（{count}）",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.panel.archiveTitle",
+   "en": "Archived",
+   "zh": "已归档",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.panel.fewer",
+   "en": "Show fewer",
+   "zh": "收起",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.panel.more",
+   "en": "Show {count} more",
+   "zh": "再显示 {count} 条",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.panel.title",
+   "en": "Your reports",
+   "zh": "我的报告",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.previous",
+   "en": "Previous",
+   "zh": "上一个",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.product.3ed",
+   "en": "3e",
+   "zh": "三版",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.reopen",
+   "en": "Reopen",
+   "zh": "重新打开",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.reopenFailed",
+   "en": "That report could not be reopened.",
+   "zh": "无法重新打开该报告。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.reopening",
+   "en": "Reopening…",
+   "zh": "重新打开中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.reply",
+   "en": "Reply",
+   "zh": "回复",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.replyAndReopen",
+   "en": "Reply and reopen",
+   "zh": "回复并重新打开",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.replyFailed",
+   "en": "That reply could not be sent.",
+   "zh": "回复发送失败。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.replyPlaceholder",
+   "en": "Anything else that would help: what you were doing, what you expected",
+   "zh": "其他有助于处理的信息：你在做什么、期望是什么",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.searchPlaceholder",
+   "en": "Search titles and descriptions",
+   "zh": "搜索标题和描述",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.send",
+   "en": "Send",
+   "zh": "发送",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.sendWithoutReopening",
+   "en": "Send without reopening",
+   "zh": "发送但不重新打开",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.sending",
+   "en": "Sending…",
+   "zh": "发送中…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.sort.new",
+   "en": "Newest first",
+   "zh": "最新优先",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.sort.recent",
+   "en": "Latest activity",
+   "zh": "最近活动",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "reports.title",
+   "en": "Reports",
+   "zh": "问题报告",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "scenarioSettings.submitFailed",
+   "en": "Could not finish loading setup. Try again to check the saved game and continue.",
+   "zh": "加载准备内容未完成。请重试以检查已保存的游戏并继续。",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "scenarioSettings.submitting",
+   "en": "Preparing investigator selection…",
+   "zh": "正在准备调查员选择…",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.base",
+   "en": "Arkham Horror",
+   "zh": "诡镇奇谈",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.newGame",
+   "en": "New Game",
+   "zh": "新游戏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.watch",
+   "en": "Watch",
+   "zh": "观战",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.settings",
+   "en": "Settings",
+   "zh": "设置",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.about",
+   "en": "About",
+   "zh": "关于",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.admin",
+   "en": "Admin",
+   "zh": "管理",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.rooms",
+   "en": "Rooms",
+   "zh": "房间",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.archives",
+   "en": "Archives",
+   "zh": "归档",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.stats",
+   "en": "Stats",
+   "zh": "统计",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.notifications",
+   "en": "Notifications",
+   "zh": "通知",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.users",
+   "en": "Users",
+   "zh": "用户",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.submissions",
+   "en": "Submissions",
+   "zh": "投稿审核",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核批准：投稿审核"
+  },
+  {
+   "key": "pageTitles.signIn",
+   "en": "Sign in",
+   "zh": "登录",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.signUp",
+   "en": "Sign up",
+   "zh": "注册",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.resetPassword",
+   "en": "Reset Password",
+   "zh": "重置密码",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.setNewPassword",
+   "en": "Set New Password",
+   "zh": "设置新密码",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.customCardSets",
+   "en": "Custom Card Sets",
+   "zh": "自定义卡集",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.cardMarketplace",
+   "en": "Card Marketplace",
+   "zh": "卡牌市场",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.myListings",
+   "en": "My Listings",
+   "zh": "我的列表",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "needs-review",
+   "note": "复核 F7 改译：与 customCardSets.myListings 同页一致"
+  },
+  {
+   "key": "pageTitles.sharedCardSet",
+   "en": "Shared Card Set",
+   "zh": "共享卡集",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.cards",
+   "en": "Cards",
+   "zh": "卡牌",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.deck",
+   "en": "Deck",
+   "zh": "牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.decks",
+   "en": "Decks",
+   "zh": "牌组",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.achievements",
+   "en": "Achievements",
+   "zh": "成就",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.organizerDashboard",
+   "en": "Organizer Dashboard",
+   "zh": "组织者面板",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.spectate",
+   "en": "Spectate",
+   "zh": "观战",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.campaignLog",
+   "en": "Campaign Log",
+   "zh": "战役日志",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.joinGame",
+   "en": "Join Game",
+   "zh": "加入游戏",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.claimSeat",
+   "en": "Claim Seat",
+   "zh": "认领座位",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "key": "pageTitles.replay",
+   "en": "Replay",
+   "zh": "回放",
+   "target": "src/locales/zh-cn/base.json",
+   "status": "ok",
+   "note": ""
+  }
+ ]
+}
