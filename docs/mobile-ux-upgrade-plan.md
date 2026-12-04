@@ -23,7 +23,7 @@
 | CardOverlay ≤800px 换行布局、横版卡窄屏横滚 | `CardOverlay.vue:1823–1852` |
 | JS 侧移动判定 composable（`innerWidth <= 800`，resize 响应） | `src/arkham/isMobile.ts`（Location.vue 等已在用） |
 | 98 个文件含 `@media`（94 个 .vue + base/tokens/layout/components 4 个全局样式）；断点取值散布 **300–1500px 共 18 种**（300/480/520/560/600/620/640/650/700/768/780/800/860/900/1024/1100/1400/1500），800px 为主力 | 全局 |
-| UI 字体 NotoSans 400/700 已声明 `@font-face` + `font-display: swap`，vite 插件 preload 400 | `fonts.css`、`vite.config.js` `preloadBodyFont`。**注意：字体二进制不在本部分克隆磁盘上，Noto Sans（非 Noto Sans SC）是否含 CJK 字形未验证，见 §7 风险** |
+| UI 字体 NotoSans 400/700 已声明 `@font-face` + `font-display: swap`，vite 插件 preload 400 | `fonts.css`、`vite.config.js` `preloadBodyFont`。**已验证（P0，经 jsDelivr 取 upstream `scripts/build-fonts.sh`）：Noto Sans subset 仅含 Latin + Latin Extended + Vietnamese，不含 CJK 字形**，zh 落到系统字体；P0 已补系统 CJK 回退栈（见 §3.2） |
 | 设置项已有 `autoScaleCards` 开关（localStorage + root class 模式，可作移动偏好范本） | `stores/settings.ts:215–219`、`tokens.css:160–170`、`Settings.vue:348–356` |
 
 ### 1.2 核心缺陷（本次升级的主靶点）
@@ -115,7 +115,7 @@
 | 棋盘卡面（地点/敌人/资产） | **卡面为图片，名称是像素而非 DOM**：缩略态不承诺名称可读；可读性路径 = 卡宽 ≥72px + 捏合缩放 + 点按放大态（放大态整卡 ≥300px 宽，名称随之 ≥25px）。卡面旁的 **DOM 信息文字**（pending-label、action、pool 计数、under 提示等）≥12px | ≥1.4 | 初稿"缩略卡名 ≥11px"不可实施，废止；72px 卡宽下烘焙名称仅 ≈7px，任何 DOM 字号标准都管不到它 |
 | 数字/技能值 | ≥16px 加粗 | — | token 计数现为 `--card-token-width×0.62`=15.5px（components.css:245），手机将 `--card-token-width` 抬到 26px → 16.1px 达标 |
 | 装饰性文字（水印、纹理） | 豁免 | — | 不得承载游戏信息；debug 组件（`components/debug/*`）整体豁免 |
-| 中文字体 | zh locale 强制含 CJK 的字体栈优先；`letter-spacing: 0`（禁止负字距）；禁用斜体渲染中文 | — | **前置验证**：NotoSans-400/700.woff2 是否含 CJK（字体源 `fonts-src/`、`scripts/build-fonts.sh` 不在部分克隆磁盘上，经 jsDelivr 拉 upstream 对应文件核实）。若不含，zh 栈补 `"Noto Sans SC","PingFang SC","Microsoft YaHei"`；装饰西文字体不得落到中文正文 |
+| 中文字体 | zh locale 强制含 CJK 的字体栈优先；`letter-spacing: 0`（禁止负字距）；禁用斜体渲染中文 | — | **前置验证已完成（P0）**：经 jsDelivr 核实 upstream `scripts/build-fonts.sh`，NotoSans-400/700 subset 不含 CJK（cmap 仅 Latin+Vietnamese）。已在 `#app` 栈 `"Noto Sans"` 后补 `"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei"`；装饰西文字体不得落到中文正文 |
 | 截断 | 允许 2 行截断 + 展开/放大，禁止单行 ellipsis 吞掉关键信息 | — | |
 
 ### 3.3 触控与手势
@@ -253,6 +253,6 @@
 | 卡宽联动尺寸自愈但固定微字不自愈 | P0 实施指令区分两类清单，字号扫描脚本兜底 |
 | `:root.arkham-auto-scale-cards` 覆盖移动卡宽 | 实施指令 #4 显式双覆盖；验收加"开启 autoScaleCards 后手机端卡宽仍 72px"用例 |
 | 手势与现有拖拽/长按冲突 | 现有 pointermove 取消长按 + stagePan 点击抑制为基础，P1 显式仲裁；harness 回放验证 |
-| **NotoSans 可能不含 CJK**（字体二进制不在磁盘，未验证） | P0 前置验证（jsDelivr 取 fonts-src/build-fonts.sh）；不含则补系统 CJK 回退栈，不阻塞其余 P0 项 |
+| ~~NotoSans 可能不含 CJK~~ **已验证不含 CJK**（P0，build-fonts.sh subset 仅 Latin+Vietnamese） | P0 已补系统 CJK 回退栈（Noto Sans SC / Noto Sans CJK SC / PingFang SC / Microsoft YaHei）；webfont 子集化留 P4 |
 | 中文 locales 体量大（966 文件） | 只动字体/排版层，不动文案内容 |
 | 800/900 断点分裂 | 已决策沿用 800 主断点（§3.1），CSS 与 isMobile.ts 一致；杂散断点 P4 收敛 |
