@@ -1,0 +1,82 @@
+# P4 mobile regression gate (docs/mobile-ux-upgrade-plan.md §4 P4 item 2).
+#
+# Required on every push/PR: the mobile font-size scan (budget-pinned to the
+# accepted 177-warning baseline -- a NEW sub-12px informational size fails the
+# build) and the unit suite. The Playwright smoke suite runs on manual
+# dispatch: it starts its own vite dev server for the backend-free sign-in
+# specs; the in-game specs additionally need a real backend, supplied via the
+# game_url input. Lighthouse is a manual real-device/lab step, documented in
+# docs/mobile-ux-delivery.md -- no automated threshold is claimed here.
+name: Mobile checks
+
+on:
+  push:
+    branches: [ "mobile-ux", "main" ]
+  pull_request:
+    branches: [ "mobile-ux", "main" ]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Smoke target origin (empty = start a local vite dev server)"
+        required: false
+        default: ""
+      game_url:
+        description: "Optional active-game URL for the backend-dependent game specs"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: ./frontend
+
+jobs:
+  mobile-checks:
+    name: Font-size scan + unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Mobile font-size scan (baseline budget 177)
+        run: npm run check:mobile-fonts -- --max-warnings 177
+      - name: Unit tests
+        run: npm test
+
+  mobile-smoke:
+    name: Playwright mobile smoke (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start vite dev server (when no external target is given)
+        if: inputs.base_url == ''
+        run: |
+          nohup npm run dev > /tmp/vite-dev.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8080/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          echo "vite dev did not come up"; cat /tmp/vite-dev.log; exit 1
+      - name: Run mobile smoke suite
+        env:
+          MOBILE_SMOKE_BASE_URL: ${{ inputs.base_url || 'http://127.0.0.1:8080' }}
+          MOBILE_SMOKE_GAME_URL: ${{ inputs.game_url }}
+        run: npm run test:mobile-smoke

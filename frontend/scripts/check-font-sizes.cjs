@@ -21,9 +21,11 @@
  *     72px phone card width (plan P0 instruction: do not touch them).
  *
  * P0 runs this locally as a warning report; P4 wires it into CI. --strict
- * exits 1 on any violation for that future gating.
+ * exits 1 on any violation. --max-warnings <n> exits 1 only when the count
+ * exceeds n -- the P4 CI gate, pinned to the accepted baseline so existing
+ * warnings do not fail the build but a new one does.
  *
- * Usage: node scripts/check-font-sizes.cjs [--strict] [path-filter ...]
+ * Usage: node scripts/check-font-sizes.cjs [--strict] [--max-warnings <n>] [path-filter ...]
  */
 'use strict';
 
@@ -39,7 +41,13 @@ const EM_BASE_PX = 16;
 
 const args = process.argv.slice(2);
 const strict = args.includes('--strict');
-const filters = args.filter((a) => !a.startsWith('--'));
+const maxWarningsIndex = args.indexOf('--max-warnings');
+const maxWarnings = maxWarningsIndex >= 0 ? Number(args[maxWarningsIndex + 1]) : Infinity;
+if (maxWarningsIndex >= 0 && !Number.isInteger(maxWarnings)) {
+  console.error('--max-warnings needs an integer count');
+  process.exit(2);
+}
+const filters = args.filter((a, i) => !a.startsWith('--') && !(maxWarningsIndex >= 0 && i === maxWarningsIndex + 1));
 
 const KEYWORDS = {
   'xx-small': 9, 'x-small': 10, small: 13, medium: 16,
@@ -229,3 +237,7 @@ for (const v of violations) {
 console.log(`\ncheck-font-sizes: ${files.length} files scanned, ${violations.length} violation(s), ` +
   `${exempted} decorative exemption(s), ${skippedVar} var()/unresolvable value(s) skipped.`);
 if (strict && violations.length > 0) process.exit(1);
+if (violations.length > maxWarnings) {
+  console.error(`check-font-sizes: ${violations.length} violation(s) exceed the --max-warnings budget of ${maxWarnings}.`);
+  process.exit(1);
+}
