@@ -1,0 +1,6008 @@
+[
+ {
+  "key": "modifierTag.AbilityModifier",
+  "en": "Ability modifier",
+  "zh": "能力修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ActIsAgenda",
+  "en": "Treated as an agenda",
+  "zh": "视为密谋",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ActionCostModifier",
+  "en": "Action cost",
+  "zh": "行动费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ActionCostOf",
+  "en": "Action cost",
+  "zh": "行动费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ActionCostSetToModifier",
+  "en": "Action cost",
+  "zh": "行动费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ActionDoesNotCauseAttacksOfOpportunity",
+  "en": "Does not provoke attacks of opportunity",
+  "zh": "不引发借机攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ActionDoesNotCountAsRepeatedAction",
+  "en": "Action does not count as repeated action",
+  "zh": "该行动不计为重复行动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ActionSkillModifier",
+  "en": "Skill, for one action",
+  "zh": "技能（仅限一次行动）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ActionsAreFree",
+  "en": "Actions are free",
+  "zh": "行动免费",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AddChaosTokenValue",
+  "en": "Add chaos token value",
+  "zh": "增加混乱标记数值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AddKeyword",
+  "en": "Gains",
+  "zh": "获得",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AddSkillIcons",
+  "en": "Additional skill icons",
+  "zh": "额外技能图标",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AddSkillToOtherSkill",
+  "en": "Add one skill to another",
+  "zh": "将一项技能加到另一项",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AddSkillValue",
+  "en": "Add another skill's value",
+  "zh": "加上另一项技能的数值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AddSkillValueOf",
+  "en": "Add another investigator's skill",
+  "zh": "加上另一位调查员的技能",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AddTrait",
+  "en": "Gains trait",
+  "zh": "获得特性",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalActionCostOf",
+  "en": "Additional action cost",
+  "zh": "额外行动费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalActions",
+  "en": "Additional action",
+  "zh": "额外行动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalCost",
+  "en": "Additional cost",
+  "zh": "额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalCostToCommit",
+  "en": "Additional cost to commit",
+  "zh": "投入的额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalCostToEnter",
+  "en": "Additional cost to enter",
+  "zh": "进入的额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalCostToEnterMatching",
+  "en": "Additional cost to enter matching",
+  "zh": "进入匹配地点的额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalCostToExplore",
+  "en": "Additional cost to explore",
+  "zh": "探索的额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalCostToInvestigate",
+  "en": "Additional cost to investigate",
+  "zh": "调查的额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalCostToLeave",
+  "en": "Additional cost to leave",
+  "zh": "离开的额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalCostToMove",
+  "en": "Additional cost to move",
+  "zh": "移动的额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalCostToPerformAction",
+  "en": "Additional cost to perform action",
+  "zh": "执行行动的额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalCostToResign",
+  "en": "Additional cost to resign",
+  "zh": "放弃的额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalDreamingCard",
+  "en": "Additional dreaming card",
+  "zh": "额外梦境卡",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalPlayCostOf",
+  "en": "Additional play cost of",
+  "zh": "额外打出费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalResources",
+  "en": "Resources",
+  "zh": "资源",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalRevelations",
+  "en": "Additional revelations",
+  "zh": "额外显现",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalSlot",
+  "en": "Additional slot",
+  "zh": "额外槽位",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalStartingCards",
+  "en": "Additional starting cards",
+  "zh": "额外起始卡牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalStartingUses",
+  "en": "Additional starting uses",
+  "zh": "额外起始使用次数",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AdditionalTargets",
+  "en": "Additional targets",
+  "zh": "额外目标",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AlternateEvadeField",
+  "en": "Alternate evade field",
+  "zh": "替代躲避字段",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AlternateFightField",
+  "en": "Alternate fight field",
+  "zh": "替代攻击字段",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AlternateResourceCost",
+  "en": "Alternate resource cost",
+  "zh": "替代资源费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AlternateSuccess",
+  "en": "Alternate success",
+  "zh": "替代成功",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AlternateSuccessfullInvestigation",
+  "en": "Alternate successfull investigation",
+  "zh": "替代成功调查",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AlternateUpkeepDraw",
+  "en": "Alternate upkeep draw",
+  "zh": "替代准备阶段抽牌",
+  "status": "needs-review",
+  "note": "upkeep 译名冲突：catalog phase.upkeep=准备 vs 官方卡DB=补给阶段；此处从 catalog 用『准备阶段』"
+ },
+ {
+  "key": "modifierTag.AlternativeReady",
+  "en": "Alternative ready",
+  "zh": "替代重整",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AnySkillValue",
+  "en": "All skills",
+  "zh": "所有技能",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AnySkillValueCalculated",
+  "en": "Any skill value calculated",
+  "zh": "计算任意技能值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfAlsoAt",
+  "en": "As if also at",
+  "zh": "视为同时位于",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfAt",
+  "en": "As if at",
+  "zh": "视为位于",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfEnemyFight",
+  "en": "Fight",
+  "zh": "攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfEngagedWith",
+  "en": "As if engaged with",
+  "zh": "视为与……交战",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfInHand",
+  "en": "As if in hand",
+  "zh": "视为在手牌中",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfInHandFor",
+  "en": "As if in hand for",
+  "zh": "视为在手牌中（用于）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfInHandForEffects",
+  "en": "As if in hand for effects",
+  "zh": "视为在手牌中（用于效果）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfNotEngagedWith",
+  "en": "As if not engaged with",
+  "zh": "视为未与……交战",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfResourcePool",
+  "en": "As if resource pool",
+  "zh": "视为资源池",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfTurn",
+  "en": "As if turn",
+  "zh": "视为回合",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AsIfUnderControlOf",
+  "en": "As if under control of",
+  "zh": "视为受……控制",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AttackDealsEitherDamageOrHorror",
+  "en": "Attack deals either damage or horror",
+  "zh": "攻击造成伤害或恐惧之一",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AttackRangeIncrease",
+  "en": "Attack range increase",
+  "zh": "攻击范围增加",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AttacksCannotBeCancelled",
+  "en": "Attacks cannot be cancelled",
+  "zh": "攻击无法被取消",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.AutomaticallyFailIfSucceedByAtLeast",
+  "en": "Automatically fails if you succeed by",
+  "zh": "如果成功超过……则自动失败",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Barricades",
+  "en": "Barricaded",
+  "zh": "路障",
+  "status": "needs-review",
+  "note": "barricade=路障 无实证，标准译名提案"
+ },
+ {
+  "key": "modifierTag.BaseShroud",
+  "en": "Base shroud",
+  "zh": "基础隐蔽值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.BaseSkill",
+  "en": "Base skill",
+  "zh": "基础技能",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.BaseSkillOf",
+  "en": "Base skill",
+  "zh": "基础技能",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.BaseSkillOfCalculated",
+  "en": "Base skill of calculated",
+  "zh": "计算基础技能",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.BaseStartingResources",
+  "en": "Base starting resources",
+  "zh": "基础起始资源",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.BecomeHomunculusWhenDefeated",
+  "en": "Become homunculus when defeated",
+  "zh": "被击败时变成人造人",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.BecomeInvestigator",
+  "en": "Become investigator",
+  "zh": "变成调查员",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.BecomesFast",
+  "en": "Becomes fast",
+  "zh": "变成快速",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Blank",
+  "en": "Text box blanked",
+  "zh": "文本框空白",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.BlankExceptForcedAbilities",
+  "en": "Text box blanked except Forced abilities",
+  "zh": "文本框空白（强制能力除外）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Blocked",
+  "en": "Blocked",
+  "zh": "被阻挡",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.BondedInsteadOfDiscard",
+  "en": "Bonded instead of discard",
+  "zh": "绑定而非弃牌",
+  "status": "needs-review",
+  "note": "bonded 译名冲突：catalog customizations.Bonded=羁绊 vs 官方卡DB=绑定；此处从卡DB『绑定』"
+ },
+ {
+  "key": "modifierTag.BondedInsteadOfShuffle",
+  "en": "Bonded instead of shuffle",
+  "zh": "绑定而非洗入",
+  "status": "needs-review",
+  "note": "bonded 羁绊/绑定 冲突，从卡DB『绑定』"
+ },
+ {
+  "key": "modifierTag.BountiesOnly",
+  "en": "Bounties only",
+  "zh": "仅赏金",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CalculatedDifficulty",
+  "en": "Calculated difficulty",
+  "zh": "计算难度",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CalculatedSkillModifier",
+  "en": "Calculated skill modifier",
+  "zh": "计算技能修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CampaignModifier",
+  "en": "Campaign modifier",
+  "zh": "战役修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanAssignDamageToAsset",
+  "en": "Can assign damage to asset",
+  "zh": "可将伤害分配给支援",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanAssignDamageToInvestigator",
+  "en": "Can assign damage to investigator",
+  "zh": "可将伤害分配给调查员",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanAssignHorrorToAsset",
+  "en": "Can assign horror to asset",
+  "zh": "可将恐惧分配给支援",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanAssignHorrorToInvestigator",
+  "en": "Can assign horror to investigator",
+  "zh": "可将恐惧分配给调查员",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanBeAssignedDirectDamage",
+  "en": "Can be assigned direct damage",
+  "zh": "可被分配直接伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanBeAttackedAsIfEnemy",
+  "en": "Can be attacked as if enemy",
+  "zh": "可被攻击（视为敌人）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanBeFoughtAsIfAtYourLocation",
+  "en": "Can be fought as if at your location",
+  "zh": "可被攻击（视为位于你所在地点）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanBecomeFast",
+  "en": "Can become fast",
+  "zh": "可变成快速",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanCommitToSkillTestPerformedByAnInvestigatorAt",
+  "en": "Can commit to skill test performed by an investigator at",
+  "zh": "可投入位于……的调查员执行的技能检定",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanCommitToSkillTestsAsIfInHand",
+  "en": "Can commit to skill tests as if in hand",
+  "zh": "可投入技能检定（视为在手牌中）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanEnterEmptySpace",
+  "en": "Can enter empty space",
+  "zh": "可进入空位",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanEvadeOverride",
+  "en": "Can evade override",
+  "zh": "可躲避（覆盖）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanHealAtFull",
+  "en": "Can heal at full",
+  "zh": "可在满值时治疗",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanIgnoreAspect",
+  "en": "Can ignore aspect",
+  "zh": "可忽略面向",
+  "status": "needs-review",
+  "note": "aspect=面向 无 catalog/卡DB 实证，标准译名提案"
+ },
+ {
+  "key": "modifierTag.CanIgnoreBarriers",
+  "en": "Can ignore barriers",
+  "zh": "可忽略屏障",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanIgnoreLimit",
+  "en": "Can ignore limit",
+  "zh": "可忽略限制",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanModify",
+  "en": "Can modify",
+  "zh": "可修正",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanMoveWith",
+  "en": "Can move with",
+  "zh": "可随……移动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanOnlyBeAttackedByAbilityOn",
+  "en": "Can only be attacked by ability on",
+  "zh": "只能被……上的能力攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanOnlyBeDefeatedBy",
+  "en": "Can only be defeated by",
+  "zh": "只能被……击败",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanOnlyBeDefeatedByDamage",
+  "en": "Can only be defeated by damage",
+  "zh": "只能被伤害击败",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanOnlyUseCardsInRole",
+  "en": "Can only use cards in role",
+  "zh": "只能使用对应角色的卡牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanPlayAtLocation",
+  "en": "Can play at location",
+  "zh": "可在地点打出",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanPlayFromDiscard",
+  "en": "Can play from discard",
+  "zh": "可从弃牌堆打出",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanPlayTopOfDeck",
+  "en": "Can play top of deck",
+  "zh": "可打出牌库顶牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanPlayTopmostOfDiscard",
+  "en": "Can play topmost of discard",
+  "zh": "可打出弃牌堆最顶部卡牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanPlayUnderControlOf",
+  "en": "Can play under control of",
+  "zh": "可在……控制下打出",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanPlayWithOverride",
+  "en": "Can play with override",
+  "zh": "可打出（覆盖）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanReduceCostOf",
+  "en": "Can reduce cost of",
+  "zh": "可降低……的费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanResolveToken",
+  "en": "Can resolve token",
+  "zh": "可结算标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanRetaliateWhileExhausted",
+  "en": "Can retaliate while exhausted",
+  "zh": "横置时仍可反击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanSpendResourcesOnCardFromInvestigator",
+  "en": "Can spend resources on card from investigator",
+  "zh": "可为调查员的卡牌花费资源",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CanSpendUsesAsResourceOnCardFromInvestigator",
+  "en": "Can spend uses as resource on card from investigator",
+  "zh": "可将调查员卡牌的使用次数作为资源花费",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CancelAnyChaosToken",
+  "en": "Cancel any chaos token",
+  "zh": "取消任意混乱标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CancelAnyChaosTokenAndDrawAnother",
+  "en": "Cancel any chaos token and draw another",
+  "zh": "取消任意混乱标记并再揭示一个",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CancelAttacksByEnemies",
+  "en": "Cancel attacks by enemies",
+  "zh": "取消敌人的攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CancelEachCommittedCard",
+  "en": "Cancel each committed card",
+  "zh": "取消每张投入的卡牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CancelEffects",
+  "en": "Effects cancelled",
+  "zh": "取消该效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CancelMovement",
+  "en": "Cancel movement",
+  "zh": "取消移动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CancelOneDamageOrHorror",
+  "en": "Cancel one damage or horror",
+  "zh": "取消1点伤害或恐惧",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CancelSkills",
+  "en": "Cancel skills",
+  "zh": "取消技能",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Cancelled",
+  "en": "Cancelled",
+  "zh": "已取消",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotAffectOtherPlayersWithPlayerEffectsExceptDamage",
+  "en": "Cannot affect other players with player effects except damage",
+  "zh": "玩家效果不能影响其他玩家（伤害除外）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotAssignDamage",
+  "en": "Cannot assign damage",
+  "zh": "不能分配伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotAttack",
+  "en": "Cannot attack",
+  "zh": "不能攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotAttackDuringEnemyPhase",
+  "en": "Cannot attack during enemy phase",
+  "zh": "敌人阶段不能攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotAttackEnemy",
+  "en": "Cannot attack enemy",
+  "zh": "不能攻击敌人",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeAdvancedByDoomThreshold",
+  "en": "Cannot be advanced by doom threshold",
+  "zh": "不能因毁灭阈值而推进",
+  "status": "needs-review",
+  "note": "doom threshold：catalog checkDoomThresholdStep=毁灭数量；此处用更准确的『毁灭阈值』"
+ },
+ {
+  "key": "modifierTag.CannotBeAttacked",
+  "en": "Cannot be attacked",
+  "zh": "不能被攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeAttackedBy",
+  "en": "Cannot be attacked by",
+  "zh": "不能被……攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeAttackedByPlayerSourcesExcept",
+  "en": "Cannot be attacked by player sources except",
+  "zh": "不能被玩家来源攻击（……除外）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeDamaged",
+  "en": "Cannot be damaged",
+  "zh": "不能受到伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeDamagedByPlayerSources",
+  "en": "Cannot be damaged by player sources",
+  "zh": "不能受到玩家来源的伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeDamagedByPlayerSourcesExcept",
+  "en": "Cannot be damaged by player sources except",
+  "zh": "不能受到玩家来源的伤害（……除外）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeDamagedBySourcesExcept",
+  "en": "Cannot be damaged by sources except",
+  "zh": "不能受到伤害（……来源除外）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeDefeated",
+  "en": "Cannot be defeated",
+  "zh": "不能被击败",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeDefeatedBy",
+  "en": "Cannot be defeated by",
+  "zh": "不能被……击败",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeDisengagedBy",
+  "en": "Cannot be disengaged by",
+  "zh": "不能被……解除交战",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeEngaged",
+  "en": "Cannot be engaged",
+  "zh": "不能被交战",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeEngagedBy",
+  "en": "Cannot be engaged by",
+  "zh": "不能被……交战",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeEngagedByPlayerSourcesExcept",
+  "en": "Cannot be engaged by player sources except",
+  "zh": "不能被玩家来源交战（……除外）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeEnteredBy",
+  "en": "Cannot be entered by",
+  "zh": "不能被……进入",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeEvaded",
+  "en": "Cannot be evaded",
+  "zh": "不能被躲避",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeEvadedByPlayerSourcesExcept",
+  "en": "Cannot be evaded by player sources except",
+  "zh": "不能被玩家来源躲避（……除外）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeExhaustedBy",
+  "en": "Cannot be exhausted by",
+  "zh": "不能被……横置",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeFlipped",
+  "en": "Cannot be flipped",
+  "zh": "不能被翻面",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeFlooded",
+  "en": "Cannot be flooded",
+  "zh": "不能被淹没",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeFullyFlooded",
+  "en": "Cannot be fully flooded",
+  "zh": "不能被完全淹没",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeHuntedBy",
+  "en": "Cannot be hunted by",
+  "zh": "不能被……猎手追击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeMoved",
+  "en": "Cannot be moved",
+  "zh": "不能被移动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeMovedBy",
+  "en": "Cannot be moved by",
+  "zh": "不能被……移动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeRemovedBy",
+  "en": "Cannot be removed by",
+  "zh": "不能被……移除",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotBeRevealed",
+  "en": "Cannot be revealed",
+  "zh": "不能被揭示",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotCancelCardOrGameEffects",
+  "en": "Cannot cancel card or game effects",
+  "zh": "不能取消卡牌或游戏效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotCancelHorror",
+  "en": "Cannot cancel horror",
+  "zh": "不能取消恐惧",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotCancelHorrorFrom",
+  "en": "Cannot cancel horror from",
+  "zh": "不能取消来自……的恐惧",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotCancelOrIgnoreChaosToken",
+  "en": "Cannot cancel or ignore chaos token",
+  "zh": "不能取消或忽略混乱标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotCommitCards",
+  "en": "Cannot commit cards",
+  "zh": "无法投入卡牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotCommitToOtherInvestigatorsSkillTests",
+  "en": "Cannot commit to other investigators skill tests",
+  "zh": "不能投入其他调查员的技能检定",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotDealDamage",
+  "en": "Cannot deal damage",
+  "zh": "不能造成伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotDiscoverClues",
+  "en": "Cannot discover clues",
+  "zh": "不能发现线索",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotDiscoverCluesAt",
+  "en": "Cannot discover clues here",
+  "zh": "不能在此发现线索",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotDiscoverCluesExceptAsResultOfInvestigation",
+  "en": "Cannot discover clues except as result of investigation",
+  "zh": "不能发现线索（调查结果除外）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotDisengageEnemies",
+  "en": "Cannot disengage enemies",
+  "zh": "不能解除与敌人的交战",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotDrawCards",
+  "en": "Cannot draw cards",
+  "zh": "不能抽取卡牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotDrawCardsFromPlayerCardEffects",
+  "en": "Cannot draw cards from player card effects",
+  "zh": "不能因玩家卡牌效果抽取卡牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotDrawEncounterCards",
+  "en": "Cannot draw encounter cards",
+  "zh": "不能抽取遭遇卡",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotEndTurn",
+  "en": "Cannot end turn",
+  "zh": "不能结束回合",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotEngage",
+  "en": "Cannot engage",
+  "zh": "不能交战",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotEnter",
+  "en": "Cannot enter",
+  "zh": "不能进入",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotEnterExcept",
+  "en": "Cannot enter except",
+  "zh": "不能进入（……除外）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotEnterVehicle",
+  "en": "Cannot enter vehicle",
+  "zh": "不能进入载具",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotEvade",
+  "en": "Cannot evade",
+  "zh": "不能躲避",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotExplore",
+  "en": "Cannot explore",
+  "zh": "不能探索",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotFight",
+  "en": "Cannot fight",
+  "zh": "不能攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotGainAdditionalActions",
+  "en": "Cannot gain additional actions",
+  "zh": "不能获得额外行动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotGainResources",
+  "en": "Cannot gain resources",
+  "zh": "不能获得资源",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotGainResourcesFromPlayerCardEffects",
+  "en": "Cannot gain resources from player card effects",
+  "zh": "不能因玩家卡牌效果获得资源",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotGainXP",
+  "en": "Cannot gain XP",
+  "zh": "不能获得经验值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotHaveAttachments",
+  "en": "Cannot have attachments",
+  "zh": "不能拥有附属卡",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotHaveDamageHealed",
+  "en": "Cannot have damage healed",
+  "zh": "伤害不能被治疗",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotHaveHorrorHealed",
+  "en": "Cannot have horror healed",
+  "zh": "恐惧不能被治疗",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotHealDamage",
+  "en": "Cannot heal damage",
+  "zh": "不能治疗伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotHealHorror",
+  "en": "Cannot heal horror",
+  "zh": "不能治疗恐惧",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotHealHorrorOnOtherCards",
+  "en": "Cannot heal horror on other cards",
+  "zh": "不能治疗其他卡牌上的恐惧",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotIgnoreCardOrGameEffects",
+  "en": "Cannot ignore card or game effects",
+  "zh": "不能忽略卡牌或游戏效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotInvestigate",
+  "en": "Cannot investigate",
+  "zh": "不能调查",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotInvestigateLocation",
+  "en": "Cannot investigate location",
+  "zh": "不能调查地点",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotLeavePlay",
+  "en": "Cannot leave play",
+  "zh": "不能离场",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotLeaveYourHand",
+  "en": "Cannot leave your hand",
+  "zh": "不能离开你的手牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotMakeAttacksOfOpportunity",
+  "en": "Cannot make attacks of opportunity",
+  "zh": "不能进行借机攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotManipulateDeck",
+  "en": "Cannot manipulate deck",
+  "zh": "不能操作牌库",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotMove",
+  "en": "Cannot move",
+  "zh": "不能移动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotMoveCluesFromHere",
+  "en": "Cannot move clues from here",
+  "zh": "不能从此处移动线索",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotMoveExceptByScenarioCardEffects",
+  "en": "Cannot move except by scenario card effects",
+  "zh": "不能移动（剧本卡牌效果除外）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotMulligan",
+  "en": "Cannot mulligan",
+  "zh": "不能调度",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotParleyWith",
+  "en": "Cannot parley with",
+  "zh": "不能与……谈判",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotPerformAction",
+  "en": "Cannot perform action",
+  "zh": "不能执行行动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotPerformSkillTest",
+  "en": "Cannot perform skill tests",
+  "zh": "无法进行技能检定",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotPlaceClues",
+  "en": "Cannot place clues",
+  "zh": "不能放置线索",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotPlaceDoomOnThis",
+  "en": "Cannot place doom on this",
+  "zh": "不能在此放置毁灭",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotPlay",
+  "en": "Cannot be played",
+  "zh": "不能被打出",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotPutIntoPlay",
+  "en": "Cannot put into play",
+  "zh": "不能放置入场",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotReady",
+  "en": "Cannot ready",
+  "zh": "不能重整",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotReceiveModifiersFromPlayerSources",
+  "en": "Cannot receive modifiers from player sources",
+  "zh": "不能接收玩家来源的修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotRemoveDoomOnThis",
+  "en": "Cannot remove doom on this",
+  "zh": "不能移除此处的毁灭",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotReplaceWeaknesses",
+  "en": "Cannot replace weaknesses",
+  "zh": "不能替换弱点",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotRevealCards",
+  "en": "Cannot reveal cards",
+  "zh": "不能揭示卡牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotSealChaosToken",
+  "en": "Cannot seal chaos token",
+  "zh": "不能封印混乱标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotSpawnIn",
+  "en": "Cannot spawn in",
+  "zh": "不能生成于",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotSpendClues",
+  "en": "Cannot spend clues",
+  "zh": "不能花费线索",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotSpendKeys",
+  "en": "Cannot spend keys",
+  "zh": "不能花费钥匙",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotSpendLastActions",
+  "en": "Cannot spend last actions",
+  "zh": "不能花费最后的行动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotTakeAction",
+  "en": "Cannot take this action",
+  "zh": "不能执行此行动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotTakeControlOfClues",
+  "en": "Cannot take control of clues",
+  "zh": "不能取得线索的控制权",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotTakeKeys",
+  "en": "Cannot take keys",
+  "zh": "不能取得钥匙",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotTriggerAbilityMatching",
+  "en": "Cannot trigger ability matching",
+  "zh": "不能触发匹配的能力",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CannotTriggerFastAbilities",
+  "en": "Cannot trigger fast abilities",
+  "zh": "不能触发快速能力",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CardsCannotLeaveYourDiscardPile",
+  "en": "Cards cannot leave your discard pile",
+  "zh": "卡牌不能离开你的弃牌堆",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ChangeChaosTokenModifier",
+  "en": "Change chaos token modifier",
+  "zh": "改变混乱标记修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ChangeRevealStrategy",
+  "en": "Change reveal strategy",
+  "zh": "改变揭示策略",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ChangeSpawnLocation",
+  "en": "Spawns elsewhere",
+  "zh": "生成于别处",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ChangeSpawnWith",
+  "en": "Change spawn with",
+  "zh": "改变生成方式",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ChaosTokenFaceModifier",
+  "en": "Chaos token face modifier",
+  "zh": "混乱标记面值修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ChaosTokenValueModifier",
+  "en": "Chaos token value modifier",
+  "zh": "混乱标记数值修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CheckHandSizeAfterDraw",
+  "en": "Check hand size after draw",
+  "zh": "抽牌后检查手牌上限",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ChuckFergus2Modifier",
+  "en": "Chuck fergus 2 modifier",
+  "zh": "查克·费格斯2修正值",
+  "status": "needs-review",
+  "note": "专名查克·费格斯（卡DB实证）+2修正值，组合需复核"
+ },
+ {
+  "key": "modifierTag.CommitCost",
+  "en": "Commit cost",
+  "zh": "投入费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ConnectedToWhen",
+  "en": "Connected to when",
+  "zh": "在……时连接",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ConnectsToSelfWhenIsolated",
+  "en": "Connects to self when isolated",
+  "zh": "孤立时连接到自身",
+  "status": "needs-review",
+  "note": "isolated=孤立 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.ControlledAssetsCannotReady",
+  "en": "Controlled assets cannot ready",
+  "zh": "控制的支援不能重整",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ControlledCardsCannotReady",
+  "en": "Controlled cards cannot ready",
+  "zh": "控制的卡牌不能重整",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CountAllDoomInPlay",
+  "en": "Counts all doom in play",
+  "zh": "计入场上所有毁灭",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CountsAsDifferentLocation",
+  "en": "Counts as different location",
+  "zh": "视为不同地点",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CountsAsInvestigatorForHunterEnemies",
+  "en": "Counts as investigator for hunter enemies",
+  "zh": "对猎手敌人视为调查员",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.CriteriaModifier",
+  "en": "Criteria modifier",
+  "zh": "条件修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DamageDealt",
+  "en": "Damage dealt",
+  "zh": "造成的伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DamageDealtCalculation",
+  "en": "Damage dealt calculation",
+  "zh": "造成伤害计算",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DamageDealtToInvestigator",
+  "en": "Damage dealt to investigator",
+  "zh": "对调查员造成的伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DamageTaken",
+  "en": "Damage taken",
+  "zh": "受到的伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DamageTakenFrom",
+  "en": "Damage taken from",
+  "zh": "受到来自……的伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Difficulty",
+  "en": "Difficulty",
+  "zh": "难度",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DiscoveredClues",
+  "en": "Clues discovered",
+  "zh": "发现的线索",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DiscoveredCluesAt",
+  "en": "Discovered clues at",
+  "zh": "在……发现的线索",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoNotCollectResourcesDuringUpkeep",
+  "en": "Do not collect resources during upkeep",
+  "zh": "准备阶段不获取资源",
+  "status": "needs-review",
+  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+ },
+ {
+  "key": "modifierTag.DoNotDisengageEvaded",
+  "en": "Do not disengage evaded",
+  "zh": "躲避后不解除交战",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoNotDrawChaosTokensForSkillChecks",
+  "en": "Do not draw chaos tokens for skill checks",
+  "zh": "技能检定不揭示混乱标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoNotDrawConnection",
+  "en": "Connection not drawn",
+  "zh": "不绘制连接",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoNotExhaust",
+  "en": "Do not exhaust",
+  "zh": "不横置",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoNotExhaustEvaded",
+  "en": "Do not exhaust evaded",
+  "zh": "躲避后不横置",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoNotRemoveDoom",
+  "en": "Doom is not removed",
+  "zh": "不移除毁灭",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoNotRevealAnotherChaosToken",
+  "en": "Do not reveal another chaos token",
+  "zh": "不再揭示一个混乱标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoNotTakeUpSlot",
+  "en": "Do not take up slot",
+  "zh": "不占用槽位",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoNotTakeUpSlots",
+  "en": "Do not take up slots",
+  "zh": "不占用槽位",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoesNotConnect",
+  "en": "Does not connect",
+  "zh": "不连接",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoesNotDamageOtherInvestigator",
+  "en": "Does not damage other investigator",
+  "zh": "不对其他调查员造成伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoesNotReadyDuringUpkeep",
+  "en": "Does not ready during upkeep",
+  "zh": "准备阶段不重整",
+  "status": "needs-review",
+  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+ },
+ {
+  "key": "modifierTag.DoomSubtracts",
+  "en": "Doom subtracts",
+  "zh": "毁灭减去",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoomThresholdModifier",
+  "en": "Doom threshold",
+  "zh": "毁灭阈值",
+  "status": "needs-review",
+  "note": "doom threshold 毁灭数量/毁灭阈值，用『毁灭阈值』"
+ },
+ {
+  "key": "modifierTag.DoubleBaseSkillValue",
+  "en": "Double base skill value",
+  "zh": "基础技能值翻倍",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoubleDifficulty",
+  "en": "Difficulty doubled",
+  "zh": "难度翻倍",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoubleModifiersOnChaosTokens",
+  "en": "Double modifiers on chaos tokens",
+  "zh": "混乱标记上的修正值翻倍",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoubleNegativeModifiersOnChaosTokens",
+  "en": "Double negative modifiers on chaos tokens",
+  "zh": "混乱标记上的负修正值翻倍",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoubleSkillIcons",
+  "en": "Double skill icons",
+  "zh": "技能图标翻倍",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoubleSkillIconsOf",
+  "en": "Double skill icons of",
+  "zh": "……的技能图标翻倍",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DoubleSuccess",
+  "en": "Success doubled",
+  "zh": "两次成功效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DrawAdditionalChaosTokens",
+  "en": "Draw additional chaos tokens",
+  "zh": "额外揭示混乱标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DrawEncounterCardsVia",
+  "en": "Draw encounter cards via",
+  "zh": "通过……抽取遭遇卡",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DrawGainsPeril",
+  "en": "Draw gains peril",
+  "zh": "抽取获得危机",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DrawsEachEncounterCard",
+  "en": "Draws each encounter card",
+  "zh": "抽取每张遭遇卡",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.DuringEnemyPhaseMustMoveToward",
+  "en": "During enemy phase must move toward",
+  "zh": "敌人阶段必须朝……移动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.EffectsCannotBeCanceled",
+  "en": "Effects cannot be canceled",
+  "zh": "效果不能被取消",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.EncounterCardDistancesAreBidirectional",
+  "en": "Encounter card distances are bidirectional",
+  "zh": "遭遇卡距离为双向",
+  "status": "needs-review",
+  "note": "bidirectional=双向 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.EnemyAttacksOverride",
+  "en": "Enemy attacks override",
+  "zh": "敌人攻击（覆盖）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.EnemyEngageActionCriteria",
+  "en": "Enemy engage action criteria",
+  "zh": "敌人交战行动条件",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.EnemyEvade",
+  "en": "Evade",
+  "zh": "躲避",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.EnemyEvadeActionCriteria",
+  "en": "Enemy evade action criteria",
+  "zh": "敌人躲避行动条件",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.EnemyEvadeWithMin",
+  "en": "Evade",
+  "zh": "躲避",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.EnemyFight",
+  "en": "Fight",
+  "zh": "攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.EnemyFightActionCriteria",
+  "en": "Enemy fight action criteria",
+  "zh": "敌人攻击行动条件",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.EnemyFightWithMin",
+  "en": "Fight",
+  "zh": "攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.EntersLocationNarratedAs",
+  "en": "Enters location narrated as",
+  "zh": "进入地点时叙述为",
+  "status": "needs-review",
+  "note": "narrated as=叙述为 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.EntersPlayWithDoom",
+  "en": "Enters play with doom",
+  "zh": "入场时带有毁灭",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ExhaustIfDefeated",
+  "en": "Exhaust if defeated",
+  "zh": "被击败时横置",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ExtraResources",
+  "en": "Extra resources",
+  "zh": "额外资源",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.FailTies",
+  "en": "Fail ties",
+  "zh": "平局视为失败",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.FewerActions",
+  "en": "Fewer actions",
+  "zh": "更少行动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.FewerMatchingIcons",
+  "en": "Fewer matching icons",
+  "zh": "更少匹配图标",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.FewerMatchingIconsPerCard",
+  "en": "Fewer matching icons per card",
+  "zh": "每张卡牌更少匹配图标",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.FewerSlots",
+  "en": "Fewer slots",
+  "zh": "更少槽位",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ForEach",
+  "en": "For each",
+  "zh": "每",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ForMovementConnectedToWhen",
+  "en": "For movement connected to when",
+  "zh": "用于在……时连接的移动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ForceConcealedPlacement",
+  "en": "Force concealed placement",
+  "zh": "强制隐蔽放置",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ForcePatrol",
+  "en": "Force patrol",
+  "zh": "强制巡逻",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ForcePrey",
+  "en": "Force prey",
+  "zh": "强制猎物",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ForceSpawn",
+  "en": "Force spawn",
+  "zh": "强制生成",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ForceSpawnLocation",
+  "en": "Force spawn location",
+  "zh": "强制生成地点",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ForcedChaosTokenChange",
+  "en": "Forced chaos token change",
+  "zh": "强制混乱标记改变",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Foresight",
+  "en": "Foresight",
+  "zh": "预见",
+  "status": "needs-review",
+  "note": "foresight=预见 无实证，标准译名提案"
+ },
+ {
+  "key": "modifierTag.GainVictory",
+  "en": "Victory points",
+  "zh": "胜利点数",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.GainsChaosTokenEffectsOf",
+  "en": "Gains chaos token effects of",
+  "zh": "获得……的混乱标记效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.GiveAdditionalAction",
+  "en": "Give additional action",
+  "zh": "给予额外行动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.HandSize",
+  "en": "Hand size",
+  "zh": "手牌上限",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.HandSizeCardCount",
+  "en": "Hand size counted differently",
+  "zh": "手牌上限计数方式不同",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.HealHorrorAsIfOnInvestigator",
+  "en": "Heal horror as if on investigator",
+  "zh": "治疗恐惧（视为在调查员上）",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.HealingTaken",
+  "en": "Healing taken",
+  "zh": "受到的治疗",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.HealthModifier",
+  "en": "Health",
+  "zh": "生命",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.HealthModifierWithMin",
+  "en": "Health",
+  "zh": "生命",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Hollow",
+  "en": "Hollow",
+  "zh": "空洞",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.HorrorDealt",
+  "en": "Horror dealt",
+  "zh": "造成的恐惧",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.HorrorTaken",
+  "en": "Horror taken",
+  "zh": "受到的恐惧",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.HunterConnectedTo",
+  "en": "Hunter connected to",
+  "zh": "猎手连接到",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IfFailureModifier",
+  "en": "If failure modifier",
+  "zh": "如果失败修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IfSuccessfulModifier",
+  "en": "If successful modifier",
+  "zh": "如果成功修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreActionCost",
+  "en": "Ignore action cost",
+  "zh": "忽略行动费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreAlert",
+  "en": "Ignore alert",
+  "zh": "忽略警戒",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreAllCosts",
+  "en": "Ignore all costs",
+  "zh": "忽略所有费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreAloof",
+  "en": "Ignore aloof",
+  "zh": "忽略冷漠",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreAttacksOfOpportunity",
+  "en": "Ignore attacks of opportunity",
+  "zh": "忽略借机攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreChaosToken",
+  "en": "Ignore chaos token",
+  "zh": "忽略混乱标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreChaosTokenEffects",
+  "en": "Ignore chaos token effects",
+  "zh": "忽略混乱标记效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreChaosTokenModifier",
+  "en": "Ignore chaos token modifier",
+  "zh": "忽略混乱标记修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreChaosTokenSymbolEffects",
+  "en": "Ignore chaos token symbol effects",
+  "zh": "忽略混乱标记符号效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreCluesOnThis",
+  "en": "Ignore clues on this",
+  "zh": "忽略此处的线索",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreCommitOneRestriction",
+  "en": "Ignore commit one restriction",
+  "zh": "忽略仅投入一张的限制",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreDoomOnThis",
+  "en": "Ignore doom on this",
+  "zh": "忽略此处的毁灭",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreEngagementRequirement",
+  "en": "Ignore engagement requirement",
+  "zh": "忽略交战要求",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreHandSizeReduction",
+  "en": "Ignore hand size reduction",
+  "zh": "忽略手牌上限减少",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreLimit",
+  "en": "Ignore limit",
+  "zh": "忽略限制",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreOnSameLocation",
+  "en": "Ignore on same location",
+  "zh": "忽略同一地点",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnorePlayableModifierContexts",
+  "en": "Ignore playable modifier contexts",
+  "zh": "忽略可打出修正值上下文",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreRetaliate",
+  "en": "Ignore retaliate",
+  "zh": "忽略反击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreRevelation",
+  "en": "Ignore revelation",
+  "zh": "忽略显现",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreSkillBonusesFromAssets",
+  "en": "Ignore skill bonuses from assets",
+  "zh": "忽略来自支援的技能加值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreText",
+  "en": "Ignore text",
+  "zh": "忽略文本",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IgnoreTextOnLocation",
+  "en": "Ignore text on location",
+  "zh": "忽略地点上的文本",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.InVictoryDisplayForCountingVengeance",
+  "en": "In victory display for counting vengeance",
+  "zh": "在胜利区用于计算复仇",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IncreaseCostOf",
+  "en": "Increase cost of",
+  "zh": "增加……的费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.InteractAsOneOf",
+  "en": "Interact as one of",
+  "zh": "互动时视为其中之一",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.InvestigateActionCriteria",
+  "en": "Investigate action criteria",
+  "zh": "调查行动条件",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.InvestigatorModifier",
+  "en": "Investigator modifier",
+  "zh": "调查员修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IsDreamEndpoint",
+  "en": "Is dream endpoint",
+  "zh": "是梦境终点",
+  "status": "needs-review",
+  "note": "dream endpoint=梦境终点 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.IsEmptySpace",
+  "en": "Is empty space",
+  "zh": "是空位",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IsPointOfDamage",
+  "en": "Is point of damage",
+  "zh": "是伤害点",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IsPointOfHorror",
+  "en": "Is point of horror",
+  "zh": "是恐惧点",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.IsSpirit",
+  "en": "Is spirit",
+  "zh": "是灵魂",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.KeepAssetsInExcessOfSlots",
+  "en": "Keep assets in excess of slots",
+  "zh": "保留超出槽位的支援",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.KilledIfDefeated",
+  "en": "Killed if defeated",
+  "zh": "被击败时死亡",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.LeaveCardWhereItIs",
+  "en": "Leave card where it is",
+  "zh": "将卡牌留在原位",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.LookAtDepth",
+  "en": "Look at depth",
+  "zh": "查看深度",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.LosePatrol",
+  "en": "Lose patrol",
+  "zh": "失去巡逻",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.LoseVictory",
+  "en": "Lose victory",
+  "zh": "失去胜利",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.LosesConnectionSymbol",
+  "en": "Loses connection symbol",
+  "zh": "失去连接符号",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MaxCluesDiscovered",
+  "en": "Max clues discovered",
+  "zh": "发现线索上限",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MaxDamageTaken",
+  "en": "Max damage taken",
+  "zh": "受到伤害上限",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MaxHandSize",
+  "en": "Max hand size",
+  "zh": "手牌上限最大值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MayChooseNotToTakeUpkeepResources",
+  "en": "May choose not to take upkeep resources",
+  "zh": "可选择不获取准备阶段资源",
+  "status": "needs-review",
+  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+ },
+ {
+  "key": "modifierTag.MayChooseToRemoveChaosToken",
+  "en": "May choose to remove chaos token",
+  "zh": "可选择移除混乱标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MayIgnoreAttacksOfOpportunity",
+  "en": "May ignore attacks of opportunity",
+  "zh": "可忽略借机攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MayIgnoreAttacksOfOpportunityOf",
+  "en": "May ignore attacks of opportunity of",
+  "zh": "可忽略……的借机攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MayIgnoreLocationEffectsAndKeywords",
+  "en": "May ignore location effects and keywords",
+  "zh": "可忽略地点效果与关键词",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MetaModifier",
+  "en": "Card-specific state",
+  "zh": "卡牌特定状态",
+  "status": "needs-review",
+  "note": "en 值为 'Card-specific state'（非字面 Meta），译『卡牌特定状态』需复核"
+ },
+ {
+  "key": "modifierTag.ModifierIfSucceededBy",
+  "en": "Modifier if succeeded by",
+  "zh": "如果成功超过……的修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MovesAsIfConnectedTo",
+  "en": "Moves as if connected to",
+  "zh": "移动时视为连接到",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MovingToDoesNotProvokeAttacksOfOpportunity",
+  "en": "Moving to does not provoke attacks of opportunity",
+  "zh": "移动到……不引发借机攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Mulligans",
+  "en": "Mulligans",
+  "zh": "调度",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MustBeCommitted",
+  "en": "Must be committed",
+  "zh": "必须被投入",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MustChooseEnemy",
+  "en": "Must choose enemy",
+  "zh": "必须选择敌人",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MustFight",
+  "en": "Must fight",
+  "zh": "必须攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MustPerformAbilityIfCan",
+  "en": "Must perform ability if can",
+  "zh": "如果可以则必须执行能力",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MustResolveAllOptions",
+  "en": "Must resolve all options",
+  "zh": "必须结算所有选项",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.MustTakeAction",
+  "en": "Must take action",
+  "zh": "必须执行行动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NegativeToPositive",
+  "en": "Negative to positive",
+  "zh": "负值转为正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NoAdditionalCosts",
+  "en": "No additional costs",
+  "zh": "无额外费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NoDamageDealt",
+  "en": "No damage dealt",
+  "zh": "不造成伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NoInitialSwarm",
+  "en": "No initial swarm",
+  "zh": "无初始蜂群",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NoMoreThanOneDamageOrHorrorAmongst",
+  "en": "No more than one damage or horror amongst",
+  "zh": "在……之间至多1点伤害或恐惧",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NoStandardDamage",
+  "en": "No standard damage",
+  "zh": "无标准伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NoSurge",
+  "en": "No surge",
+  "zh": "无涌动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NonDirectDamageMustBeAssignToThisFirst",
+  "en": "Non direct damage must be assign to this first",
+  "zh": "非直接伤害必须先分配给此卡",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NonDirectDamageMustBeAssignToThisN",
+  "en": "Non direct damage must be assign to this n",
+  "zh": "非直接伤害必须分配给此卡N点",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NonDirectHorrorMustBeAssignToThisFirst",
+  "en": "Non direct horror must be assign to this first",
+  "zh": "非直接恐惧必须先分配给此卡",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.NonTraitRestrictedModifier",
+  "en": "Non trait restricted modifier",
+  "zh": "非特性限制修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Omnipotent",
+  "en": "Omnipotent",
+  "zh": "全能",
+  "status": "needs-review",
+  "note": "omnipotent=全能 无实证，标准译名提案"
+ },
+ {
+  "key": "modifierTag.OnCommitCardModifier",
+  "en": "On commit card modifier",
+  "zh": "投入卡牌时修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.OnlyFirstCopyCardCountsTowardMaximumHandSize",
+  "en": "Only first copy card counts toward maximum hand size",
+  "zh": "仅首张副本计入手牌上限最大值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.OtherDoomSubtracts",
+  "en": "Other doom subtracts",
+  "zh": "其他毁灭减去",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.OverwrittenSpawn",
+  "en": "Overwritten spawn",
+  "zh": "覆盖生成",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Persist",
+  "en": "Persists",
+  "zh": "持续",
+  "status": "needs-review",
+  "note": "persist=持续 无实证，标准译名提案"
+ },
+ {
+  "key": "modifierTag.PlaceOnBottomOfDeckInsteadOfDiscard",
+  "en": "Place on bottom of deck instead of discard",
+  "zh": "置于牌库底而非弃牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.PlaceUnderneathInsteadOfDiscard",
+  "en": "Place underneath instead of discard",
+  "zh": "置于下方而非弃牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.PlayProvokesAttacksOfOpportunity",
+  "en": "Play provokes attacks of opportunity",
+  "zh": "打出引发借机攻击",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.PlaySource",
+  "en": "Play source",
+  "zh": "打出来源",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.PlayUnderControlOf",
+  "en": "Play under control of",
+  "zh": "在……控制下打出",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.PlayableCardOf",
+  "en": "Playable card of",
+  "zh": "可打出的卡牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.PlayableModifierContexts",
+  "en": "Playable modifier contexts",
+  "zh": "可打出修正值上下文",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ProvidesProxyUses",
+  "en": "Provides proxy uses",
+  "zh": "提供代理使用次数",
+  "status": "needs-review",
+  "note": "proxy uses=代理使用次数 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.ProvidesUses",
+  "en": "Provides uses",
+  "zh": "提供使用次数",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ReduceCostOf",
+  "en": "Reduce cost of",
+  "zh": "降低……的费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ReduceDreaming",
+  "en": "Reduce dreaming",
+  "zh": "减少梦境",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ReduceStartingCluesByHalf",
+  "en": "Reduce starting clues by half",
+  "zh": "起始线索减半",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.RemoveConcealed",
+  "en": "Remove concealed",
+  "zh": "移除隐蔽",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.RemoveFromGameInsteadOfDiscard",
+  "en": "Remove from game instead of discard",
+  "zh": "从游戏中移除而非弃牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.RemoveKeyword",
+  "en": "Loses",
+  "zh": "失去",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.RemoveSkillIcons",
+  "en": "Fewer skill icons",
+  "zh": "更少技能图标",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.RemoveTrait",
+  "en": "Loses trait",
+  "zh": "失去特性",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ReplaceAllSkillIconsWithWild",
+  "en": "Replace all skill icons with wild",
+  "zh": "将所有技能图标替换为万能",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ResolveEffectsAdditionalTimes",
+  "en": "Resolve effects additional times",
+  "zh": "额外结算效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ResolveEffectsAgain",
+  "en": "Resolve effects again",
+  "zh": "再次结算效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ResolveEffectsAgainMatch",
+  "en": "Resolve effects again match",
+  "zh": "再次结算匹配的效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ResolveHunterTwice",
+  "en": "Resolve hunter twice",
+  "zh": "结算猎手两次",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ResolvesFailedEffects",
+  "en": "Resolves failed effects",
+  "zh": "结算失败的效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ResumesSuspendedTurn",
+  "en": "Resumes suspended turn",
+  "zh": "恢复暂停的回合",
+  "status": "needs-review",
+  "note": "suspended turn=暂停的回合 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.ReturnBlessedToChaosBag",
+  "en": "Return blessed to chaos bag",
+  "zh": "将祝福放回混乱袋",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ReturnCursedToChaosBag",
+  "en": "Return cursed to chaos bag",
+  "zh": "将诅咒放回混乱袋",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ReturnToHandAfterTest",
+  "en": "Return to hand after test",
+  "zh": "检定后返回手牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.RevealAnotherChaosToken",
+  "en": "Reveal another chaos token",
+  "zh": "额外揭示一个混乱标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.RevealChaosTokensBeforeCommittingCards",
+  "en": "Reveal chaos tokens before committing cards",
+  "zh": "投入卡牌前揭示混乱标记",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.RevelationModifier",
+  "en": "Revelation modifier",
+  "zh": "显现修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SanityModifier",
+  "en": "Sanity",
+  "zh": "理智",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ScenarioModifier",
+  "en": "Scenario effect",
+  "zh": "剧本效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ScenarioModifierValue",
+  "en": "Scenario effect",
+  "zh": "剧本效果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SearchAllInvestigators",
+  "en": "Search all investigators",
+  "zh": "搜索所有调查员",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SearchDepth",
+  "en": "Search depth",
+  "zh": "搜索深度",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SearchIncludesDeckOf",
+  "en": "Search includes deck of",
+  "zh": "搜索包含……的牌库",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.Semaphore",
+  "en": "Resolving",
+  "zh": "结算中",
+  "status": "needs-review",
+  "note": "en 值为 'Resolving'，译『结算中』需复核"
+ },
+ {
+  "key": "modifierTag.SetAbilityCost",
+  "en": "Set ability cost",
+  "zh": "设置能力费用",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SetAbilityCriteria",
+  "en": "Set ability criteria",
+  "zh": "设置能力条件",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SetAfterPlay",
+  "en": "Set after play",
+  "zh": "打出后设置",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SetAttackDamageStrategy",
+  "en": "Set attack damage strategy",
+  "zh": "设置攻击伤害策略",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SetDifficulty",
+  "en": "Set difficulty",
+  "zh": "设置难度",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SetShroud",
+  "en": "Shroud",
+  "zh": "隐蔽值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SetSkillValue",
+  "en": "Skill",
+  "zh": "技能",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SharesSlotWith",
+  "en": "Shares slot with",
+  "zh": "与……共享槽位",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ShroudCannotBeReduced",
+  "en": "Shroud cannot be reduced",
+  "zh": "隐蔽值不能降低",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ShroudModifier",
+  "en": "Shroud",
+  "zh": "隐蔽值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ShuffleIntoAnyDeckInsteadOfDiscard",
+  "en": "Shuffle into any deck instead of discard",
+  "zh": "洗入任意牌库而非弃牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.ShuffleIntoDeckInsteadOfDiscard",
+  "en": "Shuffle into deck instead of discard",
+  "zh": "洗入牌库而非弃牌",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SkillCannotBeIncreased",
+  "en": "Skill cannot be increased",
+  "zh": "技能不能增加",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SkillIconsSubtract",
+  "en": "Skill icons subtract",
+  "zh": "减去技能图标",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SkillModifier",
+  "en": "Skill",
+  "zh": "技能",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SkillModifiersAffectOtherSkill",
+  "en": "Skill modifiers affect other skill",
+  "zh": "技能修正值影响其他技能",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SkillTestAutomaticallyFails",
+  "en": "Skill test automatically fails",
+  "zh": "技能检定自动失败",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SkillTestAutomaticallySucceeds",
+  "en": "Automatically succeeds",
+  "zh": "自动成功",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SkillTestResultValueModifier",
+  "en": "Skill test result",
+  "zh": "技能检定结果",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SkipMythosPhaseStep",
+  "en": "Skip mythos phase step",
+  "zh": "跳过神话阶段步骤",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SlotCanBe",
+  "en": "Slot can be",
+  "zh": "槽位可为",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SpawnNonEliteAtConnectingInstead",
+  "en": "Spawn non elite at connecting instead",
+  "zh": "改为在连接处生成非精英",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.StartingClues",
+  "en": "Starting clues",
+  "zh": "起始线索",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.StartingHand",
+  "en": "Starting hand size",
+  "zh": "起始手牌上限",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.StartingResources",
+  "en": "Starting resources",
+  "zh": "起始资源",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.StartsInEncounterDeck",
+  "en": "Starts in encounter deck",
+  "zh": "起始位于遭遇牌库",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.StayInVictory",
+  "en": "Stay in victory",
+  "zh": "留在胜利区",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SwapFightAndEvade",
+  "en": "Swap fight and evade",
+  "zh": "交换攻击与躲避",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.SwarmingValue",
+  "en": "Swarming value",
+  "zh": "蜂群值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.TakeUpFewerSlots",
+  "en": "Take up fewer slots",
+  "zh": "占用更少槽位",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.TopCardOfDeckIsRevealed",
+  "en": "Top card of deck is revealed",
+  "zh": "牌库顶牌被揭示",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.TopCardOfEncounterDeckIsRevealed",
+  "en": "Top card of encounter deck is revealed",
+  "zh": "遭遇牌库顶牌被揭示",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.TraitRestrictedModifier",
+  "en": "Trait restricted modifier",
+  "zh": "特性限制修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.TreatAllDamageAsDirect",
+  "en": "Treat all damage as direct",
+  "zh": "将所有伤害视为直接伤害",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.TreatFullyFloodedAsPartiallyFlooded",
+  "en": "Treat fully flooded as partially flooded",
+  "zh": "将完全淹没视为部分淹没",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.TreatLocationAsUnflooded",
+  "en": "Treat location as unflooded",
+  "zh": "将地点视为未淹没",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.TreatRevealedChaosTokenAs",
+  "en": "Treat revealed chaos token as",
+  "zh": "将揭示的混乱标记视为",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.UIModifier",
+  "en": "Display",
+  "zh": "显示",
+  "status": "needs-review",
+  "note": "en 值为 'Display'，译『显示』需复核"
+ },
+ {
+  "key": "modifierTag.UpgradeTargetIfAble",
+  "en": "Upgrade target if able",
+  "zh": "如果可以则升级目标",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.UpkeepResources",
+  "en": "Upkeep resources",
+  "zh": "准备阶段资源",
+  "status": "needs-review",
+  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+ },
+ {
+  "key": "modifierTag.UseEncounterDeck",
+  "en": "Use encounter deck",
+  "zh": "使用遭遇牌库",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.UseSkillInPlaceOf",
+  "en": "Use skill in place of",
+  "zh": "使用技能代替",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.UseSkillInsteadOf",
+  "en": "Use skill instead of",
+  "zh": "使用技能而非",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.VehicleCannotMove",
+  "en": "Vehicle cannot move",
+  "zh": "载具不能移动",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.WhileEnemyMovingModifier",
+  "en": "While enemy moving modifier",
+  "zh": "敌人移动时修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.WillCancelHorror",
+  "en": "Will cancel horror",
+  "zh": "将取消恐惧",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierTag.XPModifier",
+  "en": "XP modifier",
+  "zh": "经验值修正值",
+  "status": "grounded",
+  "note": ""
+ },
+ {
+  "key": "modifierGroup.actions",
+  "en": "Actions",
+  "zh": "行动",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierGroup.cards",
+  "en": "Cards & slots",
+  "zh": "卡牌与槽位",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierGroup.chaos",
+  "en": "Chaos bag",
+  "zh": "混乱袋",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierGroup.combat",
+  "en": "Damage & tests",
+  "zh": "伤害与检定",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierGroup.economy",
+  "en": "Costs & resources",
+  "zh": "费用与资源",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierGroup.keywords",
+  "en": "Keywords & traits",
+  "zh": "关键词与特性",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierGroup.movement",
+  "en": "Places & movement",
+  "zh": "地点与移动",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierGroup.other",
+  "en": "Other",
+  "zh": "其他",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierGroup.permissions",
+  "en": "Permissions",
+  "zh": "权限",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierGroup.skills",
+  "en": "Skills",
+  "zh": "技能",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierGroup.stats",
+  "en": "Printed values",
+  "zh": "印刷数值",
+  "status": "grounded",
+  "note": "catalog UI 术语"
+ },
+ {
+  "key": "modifierPanel.pin",
+  "en": "Keep open",
+  "zh": "保持展开",
+  "status": "grounded",
+  "note": " modifierPanel 既有锚点修正值"
+ },
+ {
+  "key": "modifierPanel.unknownSource",
+  "en": "Unknown source",
+  "zh": "未知来源",
+  "status": "grounded",
+  "note": " modifierPanel 既有锚点修正值"
+ },
+ {
+  "key": "trait.Abandoned",
+  "en": "Abandoned",
+  "zh": "废弃",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Abomination",
+  "en": "Abomination",
+  "zh": "异形",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（34/34 票）"
+ },
+ {
+  "key": "trait.Abyss",
+  "en": "Abyss",
+  "zh": "深渊",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Agency",
+  "en": "Agency",
+  "zh": "特工",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（18/18 票）"
+ },
+ {
+  "key": "trait.Alchemy",
+  "en": "Alchemy",
+  "zh": "炼金",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Alexandria",
+  "en": "Alexandria",
+  "zh": "亚历山大",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Allied",
+  "en": "Allied",
+  "zh": "友军",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Ally",
+  "en": "Ally",
+  "zh": "盟友",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（249/250 票）"
+ },
+ {
+  "key": "trait.Altered",
+  "en": "Altered",
+  "zh": "幻境",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Ancient",
+  "en": "Ancient",
+  "zh": "古代",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（81/81 票）"
+ },
+ {
+  "key": "trait.AncientOne",
+  "en": "Ancient One",
+  "zh": "古神",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（35/35 票）"
+ },
+ {
+  "key": "trait.Apiary",
+  "en": "Apiary",
+  "zh": "养育场",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（15/15 票）"
+ },
+ {
+  "key": "trait.Apparel",
+  "en": "Apparel",
+  "zh": "礼服",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Arkham",
+  "en": "Arkham",
+  "zh": "阿卡姆",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（83/83 票）"
+ },
+ {
+  "key": "trait.ArkhamAsylum",
+  "en": "Arkham Asylum",
+  "zh": "阿卡姆疯人院",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Armor",
+  "en": "Armor",
+  "zh": "护甲",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（17/17 票）"
+ },
+ {
+  "key": "trait.Artifact",
+  "en": "Artifact",
+  "zh": "神器",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Artist",
+  "en": "Artist",
+  "zh": "艺术家",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/5 票）"
+ },
+ {
+  "key": "trait.Assistant",
+  "en": "Assistant",
+  "zh": "助理",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（13/13 票）"
+ },
+ {
+  "key": "trait.Attack",
+  "en": "Attack",
+  "zh": "袭击",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Augury",
+  "en": "Augury",
+  "zh": "预言",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（20/20 票）"
+ },
+ {
+  "key": "trait.Avatar",
+  "en": "Avatar",
+  "zh": "化身",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Bane",
+  "en": "Bane",
+  "zh": "祸害",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Basement",
+  "en": "Basement",
+  "zh": "地下室",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Bayou",
+  "en": "Bayou",
+  "zh": "河口",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Bazaar",
+  "en": "Bazaar",
+  "zh": "巴扎",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Believer",
+  "en": "Believer",
+  "zh": "信徒",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Blessed",
+  "en": "Blessed",
+  "zh": "祝福",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（82/82 票）"
+ },
+ {
+  "key": "trait.Blight",
+  "en": "Blight",
+  "zh": "枯疫",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（19/19 票）"
+ },
+ {
+  "key": "trait.Blunder",
+  "en": "Blunder",
+  "zh": "失误",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（22/22 票）"
+ },
+ {
+  "key": "trait.Boat",
+  "en": "Boat",
+  "zh": "船只",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Bog",
+  "en": "Bog",
+  "zh": "沼地",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Bold",
+  "en": "Bold",
+  "zh": "果断",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Boon",
+  "en": "Boon",
+  "zh": "福祉",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Bridge",
+  "en": "Bridge",
+  "zh": "桥梁",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Broken",
+  "en": "Broken",
+  "zh": "破功",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Brotherhood",
+  "en": "Brotherhood",
+  "zh": "兄弟会",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.BuenosAires",
+  "en": "Buenos Aires",
+  "zh": "布宜诺斯艾利斯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Byakhee",
+  "en": "Byakhee",
+  "zh": "拜亚基",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Bystander",
+  "en": "Bystander",
+  "zh": "旁人",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（15/15 票）"
+ },
+ {
+  "key": "trait.Cairo",
+  "en": "Cairo",
+  "zh": "开罗",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Campsite",
+  "en": "Campsite",
+  "zh": "营地",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Carnevale",
+  "en": "Carnevale",
+  "zh": "狂欢节",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Cart",
+  "en": "Cart",
+  "zh": "推车",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Casino",
+  "en": "Casino",
+  "zh": "赌场",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（34/34 票）"
+ },
+ {
+  "key": "trait.Castle",
+  "en": "Castle",
+  "zh": "城堡",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Cave",
+  "en": "Cave",
+  "zh": "洞穴",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（67/67 票）"
+ },
+ {
+  "key": "trait.Central",
+  "en": "Central",
+  "zh": "中心",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（30/30 票）"
+ },
+ {
+  "key": "trait.Charm",
+  "en": "Charm",
+  "zh": "守护",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（67/67 票）"
+ },
+ {
+  "key": "trait.Chosen",
+  "en": "Chosen",
+  "zh": "天选",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Circle",
+  "en": "Circle",
+  "zh": "阵法",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.City",
+  "en": "City",
+  "zh": "城市",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（23/23 票）"
+ },
+ {
+  "key": "trait.Civic",
+  "en": "Civic",
+  "zh": "公务员",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Civilian",
+  "en": "Civilian",
+  "zh": "平民",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Clairvoyant",
+  "en": "Clairvoyant",
+  "zh": "预知",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Clothing",
+  "en": "Clothing",
+  "zh": "服装",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（20/20 票）"
+ },
+ {
+  "key": "trait.CloverClub",
+  "en": "Clover Club",
+  "zh": "四叶草俱乐部",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Coastal",
+  "en": "Coastal",
+  "zh": "海岸",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Colour",
+  "en": "Colour",
+  "zh": "色彩",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Completed",
+  "en": "Completed",
+  "zh": "已完成",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Composure",
+  "en": "Composure",
+  "zh": "沉稳",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Condition",
+  "en": "Condition",
+  "zh": "状态",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（13/14 票）"
+ },
+ {
+  "key": "trait.Connection",
+  "en": "Connection",
+  "zh": "人脉",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Conspirator",
+  "en": "Conspirator",
+  "zh": "同谋",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Construct",
+  "en": "Construct",
+  "zh": "构造体",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Corruption",
+  "en": "Corruption",
+  "zh": "腐败",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Cosmos",
+  "en": "Cosmos",
+  "zh": "宇宙",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Coterie",
+  "en": "Coterie",
+  "zh": "结社",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（38/38 票）"
+ },
+ {
+  "key": "trait.Covenant",
+  "en": "Covenant",
+  "zh": "圣约",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Creature",
+  "en": "Creature",
+  "zh": "生物",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（88/88 票）"
+ },
+ {
+  "key": "trait.Crew",
+  "en": "Crew",
+  "zh": "团队",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.CrimeScene",
+  "en": "Crime Scene",
+  "zh": "犯罪现场",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Criminal",
+  "en": "Criminal",
+  "zh": "罪犯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（51/51 票）"
+ },
+ {
+  "key": "trait.Cthulhu",
+  "en": "Cthulhu",
+  "zh": "克苏鲁",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Cultist",
+  "en": "Cultist",
+  "zh": "异教徒",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（87/87 票）"
+ },
+ {
+  "key": "trait.Curse",
+  "en": "Curse",
+  "zh": "诅咒",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（83/84 票）"
+ },
+ {
+  "key": "trait.Cursed",
+  "en": "Cursed",
+  "zh": "诅咒萦绕",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（98/98 票）"
+ },
+ {
+  "key": "trait.Dark",
+  "en": "Dark",
+  "zh": "黑暗",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（17/17 票）"
+ },
+ {
+  "key": "trait.DarkYoung",
+  "en": "Dark Young",
+  "zh": "黑山羊幼崽",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.DeepOne",
+  "en": "Deep One",
+  "zh": "深潜者",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（19/19 票）"
+ },
+ {
+  "key": "trait.Depths",
+  "en": "Depths",
+  "zh": "深海",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Desert",
+  "en": "Desert",
+  "zh": "沙漠",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Desperate",
+  "en": "Desperate",
+  "zh": "绝望",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Detective",
+  "en": "Detective",
+  "zh": "侦探",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（19/19 票）"
+ },
+ {
+  "key": "trait.Developed",
+  "en": "Developed",
+  "zh": "熟练",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（20/20 票）"
+ },
+ {
+  "key": "trait.Dhole",
+  "en": "Dhole",
+  "zh": "杜勒",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Dilemma",
+  "en": "Dilemma",
+  "zh": "抉择",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Dinosaur",
+  "en": "Dinosaur",
+  "zh": "恐龙",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Distortion",
+  "en": "Distortion",
+  "zh": "扭曲",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Dormant",
+  "en": "Dormant",
+  "zh": "沉寂",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Double",
+  "en": "Double",
+  "zh": "翻倍",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Dreamer",
+  "en": "Dreamer",
+  "zh": "入梦者",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Dreamlands",
+  "en": "Dreamlands",
+  "zh": "幻梦境",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（24/24 票）"
+ },
+ {
+  "key": "trait.Drifter",
+  "en": "Drifter",
+  "zh": "漂泊者",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（16/16 票）"
+ },
+ {
+  "key": "trait.Dunwich",
+  "en": "Dunwich",
+  "zh": "敦威治",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（50/50 票）"
+ },
+ {
+  "key": "trait.Eidolon",
+  "en": "Eidolon",
+  "zh": "幻灵",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（20/20 票）"
+ },
+ {
+  "key": "trait.ElderThing",
+  "en": "Elder Thing",
+  "zh": "古老者",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Eldritch",
+  "en": "Eldritch",
+  "zh": "惊悚",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Elite",
+  "en": "Elite",
+  "zh": "精英",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（314/314 票）"
+ },
+ {
+  "key": "trait.Emissary",
+  "en": "Emissary",
+  "zh": "密使",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Enclave",
+  "en": "Enclave",
+  "zh": "聚居地",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Endtimes",
+  "en": "Endtimes",
+  "zh": "终结",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Enraged",
+  "en": "Enraged",
+  "zh": "狂怒",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Entrepreneur",
+  "en": "Entrepreneur",
+  "zh": "经营者",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Evidence",
+  "en": "Evidence",
+  "zh": "证据",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Exhibit",
+  "en": "Exhibit",
+  "zh": "展览",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Expedition",
+  "en": "Expedition",
+  "zh": "探险",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（16/16 票）"
+ },
+ {
+  "key": "trait.Expert",
+  "en": "Expert",
+  "zh": "专家",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（14/14 票）"
+ },
+ {
+  "key": "trait.Extradimensional",
+  "en": "Extradimensional",
+  "zh": "异次元",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（48/48 票）"
+ },
+ {
+  "key": "trait.Extraterrestrial",
+  "en": "Extraterrestrial",
+  "zh": "异星",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Eztli",
+  "en": "Eztli",
+  "zh": "埃兹特里",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.FalconPoint",
+  "en": "Falcon Point",
+  "zh": "猎鹰岬",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Familiar",
+  "en": "Familiar",
+  "zh": "魔宠",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Farm",
+  "en": "Farm",
+  "zh": "农场",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Fated",
+  "en": "Fated",
+  "zh": "定命",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Favor",
+  "en": "Favor",
+  "zh": "恩惠",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（21/21 票）"
+ },
+ {
+  "key": "trait.Field",
+  "en": "Field",
+  "zh": "田野",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Firearm",
+  "en": "Firearm",
+  "zh": "枪械",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（61/61 票）"
+ },
+ {
+  "key": "trait.Flaw",
+  "en": "Flaw",
+  "zh": "缺陷",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（26/26 票）"
+ },
+ {
+  "key": "trait.Flora",
+  "en": "Flora",
+  "zh": "植物",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（18/18 票）"
+ },
+ {
+  "key": "trait.Footwear",
+  "en": "Footwear",
+  "zh": "鞋子",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Forbidden",
+  "en": "Forbidden",
+  "zh": "禁闭",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Forest",
+  "en": "Forest",
+  "zh": "森林",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Forgotten",
+  "en": "Forgotten",
+  "zh": "失落",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Fortune",
+  "en": "Fortune",
+  "zh": "幸运",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（62/62 票）"
+ },
+ {
+  "key": "trait.Front",
+  "en": "Front",
+  "zh": "正面",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Future",
+  "en": "Future",
+  "zh": "未来",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Gambit",
+  "en": "Gambit",
+  "zh": "局势",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（35/35 票）"
+ },
+ {
+  "key": "trait.Game",
+  "en": "Game",
+  "zh": "游戏",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Geist",
+  "en": "Geist",
+  "zh": "灵怪",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（33/33 票）"
+ },
+ {
+  "key": "trait.Ghast",
+  "en": "Ghast",
+  "zh": "噩妖",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Ghoul",
+  "en": "Ghoul",
+  "zh": "食尸鬼",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Glacier",
+  "en": "Glacier",
+  "zh": "冰川",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Glyph",
+  "en": "Glyph",
+  "zh": "符文",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（31/31 票）"
+ },
+ {
+  "key": "trait.Government",
+  "en": "Government",
+  "zh": "政府",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Grant",
+  "en": "Grant",
+  "zh": "拨款",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Graveyard",
+  "en": "Graveyard",
+  "zh": "墓地",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.GroundFloor",
+  "en": "Ground Floor",
+  "zh": "一楼",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Guest",
+  "en": "Guest",
+  "zh": "宾客",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（21/21 票）"
+ },
+ {
+  "key": "trait.Gug",
+  "en": "Gug",
+  "zh": "古革巨人",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/5 票）"
+ },
+ {
+  "key": "trait.Hall",
+  "en": "Hall",
+  "zh": "厅堂",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Hardship",
+  "en": "Hardship",
+  "zh": "艰苦",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Haunted",
+  "en": "Haunted",
+  "zh": "闹鬼",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Havana",
+  "en": "Havana",
+  "zh": "哈瓦那",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Hazard",
+  "en": "Hazard",
+  "zh": "危险",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（133/133 票）"
+ },
+ {
+  "key": "trait.Headwear",
+  "en": "Headwear",
+  "zh": "帽子",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.HemlockVale",
+  "en": "Hemlock Vale",
+  "zh": "毒堇谷",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（20/20 票）"
+ },
+ {
+  "key": "trait.Hex",
+  "en": "Hex",
+  "zh": "巫术",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（66/66 票）"
+ },
+ {
+  "key": "trait.Hideout",
+  "en": "Hideout",
+  "zh": "窝点",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.HistoricalSociety",
+  "en": "Historical Society",
+  "zh": "历史协会",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Humanoid",
+  "en": "Humanoid",
+  "zh": "类人",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（307/307 票）"
+ },
+ {
+  "key": "trait.Hunter",
+  "en": "Hunter",
+  "zh": "猎手",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Hybrid",
+  "en": "Hybrid",
+  "zh": "混血",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Illicit",
+  "en": "Illicit",
+  "zh": "违法",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（76/76 票）"
+ },
+ {
+  "key": "trait.Improvised",
+  "en": "Improvised",
+  "zh": "即兴",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（17/17 票）"
+ },
+ {
+  "key": "trait.Incomplete",
+  "en": "Incomplete",
+  "zh": "未完成",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Injury",
+  "en": "Injury",
+  "zh": "损伤",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Innate",
+  "en": "Innate",
+  "zh": "天性",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（82/82 票）"
+ },
+ {
+  "key": "trait.Innocent",
+  "en": "Innocent",
+  "zh": "无辜",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Innsmouth",
+  "en": "Innsmouth",
+  "zh": "印斯茅斯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（28/28 票）"
+ },
+ {
+  "key": "trait.Insect",
+  "en": "Insect",
+  "zh": "昆虫",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Insight",
+  "en": "Insight",
+  "zh": "洞察",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（132/132 票）"
+ },
+ {
+  "key": "trait.Instrument",
+  "en": "Instrument",
+  "zh": "乐器",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Island",
+  "en": "Island",
+  "zh": "岛礁",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Istanbul",
+  "en": "Istanbul",
+  "zh": "伊斯坦布尔",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Item",
+  "en": "Item",
+  "zh": "道具",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（574/574 票）"
+ },
+ {
+  "key": "trait.Job",
+  "en": "Job",
+  "zh": "职业",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Jungle",
+  "en": "Jungle",
+  "zh": "丛林",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（16/16 票）"
+ },
+ {
+  "key": "trait.Kadath",
+  "en": "Kadath",
+  "zh": "卡达斯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Keeper",
+  "en": "Keeper",
+  "zh": "守护者",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Key",
+  "en": "Key",
+  "zh": "钥匙",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Kingsport",
+  "en": "Kingsport",
+  "zh": "金斯波特",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.KualaLumpur",
+  "en": "Kuala Lumpur",
+  "zh": "吉隆坡",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Lair",
+  "en": "Lair",
+  "zh": "巢穴",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（19/19 票）"
+ },
+ {
+  "key": "trait.LanternClub",
+  "en": "Lantern Club",
+  "zh": "灯笼会",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Lead",
+  "en": "Lead",
+  "zh": "迹象",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Leader",
+  "en": "Leader",
+  "zh": "首领",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Leng",
+  "en": "Leng",
+  "zh": "冷原",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Lift",
+  "en": "Lift",
+  "zh": "升降机",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Lit",
+  "en": "Lit",
+  "zh": "点燃",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.LocusSite",
+  "en": "Locus Site",
+  "zh": "节点地",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Lodge",
+  "en": "Lodge",
+  "zh": "秘社",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（17/17 票）"
+ },
+ {
+  "key": "trait.London",
+  "en": "London",
+  "zh": "伦敦",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Machination",
+  "en": "Machination",
+  "zh": "计谋",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Madness",
+  "en": "Madness",
+  "zh": "疯狂",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（47/47 票）"
+ },
+ {
+  "key": "trait.Mainland",
+  "en": "Mainland",
+  "zh": "陆地",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Manifold",
+  "en": "Manifold",
+  "zh": "复体",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（14/14 票）"
+ },
+ {
+  "key": "trait.Manor",
+  "en": "Manor",
+  "zh": "庄园",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Marrakesh",
+  "en": "Marrakesh",
+  "zh": "马拉喀什",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Mask",
+  "en": "Mask",
+  "zh": "面具",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（13/13 票）"
+ },
+ {
+  "key": "trait.Medic",
+  "en": "Medic",
+  "zh": "医师",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Melee",
+  "en": "Melee",
+  "zh": "近战",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（72/72 票）"
+ },
+ {
+  "key": "trait.MexicoCity",
+  "en": "Mexico City",
+  "zh": "墨西哥城",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Midtown",
+  "en": "Midtown",
+  "zh": "城中",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Mirage",
+  "en": "Mirage",
+  "zh": "幻景",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（19/19 票）"
+ },
+ {
+  "key": "trait.Misfortune",
+  "en": "Misfortune",
+  "zh": "厄运",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Miskatonic",
+  "en": "Miskatonic",
+  "zh": "米斯卡塔尼克",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（95/95 票）"
+ },
+ {
+  "key": "trait.Mnar",
+  "en": "Mnar",
+  "zh": "米纳尔",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Monster",
+  "en": "Monster",
+  "zh": "怪物",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（348/348 票）"
+ },
+ {
+  "key": "trait.Mountain",
+  "en": "Mountain",
+  "zh": "山脉",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Mountains",
+  "en": "Mountains",
+  "zh": "山脉",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Mutated",
+  "en": "Mutated",
+  "zh": "突变",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（37/37 票）"
+ },
+ {
+  "key": "trait.Mutation",
+  "en": "Mutation",
+  "zh": "变异",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Mystery",
+  "en": "Mystery",
+  "zh": "神秘",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Nest",
+  "en": "Nest",
+  "zh": "巢",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.NewOrleans",
+  "en": "New Orleans",
+  "zh": "新奥尔良",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.NewYorkCity",
+  "en": "New York City",
+  "zh": "纽约市",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Nightgaunt",
+  "en": "Nightgaunt",
+  "zh": "夜魇",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Obstacle",
+  "en": "Obstacle",
+  "zh": "障碍",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Occult",
+  "en": "Occult",
+  "zh": "密教",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（16/16 票）"
+ },
+ {
+  "key": "trait.Ocean",
+  "en": "Ocean",
+  "zh": "海洋",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Omen",
+  "en": "Omen",
+  "zh": "征兆",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（42/42 票）"
+ },
+ {
+  "key": "trait.Ooze",
+  "en": "Ooze",
+  "zh": "软泥",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（20/20 票）"
+ },
+ {
+  "key": "trait.Oozified",
+  "en": "Oozified",
+  "zh": "软泥污染",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Oriab",
+  "en": "Oriab",
+  "zh": "奥瑞巴",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Otherworld",
+  "en": "Otherworld",
+  "zh": "异界",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（76/76 票）"
+ },
+ {
+  "key": "trait.Outsider",
+  "en": "Outsider",
+  "zh": "域外",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Pact",
+  "en": "Pact",
+  "zh": "契约",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（48/48 票）"
+ },
+ {
+  "key": "trait.Paradox",
+  "en": "Paradox",
+  "zh": "悖论",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Paris",
+  "en": "Paris",
+  "zh": "巴黎",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（19/19 票）"
+ },
+ {
+  "key": "trait.Passageway",
+  "en": "Passageway",
+  "zh": "通道",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Past",
+  "en": "Past",
+  "zh": "过去",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Patron",
+  "en": "Patron",
+  "zh": "赞助人",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Performer",
+  "en": "Performer",
+  "zh": "艺人",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（14/14 票）"
+ },
+ {
+  "key": "trait.Plot",
+  "en": "Plot",
+  "zh": "情节",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Pnakotus",
+  "en": "Pnakotus",
+  "zh": "纳克特",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（14/14 票）"
+ },
+ {
+  "key": "trait.Poison",
+  "en": "Poison",
+  "zh": "毒素",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Police",
+  "en": "Police",
+  "zh": "警察",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（23/23 票）"
+ },
+ {
+  "key": "trait.Port",
+  "en": "Port",
+  "zh": "港口",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Portal",
+  "en": "Portal",
+  "zh": "传送门",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（14/14 票）"
+ },
+ {
+  "key": "trait.Possessed",
+  "en": "Possessed",
+  "zh": "附身",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（28/28 票）"
+ },
+ {
+  "key": "trait.Power",
+  "en": "Power",
+  "zh": "力量",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（76/76 票）"
+ },
+ {
+  "key": "trait.Practiced",
+  "en": "Practiced",
+  "zh": "精通",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（71/71 票）"
+ },
+ {
+  "key": "trait.Present",
+  "en": "Present",
+  "zh": "现在",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Prison",
+  "en": "Prison",
+  "zh": "牢房",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Private",
+  "en": "Private",
+  "zh": "私密",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/12 票）"
+ },
+ {
+  "key": "trait.Profession",
+  "en": "Profession",
+  "zh": "专业",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Prop",
+  "en": "Prop",
+  "zh": "电影道具",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Providence",
+  "en": "Providence",
+  "zh": "普罗维登斯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Public",
+  "en": "Public",
+  "zh": "开放区域",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Rail",
+  "en": "Rail",
+  "zh": "轨道沿线",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（22/22 票）"
+ },
+ {
+  "key": "trait.Ranged",
+  "en": "Ranged",
+  "zh": "远程",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Relic",
+  "en": "Relic",
+  "zh": "遗物",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（140/140 票）"
+ },
+ {
+  "key": "trait.Reporter",
+  "en": "Reporter",
+  "zh": "记者",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Research",
+  "en": "Research",
+  "zh": "研究",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Resident",
+  "en": "Resident",
+  "zh": "居民",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（17/17 票）"
+ },
+ {
+  "key": "trait.Resolute",
+  "en": "Resolute",
+  "zh": "坚毅",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Restricted",
+  "en": "Restricted",
+  "zh": "管制区域",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Risen",
+  "en": "Risen",
+  "zh": "苏生",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Ritual",
+  "en": "Ritual",
+  "zh": "仪式",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（59/59 票）"
+ },
+ {
+  "key": "trait.RitualSite",
+  "en": "Ritual Site",
+  "zh": "仪式地",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Rival",
+  "en": "Rival",
+  "zh": "对手",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（15/15 票）"
+ },
+ {
+  "key": "trait.River",
+  "en": "River",
+  "zh": "河流",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Riverside",
+  "en": "Riverside",
+  "zh": "河畔",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Road",
+  "en": "Road",
+  "zh": "道路",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（16/16 票）"
+ },
+ {
+  "key": "trait.Role",
+  "en": "Role",
+  "zh": "角色",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Rooftop",
+  "en": "Rooftop",
+  "zh": "屋顶",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Room",
+  "en": "Room",
+  "zh": "房间",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（25/25 票）"
+ },
+ {
+  "key": "trait.Rot",
+  "en": "Rot",
+  "zh": "腐烂",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Ruined",
+  "en": "Ruined",
+  "zh": "废墟",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Ruins",
+  "en": "Ruins",
+  "zh": "遗迹",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（59/59 票）"
+ },
+ {
+  "key": "trait.Salem",
+  "en": "Salem",
+  "zh": "塞勒姆",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Sanctum",
+  "en": "Sanctum",
+  "zh": "圣堂",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（20/20 票）"
+ },
+ {
+  "key": "trait.Satellite",
+  "en": "Satellite",
+  "zh": "卫星",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Saturnite",
+  "en": "Saturnite",
+  "zh": "土星人",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Scheme",
+  "en": "Scheme",
+  "zh": "阴谋",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（69/69 票）"
+ },
+ {
+  "key": "trait.Scholar",
+  "en": "Scholar",
+  "zh": "学者",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Science",
+  "en": "Science",
+  "zh": "科学",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（61/61 票）"
+ },
+ {
+  "key": "trait.Scientist",
+  "en": "Scientist",
+  "zh": "科学家",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Scion",
+  "en": "Scion",
+  "zh": "后裔",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Script",
+  "en": "Script",
+  "zh": "文字",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Seafloor",
+  "en": "Seafloor",
+  "zh": "海底",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.SecondFloor",
+  "en": "Second Floor",
+  "zh": "二楼",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.SentinelHill",
+  "en": "Sentinel Hill",
+  "zh": "哨兵山",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Serpent",
+  "en": "Serpent",
+  "zh": "蛇族",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（20/20 票）"
+ },
+ {
+  "key": "trait.Service",
+  "en": "Service",
+  "zh": "服务",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Servitor",
+  "en": "Servitor",
+  "zh": "仆从",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（15/15 票）"
+ },
+ {
+  "key": "trait.Set",
+  "en": "Set",
+  "zh": "布景",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Sewer",
+  "en": "Sewer",
+  "zh": "下水道",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Shantak",
+  "en": "Shantak",
+  "zh": "夏塔克鸟",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Shattered",
+  "en": "Shattered",
+  "zh": "破碎",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（18/18 票）"
+ },
+ {
+  "key": "trait.Ship",
+  "en": "Ship",
+  "zh": "船舶",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Shoggoth",
+  "en": "Shoggoth",
+  "zh": "修格斯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.SilverTwilight",
+  "en": "Silver Twilight",
+  "zh": "银暮秘社",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（27/27 票）"
+ },
+ {
+  "key": "trait.Skai",
+  "en": "Skai",
+  "zh": "斯凯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Socialite",
+  "en": "Socialite",
+  "zh": "社会名流",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Song",
+  "en": "Song",
+  "zh": "歌曲",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Sorcerer",
+  "en": "Sorcerer",
+  "zh": "法师",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（27/27 票）"
+ },
+ {
+  "key": "trait.Spectral",
+  "en": "Spectral",
+  "zh": "幽灵",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（57/57 票）"
+ },
+ {
+  "key": "trait.Spell",
+  "en": "Spell",
+  "zh": "法术",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（185/185 票）"
+ },
+ {
+  "key": "trait.Spider",
+  "en": "Spider",
+  "zh": "蜘蛛",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Spirit",
+  "en": "Spirit",
+  "zh": "勇气",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（93/93 票）"
+ },
+ {
+  "key": "trait.Stable",
+  "en": "Stable",
+  "zh": "稳定",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Staff",
+  "en": "Staff",
+  "zh": "职工",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.StarSpawn",
+  "en": "Star Spawn",
+  "zh": "星之眷族",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Station",
+  "en": "Station",
+  "zh": "站点",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Steps",
+  "en": "Steps",
+  "zh": "台阶",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Stowaway",
+  "en": "Stowaway",
+  "zh": "偷渡者",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Summit",
+  "en": "Summit",
+  "zh": "峰顶",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Summon",
+  "en": "Summon",
+  "zh": "召唤",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Sunken",
+  "en": "Sunken",
+  "zh": "沉没",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Supply",
+  "en": "Supply",
+  "zh": "供给",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（22/22 票）"
+ },
+ {
+  "key": "trait.Surface",
+  "en": "Surface",
+  "zh": "月面",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Suspect",
+  "en": "Suspect",
+  "zh": "嫌犯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Syndicate",
+  "en": "Syndicate",
+  "zh": "犯罪团伙",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（20/20 票）"
+ },
+ {
+  "key": "trait.Synergy",
+  "en": "Synergy",
+  "zh": "协作",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（6/6 票）"
+ },
+ {
+  "key": "trait.Tactic",
+  "en": "Tactic",
+  "zh": "策略",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（122/122 票）"
+ },
+ {
+  "key": "trait.Talent",
+  "en": "Talent",
+  "zh": "才能",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（144/144 票）"
+ },
+ {
+  "key": "trait.Tarot",
+  "en": "Tarot",
+  "zh": "塔罗",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（14/14 票）"
+ },
+ {
+  "key": "trait.Task",
+  "en": "Task",
+  "zh": "任务",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（30/30 票）"
+ },
+ {
+  "key": "trait.Temple",
+  "en": "Temple",
+  "zh": "神庙",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Tentacle",
+  "en": "Tentacle",
+  "zh": "触手",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Terror",
+  "en": "Terror",
+  "zh": "恐怖",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（130/130 票）"
+ },
+ {
+  "key": "trait.ThirdFloor",
+  "en": "Third Floor",
+  "zh": "三楼",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/5 票）"
+ },
+ {
+  "key": "trait.Tindalos",
+  "en": "Tindalos",
+  "zh": "廷达洛斯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（7/7 票）"
+ },
+ {
+  "key": "trait.Tome",
+  "en": "Tome",
+  "zh": "书籍",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（81/81 票）"
+ },
+ {
+  "key": "trait.Tool",
+  "en": "Tool",
+  "zh": "工具",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（79/79 票）"
+ },
+ {
+  "key": "trait.Tower",
+  "en": "Tower",
+  "zh": "高塔",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Town",
+  "en": "Town",
+  "zh": "城镇",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Train",
+  "en": "Train",
+  "zh": "火车",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（14/14 票）"
+ },
+ {
+  "key": "trait.Trap",
+  "en": "Trap",
+  "zh": "陷阱",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（16/16 票）"
+ },
+ {
+  "key": "trait.Trick",
+  "en": "Trick",
+  "zh": "技巧",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（81/81 票）"
+ },
+ {
+  "key": "trait.Unbroken",
+  "en": "Unbroken",
+  "zh": "运功",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Uncharted",
+  "en": "Uncharted",
+  "zh": "未勘之地",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Unhallowed",
+  "en": "Unhallowed",
+  "zh": "不洁",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（3/3 票）"
+ },
+ {
+  "key": "trait.Unpracticed",
+  "en": "Unpracticed",
+  "zh": "不熟练",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Unstable",
+  "en": "Unstable",
+  "zh": "动荡",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Upgrade",
+  "en": "Upgrade",
+  "zh": "升级",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（17/17 票）"
+ },
+ {
+  "key": "trait.Vale",
+  "en": "Vale",
+  "zh": "山谷",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Vault",
+  "en": "Vault",
+  "zh": "秘库",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Vehicle",
+  "en": "Vehicle",
+  "zh": "载具",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（11/11 票）"
+ },
+ {
+  "key": "trait.Venice",
+  "en": "Venice",
+  "zh": "威尼斯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Veteran",
+  "en": "Veteran",
+  "zh": "老兵",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Void",
+  "en": "Void",
+  "zh": "虚空",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Walkway",
+  "en": "Walkway",
+  "zh": "栈道",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Warden",
+  "en": "Warden",
+  "zh": "监守",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（12/12 票）"
+ },
+ {
+  "key": "trait.Wastes",
+  "en": "Wastes",
+  "zh": "废土",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（1/1 票）"
+ },
+ {
+  "key": "trait.Wayfarer",
+  "en": "Wayfarer",
+  "zh": "旅人",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（34/34 票）"
+ },
+ {
+  "key": "trait.Weapon",
+  "en": "Weapon",
+  "zh": "武器",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（137/137 票）"
+ },
+ {
+  "key": "trait.Wilderness",
+  "en": "Wilderness",
+  "zh": "荒地",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（5/8 票）"
+ },
+ {
+  "key": "trait.Witch",
+  "en": "Witch",
+  "zh": "女巫",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（21/21 票）"
+ },
+ {
+  "key": "trait.WitchHouse",
+  "en": "Witch House",
+  "zh": "巫宅",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（9/9 票）"
+ },
+ {
+  "key": "trait.Woods",
+  "en": "Woods",
+  "zh": "树林",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（52/52 票）"
+ },
+ {
+  "key": "trait.Worker",
+  "en": "Worker",
+  "zh": "工人",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Yithian",
+  "en": "Yithian",
+  "zh": "伊斯",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（8/8 票）"
+ },
+ {
+  "key": "trait.Yoth",
+  "en": "Yoth",
+  "zh": "幽嘶",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（10/10 票）"
+ },
+ {
+  "key": "trait.Yuggoth",
+  "en": "Yuggoth",
+  "zh": "犹格斯星",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（2/2 票）"
+ },
+ {
+  "key": "trait.Zoog",
+  "en": "Zoog",
+  "zh": "祖格鼠",
+  "status": "grounded",
+  "note": "卡面 DB traits 实证（4/4 票）"
+ },
+ {
+  "key": "trait.Corsair",
+  "en": "Corsair",
+  "zh": "海盗",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Courage",
+  "en": "Courage",
+  "zh": "勇气",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Culprit",
+  "en": "Culprit",
+  "zh": "真凶",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Dawn",
+  "en": "Dawn",
+  "zh": "黎明",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Day",
+  "en": "Day",
+  "zh": "昼",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Dusk",
+  "en": "Dusk",
+  "zh": "黄昏",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Human",
+  "en": "Human",
+  "zh": "人类",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Lab",
+  "en": "Lab",
+  "zh": "实验室",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Lunatic",
+  "en": "Lunatic",
+  "zh": "附身",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.MiGo",
+  "en": "Mi Go",
+  "zh": "米戈",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Montreal",
+  "en": "Montreal",
+  "zh": "蒙特利尔",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Night",
+  "en": "Night",
+  "zh": "夜",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Part1",
+  "en": "Part1",
+  "zh": "第1部分",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Rlyeh",
+  "en": "Rlyeh",
+  "zh": "拉莱耶",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Sigil",
+  "en": "Sigil",
+  "zh": "印记",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Soldier",
+  "en": "Soldier",
+  "zh": "士兵",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.StMarys",
+  "en": "St Marys",
+  "zh": "圣玛丽",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Tenochtitlan",
+  "en": "Tenochtitlan",
+  "zh": "特诺奇蒂特兰",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Warehouse",
+  "en": "Warehouse",
+  "zh": "仓库",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Witness",
+  "en": "Witness",
+  "zh": "证人",
+  "status": "grounded",
+  "note": "catalog 对齐键或卡名 en↔zh 实证"
+ },
+ {
+  "key": "trait.Inconspicious",
+  "en": "Inconspicious",
+  "zh": "不起眼",
+  "status": "needs-review",
+  "note": "无卡面/catalog 实证，标准译名/音译提案"
+ },
+ {
+  "key": "trait.PresentDay",
+  "en": "Present Day",
+  "zh": "现代",
+  "status": "needs-review",
+  "note": "无卡面/catalog 实证，标准译名/音译提案"
+ },
+ {
+  "key": "trait.Reward",
+  "en": "Reward",
+  "zh": "奖励",
+  "status": "needs-review",
+  "note": "无卡面/catalog 实证，标准译名/音译提案"
+ },
+ {
+  "key": "trait.Yhanthlei",
+  "en": "Yhanthlei",
+  "zh": "伊汉斯莱",
+  "status": "needs-review",
+  "note": "无卡面/catalog 实证，标准译名/音译提案"
+ },
+ {
+  "key": "trait.OothNargai",
+  "en": "Ooth Nargai",
+  "zh": "乌斯·纳盖",
+  "status": "needs-review",
+  "note": "无卡面/catalog 实证，标准译名/音译提案"
+ },
+ {
+  "key": "trait.HouseOfUsher (homebrew the-fall-of-the-house-of-usher)",
+  "en": "House of Usher",
+  "zh": "厄舍府",
+  "status": "grounded",
+  "note": "战役 zh 名「厄舍府的倒塌」实证；新建 homebrew zh-cn/traits.json"
+ }
+]

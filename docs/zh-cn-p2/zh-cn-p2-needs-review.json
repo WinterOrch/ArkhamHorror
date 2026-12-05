@@ -1,0 +1,147 @@
+[
+ {
+  "key": "modifierTag.AlternateUpkeepDraw",
+  "zh": "替代准备阶段抽牌",
+  "reason": "upkeep 译名冲突：catalog phase.upkeep=准备 vs 官方卡DB=补给阶段；此处从 catalog 用『准备阶段』"
+ },
+ {
+  "key": "modifierTag.DoNotCollectResourcesDuringUpkeep",
+  "zh": "准备阶段不获取资源",
+  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+ },
+ {
+  "key": "modifierTag.DoesNotReadyDuringUpkeep",
+  "zh": "准备阶段不重整",
+  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+ },
+ {
+  "key": "modifierTag.MayChooseNotToTakeUpkeepResources",
+  "zh": "可选择不获取准备阶段资源",
+  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+ },
+ {
+  "key": "modifierTag.UpkeepResources",
+  "zh": "准备阶段资源",
+  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+ },
+ {
+  "key": "modifierTag.BondedInsteadOfDiscard",
+  "zh": "绑定而非弃牌",
+  "reason": "bonded 译名冲突：catalog customizations.Bonded=羁绊 vs 官方卡DB=绑定；此处从卡DB『绑定』"
+ },
+ {
+  "key": "modifierTag.BondedInsteadOfShuffle",
+  "zh": "绑定而非洗入",
+  "reason": "bonded 羁绊/绑定 冲突，从卡DB『绑定』"
+ },
+ {
+  "key": "modifierTag.CannotBeAdvancedByDoomThreshold",
+  "zh": "不能因毁灭阈值而推进",
+  "reason": "doom threshold：catalog checkDoomThresholdStep=毁灭数量；此处用更准确的『毁灭阈值』"
+ },
+ {
+  "key": "modifierTag.DoomThresholdModifier",
+  "zh": "毁灭阈值",
+  "reason": "doom threshold 毁灭数量/毁灭阈值，用『毁灭阈值』"
+ },
+ {
+  "key": "modifierTag.CanIgnoreAspect",
+  "zh": "可忽略面向",
+  "reason": "aspect=面向 无 catalog/卡DB 实证，标准译名提案"
+ },
+ {
+  "key": "modifierTag.Foresight",
+  "zh": "预见",
+  "reason": "foresight=预见 无实证，标准译名提案"
+ },
+ {
+  "key": "modifierTag.Barricades",
+  "zh": "路障",
+  "reason": "barricade=路障 无实证，标准译名提案"
+ },
+ {
+  "key": "modifierTag.Omnipotent",
+  "zh": "全能",
+  "reason": "omnipotent=全能 无实证，标准译名提案"
+ },
+ {
+  "key": "modifierTag.Persist",
+  "zh": "持续",
+  "reason": "persist=持续 无实证，标准译名提案"
+ },
+ {
+  "key": "modifierTag.MetaModifier",
+  "zh": "卡牌特定状态",
+  "reason": "en 值为 'Card-specific state'（非字面 Meta），译『卡牌特定状态』需复核"
+ },
+ {
+  "key": "modifierTag.Semaphore",
+  "zh": "结算中",
+  "reason": "en 值为 'Resolving'，译『结算中』需复核"
+ },
+ {
+  "key": "modifierTag.UIModifier",
+  "zh": "显示",
+  "reason": "en 值为 'Display'，译『显示』需复核"
+ },
+ {
+  "key": "modifierTag.IsDreamEndpoint",
+  "zh": "是梦境终点",
+  "reason": "dream endpoint=梦境终点 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.ProvidesProxyUses",
+  "zh": "提供代理使用次数",
+  "reason": "proxy uses=代理使用次数 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.ResumesSuspendedTurn",
+  "zh": "恢复暂停的回合",
+  "reason": "suspended turn=暂停的回合 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.EntersLocationNarratedAs",
+  "zh": "进入地点时叙述为",
+  "reason": "narrated as=叙述为 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.EncounterCardDistancesAreBidirectional",
+  "zh": "遭遇卡距离为双向",
+  "reason": "bidirectional=双向 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.ConnectsToSelfWhenIsolated",
+  "zh": "孤立时连接到自身",
+  "reason": "isolated=孤立 无实证，组合译名提案"
+ },
+ {
+  "key": "modifierTag.ChuckFergus2Modifier",
+  "zh": "查克·费格斯2修正值",
+  "reason": "专名查克·费格斯（卡DB实证）+2修正值，组合需复核"
+ },
+ {
+  "key": "trait.Inconspicious",
+  "zh": "不起眼",
+  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核"
+ },
+ {
+  "key": "trait.OothNargai",
+  "zh": "乌斯·纳盖",
+  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核"
+ },
+ {
+  "key": "trait.PresentDay",
+  "zh": "现代",
+  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核"
+ },
+ {
+  "key": "trait.Reward",
+  "zh": "奖励",
+  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核"
+ },
+ {
+  "key": "trait.Yhanthlei",
+  "zh": "伊汉斯莱",
+  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核"
+ }
+]
