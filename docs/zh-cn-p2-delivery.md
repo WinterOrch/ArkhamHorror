@@ -8,9 +8,9 @@
 
 | # | sha | 内容 | diff |
 |---|---|---|---|
-| 1 | （本行 sha 由后继 docs 回填提交写入） | i18n(zh-cn): P2 modifiers/traits 全量汉化（modifierTag 471 / modifierGroup 11 / modifierPanel +2 / trait 373 + homebrew trait 1，只增不改）+ zh-cn.ts 接线镜像 en.ts | 4 files |
-| 2 | （本行 sha 由后继 docs 回填提交写入） | docs: zh-cn P2 delivery ledger + 译文/needs-review 存档 + §1 清单行 | 3 files |
-| 3 | （本行 sha 由后继 docs 回填提交写入） | docs: 回填 P2 §1 实施/文档提交 sha | 1 file |
+| 1 | `853bd6f` | i18n(zh-cn): P2 modifiers/traits 全量汉化（modifierTag 471 / modifierGroup 11 / modifierPanel +2 / trait 373 + homebrew trait 1，只增不改）+ zh-cn.ts 接线镜像 en.ts | 4 files, +874 −2 |
+| 2 | `7adef27` | docs: zh-cn P2 delivery ledger + 译文/needs-review 存档 + §1 清单行 | 3 files |
+| 3 | （本回填提交） | docs: 回填 P2 §1 实施/文档提交 sha | 1 file |
 
 ## 2. 键数与落地
 
