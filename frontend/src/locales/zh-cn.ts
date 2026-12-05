@@ -1,5 +1,6 @@
 import base from '@/locales/zh-cn/base.json'
 import modifiers from '@/locales/zh-cn/modifiers.json'
+import traits from '@/locales/zh-cn/traits.json'
 import { homebrewTraits } from '@/locales/homebrew'
 import log from '@/locales/zh-cn/log.json'
 import event from '@/locales/zh-cn/event.json'
@@ -17,6 +18,7 @@ import campaignNames from '@/locales/zh-cn/campaignNames.json'
 export default 
 { ...base,
   ...modifiers,
+  ...traits,
   ...campaignLog, 
   ...gameBoard, 
   ...cardOption,
@@ -28,6 +30,6 @@ export default
   xp,
   scenarioNames,
   campaignNames,
-  ...homebrewTraits('zh-cn'),
+  ...homebrewTraits('zh-cn', traits.trait),
   theLabyrinthsOfLunacy
 }
