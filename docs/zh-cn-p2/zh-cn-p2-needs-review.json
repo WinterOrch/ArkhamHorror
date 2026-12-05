@@ -2,146 +2,262 @@
  {
   "key": "modifierTag.AlternateUpkeepDraw",
   "zh": "替代准备阶段抽牌",
-  "reason": "upkeep 译名冲突：catalog phase.upkeep=准备 vs 官方卡DB=补给阶段；此处从 catalog 用『准备阶段』"
+  "reason": "upkeep 译名冲突：catalog phase.upkeep=准备 vs 官方卡DB=补给阶段；此处从 catalog 用『准备阶段』",
+  "decision": "revised",
+  "finalZh": "替代补给阶段抽牌",
+  "adjudication": "裁决：从官方卡DB『补给阶段』(43卡实证，维持阶段仅1)；卡面文本即玩家阅读语境，优先于 catalog 阶段标签。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.DoNotCollectResourcesDuringUpkeep",
   "zh": "准备阶段不获取资源",
-  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』",
+  "decision": "revised",
+  "finalZh": "补给阶段不获取资源",
+  "adjudication": "同上：补给阶段。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.DoesNotReadyDuringUpkeep",
   "zh": "准备阶段不重整",
-  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』",
+  "decision": "revised",
+  "finalZh": "补给阶段不重整",
+  "adjudication": "同上：补给阶段。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.MayChooseNotToTakeUpkeepResources",
   "zh": "可选择不获取准备阶段资源",
-  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』",
+  "decision": "revised",
+  "finalZh": "可选择不获取补给阶段资源",
+  "adjudication": "同上：补给阶段。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.UpkeepResources",
   "zh": "准备阶段资源",
-  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+  "reason": "upkeep 准备/补给 冲突，从 catalog『准备阶段』",
+  "decision": "revised",
+  "finalZh": "补给阶段资源",
+  "adjudication": "同上：补给阶段。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.BondedInsteadOfDiscard",
   "zh": "绑定而非弃牌",
-  "reason": "bonded 译名冲突：catalog customizations.Bonded=羁绊 vs 官方卡DB=绑定；此处从卡DB『绑定』"
+  "reason": "bonded 译名冲突：catalog customizations.Bonded=羁绊 vs 官方卡DB=绑定；此处从卡DB『绑定』",
+  "decision": "kept",
+  "finalZh": "绑定而非弃牌",
+  "adjudication": "裁决：维持『绑定』。官方卡DB 62卡全部用绑定，catalog 羁绊为孤例；绑定亦更直白。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.BondedInsteadOfShuffle",
   "zh": "绑定而非洗入",
-  "reason": "bonded 羁绊/绑定 冲突，从卡DB『绑定』"
+  "reason": "bonded 羁绊/绑定 冲突，从卡DB『绑定』",
+  "decision": "kept",
+  "finalZh": "绑定而非洗入",
+  "adjudication": "同上：绑定。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.CannotBeAdvancedByDoomThreshold",
   "zh": "不能因毁灭阈值而推进",
-  "reason": "doom threshold：catalog checkDoomThresholdStep=毁灭数量；此处用更准确的『毁灭阈值』"
+  "reason": "doom threshold：catalog checkDoomThresholdStep=毁灭数量；此处用更准确的『毁灭阈值』",
+  "decision": "revised",
+  "finalZh": "毁灭达到阈值也不推进",
+  "adjudication": "裁决：术语维持『毁灭阈值』(卡DB 29卡实证)；句式改为『毁灭达到阈值也不推进』，机制一眼可懂(engine AgendaWantsToAdvance)。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.DoomThresholdModifier",
   "zh": "毁灭阈值",
-  "reason": "doom threshold 毁灭数量/毁灭阈值，用『毁灭阈值』"
+  "reason": "doom threshold 毁灭数量/毁灭阈值，用『毁灭阈值』",
+  "decision": "kept",
+  "finalZh": "毁灭阈值",
+  "adjudication": "裁决：维持『毁灭阈值』，卡DB 29卡实证，优于 catalog『毁灭数量』。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.CanIgnoreAspect",
   "zh": "可忽略面向",
-  "reason": "aspect=面向 无 catalog/卡DB 实证，标准译名提案"
+  "reason": "aspect=面向 无 catalog/卡DB 实证，标准译名提案",
+  "decision": "revised",
+  "finalZh": "可忽略技能替代",
+  "adjudication": "裁决：『面向』错译。engine Aspect=InsteadOfAspect(技能替代，Empower Self 系列)，改为『可忽略技能替代』。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.Foresight",
   "zh": "预见",
-  "reason": "foresight=预见 无实证，标准译名提案"
+  "reason": "foresight=预见 无实证，标准译名提案",
+  "decision": "revised",
+  "finalZh": "先见",
+  "adjudication": "裁决：卡DB 08064 官方卡名=先见，改为『先见』。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.Barricades",
   "zh": "路障",
-  "reason": "barricade=路障 无实证，标准译名提案"
+  "reason": "barricade=路障 无实证，标准译名提案",
+  "decision": "revised",
+  "finalZh": "屏障封锁",
+  "adjudication": "裁决：卡DB 01038 Barricade=屏障（非路障）；en=Barricaded 为状态，改『屏障封锁』，与 CanIgnoreBarriers=可忽略屏障 统一。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.Omnipotent",
   "zh": "全能",
-  "reason": "omnipotent=全能 无实证，标准译名提案"
+  "reason": "omnipotent=全能 无实证，标准译名提案",
+  "decision": "kept",
+  "finalZh": "全能",
+  "adjudication": "保留提案『全能』：engine 用于 Azathoth/Atlach-Nacha，语义明确，无冲突译名。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.Persist",
   "zh": "持续",
-  "reason": "persist=持续 无实证，标准译名提案"
+  "reason": "persist=持续 无实证，标准译名提案",
+  "decision": "kept",
+  "finalZh": "持续",
+  "adjudication": "保留提案『持续』：engine 指资产跨场景清理留存，『持续』简洁无歧义。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.MetaModifier",
   "zh": "卡牌特定状态",
-  "reason": "en 值为 'Card-specific state'（非字面 Meta），译『卡牌特定状态』需复核"
+  "reason": "en 值为 'Card-specific state'（非字面 Meta），译『卡牌特定状态』需复核",
+  "decision": "revised",
+  "finalZh": "卡牌专属状态",
+  "adjudication": "裁决：en 值 'Card-specific state' 非字面；改『卡牌专属状态』更自然。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.Semaphore",
   "zh": "结算中",
-  "reason": "en 值为 'Resolving'，译『结算中』需复核"
+  "reason": "en 值为 'Resolving'，译『结算中』需复核",
+  "decision": "kept",
+  "finalZh": "结算中",
+  "adjudication": "裁决：维持『结算中』。engine 为互斥锁，且列入 NOT_PRESENTABLE 永不展示，仅备查。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.UIModifier",
   "zh": "显示",
-  "reason": "en 值为 'Display'，译『显示』需复核"
+  "reason": "en 值为 'Display'，译『显示』需复核",
+  "decision": "kept",
+  "finalZh": "显示",
+  "adjudication": "裁决：维持『显示』。同列入 NOT_PRESENTABLE 永不展示，仅备查。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.IsDreamEndpoint",
   "zh": "是梦境终点",
-  "reason": "dream endpoint=梦境终点 无实证，组合译名提案"
+  "reason": "dream endpoint=梦境终点 无实证，组合译名提案",
+  "decision": "kept",
+  "finalZh": "是梦境终点",
+  "adjudication": "保留提案『是梦境终点』：engine Dreams 移动终点(Idol of Bokrug)，语义准确。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.ProvidesProxyUses",
   "zh": "提供代理使用次数",
-  "reason": "proxy uses=代理使用次数 无实证，组合译名提案"
+  "reason": "proxy uses=代理使用次数 无实证，组合译名提案",
+  "decision": "revised",
+  "finalZh": "提供代用次数",
+  "adjudication": "裁决：engine Cost.hs 以其他资产使用次数代付；『代理』为程序术语，改『提供代用次数』。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.ResumesSuspendedTurn",
   "zh": "恢复暂停的回合",
-  "reason": "suspended turn=暂停的回合 无实证，组合译名提案"
+  "reason": "suspended turn=暂停的回合 无实证，组合译名提案",
+  "decision": "kept",
+  "finalZh": "恢复暂停的回合",
+  "adjudication": "保留提案『恢复暂停的回合』：语义准确、语序自然。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.EntersLocationNarratedAs",
   "zh": "进入地点时叙述为",
-  "reason": "narrated as=叙述为 无实证，组合译名提案"
+  "reason": "narrated as=叙述为 无实证，组合译名提案",
+  "decision": "kept",
+  "finalZh": "进入地点时叙述为",
+  "adjudication": "保留提案『进入地点时叙述为』：后接叙述文本，结构合理。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.EncounterCardDistancesAreBidirectional",
   "zh": "遭遇卡距离为双向",
-  "reason": "bidirectional=双向 无实证，组合译名提案"
+  "reason": "bidirectional=双向 无实证，组合译名提案",
+  "decision": "kept",
+  "finalZh": "遭遇卡距离为双向",
+  "adjudication": "保留提案『遭遇卡距离为双向』：地图机制描述，简洁准确。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.ConnectsToSelfWhenIsolated",
   "zh": "孤立时连接到自身",
-  "reason": "isolated=孤立 无实证，组合译名提案"
+  "reason": "isolated=孤立 无实证，组合译名提案",
+  "decision": "kept",
+  "finalZh": "孤立时连接到自身",
+  "adjudication": "保留提案『孤立时连接到自身』：语义准确。",
+  "status": "resolved"
  },
  {
   "key": "modifierTag.ChuckFergus2Modifier",
   "zh": "查克·费格斯2修正值",
-  "reason": "专名查克·费格斯（卡DB实证）+2修正值，组合需复核"
+  "reason": "专名查克·费格斯（卡DB实证）+2修正值，组合需复核",
+  "decision": "revised",
+  "finalZh": "查克·费格斯(2)修正值",
+  "adjudication": "裁决：卡名查克·费格斯实证(60332)；改『查克·费格斯(2)修正值』，(2) 标明等级，消除『费格斯2』歧义。",
+  "status": "resolved"
  },
  {
   "key": "trait.Inconspicious",
   "zh": "不起眼",
-  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核"
+  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核",
+  "decision": "revised",
+  "finalZh": "未同谋",
+  "adjudication": "裁决：找到卡DB实证——88032 时运与愚行 Isamara Ordoñez 的 Inconspicuous 特性官方译『未同谋』，engine Inconspicious 即该卡；从官方。",
+  "status": "resolved"
  },
  {
   "key": "trait.OothNargai",
   "zh": "乌斯·纳盖",
-  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核"
+  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核",
+  "decision": "revised",
+  "finalZh": "欧斯-纳尔盖",
+  "adjudication": "裁决：找到卡DB实证——06139-06142 寻觅卡达斯地点特性官方译『欧斯-纳尔盖』(4卡一致)；从官方，弃音译提案。",
+  "status": "resolved"
  },
  {
   "key": "trait.PresentDay",
   "zh": "现代",
-  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核"
+  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核",
+  "decision": "kept",
+  "finalZh": "现代",
+  "adjudication": "裁决：维持『现代』，并升级为实证——卡DB 04168-04173/04336 Present-Day 特性均译『现代』。",
+  "status": "resolved"
  },
  {
   "key": "trait.Reward",
   "zh": "奖励",
-  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核"
+  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核",
+  "decision": "kept",
+  "finalZh": "奖励",
+  "adjudication": "保留提案『奖励』：Children of Blood/Blob 奖励资产特性；卡DB文本 reward=奖励 1例，无冲突。",
+  "status": "resolved"
  },
  {
   "key": "trait.Yhanthlei",
   "zh": "伊汉斯莱",
-  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核"
+  "reason": "无卡面 DB / catalog 实证；标准译名或音译提案，待母语复核",
+  "decision": "revised",
+  "finalZh": "伊哈·恩斯雷",
+  "adjudication": "裁决：找到卡DB实证——07181/07300/07320 官方卡名均用『伊哈·恩斯雷』；从官方，弃『伊汉斯莱』提案。",
+  "status": "resolved"
  }
 ]

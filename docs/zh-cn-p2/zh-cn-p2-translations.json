@@ -58,9 +58,9 @@
  {
   "key": "modifierTag.ActionsAreFree",
   "en": "Actions are free",
-  "zh": "行动免费",
-  "status": "grounded",
-  "note": ""
+  "zh": "行动无需支付行动费用",
+  "status": "reviewed",
+  "note": "独立复核修订：官方卡DB口径『不支付其行动费用』；『免费』似价格用语"
  },
  {
   "key": "modifierTag.AddChaosTokenValue",
@@ -149,9 +149,9 @@
  {
   "key": "modifierTag.AdditionalCostToEnterMatching",
   "en": "Additional cost to enter matching",
-  "zh": "进入匹配地点的额外费用",
-  "status": "grounded",
-  "note": ""
+  "zh": "进入符合条件地点的额外费用",
+  "status": "reviewed",
+  "note": "独立复核修订：『匹配』为程序术语"
  },
  {
   "key": "modifierTag.AdditionalCostToExplore",
@@ -254,16 +254,16 @@
  {
   "key": "modifierTag.AlternateEvadeField",
   "en": "Alternate evade field",
-  "zh": "替代躲避字段",
-  "status": "grounded",
-  "note": ""
+  "zh": "替代躲避值",
+  "status": "reviewed",
+  "note": "独立复核修订：field=敌人躲避数值；『字段』为程序术语"
  },
  {
   "key": "modifierTag.AlternateFightField",
   "en": "Alternate fight field",
-  "zh": "替代攻击字段",
-  "status": "grounded",
-  "note": ""
+  "zh": "替代攻击值",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.AlternateResourceCost",
@@ -275,23 +275,23 @@
  {
   "key": "modifierTag.AlternateSuccess",
   "en": "Alternate success",
-  "zh": "替代成功",
-  "status": "grounded",
-  "note": ""
+  "zh": "成功改指其他目标",
+  "status": "reviewed",
+  "note": "独立复核修订：engine Enemy/Runner: 成功效果转发至替代目标"
  },
  {
   "key": "modifierTag.AlternateSuccessfullInvestigation",
   "en": "Alternate successfull investigation",
-  "zh": "替代成功调查",
-  "status": "grounded",
-  "note": ""
+  "zh": "调查成功改指其他目标",
+  "status": "reviewed",
+  "note": "独立复核修订：engine Discover.hs: 调查成功重定向(William Webb/Prismatic Phenomenon)"
  },
  {
   "key": "modifierTag.AlternateUpkeepDraw",
   "en": "Alternate upkeep draw",
-  "zh": "替代准备阶段抽牌",
-  "status": "needs-review",
-  "note": "upkeep 译名冲突：catalog phase.upkeep=准备 vs 官方卡DB=补给阶段；此处从 catalog 用『准备阶段』"
+  "zh": "替代补给阶段抽牌",
+  "status": "reviewed",
+  "note": "upkeep 译名冲突：catalog phase.upkeep=准备 vs 官方卡DB=补给阶段；此处从 catalog 用『准备阶段』；独立复核修订：upkeep 从官方卡DB『补给阶段』(43卡实证)"
  },
  {
   "key": "modifierTag.AlternativeReady",
@@ -310,9 +310,9 @@
  {
   "key": "modifierTag.AnySkillValueCalculated",
   "en": "Any skill value calculated",
-  "zh": "计算任意技能值",
-  "status": "grounded",
-  "note": ""
+  "zh": "任意技能值（计算值）",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.AsIfAlsoAt",
@@ -380,9 +380,9 @@
  {
   "key": "modifierTag.AsIfTurn",
   "en": "As if turn",
-  "zh": "视为回合",
-  "status": "grounded",
-  "note": ""
+  "zh": "视为你的回合",
+  "status": "reviewed",
+  "note": "独立复核修订：engine Playable.hs doAsIfTurn：视为你的回合以打出卡牌"
  },
  {
   "key": "modifierTag.AsIfUnderControlOf",
@@ -394,9 +394,9 @@
  {
   "key": "modifierTag.AttackDealsEitherDamageOrHorror",
   "en": "Attack deals either damage or horror",
-  "zh": "攻击造成伤害或恐惧之一",
-  "status": "grounded",
-  "note": ""
+  "zh": "攻击造成伤害或恐惧（二选一）",
+  "status": "reviewed",
+  "note": "独立复核修订：『之一』翻译腔；（二选一）一眼可懂"
  },
  {
   "key": "modifierTag.AttackRangeIncrease",
@@ -415,16 +415,16 @@
  {
   "key": "modifierTag.AutomaticallyFailIfSucceedByAtLeast",
   "en": "Automatically fails if you succeed by",
-  "zh": "如果成功超过……则自动失败",
-  "status": "grounded",
-  "note": ""
+  "zh": "如果成功超过……或更多则自动失败",
+  "status": "reviewed",
+  "note": "独立复核修订：AtLeast=≥；对齐 P1 modifier.automaticallyFailIfSucceedByAtLeast『超过{amount}或更多』"
  },
  {
   "key": "modifierTag.Barricades",
   "en": "Barricaded",
-  "zh": "路障",
-  "status": "needs-review",
-  "note": "barricade=路障 无实证，标准译名提案"
+  "zh": "屏障封锁",
+  "status": "reviewed",
+  "note": "barricade=路障 无实证，标准译名提案；独立复核修订：卡DB 01038 Barricade=屏障；与 CanIgnoreBarriers=可忽略屏障 统一；en=Barricaded 为状态"
  },
  {
   "key": "modifierTag.BaseShroud",
@@ -450,9 +450,9 @@
  {
   "key": "modifierTag.BaseSkillOfCalculated",
   "en": "Base skill of calculated",
-  "zh": "计算基础技能",
-  "status": "grounded",
-  "note": ""
+  "zh": "基础技能（计算值）",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.BaseStartingResources",
@@ -478,23 +478,23 @@
  {
   "key": "modifierTag.BecomesFast",
   "en": "Becomes fast",
-  "zh": "变成快速",
-  "status": "grounded",
-  "note": ""
+  "zh": "获得快速",
+  "status": "reviewed",
+  "note": "独立复核修订：Fast=快速(卡DB 304卡)；与 AddKeyword=获得 句式统一"
  },
  {
   "key": "modifierTag.Blank",
   "en": "Text box blanked",
-  "zh": "文本框空白",
-  "status": "grounded",
-  "note": ""
+  "zh": "文本框视为空白",
+  "status": "reviewed",
+  "note": "独立复核修订：卡DB官方口径『文本框视为空白』(01068等)"
  },
  {
   "key": "modifierTag.BlankExceptForcedAbilities",
   "en": "Text box blanked except Forced abilities",
-  "zh": "文本框空白（强制能力除外）",
-  "status": "grounded",
-  "note": ""
+  "zh": "文本框视为空白（强制能力除外）",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.Blocked",
@@ -527,16 +527,16 @@
  {
   "key": "modifierTag.CalculatedDifficulty",
   "en": "Calculated difficulty",
-  "zh": "计算难度",
-  "status": "grounded",
-  "note": ""
+  "zh": "难度（计算值）",
+  "status": "reviewed",
+  "note": "独立复核修订：『计算难度』似动宾短语；统一（计算值）句式"
  },
  {
   "key": "modifierTag.CalculatedSkillModifier",
   "en": "Calculated skill modifier",
-  "zh": "计算技能修正值",
-  "status": "grounded",
-  "note": ""
+  "zh": "技能修正值（计算值）",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.CampaignModifier",
@@ -597,16 +597,16 @@
  {
   "key": "modifierTag.CanBecomeFast",
   "en": "Can become fast",
-  "zh": "可变成快速",
-  "status": "grounded",
-  "note": ""
+  "zh": "可获得快速",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.CanCommitToSkillTestPerformedByAnInvestigatorAt",
   "en": "Can commit to skill test performed by an investigator at",
-  "zh": "可投入位于……的调查员执行的技能检定",
-  "status": "grounded",
-  "note": ""
+  "zh": "可投入位于……的调查员的技能检定",
+  "status": "reviewed",
+  "note": "独立复核修订：删冗余『执行的』，缩短 UI 长度"
  },
  {
   "key": "modifierTag.CanCommitToSkillTestsAsIfInHand",
@@ -625,23 +625,23 @@
  {
   "key": "modifierTag.CanEvadeOverride",
   "en": "Can evade override",
-  "zh": "可躲避（覆盖）",
-  "status": "grounded",
-  "note": ""
+  "zh": "可躲避（无视限制）",
+  "status": "reviewed",
+  "note": "独立复核修订：CriteriaOverride=无视限制许可；去程序术语"
  },
  {
   "key": "modifierTag.CanHealAtFull",
   "en": "Can heal at full",
-  "zh": "可在满值时治疗",
-  "status": "grounded",
-  "note": ""
+  "zh": "未受损时也可治疗",
+  "status": "reviewed",
+  "note": "独立复核修订：engine: remainingDamage>0 || canHealAtFull，无伤/无恐惧时允许治疗"
  },
  {
   "key": "modifierTag.CanIgnoreAspect",
   "en": "Can ignore aspect",
-  "zh": "可忽略面向",
-  "status": "needs-review",
-  "note": "aspect=面向 无 catalog/卡DB 实证，标准译名提案"
+  "zh": "可忽略技能替代",
+  "status": "reviewed",
+  "note": "aspect=面向 无 catalog/卡DB 实证，标准译名提案；独立复核修订：engine Aspect=InsteadOfAspect(技能替代，Empower Self)；『面向』错译"
  },
  {
   "key": "modifierTag.CanIgnoreBarriers",
@@ -723,9 +723,9 @@
  {
   "key": "modifierTag.CanPlayTopmostOfDiscard",
   "en": "Can play topmost of discard",
-  "zh": "可打出弃牌堆最顶部卡牌",
-  "status": "grounded",
-  "note": ""
+  "zh": "可打出弃牌堆顶牌",
+  "status": "reviewed",
+  "note": "独立复核修订：『最顶部』冗余；与 CanPlayTopOfDeck=可打出牌库顶牌 对称"
  },
  {
   "key": "modifierTag.CanPlayUnderControlOf",
@@ -737,9 +737,9 @@
  {
   "key": "modifierTag.CanPlayWithOverride",
   "en": "Can play with override",
-  "zh": "可打出（覆盖）",
-  "status": "grounded",
-  "note": ""
+  "zh": "可打出（无视限制）",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.CanReduceCostOf",
@@ -751,9 +751,9 @@
  {
   "key": "modifierTag.CanResolveToken",
   "en": "Can resolve token",
-  "zh": "可结算标记",
-  "status": "grounded",
-  "note": ""
+  "zh": "可结算混乱标记",
+  "status": "reviewed",
+  "note": "独立复核修订：engine CanResolveToken ChaosTokenFace Target，明确为混乱标记"
  },
  {
   "key": "modifierTag.CanRetaliateWhileExhausted",
@@ -877,9 +877,9 @@
  {
   "key": "modifierTag.CannotBeAdvancedByDoomThreshold",
   "en": "Cannot be advanced by doom threshold",
-  "zh": "不能因毁灭阈值而推进",
-  "status": "needs-review",
-  "note": "doom threshold：catalog checkDoomThresholdStep=毁灭数量；此处用更准确的『毁灭阈值』"
+  "zh": "毁灭达到阈值也不推进",
+  "status": "reviewed",
+  "note": "doom threshold：catalog checkDoomThresholdStep=毁灭数量；此处用更准确的『毁灭阈值』；独立复核修订：engine AgendaWantsToAdvance；直白陈述机制"
  },
  {
   "key": "modifierTag.CannotBeAttacked",
@@ -947,37 +947,37 @@
  {
   "key": "modifierTag.CannotBeDisengagedBy",
   "en": "Cannot be disengaged by",
-  "zh": "不能被……解除交战",
-  "status": "grounded",
-  "note": ""
+  "zh": "……不能与其解除交战",
+  "status": "reviewed",
+  "note": "独立复核修订：同上，主动式更自然"
  },
  {
   "key": "modifierTag.CannotBeEngaged",
   "en": "Cannot be engaged",
-  "zh": "不能被交战",
-  "status": "grounded",
-  "note": ""
+  "zh": "不能与其交战",
+  "status": "reviewed",
+  "note": "独立复核修订：交战为不及物动词，『被交战』不合语法"
  },
  {
   "key": "modifierTag.CannotBeEngagedBy",
   "en": "Cannot be engaged by",
-  "zh": "不能被……交战",
-  "status": "grounded",
-  "note": ""
+  "zh": "……不能与其交战",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.CannotBeEngagedByPlayerSourcesExcept",
   "en": "Cannot be engaged by player sources except",
-  "zh": "不能被玩家来源交战（……除外）",
-  "status": "grounded",
-  "note": ""
+  "zh": "玩家来源不能与其交战（……除外）",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.CannotBeEnteredBy",
   "en": "Cannot be entered by",
-  "zh": "不能被……进入",
-  "status": "grounded",
-  "note": ""
+  "zh": "……不能进入",
+  "status": "reviewed",
+  "note": "独立复核修订：进入不用被动式"
  },
  {
   "key": "modifierTag.CannotBeEvaded",
@@ -1416,9 +1416,9 @@
  {
   "key": "modifierTag.CannotReceiveModifiersFromPlayerSources",
   "en": "Cannot receive modifiers from player sources",
-  "zh": "不能接收玩家来源的修正值",
-  "status": "grounded",
-  "note": ""
+  "zh": "不受玩家来源修正值影响",
+  "status": "reviewed",
+  "note": "独立复核修订：『接收修正值』生硬；机制即不受影响"
  },
  {
   "key": "modifierTag.CannotRemoveDoomOnThis",
@@ -1500,9 +1500,9 @@
  {
   "key": "modifierTag.CannotTriggerAbilityMatching",
   "en": "Cannot trigger ability matching",
-  "zh": "不能触发匹配的能力",
-  "status": "grounded",
-  "note": ""
+  "zh": "不能触发符合条件的能力",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.CannotTriggerFastAbilities",
@@ -1570,9 +1570,9 @@
  {
   "key": "modifierTag.ChuckFergus2Modifier",
   "en": "Chuck fergus 2 modifier",
-  "zh": "查克·费格斯2修正值",
-  "status": "needs-review",
-  "note": "专名查克·费格斯（卡DB实证）+2修正值，组合需复核"
+  "zh": "查克·费格斯(2)修正值",
+  "status": "reviewed",
+  "note": "专名查克·费格斯（卡DB实证）+2修正值，组合需复核；独立复核修订：卡名查克·费格斯实证(60332)；(2) 标明等级2，避免『费格斯2』歧义"
  },
  {
   "key": "modifierTag.CommitCost",
@@ -1598,16 +1598,16 @@
  {
   "key": "modifierTag.ControlledAssetsCannotReady",
   "en": "Controlled assets cannot ready",
-  "zh": "控制的支援不能重整",
-  "status": "grounded",
-  "note": ""
+  "zh": "你控制的支援不能重整",
+  "status": "reviewed",
+  "note": "独立复核修订：补『你』明确施事"
  },
  {
   "key": "modifierTag.ControlledCardsCannotReady",
   "en": "Controlled cards cannot ready",
-  "zh": "控制的卡牌不能重整",
-  "status": "grounded",
-  "note": ""
+  "zh": "你控制的卡牌不能重整",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.CountAllDoomInPlay",
@@ -1626,9 +1626,9 @@
  {
   "key": "modifierTag.CountsAsInvestigatorForHunterEnemies",
   "en": "Counts as investigator for hunter enemies",
-  "zh": "对猎手敌人视为调查员",
-  "status": "grounded",
-  "note": ""
+  "zh": "猎手敌人将其视为调查员",
+  "status": "reviewed",
+  "note": "独立复核修订：主谓宾顺序更符合中文"
  },
  {
   "key": "modifierTag.CriteriaModifier",
@@ -1647,9 +1647,9 @@
  {
   "key": "modifierTag.DamageDealtCalculation",
   "en": "Damage dealt calculation",
-  "zh": "造成伤害计算",
-  "status": "grounded",
-  "note": ""
+  "zh": "造成的伤害（计算值）",
+  "status": "reviewed",
+  "note": "独立复核修订：计算值标注统一句式"
  },
  {
   "key": "modifierTag.DamageDealtToInvestigator",
@@ -1696,9 +1696,9 @@
  {
   "key": "modifierTag.DoNotCollectResourcesDuringUpkeep",
   "en": "Do not collect resources during upkeep",
-  "zh": "准备阶段不获取资源",
-  "status": "needs-review",
-  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+  "zh": "补给阶段不获取资源",
+  "status": "reviewed",
+  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』；独立复核修订：同上"
  },
  {
   "key": "modifierTag.DoNotDisengageEvaded",
@@ -1745,9 +1745,9 @@
  {
   "key": "modifierTag.DoNotRevealAnotherChaosToken",
   "en": "Do not reveal another chaos token",
-  "zh": "不再揭示一个混乱标记",
-  "status": "grounded",
-  "note": ""
+  "zh": "不额外揭示混乱标记",
+  "status": "reviewed",
+  "note": "独立复核修订：『不再』误表时间；与 P1 revealAnotherChaosToken=额外揭示一个 对应"
  },
  {
   "key": "modifierTag.DoNotTakeUpSlot",
@@ -1780,16 +1780,16 @@
  {
   "key": "modifierTag.DoesNotReadyDuringUpkeep",
   "en": "Does not ready during upkeep",
-  "zh": "准备阶段不重整",
-  "status": "needs-review",
-  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+  "zh": "补给阶段不重整",
+  "status": "reviewed",
+  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』；独立复核修订：同上"
  },
  {
   "key": "modifierTag.DoomSubtracts",
   "en": "Doom subtracts",
-  "zh": "毁灭减去",
-  "status": "grounded",
-  "note": ""
+  "zh": "毁灭计为减项",
+  "status": "reviewed",
+  "note": "独立复核修订：engine: doom 从阈值计数中减去；『毁灭减去』不成句"
  },
  {
   "key": "modifierTag.DoomThresholdModifier",
@@ -1864,9 +1864,9 @@
  {
   "key": "modifierTag.DrawGainsPeril",
   "en": "Draw gains peril",
-  "zh": "抽取获得危机",
-  "status": "grounded",
-  "note": ""
+  "zh": "抽取时获得危机",
+  "status": "reviewed",
+  "note": "独立复核修订：补『时』成句；peril=危机 与 P1 log.drawsPeril 一致"
  },
  {
   "key": "modifierTag.DrawsEachEncounterCard",
@@ -1899,9 +1899,9 @@
  {
   "key": "modifierTag.EnemyAttacksOverride",
   "en": "Enemy attacks override",
-  "zh": "敌人攻击（覆盖）",
-  "status": "grounded",
-  "note": ""
+  "zh": "敌人攻击对象改变",
+  "status": "reviewed",
+  "note": "独立复核修订：engine Enemy/Runner: override 替换敌人攻击对象选择；『覆盖』为程序术语"
  },
  {
   "key": "modifierTag.EnemyEngageActionCriteria",
@@ -1990,30 +1990,30 @@
  {
   "key": "modifierTag.FewerActions",
   "en": "Fewer actions",
-  "zh": "更少行动",
-  "status": "grounded",
-  "note": ""
+  "zh": "行动数减少",
+  "status": "reviewed",
+  "note": "独立复核修订：『更少X』翻译腔"
  },
  {
   "key": "modifierTag.FewerMatchingIcons",
   "en": "Fewer matching icons",
-  "zh": "更少匹配图标",
-  "status": "grounded",
-  "note": ""
+  "zh": "匹配图标减少",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.FewerMatchingIconsPerCard",
   "en": "Fewer matching icons per card",
-  "zh": "每张卡牌更少匹配图标",
-  "status": "grounded",
-  "note": ""
+  "zh": "每张卡匹配图标减少",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.FewerSlots",
   "en": "Fewer slots",
-  "zh": "更少槽位",
-  "status": "grounded",
-  "note": ""
+  "zh": "槽位减少",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.ForEach",
@@ -2025,16 +2025,16 @@
  {
   "key": "modifierTag.ForMovementConnectedToWhen",
   "en": "For movement connected to when",
-  "zh": "用于在……时连接的移动",
-  "status": "grounded",
-  "note": ""
+  "zh": "用于……时相连地点间的移动",
+  "status": "reviewed",
+  "note": "独立复核修订：原句拗口；明确是地点间移动"
  },
  {
   "key": "modifierTag.ForceConcealedPlacement",
   "en": "Force concealed placement",
-  "zh": "强制隐蔽放置",
-  "status": "grounded",
-  "note": ""
+  "zh": "强制隐匿放置",
+  "status": "reviewed",
+  "note": "独立复核修订：concealed 官方卡DB=隐匿(105卡)，P1 TSK base=隐匿小卡；避免与 shroud=隐蔽值 冲突"
  },
  {
   "key": "modifierTag.ForcePatrol",
@@ -2067,16 +2067,16 @@
  {
   "key": "modifierTag.ForcedChaosTokenChange",
   "en": "Forced chaos token change",
-  "zh": "强制混乱标记改变",
-  "status": "grounded",
-  "note": ""
+  "zh": "强制更换混乱标记",
+  "status": "reviewed",
+  "note": "独立复核修订：『更换』比『改变』准确自然"
  },
  {
   "key": "modifierTag.Foresight",
   "en": "Foresight",
-  "zh": "预见",
-  "status": "needs-review",
-  "note": "foresight=预见 无实证，标准译名提案"
+  "zh": "先见",
+  "status": "reviewed",
+  "note": "foresight=预见 无实证，标准译名提案；独立复核修订：卡DB 08064 官方卡名=先见"
  },
  {
   "key": "modifierTag.GainVictory",
@@ -2172,16 +2172,16 @@
  {
   "key": "modifierTag.IfFailureModifier",
   "en": "If failure modifier",
-  "zh": "如果失败修正值",
-  "status": "grounded",
-  "note": ""
+  "zh": "失败时的修正值",
+  "status": "reviewed",
+  "note": "独立复核修订：『如果X修正值』不成句"
  },
  {
   "key": "modifierTag.IfSuccessfulModifier",
   "en": "If successful modifier",
-  "zh": "如果成功修正值",
-  "status": "grounded",
-  "note": ""
+  "zh": "成功时的修正值",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.IgnoreActionCost",
@@ -2291,16 +2291,16 @@
  {
   "key": "modifierTag.IgnoreOnSameLocation",
   "en": "Ignore on same location",
-  "zh": "忽略同一地点",
-  "status": "grounded",
-  "note": ""
+  "zh": "忽略同一地点限制",
+  "status": "reviewed",
+  "note": "独立复核修订：engine: 移除能力同地点限制(Daniela Reyes 2)"
  },
  {
   "key": "modifierTag.IgnorePlayableModifierContexts",
   "en": "Ignore playable modifier contexts",
-  "zh": "忽略可打出修正值上下文",
-  "status": "grounded",
-  "note": ""
+  "zh": "忽略可打出修正的适用范围",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.IgnoreRetaliate",
@@ -2340,9 +2340,9 @@
  {
   "key": "modifierTag.InVictoryDisplayForCountingVengeance",
   "en": "In victory display for counting vengeance",
-  "zh": "在胜利区用于计算复仇",
-  "status": "grounded",
-  "note": ""
+  "zh": "在胜利区中计入复仇",
+  "status": "reviewed",
+  "note": "独立复核修订：更简洁；vengeance=复仇(卡DB 21卡)"
  },
  {
   "key": "modifierTag.IncreaseCostOf",
@@ -2354,9 +2354,9 @@
  {
   "key": "modifierTag.InteractAsOneOf",
   "en": "Interact as one of",
-  "zh": "互动时视为其中之一",
-  "status": "grounded",
-  "note": ""
+  "zh": "互动时视为下列之一",
+  "status": "reviewed",
+  "note": "独立复核修订：后接选项列表，『下列』明确"
  },
  {
   "key": "modifierTag.InvestigateActionCriteria",
@@ -2389,16 +2389,16 @@
  {
   "key": "modifierTag.IsPointOfDamage",
   "en": "Is point of damage",
-  "zh": "是伤害点",
-  "status": "grounded",
-  "note": ""
+  "zh": "计为1点伤害",
+  "status": "reviewed",
+  "note": "独立复核修订：engine ArmInjury 等：可被治愈如同1点伤害(卡DB 08130 实证)"
  },
  {
   "key": "modifierTag.IsPointOfHorror",
   "en": "Is point of horror",
-  "zh": "是恐惧点",
-  "status": "grounded",
-  "note": ""
+  "zh": "计为1点恐惧",
+  "status": "reviewed",
+  "note": "独立复核修订：同上，恐惧侧"
  },
  {
   "key": "modifierTag.IsSpirit",
@@ -2445,9 +2445,9 @@
  {
   "key": "modifierTag.LoseVictory",
   "en": "Lose victory",
-  "zh": "失去胜利",
-  "status": "grounded",
-  "note": ""
+  "zh": "失去胜利点数",
+  "status": "reviewed",
+  "note": "独立复核修订：与 GainVictory=胜利点数 对称，『失去胜利』歧义"
  },
  {
   "key": "modifierTag.LosesConnectionSymbol",
@@ -2480,9 +2480,9 @@
  {
   "key": "modifierTag.MayChooseNotToTakeUpkeepResources",
   "en": "May choose not to take upkeep resources",
-  "zh": "可选择不获取准备阶段资源",
-  "status": "needs-review",
-  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+  "zh": "可选择不获取补给阶段资源",
+  "status": "reviewed",
+  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』；独立复核修订：同上"
  },
  {
   "key": "modifierTag.MayChooseToRemoveChaosToken",
@@ -2515,16 +2515,16 @@
  {
   "key": "modifierTag.MetaModifier",
   "en": "Card-specific state",
-  "zh": "卡牌特定状态",
-  "status": "needs-review",
-  "note": "en 值为 'Card-specific state'（非字面 Meta），译『卡牌特定状态』需复核"
+  "zh": "卡牌专属状态",
+  "status": "reviewed",
+  "note": "en 值为 'Card-specific state'（非字面 Meta），译『卡牌特定状态』需复核；独立复核修订：en='Card-specific state'；『专属』更自然"
  },
  {
   "key": "modifierTag.ModifierIfSucceededBy",
   "en": "Modifier if succeeded by",
-  "zh": "如果成功超过……的修正值",
-  "status": "grounded",
-  "note": ""
+  "zh": "成功超出……时的修正值",
+  "status": "reviewed",
+  "note": "独立复核修订：条件式标签，去掉生硬的『如果…的』结构"
  },
  {
   "key": "modifierTag.MovesAsIfConnectedTo",
@@ -2550,9 +2550,9 @@
  {
   "key": "modifierTag.MustBeCommitted",
   "en": "Must be committed",
-  "zh": "必须被投入",
-  "status": "grounded",
-  "note": ""
+  "zh": "必须投入",
+  "status": "reviewed",
+  "note": "独立复核修订：中文少用被动式"
  },
  {
   "key": "modifierTag.MustChooseEnemy",
@@ -2571,9 +2571,9 @@
  {
   "key": "modifierTag.MustPerformAbilityIfCan",
   "en": "Must perform ability if can",
-  "zh": "如果可以则必须执行能力",
-  "status": "grounded",
-  "note": ""
+  "zh": "可以时必须执行该能力",
+  "status": "reviewed",
+  "note": "独立复核修订：去『如果…则』翻译腔"
  },
  {
   "key": "modifierTag.MustResolveAllOptions",
@@ -2613,23 +2613,23 @@
  {
   "key": "modifierTag.NoInitialSwarm",
   "en": "No initial swarm",
-  "zh": "无初始蜂群",
-  "status": "grounded",
-  "note": ""
+  "zh": "无初始蜂拥卡",
+  "status": "reviewed",
+  "note": "独立复核修订：同上；swarm card=蜂拥卡"
  },
  {
   "key": "modifierTag.NoMoreThanOneDamageOrHorrorAmongst",
   "en": "No more than one damage or horror amongst",
-  "zh": "在……之间至多1点伤害或恐惧",
-  "status": "grounded",
-  "note": ""
+  "zh": "……之间合计至多1点伤害或恐惧",
+  "status": "reviewed",
+  "note": "独立复核修订：补『合计』表达 amongst 总量限制"
  },
  {
   "key": "modifierTag.NoStandardDamage",
   "en": "No standard damage",
-  "zh": "无标准伤害",
-  "status": "grounded",
-  "note": ""
+  "zh": "不造成默认伤害",
+  "status": "reviewed",
+  "note": "独立复核修订：engine: 基础伤害置0(Sled Dogs/Gatling Gun)，默认伤害更易懂"
  },
  {
   "key": "modifierTag.NoSurge",
@@ -2648,9 +2648,9 @@
  {
   "key": "modifierTag.NonDirectDamageMustBeAssignToThisN",
   "en": "Non direct damage must be assign to this n",
-  "zh": "非直接伤害必须分配给此卡N点",
-  "status": "grounded",
-  "note": ""
+  "zh": "N点非直接伤害必须分配给此卡",
+  "status": "reviewed",
+  "note": "独立复核修订：数量词前置，符合中文语序"
  },
  {
   "key": "modifierTag.NonDirectHorrorMustBeAssignToThisFirst",
@@ -2662,9 +2662,9 @@
  {
   "key": "modifierTag.NonTraitRestrictedModifier",
   "en": "Non trait restricted modifier",
-  "zh": "非特性限制修正值",
-  "status": "grounded",
-  "note": ""
+  "zh": "非特性限定修正值",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.Omnipotent",
@@ -2676,30 +2676,30 @@
  {
   "key": "modifierTag.OnCommitCardModifier",
   "en": "On commit card modifier",
-  "zh": "投入卡牌时修正值",
-  "status": "grounded",
-  "note": ""
+  "zh": "投入卡牌时的修正值",
+  "status": "reviewed",
+  "note": "独立复核修订：补『的』"
  },
  {
   "key": "modifierTag.OnlyFirstCopyCardCountsTowardMaximumHandSize",
   "en": "Only first copy card counts toward maximum hand size",
-  "zh": "仅首张副本计入手牌上限最大值",
-  "status": "grounded",
-  "note": ""
+  "zh": "仅首张同名卡计入手牌上限最大值",
+  "status": "reviewed",
+  "note": "独立复核修订：copy 官方口径=同名卡；『副本』为电子游戏术语"
  },
  {
   "key": "modifierTag.OtherDoomSubtracts",
   "en": "Other doom subtracts",
-  "zh": "其他毁灭减去",
-  "status": "grounded",
-  "note": ""
+  "zh": "其他毁灭计为减项",
+  "status": "reviewed",
+  "note": "独立复核修订：engine Game.hs otherDoomSubtracts：其他毁灭做减法"
  },
  {
   "key": "modifierTag.OverwrittenSpawn",
   "en": "Overwritten spawn",
-  "zh": "覆盖生成",
-  "status": "grounded",
-  "note": ""
+  "zh": "生成已改写",
+  "status": "reviewed",
+  "note": "独立复核修订：en=Overwritten spawn，生成指令被改写；去程序术语"
  },
  {
   "key": "modifierTag.Persist",
@@ -2753,16 +2753,16 @@
  {
   "key": "modifierTag.PlayableModifierContexts",
   "en": "Playable modifier contexts",
-  "zh": "可打出修正值上下文",
-  "status": "grounded",
-  "note": ""
+  "zh": "可打出修正的适用范围",
+  "status": "reviewed",
+  "note": "独立复核修订：engine [(CardMatcher,[Modifier])]；『上下文』为程序术语"
  },
  {
   "key": "modifierTag.ProvidesProxyUses",
   "en": "Provides proxy uses",
-  "zh": "提供代理使用次数",
-  "status": "needs-review",
-  "note": "proxy uses=代理使用次数 无实证，组合译名提案"
+  "zh": "提供代用次数",
+  "status": "reviewed",
+  "note": "proxy uses=代理使用次数 无实证，组合译名提案；独立复核修订：engine Cost.hs: 以其他资产使用次数代付；『代理』为程序术语"
  },
  {
   "key": "modifierTag.ProvidesUses",
@@ -2795,9 +2795,9 @@
  {
   "key": "modifierTag.RemoveConcealed",
   "en": "Remove concealed",
-  "zh": "移除隐蔽",
-  "status": "grounded",
-  "note": ""
+  "zh": "移除隐匿",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.RemoveFromGameInsteadOfDiscard",
@@ -2816,9 +2816,9 @@
  {
   "key": "modifierTag.RemoveSkillIcons",
   "en": "Fewer skill icons",
-  "zh": "更少技能图标",
-  "status": "grounded",
-  "note": ""
+  "zh": "技能图标减少",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.RemoveTrait",
@@ -2851,9 +2851,9 @@
  {
   "key": "modifierTag.ResolveEffectsAgainMatch",
   "en": "Resolve effects again match",
-  "zh": "再次结算匹配的效果",
-  "status": "grounded",
-  "note": ""
+  "zh": "再次结算符合条件的效果",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.ResolveHunterTwice",
@@ -2865,9 +2865,9 @@
  {
   "key": "modifierTag.ResolvesFailedEffects",
   "en": "Resolves failed effects",
-  "zh": "结算失败的效果",
-  "status": "grounded",
-  "note": ""
+  "zh": "失败时仍结算效果",
+  "status": "reviewed",
+  "note": "独立复核修订：消除『结算失败』动宾歧义"
  },
  {
   "key": "modifierTag.ResumesSuspendedTurn",
@@ -3089,9 +3089,9 @@
  {
   "key": "modifierTag.SkillTestAutomaticallySucceeds",
   "en": "Automatically succeeds",
-  "zh": "自动成功",
-  "status": "grounded",
-  "note": ""
+  "zh": "技能检定自动成功",
+  "status": "reviewed",
+  "note": "独立复核修订：对齐 P1 modifier.skillTestAutomaticallySucceeds 与 Fails 侧"
  },
  {
   "key": "modifierTag.SkillTestResultValueModifier",
@@ -3117,9 +3117,9 @@
  {
   "key": "modifierTag.SpawnNonEliteAtConnectingInstead",
   "en": "Spawn non elite at connecting instead",
-  "zh": "改为在连接处生成非精英",
-  "status": "grounded",
-  "note": ""
+  "zh": "改为在相连地点生成非精英",
+  "status": "reviewed",
+  "note": "独立复核修订：『连接处』含糊，相连地点明确"
  },
  {
   "key": "modifierTag.StartingClues",
@@ -3166,16 +3166,16 @@
  {
   "key": "modifierTag.SwarmingValue",
   "en": "Swarming value",
-  "zh": "蜂群值",
-  "status": "grounded",
-  "note": ""
+  "zh": "蜂拥值",
+  "status": "reviewed",
+  "note": "独立复核修订：swarming 官方卡DB=蜂拥(21卡)，P1 base.json swarmCards=蜂拥卡"
  },
  {
   "key": "modifierTag.TakeUpFewerSlots",
   "en": "Take up fewer slots",
-  "zh": "占用更少槽位",
-  "status": "grounded",
-  "note": ""
+  "zh": "占用槽位减少",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.TopCardOfDeckIsRevealed",
@@ -3194,9 +3194,9 @@
  {
   "key": "modifierTag.TraitRestrictedModifier",
   "en": "Trait restricted modifier",
-  "zh": "特性限制修正值",
-  "status": "grounded",
-  "note": ""
+  "zh": "特性限定修正值",
+  "status": "reviewed",
+  "note": "独立复核修订：『限定』更贴近 restricted-to-trait 语义"
  },
  {
   "key": "modifierTag.TreatAllDamageAsDirect",
@@ -3236,16 +3236,16 @@
  {
   "key": "modifierTag.UpgradeTargetIfAble",
   "en": "Upgrade target if able",
-  "zh": "如果可以则升级目标",
-  "status": "grounded",
-  "note": ""
+  "zh": "可以时升级目标",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.UpkeepResources",
   "en": "Upkeep resources",
-  "zh": "准备阶段资源",
-  "status": "needs-review",
-  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』"
+  "zh": "补给阶段资源",
+  "status": "reviewed",
+  "note": "upkeep 准备/补给 冲突，从 catalog『准备阶段』；独立复核修订：同上"
  },
  {
   "key": "modifierTag.UseEncounterDeck",
@@ -3257,16 +3257,16 @@
  {
   "key": "modifierTag.UseSkillInPlaceOf",
   "en": "Use skill in place of",
-  "zh": "使用技能代替",
-  "status": "grounded",
-  "note": ""
+  "zh": "以其他技能代替",
+  "status": "reviewed",
+  "note": "独立复核修订：engine: 以另一技能替代原技能；原句缺宾语"
  },
  {
   "key": "modifierTag.UseSkillInsteadOf",
   "en": "Use skill instead of",
-  "zh": "使用技能而非",
-  "status": "grounded",
-  "note": ""
+  "zh": "改用其他技能",
+  "status": "reviewed",
+  "note": "独立复核修订：engine False Surrender: 改用敏捷代替战斗/知识；原句悬空"
  },
  {
   "key": "modifierTag.VehicleCannotMove",
@@ -3278,9 +3278,9 @@
  {
   "key": "modifierTag.WhileEnemyMovingModifier",
   "en": "While enemy moving modifier",
-  "zh": "敌人移动时修正值",
-  "status": "grounded",
-  "note": ""
+  "zh": "敌人移动时的修正值",
+  "status": "reviewed",
+  "note": "独立复核修订：同上"
  },
  {
   "key": "modifierTag.WillCancelHorror",
@@ -3369,9 +3369,9 @@
  {
   "key": "modifierGroup.stats",
   "en": "Printed values",
-  "zh": "印刷数值",
-  "status": "grounded",
-  "note": "catalog UI 术语"
+  "zh": "卡面数值",
+  "status": "reviewed",
+  "note": "catalog UI 术语；独立复核修订：Printed values=卡面印刷的数值；『印刷数值』似印刷业术语"
  },
  {
   "key": "modifierPanel.pin",
@@ -5966,9 +5966,9 @@
  {
   "key": "trait.Inconspicious",
   "en": "Inconspicious",
-  "zh": "不起眼",
-  "status": "needs-review",
-  "note": "无卡面/catalog 实证，标准译名/音译提案"
+  "zh": "未同谋",
+  "status": "reviewed",
+  "note": "无卡面/catalog 实证，标准译名/音译提案；独立复核修订：卡DB 88032 时运与愚行 Isamara Ordoñez traits 官方=未同谋；engine Inconspicious 即该卡"
  },
  {
   "key": "trait.PresentDay",
@@ -5987,16 +5987,16 @@
  {
   "key": "trait.Yhanthlei",
   "en": "Yhanthlei",
-  "zh": "伊汉斯莱",
-  "status": "needs-review",
-  "note": "无卡面/catalog 实证，标准译名/音译提案"
+  "zh": "伊哈·恩斯雷",
+  "status": "reviewed",
+  "note": "无卡面/catalog 实证，标准译名/音译提案；独立复核修订：卡DB官方卡名 07181/07300/07320 均用『伊哈·恩斯雷』"
  },
  {
   "key": "trait.OothNargai",
   "en": "Ooth Nargai",
-  "zh": "乌斯·纳盖",
-  "status": "needs-review",
-  "note": "无卡面/catalog 实证，标准译名/音译提案"
+  "zh": "欧斯-纳尔盖",
+  "status": "reviewed",
+  "note": "无卡面/catalog 实证，标准译名/音译提案；独立复核修订：卡DB 06139-06142 traits 官方=欧斯-纳尔盖(4卡投票)"
  },
  {
   "key": "trait.HouseOfUsher (homebrew the-fall-of-the-house-of-usher)",
