@@ -1842,9 +1842,9 @@
   "classNames": {
     "guardian": "守护者",
     "seeker": "探求者",
-    "rogue": "潜修者",
-    "mystic": "秘术师",
-    "survivor": "幸存者",
+    "rogue": "流浪者",
+    "mystic": "潜修者",
+    "survivor": "生存者",
     "neutral": "中立"
   },
   "connections": {
