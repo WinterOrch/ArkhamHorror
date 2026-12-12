@@ -63,9 +63,13 @@ const errorTexts = computed(() => legality.value.errors.map((e) => t(e.messageKe
 const firstReason = computed(() => errorTexts.value[0] ?? '')
 
 const investigatorName = computed(() =>
-  props.investigator ? localizedInvestigatorName(props.investigator.real_name ?? props.investigator.name) : '',
+  props.investigator
+    ? localizedInvestigatorName(props.investigator.real_name ?? props.investigator.name)
+    : '',
 )
-const defaultName = computed(() => t('deckBuilder.deck.defaultName', { name: investigatorName.value }))
+const defaultName = computed(() =>
+  t('deckBuilder.deck.defaultName', { name: investigatorName.value }),
+)
 
 const nameModel = computed({
   get: () => store.deckName,
@@ -195,7 +199,11 @@ const sectionTitle = (type: string, slot: string | null): string => {
   <section class="deck brass-panel" :aria-label="t('deckBuilder.a11y.deckRegion')">
     <header class="deck-head">
       <h2 class="brass-panel-title">{{ t('deckBuilder.deck.title') }}</h2>
-      <div class="counter" aria-live="polite" :aria-label="t('deckBuilder.a11y.counterLive', { n: counts.total, target })">
+      <div
+        class="counter"
+        aria-live="polite"
+        :aria-label="t('deckBuilder.a11y.counterLive', { n: counts.total, target })"
+      >
         <span class="counter-current">{{ counts.total }}</span>
         <span class="counter-sep">/</span>
         <span class="counter-target">{{ target }}</span>
@@ -216,20 +224,53 @@ const sectionTitle = (type: string, slot: string | null): string => {
         v-if="store.detachedFromSource"
         class="detached-badge"
         :title="t('deckBuilder.deck.detachedHint')"
-      >{{ t('deckBuilder.deck.detached') }}</span>
+        >{{ t('deckBuilder.deck.detached') }}</span
+      >
       <span class="xp">{{ t('deckBuilder.deck.xp', { n: counts.xp }) }}</span>
     </div>
 
     <div class="brass-tabs deck-tabs" role="tablist">
-      <button type="button" role="tab" class="brass-tab" :aria-selected="view === 'deck'" @click="view = 'deck'">{{ t('deckBuilder.tabs.deck') }}</button>
-      <button type="button" role="tab" class="brass-tab" :aria-selected="view === 'recommended'" @click="view = 'recommended'">{{ t('deckBuilder.tabs.recommended') }}</button>
+      <button
+        type="button"
+        role="tab"
+        class="brass-tab"
+        :aria-selected="view === 'deck'"
+        @click="view = 'deck'"
+      >
+        {{ t('deckBuilder.tabs.deck') }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="brass-tab"
+        :aria-selected="view === 'recommended'"
+        @click="view = 'recommended'"
+      >
+        {{ t('deckBuilder.tabs.recommended') }}
+      </button>
     </div>
 
     <template v-if="view === 'deck'">
       <div class="action-row">
-        <button type="button" class="brass-secondary" @click="emit('open-library')">{{ t('deckBuilder.deck.library') }} ›</button>
-        <button type="button" class="brass-secondary" :disabled="counts.total === 0" @click="clearPrompt = true">{{ t('deckBuilder.deck.clear') }}</button>
-        <button v-if="store.deckId" type="button" class="brass-secondary danger" @click="deletePrompt = true">{{ t('deckBuilder.deck.delete') }}</button>
+        <button type="button" class="brass-secondary" @click="emit('open-library')">
+          {{ t('deckBuilder.deck.library') }} ›
+        </button>
+        <button
+          type="button"
+          class="brass-secondary"
+          :disabled="counts.total === 0"
+          @click="clearPrompt = true"
+        >
+          {{ t('deckBuilder.deck.clear') }}
+        </button>
+        <button
+          v-if="store.deckId"
+          type="button"
+          class="brass-secondary danger"
+          @click="deletePrompt = true"
+        >
+          {{ t('deckBuilder.deck.delete') }}
+        </button>
       </div>
 
       <div
@@ -239,14 +280,22 @@ const sectionTitle = (type: string, slot: string | null): string => {
         aria-live="polite"
       >
         <span class="legality-glyph" aria-hidden="true">{{ legality.ok ? '✓' : '✗' }}</span>
-        <span class="legality-label">{{ legality.ok ? t('deckBuilder.deck.legal') : t('deckBuilder.deck.illegal') }}</span>
+        <span class="legality-label">{{
+          legality.ok ? t('deckBuilder.deck.legal') : t('deckBuilder.deck.illegal')
+        }}</span>
         <button
           v-if="!legality.ok && errorTexts.length > 1"
           type="button"
           class="legality-toggle"
           :aria-expanded="showErrors"
           @click="showErrors = !showErrors"
-        >{{ showErrors ? t('deckBuilder.deck.hideErrors') : t('deckBuilder.deck.moreErrors', { n: errorTexts.length - 1 }) }}</button>
+        >
+          {{
+            showErrors
+              ? t('deckBuilder.deck.hideErrors')
+              : t('deckBuilder.deck.moreErrors', { n: errorTexts.length - 1 })
+          }}
+        </button>
       </div>
       <p v-if="!legality.ok" class="legality-first">{{ firstReason }}</p>
       <ul v-if="!legality.ok && showErrors" class="legality-list">
@@ -276,7 +325,14 @@ const sectionTitle = (type: string, slot: string | null): string => {
             class="deck-row"
             @dblclick="removeRow(row)"
           >
-            <img class="row-thumb" :src="rowThumb(row)" :alt="row.name" :data-image-id="row.def?.cardCode" loading="lazy" @click="openRowDetails(row)" />
+            <img
+              class="row-thumb"
+              :src="rowThumb(row)"
+              :alt="row.name"
+              :data-image-id="row.def?.cardCode"
+              loading="lazy"
+              @click="openRowDetails(row)"
+            />
             <span class="row-name" @click="openRowDetails(row)">{{ row.name }}</span>
             <span class="row-count">×{{ row.count }}</span>
             <button
@@ -285,29 +341,58 @@ const sectionTitle = (type: string, slot: string | null): string => {
               :aria-label="t('deckBuilder.card.removeOne', { name: row.name })"
               :title="t('deckBuilder.card.removeOne', { name: row.name })"
               @click="removeRow(row)"
-            >−</button>
+            >
+              −
+            </button>
           </div>
         </section>
 
         <section v-if="grouping.bonded.length" class="deck-group bonded-group">
           <h3 class="group-title">{{ t('deckBuilder.deck.bondedGroup') }}</h3>
-          <p class="bonded-hint">{{ t('deckBuilder.deck.bondedHint', { source: grouping.bonded.map((b) => b.sourceName).join(', ') }) }}</p>
+          <p class="bonded-hint">
+            {{
+              t('deckBuilder.deck.bondedHint', {
+                source: grouping.bonded.map((b) => b.sourceName).join(', '),
+              })
+            }}
+          </p>
           <div v-for="info in grouping.bonded" :key="info.code" class="deck-row bonded-row">
-            <img class="row-thumb" :src="cardImg(info.code)" :alt="info.name" :data-image-id="`c${info.code}`" loading="lazy" />
+            <img
+              class="row-thumb"
+              :src="cardImg(info.code)"
+              :alt="info.name"
+              :data-image-id="`c${info.code}`"
+              loading="lazy"
+            />
             <span class="row-name">{{ info.name }}</span>
             <span class="row-count">×{{ info.count }}</span>
           </div>
         </section>
 
         <section v-if="grouping.locked.length" class="deck-group locked-group">
-          <button type="button" class="group-toggle" :aria-expanded="lockedOpen" @click="lockedOpen = !lockedOpen">
-            <span class="group-title">{{ t('deckBuilder.deck.lockedGroup') }} <span class="brass-badge">{{ grouping.locked.length }}</span></span>
+          <button
+            type="button"
+            class="group-toggle"
+            :aria-expanded="lockedOpen"
+            @click="lockedOpen = !lockedOpen"
+          >
+            <span class="group-title"
+              >{{ t('deckBuilder.deck.lockedGroup') }}
+              <span class="brass-badge">{{ grouping.locked.length }}</span></span
+            >
             <span class="toggle-glyph" aria-hidden="true">{{ lockedOpen ? '▾' : '▸' }}</span>
           </button>
           <p class="locked-hint">{{ t('deckBuilder.deck.lockedHint') }}</p>
           <template v-if="lockedOpen">
             <div v-for="row in grouping.locked" :key="row.code" class="deck-row locked-row">
-              <img class="row-thumb" :src="rowThumb(row)" :alt="row.name" :data-image-id="row.def?.cardCode" loading="lazy" @click="openRowDetails(row)" />
+              <img
+                class="row-thumb"
+                :src="rowThumb(row)"
+                :alt="row.name"
+                :data-image-id="row.def?.cardCode"
+                loading="lazy"
+                @click="openRowDetails(row)"
+              />
               <span class="row-name" @click="openRowDetails(row)">{{ row.name }}</span>
               <span class="row-count">×{{ row.count }}</span>
               <span class="row-lock" aria-hidden="true">🔒</span>
@@ -324,7 +409,12 @@ const sectionTitle = (type: string, slot: string | null): string => {
     />
 
     <footer class="deck-footer">
-      <button type="button" class="brass-secondary save-btn" :disabled="saving || !store.investigatorCode" @click="save">
+      <button
+        type="button"
+        class="brass-secondary save-btn"
+        :disabled="saving || !store.investigatorCode"
+        @click="save"
+      >
         {{ saving ? t('deckBuilder.deck.saving') : t('deckBuilder.deck.save') }}
       </button>
       <button
@@ -333,11 +423,23 @@ const sectionTitle = (type: string, slot: string | null): string => {
         :disabled="!legality.ok || starting || !store.investigatorCode"
         :title="legality.ok ? undefined : t('deckBuilder.deck.startBlocked')"
         @click="start"
-      >{{ starting ? t('deckBuilder.deck.starting') : t('deckBuilder.deck.start') }}</button>
+      >
+        {{ starting ? t('deckBuilder.deck.starting') : t('deckBuilder.deck.start') }}
+      </button>
     </footer>
 
-    <Prompt v-if="clearPrompt" :prompt="t('deckBuilder.deck.clearPrompt')" :yes="confirmClear" :no="() => (clearPrompt = false)" />
-    <Prompt v-if="deletePrompt" :prompt="t('deckBuilder.deck.deletePrompt', { name: store.deckName || defaultName })" :yes="confirmDelete" :no="() => (deletePrompt = false)" />
+    <Prompt
+      v-if="clearPrompt"
+      :prompt="t('deckBuilder.deck.clearPrompt')"
+      :yes="confirmClear"
+      :no="() => (clearPrompt = false)"
+    />
+    <Prompt
+      v-if="deletePrompt"
+      :prompt="t('deckBuilder.deck.deletePrompt', { name: store.deckName || defaultName })"
+      :yes="confirmDelete"
+      :no="() => (deletePrompt = false)"
+    />
   </section>
 </template>
 
@@ -359,9 +461,9 @@ const sectionTitle = (type: string, slot: string | null): string => {
   margin: 0;
 }
 .counter {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.1;
   color: var(--gold-count);
   font-variant-numeric: tabular-nums;
@@ -527,9 +629,9 @@ const sectionTitle = (type: string, slot: string | null): string => {
   align-items: center;
   gap: 8px;
   color: var(--brass-rule);
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   margin: 0 0 4px;
 }
 
@@ -595,7 +697,9 @@ const sectionTitle = (type: string, slot: string | null): string => {
 
 .bonded-hint,
 .locked-hint {
-  color: var(--warm-dim);
+  /* Hint text reads --warm-muted; --warm-dim is decorative/disabled only
+     (design-language §3.3/§6.2, 3.33:1 fails body text). */
+  color: var(--warm-muted);
   font-size: 12px;
   margin: 0 0 4px;
 }

@@ -98,6 +98,8 @@ export default {
     deleted: 'Deleted',
     load: 'Load',
     loadConfirm: 'Load this deck? Unsaved changes will be lost.',
+    leaveConfirm: 'Leave the builder? Unsaved changes will be lost.',
+    switchConfirm: 'Switch investigator? Unsaved changes will be lost.',
     loaded: 'Loaded',
     loadFailed: 'Load failed',
     dirty: 'Unsaved',

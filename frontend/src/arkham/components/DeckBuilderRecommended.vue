@@ -6,7 +6,11 @@
  * (D1). */
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { recommendedDecksFor, loadRecommendedDeck, type RecommendedDeckEntry } from '@/arkham/recommendedDecks'
+import {
+  recommendedDecksFor,
+  loadRecommendedDeck,
+  type RecommendedDeckEntry,
+} from '@/arkham/recommendedDecks'
 import type { ArkhamDbDecklist } from '@/arkham/types/Deck'
 import { deckErrorMessage } from '@/arkham/api'
 import { useToast } from '@/toasts'
@@ -43,7 +47,9 @@ const seedDate = (iso: string) => {
 
 <template>
   <div class="recommended">
-    <p v-if="entries.length === 0" class="recommended-empty">{{ t('deckBuilder.deck.recommendedEmpty') }}</p>
+    <p v-if="entries.length === 0" class="recommended-empty">
+      {{ t('deckBuilder.deck.recommendedEmpty') }}
+    </p>
     <ul v-else class="recommended-list">
       <li v-for="entry in entries" :key="entry.sourceUrl" class="recommended-item">
         <div class="recommended-main">
@@ -53,15 +59,24 @@ const seedDate = (iso: string) => {
             :href="entry.sourceUrl"
             target="_blank"
             rel="noreferrer noopener"
-          >{{ t('deckBuilder.deck.recommendedSource') }}: {{ entry.sourceUrl }}</a>
-          <span class="recommended-seed">{{ t('deckBuilder.deck.seedDate', { date: seedDate(entry.seededAt) }) }}</span>
+            >{{ t('deckBuilder.deck.recommendedSource') }}: {{ entry.sourceUrl }}</a
+          >
+          <span class="recommended-seed">{{
+            t('deckBuilder.deck.seedDate', { date: seedDate(entry.seededAt) })
+          }}</span>
         </div>
         <button
           type="button"
           class="brass-secondary"
           :disabled="loadingUrl !== null"
           @click="load(entry)"
-        >{{ loadingUrl === entry.sourceUrl ? t('deckBuilder.deck.recommendedLoading') : t('deckBuilder.deck.recommendedLoad') }}</button>
+        >
+          {{
+            loadingUrl === entry.sourceUrl
+              ? t('deckBuilder.deck.recommendedLoading')
+              : t('deckBuilder.deck.recommendedLoad')
+          }}
+        </button>
       </li>
     </ul>
   </div>
@@ -124,7 +139,9 @@ const seedDate = (iso: string) => {
   text-underline-offset: 3px;
 }
 .recommended-seed {
-  color: var(--warm-dim);
+  /* Meta text reads --warm-muted (design-language §3.3); --warm-dim is
+     decorative/disabled only (§6.2). */
+  color: var(--warm-muted);
   font-size: 12px;
 }
 </style>

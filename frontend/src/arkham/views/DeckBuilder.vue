@@ -7,7 +7,7 @@
  * card-detail modal, the investigator picker, the library drawer and the
  * document-level CardOverlay; the panels own their own editing actions. */
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCardStore } from '@/stores/cards'
 import { useDbCardStore } from '@/stores/dbCards'
@@ -41,6 +41,7 @@ import { useToast } from '@/toasts'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const toast = useToast()
 
 const cards = useCardStore()
@@ -59,6 +60,27 @@ const deckDrawerOpen = ref(false)
 const mobileView = ref<'collection' | 'deck'>('collection')
 const selectedCard = ref<CardDef | null>(null)
 const pendingDeckId = ref<string | null>(null)
+/* Leaving the page or switching investigator discards a dirty build, so both
+ * confirm first (interaction §3.1/§3.6, Prompt.vue). The leave guard cancels
+ * the navigation and remembers the target; confirming replays it. `let` rather
+ * than state: the replayed navigation must pass the guard exactly once. */
+const pendingLeave = ref<string | null>(null)
+const pendingSwitch = ref<string | null>(null)
+let leaveConfirmed = false
+
+onBeforeRouteLeave((to) => {
+  if (builder.dirty && !leaveConfirmed) {
+    pendingLeave.value = to.fullPath
+    return false
+  }
+})
+
+function confirmLeave() {
+  const target = pendingLeave.value
+  pendingLeave.value = null
+  leaveConfirmed = true
+  if (target) router.push(target)
+}
 
 const collectionRef = ref<InstanceType<typeof DeckBuilderCollection> | null>(null)
 
@@ -84,7 +106,9 @@ const defByCode = computed(() => {
 })
 
 const catalog = computed(() => buildCatalog(cards.cards, investigator.value, lookup))
-const filteredCards = computed(() => filterCatalog(catalog.value, filters.value, investigator.value))
+const filteredCards = computed(() =>
+  filterCatalog(catalog.value, filters.value, investigator.value),
+)
 
 const countByArt = computed(() => {
   const counts: Record<string, number> = {}
@@ -98,7 +122,9 @@ const cardsLoading = computed(() => !cards.loaded && !cardsFailed.value)
 const dbFailed = computed(() => db.failedLangs.has(localStorage.getItem('language') || 'en'))
 
 const investigatorName = computed(() =>
-  investigator.value ? localizedInvestigatorName(investigator.value.real_name ?? investigator.value.name) : '',
+  investigator.value
+    ? localizedInvestigatorName(investigator.value.real_name ?? investigator.value.name)
+    : '',
 )
 
 const target = computed(() => investigator.value?.deck_requirements?.size ?? 30)
@@ -120,10 +146,14 @@ function openDetails(card: CatalogCard | CardDef) {
 }
 
 const detailsIndex = computed(() =>
-  selectedCard.value ? filteredCards.value.findIndex((c) => c.def.art === selectedCard.value!.art) : -1,
+  selectedCard.value
+    ? filteredCards.value.findIndex((c) => c.def.art === selectedCard.value!.art)
+    : -1,
 )
 const hasPrev = computed(() => detailsIndex.value > 0)
-const hasNext = computed(() => detailsIndex.value >= 0 && detailsIndex.value < filteredCards.value.length - 1)
+const hasNext = computed(
+  () => detailsIndex.value >= 0 && detailsIndex.value < filteredCards.value.length - 1,
+)
 function stepDetails(delta: number) {
   const next = filteredCards.value[detailsIndex.value + delta]
   if (next) selectedCard.value = next.def
@@ -132,8 +162,22 @@ function stepDetails(delta: number) {
 function chooseInvestigator(code: string) {
   pickerOpen.value = false
   investigatorDrawerOpen.value = false
+  if (builder.dirty && builder.investigatorCode && builder.investigatorCode !== code) {
+    pendingSwitch.value = code
+    return
+  }
+  applyInvestigator(code)
+}
+
+function applyInvestigator(code: string) {
   builder.startBuild(code)
   filters.value = { ...defaultCatalogFilters(), buildableOnly: filters.value.buildableOnly }
+}
+
+function confirmSwitch() {
+  const code = pendingSwitch.value
+  pendingSwitch.value = null
+  if (code) applyInvestigator(code)
 }
 
 async function loadDeck(deckId: string) {
@@ -182,12 +226,30 @@ async function retryCards() {
 }
 
 function closeTopOverlay(): boolean {
-  if (selectedCard.value) { selectedCard.value = null; return true }
-  if (pickerOpen.value) { pickerOpen.value = false; return true }
-  if (libraryOpen.value) { libraryOpen.value = false; return true }
-  if (investigatorDrawerOpen.value) { investigatorDrawerOpen.value = false; return true }
-  if (isMobile.value && mobileView.value === 'deck') { mobileView.value = 'collection'; return true }
-  if (deckDrawerOpen.value) { deckDrawerOpen.value = false; return true }
+  if (selectedCard.value) {
+    selectedCard.value = null
+    return true
+  }
+  if (pickerOpen.value) {
+    pickerOpen.value = false
+    return true
+  }
+  if (libraryOpen.value) {
+    libraryOpen.value = false
+    return true
+  }
+  if (investigatorDrawerOpen.value) {
+    investigatorDrawerOpen.value = false
+    return true
+  }
+  if (isMobile.value && mobileView.value === 'deck') {
+    mobileView.value = 'collection'
+    return true
+  }
+  if (deckDrawerOpen.value) {
+    deckDrawerOpen.value = false
+    return true
+  }
   return false
 }
 
@@ -212,7 +274,8 @@ onMounted(async () => {
   void db.initDbCards()
 
   const deckId = typeof route.query.deck === 'string' ? route.query.deck : null
-  const investigatorCode = typeof route.query.investigator === 'string' ? route.query.investigator : null
+  const investigatorCode =
+    typeof route.query.investigator === 'string' ? route.query.investigator : null
   if (deckId) {
     await loadDeck(deckId)
   } else if (investigatorCode) {
@@ -249,17 +312,33 @@ watch(
 
     <!-- Mobile investigator summary bar -->
     <header v-if="isMobile && investigator" class="summary-bar">
-      <img class="summary-portrait" :src="portraitImage(investigator.code)" :alt="investigatorName" />
+      <img
+        class="summary-portrait"
+        :src="portraitImage(investigator.code)"
+        :alt="investigatorName"
+      />
       <div class="summary-main">
         <span class="summary-name">{{ investigatorName }}</span>
         <span class="summary-stats">
-          <span class="pip" :style="{ background: 'var(--willpower)' }">{{ investigator.skill_willpower }}</span>
-          <span class="pip" :style="{ background: 'var(--intellect)' }">{{ investigator.skill_intellect }}</span>
-          <span class="pip" :style="{ background: 'var(--combat)' }">{{ investigator.skill_combat }}</span>
-          <span class="pip" :style="{ background: 'var(--agility)' }">{{ investigator.skill_agility }}</span>
+          <span class="pip" :style="{ background: 'var(--willpower)' }">{{
+            investigator.skill_willpower
+          }}</span>
+          <span class="pip" :style="{ background: 'var(--intellect)' }">{{
+            investigator.skill_intellect
+          }}</span>
+          <span class="pip" :style="{ background: 'var(--combat)' }">{{
+            investigator.skill_combat
+          }}</span>
+          <span class="pip" :style="{ background: 'var(--agility)' }">{{
+            investigator.skill_agility
+          }}</span>
         </span>
       </div>
-      <button type="button" class="brass-secondary summary-change" @click="investigatorDrawerOpen = true">
+      <button
+        type="button"
+        class="brass-secondary summary-change"
+        @click="investigatorDrawerOpen = true"
+      >
         {{ t('deckBuilder.investigator.change') }}
       </button>
     </header>
@@ -335,7 +414,9 @@ watch(
             class="deck-overlay-close"
             :aria-label="t('deckBuilder.mobile.closeSheet')"
             @click="closeDeckOverlay"
-          >×</button>
+          >
+            ×
+          </button>
           <DeckBuilderDeck
             :investigator="investigator"
             :def-by-code="defByCode"
@@ -349,9 +430,20 @@ watch(
 
     <!-- Mobile investigator drawer -->
     <Teleport to="body">
-      <div v-if="isMobile && investigatorDrawerOpen" class="inv-overlay" @click.self="investigatorDrawerOpen = false">
+      <div
+        v-if="isMobile && investigatorDrawerOpen"
+        class="inv-overlay"
+        @click.self="investigatorDrawerOpen = false"
+      >
         <div class="inv-overlay-inner">
-          <button type="button" class="deck-overlay-close" :aria-label="t('deckBuilder.mobile.closeSheet')" @click="investigatorDrawerOpen = false">×</button>
+          <button
+            type="button"
+            class="deck-overlay-close"
+            :aria-label="t('deckBuilder.mobile.closeSheet')"
+            @click="investigatorDrawerOpen = false"
+          >
+            ×
+          </button>
           <DeckBuilderInvestigator
             :investigator="investigator"
             :filters="filters"
@@ -362,7 +454,11 @@ watch(
       </div>
     </Teleport>
 
-    <InvestigatorPicker v-if="pickerOpen" @select="chooseInvestigator" @close="pickerOpen = false" />
+    <InvestigatorPicker
+      v-if="pickerOpen"
+      @select="chooseInvestigator"
+      @close="pickerOpen = false"
+    />
 
     <DeckBuilderLibrary v-if="libraryOpen" @load="onLibraryLoad" @close="libraryOpen = false" />
 
@@ -381,6 +477,20 @@ watch(
       :prompt="t('deckBuilder.deck.loadConfirm')"
       :yes="confirmLoad"
       :no="() => (pendingDeckId = null)"
+    />
+
+    <Prompt
+      v-if="pendingLeave"
+      :prompt="t('deckBuilder.deck.leaveConfirm')"
+      :yes="confirmLeave"
+      :no="() => (pendingLeave = null)"
+    />
+
+    <Prompt
+      v-if="pendingSwitch"
+      :prompt="t('deckBuilder.deck.switchConfirm')"
+      :yes="confirmSwitch"
+      :no="() => (pendingSwitch = null)"
     />
 
     <CardOverlay />
@@ -459,7 +569,7 @@ watch(
 }
 .summary-name {
   color: var(--parchment);
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 16px;
   font-weight: 700;
 }
@@ -506,7 +616,7 @@ watch(
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 }
 .fab-count {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

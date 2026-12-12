@@ -97,6 +97,8 @@ export default {
     deleted: '已删除',
     load: '载入',
     loadConfirm: '载入此牌组？未保存的更改将丢失。',
+    leaveConfirm: '离开构筑页？未保存的更改将丢失。',
+    switchConfirm: '更换调查员？未保存的更改将丢失。',
     loaded: '已载入',
     loadFailed: '载入失败',
     dirty: '未保存',

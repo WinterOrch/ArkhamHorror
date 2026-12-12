@@ -23,7 +23,9 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const name = computed(() =>
-  props.investigator ? localizedInvestigatorName(props.investigator.real_name ?? props.investigator.name) : '',
+  props.investigator
+    ? localizedInvestigatorName(props.investigator.real_name ?? props.investigator.name)
+    : '',
 )
 const portrait = computed(() => (props.investigator ? portraitImage(props.investigator.code) : ''))
 const classes = computed(() => availableClasses(props.investigator))
@@ -47,7 +49,10 @@ function patch(part: Partial<CatalogFilters>) {
 
 const accessText = computed(() =>
   access.value
-    .map((a) => `${t(`classNames.${a.faction}`)} ${t('deckBuilder.investigator.levelRange', { min: a.min, max: a.max })}`)
+    .map(
+      (a) =>
+        `${t(`classNames.${a.faction}`)} ${t('deckBuilder.investigator.levelRange', { min: a.min, max: a.max })}`,
+    )
     .join(' · '),
 )
 </script>
@@ -62,16 +67,30 @@ const accessText = computed(() =>
       </div>
 
       <div class="stat-row">
-        <span class="pip" :style="{ background: 'var(--health)' }" :title="t('deckBuilder.investigator.health')">
+        <span
+          class="pip"
+          :style="{ background: 'var(--health)' }"
+          :title="t('deckBuilder.investigator.health')"
+        >
           <span class="pip-glyph">♥</span>{{ investigator.health }}
         </span>
-        <span class="pip" :style="{ background: 'var(--sanity)' }" :title="t('deckBuilder.investigator.sanity')">
+        <span
+          class="pip"
+          :style="{ background: 'var(--sanity)' }"
+          :title="t('deckBuilder.investigator.sanity')"
+        >
           <span class="pip-glyph">✦</span>{{ investigator.sanity }}
         </span>
       </div>
 
       <div class="skills">
-        <span v-for="skill in skills" :key="skill.key" class="pip" :style="{ background: `var(--${skill.key})` }" :title="t(`deckBuilder.investigator.skills`)">
+        <span
+          v-for="skill in skills"
+          :key="skill.key"
+          class="pip"
+          :style="{ background: `var(--${skill.key})` }"
+          :title="t(`deckBuilder.investigator.skills`)"
+        >
           <span :class="`${skill.key}-icon pip-glyph`"></span>{{ skill.value }}
         </span>
       </div>
@@ -91,7 +110,9 @@ const accessText = computed(() =>
           class="class-row"
           :aria-checked="filters.classFilter === 'all'"
           @click="patch({ classFilter: 'all' })"
-        >{{ t('deckBuilder.filters.allClasses') }}</button>
+        >
+          {{ t('deckBuilder.filters.allClasses') }}
+        </button>
         <button
           v-for="cls in classes"
           :key="cls"
@@ -157,15 +178,16 @@ const accessText = computed(() =>
   text-align: center;
 }
 .inv-name {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
   margin: 0;
 }
 .inv-subtitle {
+  /* No synthetic oblique on CJK (design-language R6): the subname is
+     distinguished by size and color instead. */
   font-size: 12.5px;
-  font-style: italic;
   margin: 2px 0 0;
   color: color-mix(in srgb, var(--ink) 75%, transparent);
 }
@@ -236,7 +258,9 @@ const accessText = computed(() =>
   text-align: left;
   padding: 7px 10px;
   cursor: pointer;
-  transition: background-color 120ms ease-out, color 120ms ease-out;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
 }
 .class-row:hover {
   color: var(--parchment);
