@@ -240,16 +240,25 @@ export const useDbCardStore = defineStore('dbCards', {
     async initDbCards(lang?: string) {
       const language = lang ?? localStorage.getItem('language') ?? 'en'
 
-      if (this.lang === language && this.dbCards.length > 0) return
+      /* D14: the zh (Traditional) locale keeps its chrome, but its card data
+         file has a coverage cliff (1205 English names / 1304 missing texts);
+         zh / zh-Hant requests therefore load the zh-cn data instead. `lang`
+         tracks the DATA language (fetchDbCards guards on it); loadingLang and
+         failedLangs stay keyed by the REQUESTED language so retry and the
+         in-flight dedupe keep their semantics. */
+      const dataLang =
+        language === 'zh' || language.toLowerCase() === 'zh-hant' ? 'zh-cn' : language
+
+      if (this.lang === dataLang && this.dbCards.length > 0) return
       if (this.loadingLang === language) return inFlightInit ?? undefined
       if (this.failedLangs.has(language)) return
 
-      this.lang = language
+      this.lang = dataLang
       this.loadingLang = language
 
       const load = (async () => {
         try {
-          await this.fetchDbCards(language)
+          await this.fetchDbCards(dataLang)
         } catch (e) {
           // Callers fire this off without awaiting it, so swallow the rejection
           // rather than leaving an unhandled one behind on every card lookup.

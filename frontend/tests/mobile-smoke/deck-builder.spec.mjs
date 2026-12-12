@@ -274,6 +274,9 @@ test('hover opens the document-level preview with zh-cn card text and the enlarg
   const panel = overlay.locator('.card-data')
   await expect(panel).toBeVisible()
   await expect(panel.locator('.card-data-header')).toHaveText(zhCard.name)
+  /* S3 (R5): the panel is genuinely CJK and its name is the db record's. */
+  expect(zhCard.name).toMatch(/[\u4e00-\u9fff]/)
+  expect(await panel.innerText()).toMatch(/[\u4e00-\u9fff]/)
   await expect(panel.locator('.card-info')).toContainText(zhCard.type_name)
   await expect(panel.locator('.card-info')).toContainText(zhCard.traits)
   await expect(panel.locator('.card-info')).toContainText(zhCard.faction_name)
@@ -530,4 +533,14 @@ test('WP1 geometry mobile: sheet footer in flow and close in head row', async ({
   })
   await sheet.locator('.deck-overlay-close').click()
   await expect(sheet).toHaveCount(0)
+})
+
+/* D14: the zh (Traditional) chrome keeps its locale, but card data falls back
+ * to zh-cn -- the nameplate must read simplified 罗兰, not traditional 羅蘭. */
+test('D14: zh locale loads zh-cn card data for the nameplate', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'nameplate branch is desktop')
+  await page.addInitScript(() => localStorage.setItem('language', 'zh'))
+  await page.reload()
+  await expect(page.locator('.inv-name')).toContainText('罗兰')
+  expect(await page.locator('.inv-name').innerText()).not.toContain('羅蘭')
 })

@@ -32,12 +32,9 @@ import {
   type WireModifier,
 } from '@/arkham/modifierDisplay'
 import { useDbCardStore, ArkhamDBCard } from '@/stores/dbCards'
-import { builderFactionName } from '@/arkham/deckBuilderClassText'
 
-/* D10: mounted by the deckbuilder, the faction line reads the locale's
- * classNames (生存者) instead of the card data's faction_name (求生者);
- * every other surface keeps the data term. */
-const props = withDefaults(defineProps<{ i18nClassNames?: boolean }>(), { i18nClassNames: false })
+/* D13 (reverses D10): every surface reads the card data's faction_name
+   (求生者), the upstream ArkhamDB zh-cn anchor. */
 
 /* =============================================================================
  * Constants, basic helpers, and caches
@@ -1312,9 +1309,7 @@ const applyDbCard = (dbCard: ArkhamDBCard, needBack: boolean, tabooSuffix: strin
 
   dbCardName.value = fields.name
   dbCardTypeName.value = fields.typeName
-  dbCardFactionName.value = props.i18nClassNames && fields.factionCode
-    ? builderFactionName(fields.factionCode, fields.factionName)
-    : fields.factionName
+  dbCardFactionName.value = fields.factionName
   dbCardFactionCode.value = fields.factionCode
   dbCardTraits.value = fields.traits
   dbCardText.value = fields.text

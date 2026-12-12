@@ -490,7 +490,6 @@ watch(
       :card="selectedCard"
       :has-prev="hasPrev"
       :has-next="hasNext"
-      i18n-class-names
       @close="selectedCard = null"
       @prev="stepDetails(-1)"
       @next="stepDetails(1)"
@@ -517,8 +516,7 @@ watch(
       :no="() => (pendingSwitch = null)"
     />
 
-    <!-- D10: builder class text is i18n classNames on both reading surfaces -->
-    <CardOverlay i18n-class-names />
+    <CardOverlay />
   </div>
 </template>
 
