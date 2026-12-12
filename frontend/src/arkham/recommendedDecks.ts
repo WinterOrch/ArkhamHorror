@@ -15,6 +15,9 @@ import type { ArkhamDbDecklist } from '@/arkham/types/Deck'
 
 export interface RecommendedDeckEntry {
   name: string
+  /* WP4-S5: optional zh display alias; zh locales prefer it, attribution and
+   * the fetch payload keep using the canonical arkhamdb source. */
+  nameZh?: string
   sourceUrl: string
   seededAt: string
 }

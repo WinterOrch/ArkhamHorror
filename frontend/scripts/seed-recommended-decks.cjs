@@ -47,16 +47,25 @@ for (const file of files) {
   byInvestigator.set(deck.investigator_code, entries)
 }
 
+/* WP4-S5: re-seeding refreshes names/dates but must not drop the curated zh
+ * aliases keyed by sourceUrl. */
+const priorZh = new Map()
+if (fs.existsSync(outFile)) {
+  const prior = JSON.parse(fs.readFileSync(outFile, 'utf8'))
+  for (const list of Object.values(prior))
+    for (const e of list) if (e.nameZh) priorZh.set(e.sourceUrl, e.nameZh)
+}
+
 const catalog = {}
 for (const code of [...byInvestigator.keys()].sort()) {
   catalog[code] = byInvestigator
     .get(code)
     .sort((a, b) => a.id - b.id)
-    .map(({ id, name }) => ({
-      name,
-      sourceUrl: `https://arkhamdb.com/decklist/view/${id}`,
-      seededAt,
-    }))
+    .map(({ id, name }) => {
+      const sourceUrl = `https://arkhamdb.com/decklist/view/${id}`
+      const nameZh = priorZh.get(sourceUrl)
+      return { name, ...(nameZh ? { nameZh } : {}), sourceUrl, seededAt }
+    })
 }
 
 fs.writeFileSync(outFile, JSON.stringify(catalog, null, 2) + '\n')

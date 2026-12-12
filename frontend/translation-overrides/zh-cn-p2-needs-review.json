@@ -1,0 +1,1057 @@
+{
+  "generatedAt": "2026-12-12T18:45:26.321Z",
+  "canonicalRef": "Kamalisk/arkhamdb-json-data translations/zh-cn (sparse clone; pin commit before any import)",
+  "policy": "No silent direction pick across corpora. Adjudicate each term, then override/locales PR + full gates. Fan-leak (TTS) translations are never bulk-adopted.",
+  "corpusSizes": {
+    "canonicalCards": 5803,
+    "servedCards": 5929,
+    "ttsCards": 29,
+    "guideChars": 209815
+  },
+  "terms": [
+    {
+      "id": "exhaust",
+      "en": "exhaust",
+      "candidates": [
+        {
+          "zh": "横置",
+          "counts": {
+            "canonical": 663,
+            "served": 779,
+            "overrides": 4,
+            "ui": 133,
+            "tts": 0,
+            "guides": 0
+          },
+          "examples": {
+            "canonical": [
+              "得到+1[combat]。 [fast]横置巡警并对其造成1点伤害：对你所在地点的一",
+              "道具. 工具 智慧古书 [action]横置智慧古书：选择你所在地点的一位调查员。该"
+            ],
+            "served": [
+              "[reaction]在你技能检定失败后，横置幸运兔脚：抽取1张卡牌。 他们说这能给我",
+              "洞察. 策略 百科全书 [action]横置百科全书：选择你所在地点的一位调查员。直"
+            ],
+            "overrides": [
+              "则，将本卡牌翻回敌人面，治愈其全部伤害，横置并与所有调查员解除交战)：\\n<bloc",
+              "则，将本卡牌翻回敌人面，治愈其全部伤害，横置并与所有调查员解除交战)：\\n<bloc"
+            ],
+            "ui": [
+              " \"exhaustHovered\": \"横置 / 重整\", \"place",
+              "在下一次交战检定时重新交战，因此也应将其横置，使其保持脱离。\" }, "
+            ],
+            "tts": [],
+            "guides": []
+          }
+        },
+        {
+          "zh": "消耗",
+          "counts": {
+            "canonical": 57,
+            "served": 0,
+            "overrides": 0,
+            "ui": 24,
+            "tts": 8,
+            "guides": 5
+          },
+          "examples": {
+            "canonical": [
+              "比帽。 神秘相片 僅存之物 [fast]消耗神秘相片：對一個[[嫌犯]]敵人進行一次",
+              ">調查。</b> 選擇你所在地點的一個被消耗的[[生物]]或[[怪物]]敵人。本次技"
+            ],
+            "served": [],
+            "overrides": [],
+            "ui": [
+              ", \"exhaust\": \"消耗\", \"defeat\": \"",
+              ", \"exhaust\": \"消耗\", \"ready\": \"重"
+            ],
+            "tts": [
+              "1[拳]。 [反应]当你击败一个敌人后，消耗拳套：在你牌堆顶上的6张卡牌中查找并抽取",
+              "次技能检定中失败，且低于成功值2或更多，消耗格林童话并花费1次充能：治愈该调查员1点"
+            ],
+            "guides": [
+              "所有的群 聚卡在此步骤中攻击,便将其全部消耗。 Æ 每张蜂拥卡可以单独受到攻击",
+              "拥卡视为是一个单一整体来移 动,交战和消耗。(例如,如果头领敌人或其任何一张蜂 拥"
+            ]
+          }
+        }
+      ],
+      "status": "needs-review"
+    },
+    {
+      "id": "heal",
+      "en": "heal",
+      "candidates": [
+        {
+          "zh": "治疗",
+          "counts": {
+            "canonical": 4,
+            "served": 1,
+            "overrides": 0,
+            "ui": 67,
+            "tts": 0,
+            "guides": 1
+          },
+          "examples": {
+            "canonical": [
+              "——卡罗琳的前病人，此人因惨遭谋杀而中断治疗——之后，这起病例的走向愈发离奇。卡罗琳",
+              "病例的走向愈发离奇。卡罗琳试图用催眠疗法治疗约瑟芬的心理创伤时，两人竟一同踏入了约瑟"
+            ],
+            "served": [
+              "——卡罗琳先前那位因遭残忍谋杀而被迫中断治疗的患者——之后，情况变得更加诡谲。当卡罗"
+            ],
+            "overrides": [],
+            "ui": [
+              "则增加创伤（达到上限则死亡或疯狂）；− 治疗创伤\", \"customEn",
+              " \"damage\": \"治疗伤害\", \"ho"
+            ],
+            "tts": [],
+            "guides": [
+              " 维吉尔·格雷被说服到当地的精神病院接受治疗,还有许 多和他一样患有精神病的人也被送"
+            ]
+          }
+        },
+        {
+          "zh": "治愈",
+          "counts": {
+            "canonical": 329,
+            "served": 355,
+            "overrides": 4,
+            "ui": 92,
+            "tts": 1,
+            "guides": 0
+          },
+          "examples": {
+            "canonical": [
+              "将其弃掉。 [action]花费1补给：治愈你所在地点的一位调查员1点伤害或1点恐惧",
+              "tellect](2)。如果你检定成功，治愈该调查员1点伤害。如果你检定失败，对该调"
+            ],
+            "served": [
+              "将其弃掉。 [action]花费1补给：治愈你所在地点的一位调查员1点伤害或1点恐惧",
+              "tellect](2)。如果你检定成功，治愈该调查员1点伤害。如果你检定失败，对该调"
+            ],
+            "overrides": [
+              "阅读下列文本(否则，将本卡牌翻回敌人面，治愈其全部伤害，横置并与所有调查员解除交战)",
+              "阅读下列文本(否则，将本卡牌翻回敌人面，治愈其全部伤害，横置并与所有调查员解除交战)"
+            ],
+            "ui": [
+              "医生和护士也无法辨认受害者身上奇怪且无法治愈的淤青究竟从何而来。阿米蒂奇博士的同伴，",
+              "class='basic right'>治愈1点恐惧。</p><p class='b"
+            ],
+            "tts": ["值2或更多，消耗格林童话并花费1次充能：治愈该调查员1点恐惧。 道具.书籍. .18"],
+            "guides": []
+          }
+        }
+      ],
+      "status": "needs-review"
+    },
+    {
+      "id": "horror",
+      "en": "horror",
+      "candidates": [
+        {
+          "zh": "恐怖",
+          "counts": {
+            "canonical": 332,
+            "served": 325,
+            "overrides": 0,
+            "ui": 117,
+            "tts": 0,
+            "guides": 43
+          },
+          "examples": {
+            "canonical": [
+              "，她一直都觉得自己生命里最重要的就是书。恐怖、暴力、惊俱，这些日常生活中嫌恶的东西，",
+              "冷异常。 一种尖啸般的嚎叫声在林中回荡。恐怖的声音从密林深处回应着呼唤，绝非人类，却"
+            ],
+            "served": [
+              "，她一直都觉得自己生命里最重要的就是书。恐怖、暴力、惊惧，这些日常生活中嫌恶的东西，",
+              "让你恶心不已。你庆幸这受害者不是自己。 恐怖 刺耳之声 <b>显现</b> - 将刺"
+            ],
+            "overrides": [],
+            "ui": [
+              "都不必独自面对。也有人跟你一样有过相似的恐怖经历，他们不会满足于难以信服的解释和虚假",
+              "恶？还是你会和众人一样，屈从于神话力量的恐怖？</p>\", \"key\": { "
+            ],
+            "tts": [],
+            "guides": [
+              "人能听到。 那个回复又唤起了你的恐惧：恐怖的嘶吼声和脚步声从 通道另一侧传来——明",
+              "你站在一个漆黑肮脏的地下室内，面前是一个恐怖的黑曜石雕像。这雕像闻起来的味道像是陈腐"
+            ]
+          }
+        },
+        {
+          "zh": "恐惧",
+          "counts": {
+            "canonical": 1026,
+            "served": 1190,
+            "overrides": 0,
+            "ui": 502,
+            "tts": 2,
+            "guides": 20
+          },
+          "examples": {
+            "canonical": [
+              "尼丝·贝克 侍应 [reaction]有恐惧放置到艾格尼丝·贝克后：对你所在地点的1",
+              "_sign]效果：艾格尼丝·贝克每有1点恐惧，+1。 <b>牌库卡牌张数：</b>3"
+            ],
+            "served": [
+              "单 <b>显现</b> - 受到2点直接恐惧并将你弃牌堆的所有卡牌从游戏中移除。 我",
+              "il]符号，本回合失去1个行动并受到1点恐惧。 法术 丽塔·钱德勒 狂热者 你控制丽"
+            ],
+            "overrides": [],
+            "ui": [
+              "Horror\": \"受到{count}点恐惧\", \"discardTopOf",
+              "damage}点伤害和{horror}点恐惧\", \"loseActions\""
+            ],
+            "tts": [
+              "格林童话并花费1次充能：治愈该调查员1点恐惧。 道具.书籍. .18 德林格 道具.",
+              "示的是一枚[星]，+1或0标记，受到1点恐惧。 法术. 永夜长袍 道具.服装. [反"
+            ],
+            "guides": [
+              "现你躺在一 个冰冷漆黑的浅水洼里。意识到恐惧只会让事情变得更 糟后，你深吸了几口气。",
+              "位 于水下，可能是潮汐导致的？钢铁一样的恐惧哽住了你 的喉咙：如果现在是潮落…一股寒"
+            ]
+          }
+        }
+      ],
+      "status": "needs-review"
+    },
+    {
+      "id": "asset-type",
+      "en": "asset (card type)",
+      "candidates": [
+        {
+          "zh": "资产",
+          "counts": {
+            "canonical": 0,
+            "served": 1,
+            "overrides": 0,
+            "ui": 0,
+            "tts": 0,
+            "guides": 3
+          },
+          "examples": {
+            "canonical": [],
+            "served": ["边的那队特工表明，他们认为你是值得利用的资产。</i></blockquote> 将"],
+            "overrides": [],
+            "ui": [],
+            "tts": [],
+            "guides": [
+              "的计划。哈珀特工帮助你做足了准备，将你的资产运到 了船上，那艘船是你从印斯茅斯码头遗",
+              "队调查员控制维吉尔·格雷(奇闻作家)故事资产并 将其放置进场 Æ 混洗剩下的遭遇"
+            ]
+          }
+        },
+        {
+          "zh": "支援",
+          "counts": {
+            "canonical": 934,
+            "served": 975,
+            "overrides": 0,
+            "ui": 667,
+            "tts": 4,
+            "guides": 35
+          },
+          "examples": {
+            "canonical": [
+              "2个手部槽位，只可以用来携带[[书籍]]支援。 道具 死灵之书 约翰·迪伊译本 <b",
+              "所在地点一位调查员控制的1个[[枪械]]支援上放置3个子弹标记。 我可没见过野兽能胜"
+            ],
+            "served": [
+              "放置入场，放到你的威胁区域。 你不能打出支援或事件。 <b>强制</b> - 当一轮",
+              "场后：查找你的牌库，找出一张[[书籍]]支援，并将其加入你的手牌。混洗你的牌库。 “"
+            ],
+            "overrides": [],
+            "ui": ["{ \"title\": \"调试支援\", \"takeContro", " \"assets\": \"支援\", \"events\":"],
+            "tts": [
+              "你获得1个额外的武器槽，只能用来放置书籍支援卡。 一个强大的大脑可以记住整卷书。 仪",
+              "位于你地点调查员的控制区的一张法术或遗物支援并从混沌袋中随机展示一个混沌标记。如果你"
+            ],
+            "guides": [
+              "戏：托马斯·道森和 埃莉娜·哈珀的故事支援卡，两张狩猎中的夜魇敌 人，和有翼者（T",
+              "的线索。把放在一旁的埃莉娜·哈珀 斯故事支援卡放在该地点下面，来表明这里就是埃莉娜 "
+            ]
+          }
+        }
+      ],
+      "status": "needs-review"
+    },
+    {
+      "id": "survivor-class-label",
+      "en": "survivor (class label in card data)",
+      "status": "needs-review",
+      "note": "D13 anchor = 求生者 (adjudicated). faction_name labels already comply; canonical zh-cn deviates in 12001.back_text only. Override candidate pending sign-off.",
+      "servedDeviations": ["12001"],
+      "candidates": [
+        {
+          "zh": "求生者",
+          "counts": {
+            "canonical": 34,
+            "served": 36,
+            "overrides": 0,
+            "ui": 4,
+            "tts": 0,
+            "guides": 0
+          },
+          "examples": {
+            "canonical": [
+              "修者卡牌([mystic])等级0-5，求生者卡牌([survivor])等级0-2，",
+              "b>30。 <b>牌库构建选项：</b>求生者卡牌([survivor])等级0-5，"
+            ],
+            "served": [
+              "b>30。 <b>牌库构建选项：</b>求生者卡牌([survivor])等级0-5，",
+              "修者卡牌([mystic])等级0-5，求生者卡牌([survivor])等级0-2，"
+            ],
+            "overrides": [],
+            "ui": [
+              "\", \"survivor\": \"求生者\", \"neutral\": \"中",
+              " \"survivor\": \"求生者（{'{'}survivor{'}'}）"
+            ],
+            "tts": [],
+            "guides": []
+          }
+        },
+        {
+          "zh": "生存者",
+          "counts": {
+            "canonical": 1,
+            "served": 1,
+            "overrides": 0,
+            "ui": 1,
+            "tts": 0,
+            "guides": 1
+          },
+          "examples": {
+            "canonical": ["卡牌([guardian])等级0-5，生存者卡牌([survivor])等级0-2，"],
+            "served": ["卡牌([guardian])等级0-5，生存者卡牌([survivor])等级0-2，"],
+            "overrides": [],
+            "ui": [
+              "”</p><p>你告诉伊里亚因为他俩都是生存者，跟你一样。命硬，百折不挠。他摇了摇头。"
+            ],
+            "tts": [],
+            "guides": ["一张 牌并打出(支付其费用). Æ 生存者() 的梦: 你正在逃离一个黑暗、狭窄"]
+          }
+        }
+      ]
+    }
+  ],
+  "consistency": [
+    {
+      "term": "faction:guardian",
+      "expected": "守护者",
+      "observed": {
+        "canonical": 4,
+        "served": 11,
+        "ui": 6
+      },
+      "ok": true
+    },
+    {
+      "term": "faction:mystic",
+      "expected": "潜修者",
+      "observed": {
+        "canonical": 43,
+        "served": 42,
+        "ui": 6
+      },
+      "ok": true
+    },
+    {
+      "term": "faction:mythos",
+      "expected": "神话",
+      "observed": {
+        "canonical": 51,
+        "served": 54,
+        "ui": 47
+      },
+      "ok": true
+    },
+    {
+      "term": "faction:neutral",
+      "expected": "中立",
+      "observed": {
+        "canonical": 108,
+        "served": 110,
+        "ui": 11
+      },
+      "ok": true
+    },
+    {
+      "term": "faction:rogue",
+      "expected": "流浪者",
+      "observed": {
+        "canonical": 37,
+        "served": 38,
+        "ui": 4
+      },
+      "ok": true
+    },
+    {
+      "term": "faction:seeker",
+      "expected": "探求者",
+      "observed": {
+        "canonical": 50,
+        "served": 50,
+        "ui": 8
+      },
+      "ok": true
+    },
+    {
+      "term": "faction:survivor",
+      "expected": "求生者",
+      "observed": {
+        "canonical": 34,
+        "served": 36,
+        "ui": 4
+      },
+      "ok": true
+    },
+    {
+      "term": "type:act",
+      "expected": "场景",
+      "observed": {
+        "canonical": 626,
+        "served": 723,
+        "ui": 522
+      },
+      "ok": true
+    },
+    {
+      "term": "type:agenda",
+      "expected": "密谋",
+      "observed": {
+        "canonical": 497,
+        "served": 660,
+        "ui": 481
+      },
+      "ok": true
+    },
+    {
+      "term": "type:asset",
+      "expected": "支援",
+      "observed": {
+        "canonical": 934,
+        "served": 975,
+        "ui": 667
+      },
+      "ok": true
+    },
+    {
+      "term": "type:enemy",
+      "expected": "敌人",
+      "observed": {
+        "canonical": 2378,
+        "served": 2771,
+        "ui": 1417
+      },
+      "ok": true
+    },
+    {
+      "term": "type:enemy_location",
+      "expected": "敌人地点",
+      "observed": {
+        "canonical": 1,
+        "served": 1,
+        "ui": 28
+      },
+      "ok": true
+    },
+    {
+      "term": "type:event",
+      "expected": "事件",
+      "observed": {
+        "canonical": 213,
+        "served": 198,
+        "ui": 211
+      },
+      "ok": true
+    },
+    {
+      "term": "type:investigator",
+      "expected": "调查员",
+      "observed": {
+        "canonical": 2489,
+        "served": 2942,
+        "ui": 3634
+      },
+      "ok": true
+    },
+    {
+      "term": "type:key",
+      "expected": "钥匙",
+      "observed": {
+        "canonical": 405,
+        "served": 428,
+        "ui": 467
+      },
+      "ok": true
+    },
+    {
+      "term": "type:location",
+      "expected": "地点",
+      "observed": {
+        "canonical": 4602,
+        "served": 5242,
+        "ui": 2463
+      },
+      "ok": true
+    },
+    {
+      "term": "type:scenario",
+      "expected": "冒险",
+      "observed": {
+        "canonical": 303,
+        "served": 339,
+        "ui": 951
+      },
+      "ok": true
+    },
+    {
+      "term": "type:skill",
+      "expected": "技能",
+      "observed": {
+        "canonical": 1156,
+        "served": 1199,
+        "ui": 284
+      },
+      "ok": true
+    },
+    {
+      "term": "type:story",
+      "expected": "剧情",
+      "observed": {
+        "canonical": 80,
+        "served": 170,
+        "ui": 341
+      },
+      "ok": true
+    },
+    {
+      "term": "type:treachery",
+      "expected": "诡计",
+      "observed": {
+        "canonical": 151,
+        "served": 168,
+        "ui": 109
+      },
+      "ok": true
+    },
+    {
+      "term": "weakness",
+      "expected": "弱点",
+      "observed": {
+        "canonical": 309,
+        "served": 322,
+        "ui": 191
+      },
+      "ok": true
+    },
+    {
+      "term": "skill:意志",
+      "expected": "意志",
+      "observed": {
+        "canonical": 12,
+        "served": 15,
+        "ui": 24
+      },
+      "ok": true
+    },
+    {
+      "term": "skill:知识",
+      "expected": "知识",
+      "observed": {
+        "canonical": 50,
+        "served": 61,
+        "ui": 47
+      },
+      "ok": true
+    },
+    {
+      "term": "skill:战斗",
+      "expected": "战斗",
+      "observed": {
+        "canonical": 13,
+        "served": 40,
+        "ui": 32
+      },
+      "ok": true
+    },
+    {
+      "term": "skill:敏捷",
+      "expected": "敏捷",
+      "observed": {
+        "canonical": 3,
+        "served": 3,
+        "ui": 8
+      },
+      "ok": true
+    },
+    {
+      "term": "deck",
+      "expected": "牌组",
+      "observed": {
+        "canonical": 23,
+        "served": 4,
+        "ui": 832
+      },
+      "ok": true
+    },
+    {
+      "term": "library",
+      "expected": "牌库",
+      "observed": {
+        "canonical": 2053,
+        "served": 2240,
+        "ui": 1040
+      },
+      "ok": true
+    },
+    {
+      "term": "act",
+      "expected": "场景",
+      "observed": {
+        "canonical": 626,
+        "served": 723,
+        "ui": 522
+      },
+      "ok": true
+    },
+    {
+      "term": "agenda",
+      "expected": "密谋",
+      "observed": {
+        "canonical": 497,
+        "served": 660,
+        "ui": 481
+      },
+      "ok": true
+    },
+    {
+      "term": "D13 survivor anchor (labels)",
+      "expected": "求生者",
+      "observed": {
+        "servedFactionLabels": ["求生者"],
+        "builderUi_生存者": 0,
+        "overrides_生存者": 0
+      },
+      "ok": true
+    }
+  ],
+  "ttsJoins": [
+    {
+      "ttsCode": "266300",
+      "enName": "One-Two Punch",
+      "enNameConfidence": "high",
+      "starterDeck": "Nathaniel Cho",
+      "collectorNumber": 17,
+      "proposedCode": "60117",
+      "proposedPack": "Nathaniel Cho",
+      "matchCount": 2,
+      "starterMatch": true,
+      "basis": "enName exact match (2) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266301",
+      "enName": "Counterpunch",
+      "enNameConfidence": "high",
+      "starterDeck": "Nathaniel Cho",
+      "collectorNumber": 12,
+      "proposedCode": "60112",
+      "proposedPack": "Nathaniel Cho",
+      "matchCount": 2,
+      "starterMatch": true,
+      "basis": "enName exact match (2) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266302",
+      "enName": "Fisticuffs",
+      "enNameConfidence": "high",
+      "starterDeck": "Nathaniel Cho",
+      "collectorNumber": 5,
+      "proposedCode": null,
+      "proposedPack": null,
+      "matchCount": 0,
+      "starterMatch": false,
+      "basis": "no enName match in served cards_en -- suspected cut/unreleased card",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266303",
+      "enName": null,
+      "enNameConfidence": "none",
+      "starterDeck": "Nathaniel Cho",
+      "collectorNumber": 11,
+      "proposedCode": null,
+      "proposedPack": null,
+      "matchCount": 0,
+      "starterMatch": false,
+      "basis": "no enName match in served cards_en -- suspected cut/unreleased card",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266304",
+      "enName": "Get Over Here!",
+      "enNameConfidence": "high",
+      "starterDeck": "Nathaniel Cho",
+      "collectorNumber": 23,
+      "proposedCode": null,
+      "proposedPack": null,
+      "matchCount": 0,
+      "starterMatch": false,
+      "basis": "no enName match in served cards_en -- suspected cut/unreleased card",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266305",
+      "enName": "Lesson Learned",
+      "enNameConfidence": "medium",
+      "starterDeck": "Nathaniel Cho",
+      "collectorNumber": 24,
+      "proposedCode": "60124",
+      "proposedPack": "Nathaniel Cho",
+      "matchCount": 2,
+      "starterMatch": true,
+      "basis": "enName exact match (2) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266306",
+      "enName": "Grit Your Teeth",
+      "enNameConfidence": "high",
+      "starterDeck": "Stella Clark",
+      "collectorNumber": 15,
+      "proposedCode": "60515",
+      "proposedPack": "Stella Clark",
+      "matchCount": 1,
+      "starterMatch": true,
+      "basis": "enName exact match (1) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266307",
+      "enName": "Grimm's Fairy Tales",
+      "enNameConfidence": "high",
+      "starterDeck": "Stella Clark",
+      "collectorNumber": 6,
+      "proposedCode": "60506",
+      "proposedPack": "Stella Clark",
+      "matchCount": 1,
+      "starterMatch": true,
+      "basis": "enName exact match (1) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266308",
+      "enName": ".18 Derringer",
+      "enNameConfidence": "high",
+      "starterDeck": "Stella Clark",
+      "collectorNumber": 22,
+      "proposedCode": "60505",
+      "proposedPack": "Stella Clark",
+      "matchCount": 2,
+      "starterMatch": true,
+      "basis": "enName exact match (2) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266309",
+      "enName": "Granny Orne",
+      "enNameConfidence": "high",
+      "starterDeck": "Stella Clark",
+      "collectorNumber": 27,
+      "proposedCode": "60527",
+      "proposedPack": "Stella Clark",
+      "matchCount": 2,
+      "starterMatch": true,
+      "basis": "enName exact match (2) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266310",
+      "enName": "Versatile",
+      "enNameConfidence": "high",
+      "starterDeck": "Stella Clark",
+      "collectorNumber": 30,
+      "proposedCode": "06167",
+      "proposedPack": "A Thousand Shapes of Horror",
+      "matchCount": 1,
+      "starterMatch": false,
+      "basis": "enName exact match (1); collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266311",
+      "enName": "Old Keyring",
+      "enNameConfidence": "high",
+      "starterDeck": "Stella Clark",
+      "collectorNumber": null,
+      "proposedCode": "60507",
+      "proposedPack": "Stella Clark",
+      "matchCount": 2,
+      "starterMatch": true,
+      "basis": "enName exact match (2) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266312",
+      "enName": "Nimble",
+      "enNameConfidence": "high",
+      "starterDeck": "Winifred Habbamock",
+      "collectorNumber": 17,
+      "proposedCode": "60317",
+      "proposedPack": "Winifred Habbamock",
+      "matchCount": 1,
+      "starterMatch": true,
+      "basis": "enName exact match (1) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266313",
+      "enName": "Mauser C96",
+      "enNameConfidence": "high",
+      "starterDeck": "Winifred Habbamock",
+      "collectorNumber": 6,
+      "proposedCode": "60306",
+      "proposedPack": "Winifred Habbamock",
+      "matchCount": 2,
+      "starterMatch": true,
+      "basis": "enName exact match (2) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266314",
+      "enName": "Sleight of Hand",
+      "enNameConfidence": "high",
+      "starterDeck": "Winifred Habbamock",
+      "collectorNumber": 25,
+      "proposedCode": "03029",
+      "proposedPack": "The Path to Carcosa",
+      "matchCount": 1,
+      "starterMatch": false,
+      "basis": "enName exact match (1); collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266315",
+      "enName": "Copycat",
+      "enNameConfidence": "high",
+      "starterDeck": "Winifred Habbamock",
+      "collectorNumber": 30,
+      "proposedCode": "60330",
+      "proposedPack": "Winifred Habbamock",
+      "matchCount": 1,
+      "starterMatch": true,
+      "basis": "enName exact match (1) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266316",
+      "enName": "Beretta M1918",
+      "enNameConfidence": "high",
+      "starterDeck": "Winifred Habbamock",
+      "collectorNumber": 31,
+      "proposedCode": "60331",
+      "proposedPack": "Winifred Habbamock",
+      "matchCount": 1,
+      "starterMatch": true,
+      "basis": "enName exact match (1) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266317",
+      "enName": "Arcane Enlightenment",
+      "enNameConfidence": "high",
+      "starterDeck": "Harvey Walters",
+      "collectorNumber": 5,
+      "proposedCode": "60205",
+      "proposedPack": "Harvey Walters",
+      "matchCount": 1,
+      "starterMatch": true,
+      "basis": "enName exact match (1) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266318",
+      "enName": "Celaeno Fragments",
+      "enNameConfidence": "high",
+      "starterDeck": "Harvey Walters",
+      "collectorNumber": 6,
+      "proposedCode": "60206",
+      "proposedPack": "Harvey Walters",
+      "matchCount": 1,
+      "starterMatch": true,
+      "basis": "enName exact match (1) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266319",
+      "enName": "Cryptic Writings",
+      "enNameConfidence": "medium",
+      "starterDeck": "Harvey Walters",
+      "collectorNumber": 24,
+      "proposedCode": "60224",
+      "proposedPack": "Harvey Walters",
+      "matchCount": 2,
+      "starterMatch": true,
+      "basis": "enName exact match (2) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266320",
+      "enName": null,
+      "enNameConfidence": "none",
+      "starterDeck": "Harvey Walters",
+      "collectorNumber": 26,
+      "proposedCode": null,
+      "proposedPack": null,
+      "matchCount": 0,
+      "starterMatch": false,
+      "basis": "no enName match in served cards_en -- suspected cut/unreleased card",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266321",
+      "enName": "Necronomicon (Petrus de Dacia Translation)",
+      "enNameConfidence": "high",
+      "starterDeck": "Harvey Walters",
+      "collectorNumber": 33,
+      "proposedCode": null,
+      "proposedPack": null,
+      "matchCount": 0,
+      "starterMatch": false,
+      "basis": "no enName match in served cards_en -- suspected cut/unreleased card",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266322",
+      "enName": "Scrying Mirror",
+      "enNameConfidence": "low",
+      "starterDeck": "Jacqueline Fine",
+      "collectorNumber": null,
+      "proposedCode": "60406",
+      "proposedPack": "Jacqueline Fine",
+      "matchCount": 1,
+      "starterMatch": true,
+      "basis": "enName exact match (1) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266323",
+      "enName": "Azure Flame",
+      "enNameConfidence": "high",
+      "starterDeck": "Jacqueline Fine",
+      "collectorNumber": 7,
+      "proposedCode": "60407",
+      "proposedPack": "Jacqueline Fine",
+      "matchCount": 3,
+      "starterMatch": true,
+      "basis": "enName exact match (3) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266324",
+      "enName": "Crystal Pendulum",
+      "enNameConfidence": "high",
+      "starterDeck": "Jacqueline Fine",
+      "collectorNumber": null,
+      "proposedCode": "60411",
+      "proposedPack": "Jacqueline Fine",
+      "matchCount": 1,
+      "starterMatch": true,
+      "basis": "enName exact match (1) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266325",
+      "enName": "Clairvoyance",
+      "enNameConfidence": "high",
+      "starterDeck": "Jacqueline Fine",
+      "collectorNumber": 8,
+      "proposedCode": "60408",
+      "proposedPack": "Jacqueline Fine",
+      "matchCount": 3,
+      "starterMatch": true,
+      "basis": "enName exact match (3) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266326",
+      "enName": null,
+      "enNameConfidence": "none",
+      "starterDeck": "Jacqueline Fine",
+      "collectorNumber": 22,
+      "proposedCode": null,
+      "proposedPack": null,
+      "matchCount": 0,
+      "starterMatch": false,
+      "basis": "no enName match in served cards_en -- suspected cut/unreleased card",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266327",
+      "enName": null,
+      "enNameConfidence": "none",
+      "starterDeck": "Jacqueline Fine",
+      "collectorNumber": 27,
+      "proposedCode": null,
+      "proposedPack": null,
+      "matchCount": 0,
+      "starterMatch": false,
+      "basis": "no enName match in served cards_en -- suspected cut/unreleased card",
+      "status": "needs-review"
+    },
+    {
+      "ttsCode": "266328",
+      "enName": "Recharge",
+      "enNameConfidence": "high",
+      "starterDeck": "Jacqueline Fine",
+      "collectorNumber": 29,
+      "proposedCode": "60429",
+      "proposedPack": "Jacqueline Fine",
+      "matchCount": 2,
+      "starterMatch": true,
+      "basis": "enName exact match (2) + starterDeck pack match; collectorNumber unverified locally",
+      "status": "needs-review"
+    }
+  ],
+  "suspectedCut": [
+    {
+      "ttsCode": "266302",
+      "enName": "Fisticuffs",
+      "starterDeck": "Nathaniel Cho"
+    },
+    {
+      "ttsCode": "266303",
+      "enName": null,
+      "starterDeck": "Nathaniel Cho"
+    },
+    {
+      "ttsCode": "266304",
+      "enName": "Get Over Here!",
+      "starterDeck": "Nathaniel Cho"
+    },
+    {
+      "ttsCode": "266320",
+      "enName": null,
+      "starterDeck": "Harvey Walters"
+    },
+    {
+      "ttsCode": "266321",
+      "enName": "Necronomicon (Petrus de Dacia Translation)",
+      "starterDeck": "Harvey Walters"
+    },
+    {
+      "ttsCode": "266326",
+      "enName": null,
+      "starterDeck": "Jacqueline Fine"
+    },
+    {
+      "ttsCode": "266327",
+      "enName": null,
+      "starterDeck": "Jacqueline Fine"
+    }
+  ]
+}

@@ -385,6 +385,41 @@ test('recommended deck loads the fixture list as a draft and saves it detached (
   await expect(page.locator('.action-row .danger')).toBeVisible()
 })
 
+/* WP4-S5: zh locales display the curated nameZh alias and hand it up as the
+ * draft name; the fetch payload and attribution keep the canonical source. */
+test('WP4-S5: zh recommended alias displays and loads as the draft name', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
+  await page.addInitScript(() => localStorage.setItem('language', 'zh-cn'))
+  const catalog = JSON.parse(
+    readFileSync(new URL('../../src/arkham/data/recommended-decks.json', import.meta.url), 'utf8'),
+  )
+  const entry = catalog['01001'][0]
+  expect(entry.nameZh).toBeTruthy()
+  const deckId = entry.sourceUrl.match(/\/view\/(\d+)$/)[1]
+  const fixture = JSON.parse(
+    readFileSync(new URL(`../../harness/fixtures/decks/${deckId}.json`, import.meta.url), 'utf8'),
+  )
+  let fetchBody = null
+  await page.route('**/api/v1/arkham/decks/fetch', (route) => {
+    fetchBody = route.request().postDataJSON()
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(fixture),
+    })
+  })
+  await page.reload()
+  await page.getByRole('tab', { name: '推荐牌组' }).click()
+  const firstItem = page.locator('.recommended-item').first()
+  await expect(firstItem.locator('.recommended-name')).toHaveText(entry.nameZh)
+  await expect(firstItem.locator('.recommended-source')).toHaveAttribute('href', entry.sourceUrl)
+  await firstItem.locator('button').click()
+  await expect(page.locator('.deck-name')).toHaveValue(entry.nameZh)
+  expect(fetchBody).toEqual({ url: entry.sourceUrl })
+})
+
 /* WP1 (R1 §4) geometry gate: the footer stays in the panel flow, every close
  * is the square in-flow .brass-close optically centered on the title TEXT line,
  * and every native select shares the .brass-select caret rhythm. */

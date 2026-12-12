@@ -18,8 +18,13 @@ import { useToast } from '@/toasts'
 const props = defineProps<{ investigatorCode: string | null }>()
 const emit = defineEmits<{ load: [list: ArkhamDbDecklist, name: string, url: string] }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const toast = useToast()
+
+/* WP4-S5: zh locales show the curated alias; every other locale (and the
+ * fetch/attribution path) keeps the canonical arkhamdb title. */
+const displayName = (entry: RecommendedDeckEntry) =>
+  locale.value.startsWith('zh') && entry.nameZh ? entry.nameZh : entry.name
 
 const entries = computed(() =>
   props.investigatorCode ? recommendedDecksFor(props.investigatorCode) : [],
@@ -31,7 +36,7 @@ async function load(entry: RecommendedDeckEntry) {
   loadingUrl.value = entry.sourceUrl
   try {
     const list = await loadRecommendedDeck(entry)
-    emit('load', list, entry.name, entry.sourceUrl)
+    emit('load', list, displayName(entry), entry.sourceUrl)
   } catch (e) {
     toast.error(deckErrorMessage(e) ?? t('deckBuilder.deck.recommendedFailed'), { timeout: 8000 })
   } finally {
@@ -53,7 +58,7 @@ const seedDate = (iso: string) => {
     <ul v-else class="recommended-list">
       <li v-for="entry in entries" :key="entry.sourceUrl" class="recommended-item">
         <div class="recommended-main">
-          <span class="recommended-name">{{ entry.name }}</span>
+          <span class="recommended-name">{{ displayName(entry) }}</span>
           <a
             class="recommended-source"
             :href="entry.sourceUrl"
