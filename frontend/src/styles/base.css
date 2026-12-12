@@ -8,7 +8,9 @@ body {
   padding: 0;
   color: var(--neutral-extra-dark);
   min-height: 100vh;
-  background: var(--background);
+  /* Immersion Brass page felt (design-language.md §5.0): the shell is single
+     era from P0 on; content surfaces migrate in their own phases. */
+  background: var(--surface-deep);
   /* Constant 16px. Above 800px the old min(16px, 2vw) already resolved to 16px
      (2vw >= 16), and portrait phones had an `initial` exemption, so only
      <= 800px landscape changes -- an intended readability fix, not a desktop
@@ -85,6 +87,29 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* Immersion Brass shared scrollbar (design-language.md §4.4): a thin brass
+   thumb on a transparent track, site-wide — the Cards.vue .cycles precedent
+   in copper. Scoped surface rules still outrank this until their phase. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--brass-scroll) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--brass-scroll);
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* Phone hit areas: 32px of button plus a 6px invisible pseudo-element skirt
    on every side reaches the 44px touch target without changing the visual
    size of the dense board buttons. Desktop has no such rule. */
@@ -122,7 +147,7 @@ button:active:not(:disabled):not(.new-campaign-content button):not(.card-builder
 footer {
   margin: 0 auto;
   font-size: 0.5em;
-  color: var(--title);
+  color: var(--parchment);
   position: fixed;
   bottom: 0;
   width: 100%;

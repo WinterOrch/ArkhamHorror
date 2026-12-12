@@ -501,3 +501,152 @@ h2.title {
   gap: 0.3rem;
   padding: 0.5rem 0.6rem;
 }
+
+/* ── Immersion Brass chrome primitives (design-language.md §4) ──────────────
+   Shared language chrome for new surfaces; existing surfaces adopt these in
+   their own phase (§5). Semantic tokens only — no bare hex. The serif stack
+   is the §3.1 system fallback while the Arkham Serif SC subset is pending
+   (DEVIATION-FONT: mandated coverage measures ~1.05MB/weight vs the 450KB
+   budget); scripts/build-fonts.sh carries the subset branch. */
+
+.brass-panel {
+  background: var(--surface-panel);
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  padding: 16px;
+}
+
+/* Panel title (§3.3: 20/1.3/700 parchment, ls .1em) over the §4.1 brass
+   underline. CJK serif display floor is 15px; this is 20px. */
+.brass-panel-title {
+  color: var(--parchment);
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--brass-rule);
+  padding-bottom: 8px;
+}
+
+/* Tabs (§4.2): selected = tab-on fill + 2px brass underline + parchment
+   text, so the state never rides on fill color alone (§1.3.4). The tab row
+   carries the 40% copper group rule. */
+.brass-tabs {
+  display: flex;
+  border-bottom: 1px solid color-mix(in srgb, var(--brass-rule) 40%, transparent);
+}
+
+.brass-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  /* Square corners: the base button's 6px radius is legacy-era chrome. */
+  border-radius: 0;
+  color: var(--warm-muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+  min-height: var(--control-h);
+  padding: 0 16px;
+  cursor: pointer;
+  transition:
+    color 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+
+.brass-tab:hover {
+  color: var(--parchment);
+}
+
+.brass-tab[aria-selected='true'],
+.brass-tab.is-active {
+  background: var(--surface-tab-on);
+  border-bottom-color: var(--brass-rule);
+  color: var(--parchment);
+}
+
+/* Language primary (§4.3): parchment-bright fill + ink text + brass rule
+   edge; hover lifts 1px into the 85%-white mix. One primary per viewport —
+   never beside a legacy green primary. */
+.brass-primary {
+  background: var(--parchment-bright);
+  color: var(--ink);
+  border: 1px solid var(--brass-rule);
+  border-radius: 3px;
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  min-height: var(--control-h);
+  padding: 0 20px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    transform 120ms ease-out;
+}
+
+.brass-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--parchment-bright) 85%, white);
+  transform: translateY(-1px);
+}
+
+.brass-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Secondary (§4.3): tab-on fill + parchment text (9.72:1). */
+.brass-secondary {
+  background: var(--surface-tab-on);
+  color: var(--parchment);
+  border: 1px solid var(--brass-border);
+  border-radius: 3px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  min-height: var(--control-h);
+  padding: 0 16px;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+.brass-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--surface-tab-on) 80%, var(--brass-rule) 20%);
+}
+
+.brass-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Count badge (§4.4): brass-badge fill + ink text, the CardImageView
+   .attachment-count pattern collected into a token-driven primitive. */
+.brass-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brass-badge);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Row-level separator (§4.1); group separators use the 40% copper rule. */
+.brass-hairline {
+  border-bottom: 1px solid var(--hairline);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brass-tab,
+  .brass-primary,
+  .brass-secondary {
+    transition-duration: 0.01s;
+  }
+}

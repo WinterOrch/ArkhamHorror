@@ -17,10 +17,11 @@
 
 .rich-select {
   align-items: center;
-  background: var(--background-dark);
-  border: 1px solid var(--box-border);
+  /* Immersion Brass select chrome (design-language.md §4.2, P0). */
+  background: var(--surface-select);
+  border: 1px solid var(--brass-border);
   border-radius: 4px;
-  color: var(--text);
+  color: var(--parchment);
   cursor: pointer;
   display: flex;
   font-size: 0.85em;
@@ -37,7 +38,7 @@
   border-bottom: 1.5px solid currentColor;
   border-right: 1.5px solid currentColor;
   box-sizing: border-box;
-  color: var(--title);
+  color: var(--warm-muted);
   content: "";
   display: block;
   height: 0.45em;
@@ -54,8 +55,9 @@
 }
 
 .rich-select::picker(select) {
-  background: var(--box-background);
-  border: 1px solid var(--box-border);
+  /* Popup shares the panel frame (§4.1). */
+  background: var(--surface-panel);
+  border: 1px solid var(--brass-border);
   border-radius: 5px;
   box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
   padding: 4px;
@@ -72,7 +74,7 @@
 .rich-select option {
   align-items: center;
   border-radius: 4px;
-  color: var(--text);
+  color: var(--parchment-dim);
   display: flex;
   gap: 8px;
   padding: 6px 8px;
@@ -80,7 +82,8 @@
 
 .rich-select option:hover,
 .rich-select option:focus {
-  background: var(--background-dark);
+  background: var(--surface-tab-on);
+  color: var(--parchment);
 }
 
 /* The tick sits in a gutter of its own and pushes every row across; which row

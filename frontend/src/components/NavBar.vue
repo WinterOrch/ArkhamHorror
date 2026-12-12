@@ -147,7 +147,9 @@ async function logout() {
 
 <style scoped>
 #nav {
-  background: var(--background-dark);
+  /* Immersion Brass shell (design-language.md §5.0, P0): nav/body/footer are
+     single era; link colors keep their frozen semantics until their phase. */
+  background: var(--surface-panel);
   border-bottom: 1px solid rgba(255,255,255,0.07);
   box-shadow: 0 1px 12px rgba(0,0,0,0.5);
   color: #f2f2f2;
@@ -165,7 +167,7 @@ async function logout() {
    somewhere inside the section rather than more top-level places to go. */
 #subnav {
   align-items: stretch;
-  background: color-mix(in srgb, var(--background-dark) 70%, black 30%);
+  background: color-mix(in srgb, var(--surface-panel) 70%, black 30%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
   flex-shrink: 0;
@@ -238,7 +240,7 @@ async function logout() {
       left: 8px;
       right: 8px;
       height: 2px;
-      background: var(--spooky-green);
+      background: var(--brass-rule);
       border-radius: 2px 2px 0 0;
     }
   }
@@ -288,7 +290,7 @@ async function logout() {
   top: 100%;
   left: 0;
   right: 0;
-  background: var(--background-dark);
+  background: var(--surface-panel);
   border-bottom: 1px solid rgba(255,255,255,0.08);
   box-shadow: 0 8px 20px rgba(0,0,0,0.5);
   display: flex;
@@ -364,7 +366,7 @@ async function logout() {
   top: calc(100% + 6px);
   right: 0;
   min-width: 160px;
-  background: var(--background-dark);
+  background: var(--surface-panel);
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.6);

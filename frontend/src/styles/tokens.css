@@ -31,6 +31,8 @@
     --modifier-pip-size: 32px;
   }
 
+  /* Data colors (class/skill/chaos) — values frozen forever; readability on
+     the new near-black surfaces is measured in design-language.md §2.4/附录 B. */
   --willpower: #2c7fc0;
   --intellect: #7c3c85;
   --combat: #ae4236;
@@ -49,6 +51,8 @@
   --combat-light: #F1D3D0;
   --agility-light: #8CEEBD;
 
+  /* frozen: warning-gold semantics (mostly exempt surfaces); new gold
+     emphasis uses --brass-step (design-language.md §2.2). */
   --important: rgba(212, 165, 10, 0.9);
 
   /* The dropdown marker. Drawn here rather than left to the browser so that a
@@ -97,7 +101,13 @@
   --tablet: #1E2A3A;
   --elder-thing: #2D1F25;
 
+  /* Semantic danger color — never changes (§2.2). */
   --delete: #c13131;
+
+  /* legacy nord — frozen. Definitions stay; each surface rewires its own
+     references to the semantic layer in its migration phase (§2.2), never a
+     global value flip. --background-mid keeps its nord value permanently
+     (exempt CardBuilder borders). */
   --background: #2e3440;
   --background-dark: #242831;
   --background-mid: #515a68;
@@ -107,7 +117,7 @@
 
   /* How a finished game reads. The -finished pair is the grey a finished row
      settles to; the outcome pair tints it by verdict, and the -dark variants are
-     the solid fills behind the game-over headline. */
+     the solid fills behind the game-over headline. Values never change (§2.2). */
   --box-background-finished: #3b3b3b;
   --box-border-finished: #4c4c4c;
   --outcome-won: #4ade80;
@@ -115,15 +125,23 @@
   --outcome-won-dark: #1c522c;
   --outcome-lost-dark: #5e1818;
 
+  /* P3 alias → --parchment; the shell footer migrated in P0 (§2.2). */
   --title: #cecece;
+  /* frozen: log/story reading emphasis, reviewed at the P3 log gate (§2.2). */
   --green-title: #38615F;
+  /* kept white: text on saturated fills only; reading text on dark surfaces
+     uses --parchment-dim / --warm-muted (§2.2). */
   --text: white;
+  /* frozen: homebrew/alive/selected-green semantics, not chrome (§2.2). */
   --spooky-green: #879C5A;
   --spooky-green-dark: #3A5144;
 
+  /* frozen: debug window chrome, exempt surfaces (§2.2/§5.4). */
   --button: #555;
   --button-highlight: #444;
 
+  /* frozen until the P3 gate: alias to --parchment-bright AND flip the text
+     on it to --ink in the same commit (white on cream ≈ 1.3:1, §2.2). */
   --button-1: #6E8640;
   --button-1-highlight: #5a6e34;
 
@@ -132,6 +150,7 @@
   --button-1-muted: color-mix(in srgb, var(--button-1) 45%, var(--background-dark));
   --button-1-muted-highlight: color-mix(in srgb, var(--button-1) 60%, var(--background-dark));
 
+  /* frozen until P3: alias → --surface-tab-on with --parchment text (§2.2). */
   --button-2: #532e61;
   --button-2-highlight: #4d2b61;
 
@@ -144,11 +163,13 @@
 
   --card-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
 
+  /* Focus-ring color — never changes (§2.2). */
   --select: #ff00ff;
   --select-dark: #d400d4;
   --select-dark-20: #cc00cc;
   --select-dark-30: #b200b2;
 
+  /* frozen: battlefield selection ring / data emphasis, P3 review (§2.2). */
   --highlight: #2dd4bf;
 
   --bullet-red: #391714;
@@ -162,7 +183,43 @@
      locations, ...). Kept as one knob so it's easy to tune. */
   --card-token-width: 25px;
 
+  /* frozen: data emphasis (§2.2). */
   --teal: #66C8D6;
+
+  /* ── Immersion Brass semantic layer (design-language.md §1.2) ─────────────
+     Roles, not pages: near-black green/brown surfaces, three brass line
+     weights, parchment carries every light color. New surfaces use these
+     only (no bare hex, no page-private color names); derived colors use
+     color-mix, never new intermediate hex values. */
+  --surface-deep: #101511;
+  --surface-panel: #1c1b1a;
+  --surface-field: #0e120f;
+  --surface-select: #232e2b;
+  --surface-tab-on: #2d3730;
+  --surface-toggle-on: #304b43;
+
+  --brass-border: #9e7b50;
+  --brass-rule: #c3a366;
+  --brass-step: #d9b982;
+  --brass-badge: #c8a96e;
+  --brass-scroll: #8c6d43;
+  --brass-link: #dfc99d;
+
+  --parchment: #f0e3c9;
+  --parchment-bright: #f7deb7;
+  --parchment-card: #f0dfc9;
+  --parchment-dim: #dfd5c1;
+  --ink: #1d170f;
+
+  --warm-muted: #b6aa91;
+  /* Decorative and disabled states ONLY: 3.33:1 on panel fails body text
+     (§6.2); hints and footers read --warm-muted. */
+  --warm-dim: #726d5d;
+  --gold-count: #efcf91;
+  --hairline: rgba(240, 227, 201, 0.08);
+
+  /* Language-wide control rhythm (§2.3), promoted from .card-builder. */
+  --control-h: 36px;
 }
 
 /* Auto-scaled cards, off unless `arkhamAutoScaleCards` is set. The caps above

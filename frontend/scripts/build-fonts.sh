@@ -32,6 +32,13 @@
 # glyphs a campaign's flavor text reaches for is not something this script can
 # know.
 #
+# Arkham Serif SC (design-language.md §3.1, decision D5) is the Chinese serif
+# display/reading face. Its sources are the static SC OTFs (one per weight, so
+# no instancer step); the subset is GB2312 level-1 common hanzi + the zh locale
+# corpus (scripts/build-serif-corpus.cjs -> fonts-src/arkham-serif-sc-corpus.txt)
+# + CJK punctuation / fullwidth / mixed-latin ranges. Budget: <=450KB woff2 per
+# weight; over budget rejects the subset plan (§6.3) rather than shipping it.
+#
 # Requires fonttools with brotli:  pip install 'fonttools[woff]'
 #
 set -euo pipefail
@@ -95,14 +102,73 @@ done
 # is fetched when the first bold glyph is laid out.
 report "NotoSans-400 + -700.woff2" "$noto_bytes" "$OUT/NotoSans-400.woff2"
 printf '  %-28s %9s -> %8d\n' "(of which bold, lazy)" "" \
-  "$(stat -f%z "$OUT/NotoSans-700.woff2")"
-total_out=$((total_out + $(stat -f%z "$OUT/NotoSans-700.woff2")))
+  "$(stat -f%z "$OUT/NotoSans-700.woff2" 2>/dev/null || stat -c%s "$OUT/NotoSans-700.woff2")"
+total_out=$((total_out + $(stat -f%z "$OUT/NotoSans-700.woff2" 2>/dev/null || stat -c%s "$OUT/NotoSans-700.woff2")))
+
+echo ">> Arkham Serif SC: subset (D5)"
+# Sources: the static SC OTFs from googlefonts/noto-cjk, Serif/SubsetOTF/SC/
+# NotoSerifSC-{Regular,Bold}.otf (the full Serif/OTF/SimplifiedChinese files
+# exceed jsdelivr's 20MB gh cap; the SubsetOTF ones serve fine):
+#   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Regular.otf
+#   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Bold.otf
+# They are not committed while the subset plan is over the §3.1 budget
+# (DEVIATION-FONT, asset pending): at the mandated GB2312 level-1 + locale
+# corpus coverage (4228 chars) the best measured woff2 is ~1.05MB per weight
+# against the 450KB budget, so the system-serif fallback stack ships instead
+# until the subset plan is renegotiated. Drop both OTFs into fonts-src/ and
+# re-run to build the asset; the budget gate below rejects an over-budget
+# subset rather than shipping it (§6.3).
+if [ ! -f "$SRC/NotoSerifSC-Regular.otf" ] || [ ! -f "$SRC/NotoSerifSC-Bold.otf" ]; then
+  echo "  sources absent — skipping (asset pending, design-language.md §3.1 fallback)"
+else
+  serif_corpus="$SRC/arkham-serif-sc-corpus.txt"
+  [ -f "$serif_corpus" ] || {
+    echo "missing $serif_corpus — run: node scripts/build-serif-corpus.cjs" >&2
+    exit 1
+  }
+  # GB2312 level-1 (the 3755 common hanzi, rows B0-D7) joined with the locale
+  # corpus; pyftsubset ignores characters the font does not cover.
+  "$PY" - "$serif_corpus" "$tmp/serif-text.txt" <<'PYEOF'
+import sys
+corpus = open(sys.argv[1], encoding="utf-8").read()
+gb2312_level1 = "".join(
+    bytes([hi, lo]).decode("gb2312")
+    for hi in range(0xB0, 0xD8)
+    for lo in range(0xA1, 0xFF)
+    # Level-1 ends at D7F9; the rest of row D7 is unassigned.
+    if not (hi == 0xD7 and lo > 0xF9)
+)
+open(sys.argv[2], "w", encoding="utf-8").write(gb2312_level1 + corpus)
+PYEOF
+  SERIF_UNICODES="U+3000-303F,U+FF00-FFEF,U+0020-007E,U+2000-206F"
+  serif_budget=$((450 * 1024))
+  for weight in 400 700; do
+    case "$weight" in
+      400) serif_src="$SRC/NotoSerifSC-Regular.otf" ;;
+      700) serif_src="$SRC/NotoSerifSC-Bold.otf" ;;
+    esac
+    serif_bytes=$(stat -f%z "$serif_src" 2>/dev/null || stat -c%s "$serif_src")
+    pyftsubset "$serif_src" \
+      --output-file="$OUT/ArkhamSerifSC-$weight.woff2" \
+      --flavor=woff2 --text-file="$tmp/serif-text.txt" --unicodes="$SERIF_UNICODES" \
+      --layout-features='*' --desubroutinize
+    serif_out_bytes=$(stat -f%z "$OUT/ArkhamSerifSC-$weight.woff2" 2>/dev/null || stat -c%s "$OUT/ArkhamSerifSC-$weight.woff2")
+    if [ "$serif_out_bytes" -gt "$serif_budget" ]; then
+      echo "ArkhamSerifSC-$weight.woff2: $serif_out_bytes bytes exceeds the $serif_budget-byte budget — reject this subset plan (design-language.md §3.1/§6.3)" >&2
+      exit 1
+    fi
+    report "ArkhamSerifSC-$weight.woff2" "$serif_bytes" "$OUT/ArkhamSerifSC-$weight.woff2"
+  done
+fi
 
 echo ">> display + icon faces: whole-font woff2"
 for f in "$SRC"/*.ttf "$SRC"/*.otf; do
   [ -e "$f" ] || continue
   base="$(basename "$f")"
   [ "$base" = "NotoSans.ttf" ] && continue
+  # The serif SC sources are subset by their own branch above, not shipped whole.
+  [ "$base" = "NotoSerifSC-Regular.otf" ] && continue
+  [ "$base" = "NotoSerifSC-Bold.otf" ] && continue
   stem="${base%.*}"
   src_bytes=$(stat -f%z "$f" 2>/dev/null || stat -c%s "$f")
   "$PY" - "$f" "$OUT/$stem.woff2" <<'PYEOF'

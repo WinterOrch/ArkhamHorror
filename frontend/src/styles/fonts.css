@@ -43,6 +43,18 @@
   font-display: swap;
 }
 
+/* Arkham Serif SC (D5, design-language.md §3.1) is the approved Chinese serif
+ * display/reading face, but no @font-face ships yet: at the mandated GB2312
+ * level-1 + zh locale corpus coverage the subset measures ~1.05MB per weight
+ * against the 450KB budget, and §3.1 rejects over-budget subsets
+ * (DEVIATION-FONT, asset pending). Serif chrome therefore uses the system
+ * stack "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif.
+ * scripts/build-serif-corpus.cjs regenerates the corpus清单 and
+ * scripts/build-fonts.sh carries the subset branch with the budget gate;
+ * once the subset plan is renegotiated, declare the two weights here with
+ * font-display: swap and a CJK-only unicode-range so pure-latin pages never
+ * fetch them, and prepend "Arkham Serif SC" to the serif stacks. */
+
 @font-face {
   font-family: "Arkham";
   src: url("../assets/fonts/arkham.woff2") format("woff2");
