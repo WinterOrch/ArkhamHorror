@@ -32,12 +32,14 @@
 # glyphs a campaign's flavor text reaches for is not something this script can
 # know.
 #
-# Arkham Serif SC (design-language.md §3.1, decision D5) is the Chinese serif
-# display/reading face. Its sources are the static SC OTFs (one per weight, so
-# no instancer step); the subset is GB2312 level-1 common hanzi + the zh locale
-# corpus (scripts/build-serif-corpus.cjs -> fonts-src/arkham-serif-sc-corpus.txt)
-# + CJK punctuation / fullwidth / mixed-latin ranges. Budget: <=450KB woff2 per
-# weight; over budget rejects the subset plan (§6.3) rather than shipping it.
+# Arkham Serif SC (design-language.md §3.1, decisions D5/D8) is the Chinese
+# serif display/reading face. Its sources are the static SC OTFs (one per
+# weight, so no instancer step); the subset is GB2312 level-1 common hanzi
+# UNION the zh locale corpus (scripts/build-serif-corpus.cjs ->
+# fonts-src/arkham-serif-sc-union.txt) + CJK punctuation / fullwidth /
+# mixed-latin ranges. Budget (D8 revision): <=1.2MB woff2 per weight, <=2.4MB
+# for the pair; over budget rejects the subset plan (§6.3) rather than shipping
+# it. The original 450KB budget was unreachable at the mandated coverage.
 #
 # Requires fonttools with brotli:  pip install 'fonttools[woff]'
 #
@@ -105,59 +107,65 @@ printf '  %-28s %9s -> %8d\n' "(of which bold, lazy)" "" \
   "$(stat -f%z "$OUT/NotoSans-700.woff2" 2>/dev/null || stat -c%s "$OUT/NotoSans-700.woff2")"
 total_out=$((total_out + $(stat -f%z "$OUT/NotoSans-700.woff2" 2>/dev/null || stat -c%s "$OUT/NotoSans-700.woff2")))
 
-echo ">> Arkham Serif SC: subset (D5)"
+echo ">> Arkham Serif SC: subset (D5/D8)"
 # Sources: the static SC OTFs from googlefonts/noto-cjk, Serif/SubsetOTF/SC/
 # NotoSerifSC-{Regular,Bold}.otf (the full Serif/OTF/SimplifiedChinese files
 # exceed jsdelivr's 20MB gh cap; the SubsetOTF ones serve fine):
 #   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Regular.otf
 #   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Bold.otf
-# They are not committed while the subset plan is over the §3.1 budget
-# (DEVIATION-FONT, asset pending): at the mandated GB2312 level-1 + locale
-# corpus coverage (4228 chars) the best measured woff2 is ~1.05MB per weight
-# against the 450KB budget, so the system-serif fallback stack ships instead
-# until the subset plan is renegotiated. Drop both OTFs into fonts-src/ and
-# re-run to build the asset; the budget gate below rejects an over-budget
-# subset rather than shipping it (§6.3).
+# Landed under D8 (design-language.md §3.1): at the mandated GB2312 level-1 +
+# zh locale corpus coverage (4227 chars) the subset measures ~1.05-1.11MB woff2
+# per weight, which the original 450KB budget could not reach; D8 revised the
+# budget to <=1.2MB per weight (<=2.4MB for the pair). The sources are committed
+# so the subset regenerates from a fresh clone; the budget gate below still
+# rejects an over-budget subset rather than shipping it (§6.3).
 if [ ! -f "$SRC/NotoSerifSC-Regular.otf" ] || [ ! -f "$SRC/NotoSerifSC-Bold.otf" ]; then
-  echo "  sources absent — skipping (asset pending, design-language.md §3.1 fallback)"
+  echo "  sources absent — skipping regeneration (committed arkham-serif-sc-*.woff2 still ship)"
 else
-  serif_corpus="$SRC/arkham-serif-sc-corpus.txt"
-  [ -f "$serif_corpus" ] || {
-    echo "missing $serif_corpus — run: node scripts/build-serif-corpus.cjs" >&2
+  # The subset text-file is GB2312 level-1 UNION the zh locale corpus, built by
+  # scripts/build-serif-corpus.cjs so the coverage is reproducible from one
+  # script. pyftsubset ignores characters the font does not cover.
+  serif_union="$SRC/arkham-serif-sc-union.txt"
+  [ -f "$serif_union" ] || {
+    echo "missing $serif_union — run: node scripts/build-serif-corpus.cjs" >&2
     exit 1
   }
-  # GB2312 level-1 (the 3755 common hanzi, rows B0-D7) joined with the locale
-  # corpus; pyftsubset ignores characters the font does not cover.
-  "$PY" - "$serif_corpus" "$tmp/serif-text.txt" <<'PYEOF'
-import sys
-corpus = open(sys.argv[1], encoding="utf-8").read()
-gb2312_level1 = "".join(
-    bytes([hi, lo]).decode("gb2312")
-    for hi in range(0xB0, 0xD8)
-    for lo in range(0xA1, 0xFF)
-    # Level-1 ends at D7F9; the rest of row D7 is unassigned.
-    if not (hi == 0xD7 and lo > 0xF9)
-)
-open(sys.argv[2], "w", encoding="utf-8").write(gb2312_level1 + corpus)
-PYEOF
   SERIF_UNICODES="U+3000-303F,U+FF00-FFEF,U+0020-007E,U+2000-206F"
-  serif_budget=$((450 * 1024))
+  # D8 (design-language.md §3.1): <=1.2MB woff2 per weight, <=2.4MB for the pair.
+  serif_budget=$((1200 * 1024))
   for weight in 400 700; do
     case "$weight" in
       400) serif_src="$SRC/NotoSerifSC-Regular.otf" ;;
       700) serif_src="$SRC/NotoSerifSC-Bold.otf" ;;
     esac
     serif_bytes=$(stat -f%z "$serif_src" 2>/dev/null || stat -c%s "$serif_src")
+    serif_out="$OUT/arkham-serif-sc-$weight.woff2"
     pyftsubset "$serif_src" \
-      --output-file="$OUT/ArkhamSerifSC-$weight.woff2" \
-      --flavor=woff2 --text-file="$tmp/serif-text.txt" --unicodes="$SERIF_UNICODES" \
+      --output-file="$serif_out" \
+      --flavor=woff2 --text-file="$serif_union" --unicodes="$SERIF_UNICODES" \
       --layout-features='*' --desubroutinize
-    serif_out_bytes=$(stat -f%z "$OUT/ArkhamSerifSC-$weight.woff2" 2>/dev/null || stat -c%s "$OUT/ArkhamSerifSC-$weight.woff2")
+    serif_out_bytes=$(stat -f%z "$serif_out" 2>/dev/null || stat -c%s "$serif_out")
     if [ "$serif_out_bytes" -gt "$serif_budget" ]; then
-      echo "ArkhamSerifSC-$weight.woff2: $serif_out_bytes bytes exceeds the $serif_budget-byte budget — reject this subset plan (design-language.md §3.1/§6.3)" >&2
+      echo "arkham-serif-sc-$weight.woff2: $serif_out_bytes bytes exceeds the $serif_budget-byte D8 budget — reject this subset plan (design-language.md §3.1/§6.3)" >&2
       exit 1
     fi
-    report "ArkhamSerifSC-$weight.woff2" "$serif_bytes" "$OUT/ArkhamSerifSC-$weight.woff2"
+    # Assert the subset cmap retains 100% of the union corpus (no silent
+    # coverage shrink). The text-file's newline separators carry no glyph and
+    # are excluded, as are other control characters.
+    "$PY" - "$serif_out" "$serif_union" <<'PYEOF'
+import sys
+from fontTools.ttLib import TTFont
+out, union_path = sys.argv[1], sys.argv[2]
+union = {c for c in open(union_path, encoding="utf-8").read()
+         if ord(c) > 0x20 and ord(c) != 0x7F}
+cmap = TTFont(out).getBestCmap()
+missing = sorted((c for c in union if ord(c) not in cmap), key=ord)
+if missing:
+    sys.exit(f"{out}: cmap misses {len(missing)}/{len(union)} union chars: "
+             + "".join(missing))
+print(f"  {out}: cmap covers {len(union)}/{len(union)} union chars (100%)")
+PYEOF
+    report "arkham-serif-sc-$weight.woff2" "$serif_bytes" "$serif_out"
   done
 fi
 
