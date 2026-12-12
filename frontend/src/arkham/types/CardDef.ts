@@ -31,6 +31,40 @@ export type CardOption = {
 
 export type OptionValue = boolean | string
 
+/* Per-card deckbuilding constraints, mirroring DeckRestriction in
+ * backend/arkham-api/library/Arkham/Card/CardDef.hs (aeson defaultOptions:
+ * tagged objects; single-field constructors carry the value in `contents`,
+ * two-field constructors an array, nullary constructors only the tag).
+ * Signature's contents is an InvestigatorId, which serializes as a CardCode
+ * with the leading 'c' (e.g. "c01001"); traits and class symbols serialize as
+ * their constructor names (e.g. "Ally", "Guardian"). */
+export type DeckRestriction
+  = { tag: "Signature", contents: string }
+  | { tag: "CampaignModeOnly" }
+  | { tag: "PerDeckLimit", contents: number }
+  | { tag: "PerDeckLimitByTitle", contents: number }
+  | { tag: "TraitPerDeckLimit", contents: [string, number] }
+  | { tag: "MultiplayerOnly" }
+  | { tag: "PurchaseAtDeckCreation" }
+  | { tag: "OnlyClass", contents: string }
+  | { tag: "OnlyInvestigatorWithTraits", contents: string[] }
+
+/* In-play/game limits, mirroring CardLimit in the same Haskell module (same
+ * tagged wire shape as DeckRestriction). */
+export type CardLimit
+  = { tag: "LimitPerInvestigator", contents: number }
+  | { tag: "LimitInPlay", contents: number }
+  | { tag: "LimitPerTrait", contents: [string, number] }
+  | { tag: "LimitPerLocation", contents: number }
+  | { tag: "MaxPerGame", contents: number }
+  | { tag: "MaxPerGamePerInvestigator", contents: number }
+  | { tag: "MaxPerRound", contents: number }
+  | { tag: "LimitPerRound", contents: number }
+  | { tag: "MaxPerTurn", contents: number }
+  | { tag: "MaxPerAttack", contents: number }
+  | { tag: "MaxPerTraitPerRound", contents: [string, number] }
+  | { tag: "LimitPerTraitPerLocation", contents: [string, number] }
+
 export type CardDef = {
   cardCode: string;
   doubleSided: boolean;
@@ -57,6 +91,17 @@ export type CardDef = {
   options?: CardOption[];
   /* Behavioural markers from the card def's `cdTags`, e.g. "no-gameplay-effect". */
   tags?: string[];
+  /* Deckbuilding constraints (cdDeckRestrictions); the server omits the field
+   * when empty and the decoder defaults it to []. Optional like tags/options
+   * so hand-built placeholder CardDefs stay valid. */
+  deckRestrictions?: DeckRestriction[];
+  /* Printed asset slots as SlotType constructor names, e.g. "HandSlot",
+   * "ArcaneSlot" (cdSlots); omitted when empty, decoder defaults to []. */
+  slots?: string[];
+  exceptional?: boolean;
+  permanent?: boolean;
+  /* In-play/game limits (cdLimits); omitted when empty, decoder defaults to []. */
+  limits?: CardLimit[];
 }
 
 const cardCostDecoder = JsonDecoder.oneOf<CardCost>([
@@ -90,6 +135,33 @@ const skillIconDecoder = JsonDecoder.oneOf<SkillIcon>([
   JsonDecoder.object({ tag: JsonDecoder.literal("WildMinusIcon") }, 'WildMinusIcon')
 ], 'SkillIcon')
 
+const deckRestrictionDecoder = JsonDecoder.oneOf<DeckRestriction>([
+  JsonDecoder.object({ tag: JsonDecoder.literal("Signature"), contents: JsonDecoder.string() }, 'Signature'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("CampaignModeOnly") }, 'CampaignModeOnly'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("PerDeckLimit"), contents: JsonDecoder.number() }, 'PerDeckLimit'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("PerDeckLimitByTitle"), contents: JsonDecoder.number() }, 'PerDeckLimitByTitle'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("TraitPerDeckLimit"), contents: JsonDecoder.tuple([JsonDecoder.string(), JsonDecoder.number()], '[Trait, number]') }, 'TraitPerDeckLimit'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("MultiplayerOnly") }, 'MultiplayerOnly'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("PurchaseAtDeckCreation") }, 'PurchaseAtDeckCreation'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("OnlyClass"), contents: JsonDecoder.string() }, 'OnlyClass'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("OnlyInvestigatorWithTraits"), contents: JsonDecoder.array<string>(JsonDecoder.string(), 'string[]') }, 'OnlyInvestigatorWithTraits'),
+], 'DeckRestriction')
+
+const cardLimitDecoder = JsonDecoder.oneOf<CardLimit>([
+  JsonDecoder.object({ tag: JsonDecoder.literal("LimitPerInvestigator"), contents: JsonDecoder.number() }, 'LimitPerInvestigator'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("LimitInPlay"), contents: JsonDecoder.number() }, 'LimitInPlay'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("LimitPerTrait"), contents: JsonDecoder.tuple([JsonDecoder.string(), JsonDecoder.number()], '[Trait, number]') }, 'LimitPerTrait'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("LimitPerLocation"), contents: JsonDecoder.number() }, 'LimitPerLocation'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("MaxPerGame"), contents: JsonDecoder.number() }, 'MaxPerGame'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("MaxPerGamePerInvestigator"), contents: JsonDecoder.number() }, 'MaxPerGamePerInvestigator'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("MaxPerRound"), contents: JsonDecoder.number() }, 'MaxPerRound'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("LimitPerRound"), contents: JsonDecoder.number() }, 'LimitPerRound'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("MaxPerTurn"), contents: JsonDecoder.number() }, 'MaxPerTurn'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("MaxPerAttack"), contents: JsonDecoder.number() }, 'MaxPerAttack'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("MaxPerTraitPerRound"), contents: JsonDecoder.tuple([JsonDecoder.string(), JsonDecoder.number()], '[Trait, number]') }, 'MaxPerTraitPerRound'),
+  JsonDecoder.object({ tag: JsonDecoder.literal("LimitPerTraitPerLocation"), contents: JsonDecoder.tuple([JsonDecoder.string(), JsonDecoder.number()], '[Trait, number]') }, 'LimitPerTraitPerLocation'),
+], 'CardLimit')
+
 export const cardDefDecoder = JsonDecoder.object<CardDef>(
   {
     art: JsonDecoder.string(),
@@ -118,6 +190,11 @@ export const cardDefDecoder = JsonDecoder.object<CardDef>(
     customizations: withDefault<CustomizationDef[]>([], JsonDecoder.array(JsonDecoder.tuple([JsonDecoder.string(), JsonDecoder.number()], 'CustomizationDef'), 'CustomizationDef[]')),
     options: withDefault<CardOption[]>([], JsonDecoder.array<CardOption>(cardOptionDecoder, 'CardOption[]')),
     tags: withDefault<string[]>([], JsonDecoder.array<string>(JsonDecoder.string(), 'string[]')),
+    deckRestrictions: withDefault<DeckRestriction[]>([], JsonDecoder.array<DeckRestriction>(deckRestrictionDecoder, 'DeckRestriction[]')),
+    slots: withDefault<string[]>([], JsonDecoder.array<string>(JsonDecoder.string(), 'string[]')),
+    exceptional: withDefault(false, JsonDecoder.boolean()),
+    permanent: withDefault(false, JsonDecoder.boolean()),
+    limits: withDefault<CardLimit[]>([], JsonDecoder.array<CardLimit>(cardLimitDecoder, 'CardLimit[]')),
   },
   'CardDef',
 );
