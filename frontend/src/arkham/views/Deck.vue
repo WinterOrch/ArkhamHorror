@@ -255,7 +255,13 @@ function localizeCard(result: Arkham.CardDef | undefined): Arkham.CardDef | unde
 
 function findCardByDeckCode(code: string): Arkham.CardDef | undefined {
   if (code === "c01000") {
-    return { cardCode: code, doubleSided: false, classSymbols: [], cardType: "Treachery", art: "01000", level: 0, name: { title: "Random Basic Weakness", subtitle: null }, cardTraits: [], skills: [], cost: null, otherSide: null, meta: {}, errata: null }
+    // S1 (R5): the random-basic-weakness placeholder resolves through the same
+    // localized pipeline as every other card (art 01000); no hardcoded English.
+    const server = allCards.value.find((c) => c.art === "01000")
+    if (server) return localizeCard(server)
+    const db = store.getDbCard("01000")
+    if (!db) return undefined
+    return localizeCard({ cardCode: code, doubleSided: false, classSymbols: [], cardType: "Treachery", art: "01000", level: 0, name: { title: db.name, subtitle: db.subname ?? null }, cardTraits: [], skills: [], cost: null, otherSide: null, meta: {}, errata: null })
   }
 
   // A card you built has no entry in the server's card list; it resolves

@@ -225,6 +225,11 @@ async function retryCards() {
   cardsFailed.value = !cards.loaded
 }
 
+/* S2 (R5): retry the localized card fetch for the active language. */
+function retryDb() {
+  void db.retryLanguage(localStorage.getItem('language') || 'en')
+}
+
 function closeTopOverlay(): boolean {
   if (selectedCard.value) {
     selectedCard.value = null
@@ -306,7 +311,12 @@ watch(
 
 <template>
   <div class="deckbuilder" :class="{ 'deckbuilder--mobile': isMobile }">
-    <p v-if="dbFailed" class="db-notice" role="status">{{ t('deckBuilder.states.dbFailed') }}</p>
+    <p v-if="dbFailed" class="db-notice" role="status">
+      {{ t('deckBuilder.states.dbFailed') }}
+      <button type="button" class="brass-secondary db-notice-retry" @click="retryDb">
+        {{ t('deckBuilder.states.dbFailedRetry') }}
+      </button>
+    </p>
 
     <div v-if="cardsFailed" class="cards-failed brass-panel" role="alert">
       <p>{{ t('deckBuilder.states.cardsFailed') }}</p>
@@ -414,21 +424,26 @@ watch(
         @click.self="closeDeckOverlay"
       >
         <div class="deck-overlay-inner" :class="{ 'deck-overlay-inner--sheet': isMobile }">
-          <button
-            type="button"
-            class="deck-overlay-close"
-            :aria-label="t('deckBuilder.mobile.closeSheet')"
-            @click="closeDeckOverlay"
-          >
-            ×
-          </button>
           <DeckBuilderDeck
             :investigator="investigator"
             :def-by-code="defByCode"
             :lookup="lookup"
             @open-library="libraryOpen = true"
             @open-details="openDetails"
-          />
+          >
+            <!-- F5 (R1): close lives in-flow in the panel head, never an
+                 absolute corner sticker outside the content grid. -->
+            <template #head-action>
+              <button
+                type="button"
+                class="brass-close deck-overlay-close"
+                :aria-label="t('deckBuilder.mobile.closeSheet')"
+                @click="closeDeckOverlay"
+              >
+                ×
+              </button>
+            </template>
+          </DeckBuilderDeck>
         </div>
       </div>
     </Teleport>
@@ -441,14 +456,17 @@ watch(
         @click.self="investigatorDrawerOpen = false"
       >
         <div class="inv-overlay-inner">
-          <button
-            type="button"
-            class="deck-overlay-close"
-            :aria-label="t('deckBuilder.mobile.closeSheet')"
-            @click="investigatorDrawerOpen = false"
-          >
-            ×
-          </button>
+          <div class="brass-panel-head inv-drawer-head">
+            <h2 class="brass-panel-title">{{ t('deckBuilder.investigator.title') }}</h2>
+            <button
+              type="button"
+              class="brass-close deck-overlay-close"
+              :aria-label="t('deckBuilder.mobile.closeSheet')"
+              @click="investigatorDrawerOpen = false"
+            >
+              ×
+            </button>
+          </div>
           <DeckBuilderInvestigator
             :investigator="investigator"
             :filters="filters"
@@ -515,6 +533,12 @@ watch(
   box-sizing: border-box;
 }
 
+.db-notice-retry {
+  margin-left: 8px;
+  min-height: 0;
+  padding: 2px 8px;
+  font-size: 12px;
+}
 .db-notice {
   color: var(--brass-step);
   font-size: 12.5px;
@@ -576,7 +600,8 @@ watch(
 }
 .summary-name {
   color: var(--parchment);
-  font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family:
+    'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 16px;
   font-weight: 700;
 }
@@ -623,7 +648,8 @@ watch(
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 }
 .fab-count {
-  font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family:
+    'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -663,22 +689,9 @@ watch(
   border-top: 1px solid var(--brass-border);
   border-radius: 8px 8px 0 0;
 }
-.deck-overlay-close {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 1;
-  width: 30px;
-  height: 30px;
-  background: var(--surface-panel);
-  border: 1px solid var(--brass-border);
-  border-radius: 2px;
-  color: var(--warm-muted);
-  font-size: 18px;
-  cursor: pointer;
-}
-.deck-overlay-close:hover {
-  color: var(--parchment);
+/* F5 (R1): drawer head row; the close button itself is .brass-close in-flow. */
+.inv-drawer-head {
+  padding: 0 0 10px;
 }
 
 .inv-overlay {

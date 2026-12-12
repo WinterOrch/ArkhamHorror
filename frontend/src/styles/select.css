@@ -91,3 +91,22 @@
 .rich-select option::checkmark {
   display: none;
 }
+
+/* F2 (R1): the language's single native-select primitive. Token caret shape
+   and size, right 10px center inset, --control-h, 2px radius — every plain
+   select across surfaces consumes this instead of hand-rolled carets. */
+.brass-select {
+  appearance: none;
+  height: var(--control-h);
+  padding: 0 28px 0 8px;
+  background: var(--surface-select) var(--select-caret) no-repeat right 10px center;
+  background-size: var(--select-caret-size);
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  color: var(--parchment);
+  font-size: 13px;
+  cursor: pointer;
+}
+.brass-select option {
+  background: var(--surface-select);
+}

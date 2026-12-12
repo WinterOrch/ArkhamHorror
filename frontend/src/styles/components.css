@@ -643,6 +643,45 @@ h2.title {
   border-bottom: 1px solid var(--hairline);
 }
 
+/* F4 (R1): the language's single close/icon-button primitive. grid centering
+   defeats base.css button padding (glyph right-drift); min-height:0 defeats
+   the mobile 32px floor so the box stays square in both viewports. */
+.brass-close {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  background: transparent;
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  color: var(--warm-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.brass-close:hover {
+  color: var(--parchment);
+}
+
+/* F5 (R1): header optical-centering contract. The title box carries an 8px
+   padding-bottom + 1px rule groove; centering controls against that box puts
+   them ~4.4px below the title TEXT line. Offset non-title children by
+   (8+1)/2 rounded = 9px so controls sit on the text line's optical center. */
+.brass-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brass-panel-head > .brass-panel-title {
+  flex: 1;
+  margin: 0;
+}
+.brass-panel-head > :not(.brass-panel-title) {
+  margin-bottom: 9px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brass-tab,
   .brass-primary,

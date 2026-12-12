@@ -135,6 +135,7 @@ export default {
     cardsFailed: 'Card data failed to load; the collection is unavailable.',
     cardsRetry: 'Retry',
     dbFailed: 'Localized card data failed to load; showing English names.',
+    dbFailedRetry: 'Retry',
   },
   a11y: {
     collectionRegion: 'Card collection',

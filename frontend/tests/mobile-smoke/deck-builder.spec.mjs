@@ -210,8 +210,13 @@ test('mobile: summary bar, floating counter and deck bottom sheet', async ({ pag
   await expect(sheet).toHaveCount(0)
 })
 
-test('hover opens the document-level preview with zh-cn card text and the enlarged scan', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop-1440x900', 'the hover magnifier is the desktop branch')
+test('hover opens the document-level preview with zh-cn card text and the enlarged scan', async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'desktop-1440x900',
+    'the hover magnifier is the desktop branch',
+  )
   /* Card face scans live on the CDN, not in the repo; answer every face URL
    * with a committed portrait card scan so the magnifier probes, aspect cache
    * and SVG <image> all decode real pixels (a 404 marks the face broken and
@@ -283,7 +288,9 @@ test('hover opens the document-level preview with zh-cn card text and the enlarg
   await expect(overlay).toHaveClass(/card-overlay--empty/)
 })
 
-test('recommended deck loads the fixture list as a draft and saves it detached (D3/D1)', async ({ page }, testInfo) => {
+test('recommended deck loads the fixture list as a draft and saves it detached (D3/D1)', async ({
+  page,
+}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
   /* The seed maps each catalog sourceUrl to harness/fixtures/decks/<id>.json;
    * take the first covered entry for the stub investigator (01001). */
@@ -360,4 +367,167 @@ test('recommended deck loads the fixture list as a draft and saves it detached (
   expect(createdDeckBody.deckList.slots).toEqual(fixture.slots)
   expect(createdDeckBody.deckUrl).toBeNull()
   await expect(page.locator('.action-row .danger')).toBeVisible()
+})
+
+/* WP1 (R1 §4) geometry gate: the footer stays in the panel flow, every close
+ * is the square in-flow .brass-close optically centered on the title TEXT line,
+ * and every native select shares the .brass-select caret rhythm. */
+async function closeBox(page, selector) {
+  return page
+    .locator(selector)
+    .first()
+    .evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      const cs = getComputedStyle(el)
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const ink = range.getBoundingClientRect()
+      return {
+        x: r.x,
+        y: r.y,
+        w: r.width,
+        h: r.height,
+        cx: r.x + r.width / 2,
+        cy: r.y + r.height / 2,
+        inkCx: ink.x + ink.width / 2,
+        inkCy: ink.y + ink.height / 2,
+        position: cs.position,
+      }
+    })
+}
+
+async function selectRhythm(page, selector) {
+  return page
+    .locator(selector)
+    .first()
+    .evaluate((el) => {
+      const cs = getComputedStyle(el)
+      const r = el.getBoundingClientRect()
+      return {
+        appearance: cs.appearance,
+        caret: cs.backgroundImage.includes('data:image'),
+        pos: cs.backgroundPosition,
+        h: r.height,
+      }
+    })
+}
+
+test('WP1 geometry desktop: footer in flow, closes square and optical, selects share caret', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
+  const panel = await page.locator('.col-right').boundingBox()
+  const footer = await page.locator('.deck-footer').evaluate((el) => {
+    const cs = getComputedStyle(el)
+    const r = el.getBoundingClientRect()
+    return {
+      position: cs.position,
+      width: r.width,
+      right: r.right,
+      bottom: r.bottom,
+      fontSize: cs.fontSize,
+    }
+  })
+  expect(footer.position).toBe('static')
+  /* panel content width = width - 2*16 padding - 2*1 border */
+  expect(Math.abs(footer.width - (panel.width - 34))).toBeLessThanOrEqual(1)
+  expect(footer.right).toBeLessThanOrEqual(panel.x + panel.width - 16 + 1)
+  expect(footer.bottom).toBeLessThanOrEqual(panel.y + panel.height - 15 + 1)
+  expect(footer.fontSize).not.toBe('8px')
+  const save = await page.locator('.save-btn').boundingBox()
+  const start = await page.locator('.start-btn').boundingBox()
+  expect(Math.abs(save.y - start.y)).toBeLessThanOrEqual(0.5)
+  expect(save.height).toBe(36)
+  expect(start.height).toBe(36)
+  expect(start.x + start.width).toBeLessThanOrEqual(panel.x + panel.width - 16 + 1)
+
+  for (const sel of ['.pool-select select', '.col-middle .sort-select']) {
+    const s = await selectRhythm(page, sel)
+    expect(s.appearance).toBe('none')
+    expect(s.caret).toBe(true)
+    expect(s.pos).toContain('10px')
+    expect(s.h).toBe(36)
+  }
+
+  await page.locator('.action-row .brass-secondary').first().click()
+  const libClose = await closeBox(page, '.library-close')
+  const libTitle = await page.locator('.library-head .brass-panel-title').boundingBox()
+  expect(libClose.w).toBe(32)
+  expect(libClose.h).toBe(32)
+  expect(libClose.position).not.toBe('absolute')
+  expect(Math.abs(libClose.cy - (libTitle.y + 13))).toBeLessThanOrEqual(1)
+  expect(Math.abs(libClose.inkCx - libClose.cx)).toBeLessThanOrEqual(0.5)
+  const libSort = await selectRhythm(page, '.library select.sort-select')
+  expect(libSort.h).toBe(36)
+  await page.screenshot({
+    path: '/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp1-d-library-head.png',
+    clip: { x: libClose.x - 260, y: libClose.y - 12, width: 300, height: 56 },
+  })
+  await page.locator('.library-close').click()
+
+  await page.locator('.change-btn').click()
+  const pickClose = await closeBox(page, '.picker-close')
+  const pickTitle = await page.locator('.picker-head .brass-panel-title').boundingBox()
+  expect(pickClose.w).toBe(32)
+  expect(pickClose.h).toBe(32)
+  expect(Math.abs(pickClose.cy - (pickTitle.y + 13))).toBeLessThanOrEqual(1)
+  expect(Math.abs(pickClose.inkCx - pickClose.cx)).toBeLessThanOrEqual(0.5)
+  await page.locator('.picker-close').click()
+
+  /* locked signature rows may lack a server def under the stub catalog; the
+     collection tile face always carries one. */
+  await page.locator('.tile-cell .tile-face').first().click()
+  const modalClose = await closeBox(page, '.details .close')
+  expect(modalClose.w).toBe(32)
+  expect(modalClose.h).toBe(32)
+  expect(Math.abs(modalClose.inkCx - modalClose.cx)).toBeLessThanOrEqual(0.5)
+  const controls = await page.locator('.details .controls').evaluate((el) => {
+    const cs = getComputedStyle(el)
+    return { top: cs.top, right: cs.right }
+  })
+  expect(controls.top).toBe('20px')
+  expect(controls.right).toBe('20px')
+  await page.locator('.details .close').click()
+
+  const f = await page.locator('.deck-footer').boundingBox()
+  await page.screenshot({
+    path: '/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp1-d-footer.png',
+    clip: { x: panel.x, y: f.y - 8, width: panel.width, height: f.height + 16 },
+  })
+})
+
+test('WP1 geometry mobile: sheet footer in flow and close in head row', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'bottom-sheet branch is <=800')
+  const sortBefore = await selectRhythm(page, '.sort-select')
+  expect(sortBefore.appearance).toBe('none')
+  expect(sortBefore.h).toBe(36)
+  await page.locator('.tile-cell').first().locator('.tile-add').click()
+  await page.locator('.deck-fab').click()
+  const sheet = page.locator('.deck-overlay--sheet')
+  await expect(sheet).toBeVisible()
+  const body = await sheet.locator('.deck-body').boundingBox()
+  const footer = await sheet.locator('.deck-footer').evaluate((el) => {
+    const cs = getComputedStyle(el)
+    const r = el.getBoundingClientRect()
+    return { position: cs.position, top: r.top, right: r.right, width: r.width }
+  })
+  expect(footer.position).toBe('static')
+  expect(footer.top).toBeGreaterThanOrEqual(body.y + body.height - 1)
+  expect(footer.right).toBeLessThanOrEqual(390 - 16 + 1)
+  const close = await closeBox(page, '.deck-overlay-close')
+  expect(close.w).toBe(32)
+  expect(close.h).toBe(32)
+  /* base.css mobile button baseline sets position:relative; the contract is
+     in-flow (not the old absolute corner sticker). */
+  expect(['static', 'relative']).toContain(close.position)
+  expect(Math.abs(close.inkCx - close.cx)).toBeLessThanOrEqual(0.5)
+  const title = await sheet.locator('.deck-head .brass-panel-title').boundingBox()
+  expect(Math.abs(close.cy - (title.y + 13))).toBeLessThanOrEqual(1)
+  await page.screenshot({
+    path: '/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp1-m-sheet.png',
+  })
+  await sheet.locator('.deck-overlay-close').click()
+  await expect(sheet).toHaveCount(0)
 })

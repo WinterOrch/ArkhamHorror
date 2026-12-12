@@ -84,11 +84,11 @@ function onBackdrop(event: MouseEvent) {
         aria-modal="true"
         :aria-label="t('deckBuilder.deck.libraryTitle')"
       >
-        <header class="library-head">
+        <header class="library-head brass-panel-head">
           <h2 class="brass-panel-title">{{ t('deckBuilder.deck.libraryTitle') }}</h2>
           <button
             type="button"
-            class="library-close"
+            class="brass-close library-close"
             :aria-label="t('deckBuilder.deck.closeLibrary')"
             @click="emit('close')"
           >
@@ -154,28 +154,6 @@ function onBackdrop(event: MouseEvent) {
   scrollbar-color: var(--brass-scroll) transparent;
 }
 
-.library-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.library-head .brass-panel-title {
-  flex: 1;
-  margin: 0;
-}
-.library-close {
-  width: 32px;
-  height: 32px;
-  background: transparent;
-  border: 1px solid var(--brass-border);
-  border-radius: 2px;
-  color: var(--warm-muted);
-  font-size: 20px;
-  cursor: pointer;
-}
-.library-close:hover {
-  color: var(--parchment);
-}
 
 .library-status {
   color: var(--warm-muted);

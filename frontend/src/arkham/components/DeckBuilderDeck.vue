@@ -197,7 +197,7 @@ const sectionTitle = (type: string, slot: string | null): string => {
 
 <template>
   <section class="deck brass-panel" :aria-label="t('deckBuilder.a11y.deckRegion')">
-    <header class="deck-head">
+    <header class="deck-head brass-panel-head">
       <h2 class="brass-panel-title">{{ t('deckBuilder.deck.title') }}</h2>
       <div
         class="counter"
@@ -208,6 +208,7 @@ const sectionTitle = (type: string, slot: string | null): string => {
         <span class="counter-sep">/</span>
         <span class="counter-target">{{ target }}</span>
       </div>
+      <slot name="head-action" />
     </header>
 
     <input
@@ -451,15 +452,6 @@ const sectionTitle = (type: string, slot: string | null): string => {
   min-height: 0;
 }
 
-.deck-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.deck-head .brass-panel-title {
-  flex: 1;
-  margin: 0;
-}
 .counter {
   font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 26px;
@@ -725,6 +717,15 @@ const sectionTitle = (type: string, slot: string | null): string => {
 }
 
 .deck-footer {
+  /* F1 (R1): base.css styles the bare <footer> as the site footer (fixed,
+     100% wide, 0.5em). Reset every hijacked property so this panel footer
+     stays in the panel flow; base.css itself is untouched (F7 follow-up). */
+  position: static;
+  width: auto;
+  margin: 0;
+  font-size: inherit;
+  text-align: start;
+  z-index: auto;
   display: flex;
   gap: 10px;
   align-items: center;

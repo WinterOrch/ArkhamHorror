@@ -67,11 +67,11 @@ function onBackdrop(event: MouseEvent) {
         aria-modal="true"
         :aria-label="t('deckBuilder.investigator.pickTitle')"
       >
-        <header class="picker-head">
+        <header class="picker-head brass-panel-head">
           <h2 class="brass-panel-title">{{ t('deckBuilder.investigator.pickTitle') }}</h2>
           <button
             type="button"
-            class="picker-close"
+            class="brass-close picker-close"
             :aria-label="t('deckBuilder.mobile.closeSheet')"
             @click="emit('close')"
           >
@@ -143,28 +143,6 @@ function onBackdrop(event: MouseEvent) {
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
 }
 
-.picker-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.picker-head .brass-panel-title {
-  flex: 1;
-  margin: 0;
-}
-.picker-close {
-  width: 32px;
-  height: 32px;
-  background: transparent;
-  border: 1px solid var(--brass-border);
-  border-radius: 2px;
-  color: var(--warm-muted);
-  font-size: 20px;
-  cursor: pointer;
-}
-.picker-close:hover {
-  color: var(--parchment);
-}
 
 .picker-search {
   height: var(--control-h);

@@ -134,6 +134,7 @@ export default {
     cardsFailed: '卡牌数据加载失败，收藏暂不可用。',
     cardsRetry: '重试',
     dbFailed: '本地化卡牌数据加载失败，显示英文名称。',
+    dbFailedRetry: '重试',
   },
   a11y: {
     collectionRegion: '卡牌收藏',

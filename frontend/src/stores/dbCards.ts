@@ -11,7 +11,7 @@ export interface ArkhamDBCard {
   back_traits?: string
   back_text?: string
   customization_text?: string
-  flavor? :string
+  flavor?: string
   back_flavor?: string
   faction_name: string
   faction2_name?: string
@@ -152,17 +152,25 @@ function buildRealNameIndex(cards: ArkhamDBCard[]): Map<string, ArkhamDBCard | n
  * and getDbCard fires the same init during the first render. */
 let inFlightInit: Promise<void> | null = null
 
-export const useDbCardStore = defineStore("dbCards", {
-  state: (): DbCardsState => ({
-    dbCards: [],
-    dbCardsIndex: new Map(),
-    dbCardsByRealName: new Map(),
-    lang: 'en',
-    loadingLang: null,
-    failedLangs: new Set<string>()
-  } as DbCardsState),
+export const useDbCardStore = defineStore('dbCards', {
+  state: (): DbCardsState =>
+    ({
+      dbCards: [],
+      dbCardsIndex: new Map(),
+      dbCardsByRealName: new Map(),
+      lang: 'en',
+      loadingLang: null,
+      failedLangs: new Set<string>(),
+    }) as DbCardsState,
 
   actions: {
+    /* S2 (R5): retry entry for a language whose fetch failed once. Clears the
+       failed marker and re-runs the normal init path (in-flight dedupe kept). */
+    retryLanguage(lang: string) {
+      this.failedLangs.delete(lang)
+      return this.initDbCards(lang)
+    },
+
     getDbCard(code: string): ArkhamDBCard | null {
       if (this.dbCards.length < 1) {
         void this.initDbCards()
@@ -186,15 +194,17 @@ export const useDbCardStore = defineStore("dbCards", {
       return this.dbCardsByRealName.get(realName) ?? null
     },
 
-    getCardName(cardTitle: string, typeCode: string = ""): string {
+    getCardName(cardTitle: string, typeCode: string = ''): string {
       if (this.dbCards.length < 1) {
         const language = localStorage.getItem('language') || 'en'
         if (language !== 'en') void this.initDbCards()
       }
 
       const i = typeCode
-        ? this.dbCards.find((c: ArkhamDBCard) =>  c.type_code === typeCode && c.real_name == cardTitle)
-        : this.dbCards.find((c: ArkhamDBCard) =>  c.real_name == cardTitle)
+        ? this.dbCards.find(
+            (c: ArkhamDBCard) => c.type_code === typeCode && c.real_name == cardTitle,
+          )
+        : this.dbCards.find((c: ArkhamDBCard) => c.real_name == cardTitle)
 
       return i ? i.name : cardTitle
     },
@@ -218,7 +228,7 @@ export const useDbCardStore = defineStore("dbCards", {
         throw new Error(`${path}: expected JSON, got ${contentType || 'no content type'}`)
       }
 
-      const data = await response.json() as ArkhamDBCard[]
+      const data = (await response.json()) as ArkhamDBCard[]
 
       if (this.lang !== lang) return
 
@@ -227,8 +237,8 @@ export const useDbCardStore = defineStore("dbCards", {
       this.dbCardsByRealName = buildRealNameIndex(data)
     },
 
-    async initDbCards() {
-      const language = localStorage.getItem('language') || 'en'
+    async initDbCards(lang?: string) {
+      const language = lang ?? localStorage.getItem('language') ?? 'en'
 
       if (this.lang === language && this.dbCards.length > 0) return
       if (this.loadingLang === language) return inFlightInit ?? undefined
@@ -256,6 +266,6 @@ export const useDbCardStore = defineStore("dbCards", {
       })()
       inFlightInit = load
       return load
-    }
-  }
+    },
+  },
 })

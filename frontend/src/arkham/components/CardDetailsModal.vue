@@ -105,7 +105,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             v-tooltip="$t('cardDetails.next')"
             @click="emit('next')"
           >&#9660;</button>
-          <button class="close" type="button" :aria-label="$t('cardDetails.close')" @click="emit('close')">&times;</button>
+          <button class="brass-close close" type="button" :aria-label="$t('cardDetails.close')" @click="emit('close')">&times;</button>
         </div>
 
         <div class="faces">
@@ -202,13 +202,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 .controls {
   position: absolute;
-  top: 8px;
-  right: 10px;
+  /* F5 (R1): anchor to the .details padding grid (20), not 8/10. */
+  top: 20px;
+  right: 20px;
   display: flex;
   align-items: center;
   gap: 6px;
 
-  button {
+  button:not(.brass-close) {
     padding: 0;
     color: #aaa;
     line-height: 1;
@@ -229,9 +230,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   font-size: 0.9rem;
 }
 
-.close {
-  font-size: 1.6rem;
-}
 
 .faces {
   display: flex;

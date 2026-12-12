@@ -1,6 +1,8 @@
 <template>
   <div v-if="maintenanceActive" class="error-message maintenance container">
-    <header><h2 class="title">{{ $t('maintenance.title') }}</h2></header>
+    <header>
+      <h2 class="title">{{ $t('maintenance.title') }}</h2>
+    </header>
     <section class="box">
       <p>{{ maintenanceMessage || $t('maintenance.body') }}</p>
       <p class="reassure">{{ $t('maintenance.reassure') }}</p>
@@ -8,13 +10,15 @@
     </section>
   </div>
   <div v-else-if="!avifSupported" class="error-message container">
-    <header><h2 class="title">{{ $t('footer.updateBrowser') }}</h2></header>
+    <header>
+      <h2 class="title">{{ $t('footer.updateBrowser') }}</h2>
+    </header>
     <section class="box">
       <p>{{ $t('footer.avifUnsupported') }}</p>
     </section>
   </div>
   <template v-else>
-    <NavBar/>
+    <NavBar />
     <main class="router-container">
       <Suspense @resolve="hideAppLoading">
         <router-view v-slot="{ Component }">
@@ -30,12 +34,33 @@
     <ModalsContainer />
   </template>
   <Toasts />
-  <footer><i18n-t keypath="footer.notice" tag="span" scope="global"><template #game><a href="https://www.fantasyflightgames.com/en/products/arkham-horror-the-card-game/" rel="noreferrer" target="_blank" tabindex="-1">{{ $t('footer.gameName') }}</a></template><template #ffg><a href="https://www.fantasyflightgames.com" rel="noreferrer" target="_blank" tabindex="-1">{{ $t('footer.ffg') }}</a></template></i18n-t> <router-link to="/about">{{$t('nav.about')}}.</router-link></footer>
+  <footer>
+    <i18n-t keypath="footer.notice" tag="span" scope="global"
+      ><template #game
+        ><a
+          href="https://www.fantasyflightgames.com/en/products/arkham-horror-the-card-game/"
+          rel="noreferrer"
+          target="_blank"
+          tabindex="-1"
+          >{{ $t('footer.gameName') }}</a
+        ></template
+      ><template #ffg
+        ><a
+          href="https://www.fantasyflightgames.com"
+          rel="noreferrer"
+          target="_blank"
+          tabindex="-1"
+          >{{ $t('footer.ffg') }}</a
+        ></template
+      ></i18n-t
+    >
+    <router-link to="/about">{{ $t('nav.about') }}.</router-link>
+  </footer>
 </template>
 
 <script lang="ts" setup>
 import { ModalsContainer } from 'vue-final-modal'
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSiteSettingsStore } from '@/stores/site_settings'
 import { maintenanceActive, maintenanceMessage } from '@/maintenance'
@@ -44,8 +69,18 @@ import { hideAppLoading } from '@/appLoading'
 import { primeWatermark } from '@/arkham/unwatermark'
 import NavBar from '@/components/NavBar.vue'
 import Toasts from '@/components/Toasts.vue'
+import { currentLocale } from '@/locales/i18n'
+import { useDbCardStore } from '@/stores/dbCards'
 
 const settingsStore = useSiteSettingsStore()
+
+/* S2 (R5): language lifecycle single source. A live locale switch must reload
+   the localized card data; previously only a full page reload did, so switching
+   language mid-session left names/text in the old language (or all English
+   when the new language's fetch had failed once). */
+watch(currentLocale, (locale) => {
+  void useDbCardStore().initDbCards(locale)
+})
 
 /* Vue Router reuses one component instance when only a route param changes, so
  * opening a second game in the same tab kept the first game's `Game.vue` alive
@@ -81,22 +116,21 @@ onMounted(async () => {
   primeWatermark()
   installLocalizedImageFallback()
   await settingsStore.init()
-  avifSupported.value = await checkAvifSupport();
+  avifSupported.value = await checkAvifSupport()
   await checkImageExists()
   /* Maintenance and the unsupported-browser notice render INSTEAD of the router
    * view, so Suspense never resolves and would leave the splash sitting on top
    * of the very message the player needs to read. */
   if (maintenanceActive.value || !avifSupported.value) hideAppLoading()
 })
-const avifSupported = ref(true);
+const avifSupported = ref(true)
 const checkAvifSupport = (): Promise<boolean> => {
   return new Promise((resolve) => {
-    const image = new Image();
+    const image = new Image()
     image.onerror = () => resolve(false)
     image.onload = () => resolve(true)
     image.src =
-      "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=";
+      'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A='
   })
-};
+}
 </script>
-

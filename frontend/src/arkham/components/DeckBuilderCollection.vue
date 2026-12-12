@@ -137,6 +137,7 @@ function clearFilters() {
       <label class="pool-select">
         <span class="sr-only">{{ t('deckBuilder.filters.poolLabel') }}</span>
         <select
+          class="brass-select"
           :value="filters.buildableOnly ? 'buildable' : 'all'"
           :aria-label="t('deckBuilder.filters.poolLabel')"
           @change="
@@ -172,7 +173,7 @@ function clearFilters() {
       <label class="sort-label">
         <span class="sr-only">{{ t('deckBuilder.filters.sortLabel') }}</span>
         <select
-          class="sort-select"
+          class="brass-select sort-select"
           :value="filters.sort"
           @change="patch({ sort: ($event.target as HTMLSelectElement).value as CatalogSort })"
         >
@@ -291,15 +292,6 @@ function clearFilters() {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.pool-select select {
-  height: var(--control-h);
-  background: var(--surface-select);
-  border: 1px solid var(--brass-border);
-  border-radius: 2px;
-  color: var(--parchment);
-  font-size: 13px;
-  padding: 0 8px;
-}
 
 .search-row {
   display: flex;
@@ -332,15 +324,6 @@ function clearFilters() {
 }
 .clear-search:hover {
   color: var(--parchment);
-}
-.sort-select {
-  height: var(--control-h);
-  background: var(--surface-select);
-  border: 1px solid var(--brass-border);
-  border-radius: 2px;
-  color: var(--parchment);
-  font-size: 13px;
-  padding: 0 8px;
 }
 
 .cycle-tabs,

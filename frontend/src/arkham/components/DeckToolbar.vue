@@ -59,7 +59,7 @@ function toggleClass(c: string) {
         :placeholder="effectivePlaceholder"
         type="search"
       />
-      <select v-model="sortBy" class="sort-select">
+      <select v-model="sortBy" class="brass-select sort-select">
         <option value="name">{{ t('deckToolbar.sortName') }}</option>
         <option value="class">{{ t('deckToolbar.sortClass') }}</option>
         <option value="recent">{{ t('deckToolbar.sortRecent') }}</option>
@@ -218,28 +218,9 @@ function toggleClass(c: string) {
   &:focus { border-color: rgba(255,255,255,0.2); }
 }
 
+/* F3 (R1): caret/height/radius now come from .brass-select (select.css);
+   only the toolbar-specific width hint remains. */
 .sort-select {
   width: max-content;
-  padding: 6px 32px 6px 10px;
-  font-size: 0.82rem;
-  color: #ccc;
-  background-color: #1a1a1a;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  border: 1px solid #2a2a2a;
-  border-radius: 4px;
-  outline: none;
-  cursor: pointer;
-  appearance: none;
-
-  option { background: #1a1a1a; }
-}
-
-.compact .sort-select {
-  background-color: rgba(0,0,0,0.3);
-  border-color: rgba(255,255,255,0.08);
-
-  option { background: #1a1a1a; }
 }
 </style>
