@@ -558,7 +558,9 @@ watch(
       :no="() => (pendingSwitch = null)"
     />
 
-    <CardOverlay />
+    <!-- WP6: the builder is the only surface opting into the interactive
+         brass reading popup and the lift-hides touch model (r6 §3.5). -->
+    <CardOverlay surface="builder" reading-panel="brass" interactive touch-release-hides />
   </div>
 </template>
 

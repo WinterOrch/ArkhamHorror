@@ -68,6 +68,9 @@ export default {
     atLimit: '已达上限',
     previewHint: '点击加入牌组',
   },
+  preview: {
+    level: '{n} 级',
+  },
   deck: {
     title: '牌组',
     namePlaceholder: '牌组名称',

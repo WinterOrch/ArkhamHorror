@@ -167,6 +167,9 @@ function toggleMenu() {
       @pointercancel="onPointerCancel"
     >
       <CardImage :card="card.def" :data-image-id="card.def.cardCode" :alt="card.name" />
+      <!-- WP6: the previewHint locale finally has a consumer -- a hover-only
+           chip on the tile (fine pointers); touch reads the menu instead. -->
+      <span class="tile-hint" aria-hidden="true">{{ t('deckBuilder.card.previewHint') }}</span>
       <span
         v-if="disabled"
         class="tile-flag"
@@ -285,13 +288,16 @@ function toggleMenu() {
     height: auto;
     display: block;
   }
-  /* R3 §4.4: the shared flip button defaults to top-right, exactly the badge
-     seat. Move it top-left INSIDE this tile only; CardImage body untouched. */
-  :deep(.card-container button) {
-    top: 5px;
-    left: 5px;
-    right: auto;
-  }
+}
+
+/* R3 §4.4: the shared flip button defaults to top-right, exactly the badge
+   seat. Move it top-left INSIDE this tile only; CardImage body untouched.
+   Top-level (not nested) so the scoped :deep transform is unambiguous. */
+.tile-face :deep(.card-container .front button),
+.tile-face :deep(.card-container .back button) {
+  top: 5px;
+  left: 5px;
+  right: auto;
 }
 
 /* Press feedback (R3 §3.2.1). */
@@ -437,6 +443,35 @@ function toggleMenu() {
   }
   100% {
     transform: translateX(0);
+  }
+}
+
+/* WP6: hover-only hint chip, bottom-left (flip owns top-left, menu bottom-right). */
+.tile-hint {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--warm-muted);
+  background: color-mix(in srgb, var(--surface-panel) 82%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms;
+}
+.tile:hover .tile-hint {
+  opacity: 1;
+}
+@media (hover: none) {
+  .tile-hint {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-hint {
+    transition: none;
   }
 }
 

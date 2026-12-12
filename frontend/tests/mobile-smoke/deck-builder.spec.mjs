@@ -254,7 +254,8 @@ test('hover opens the document-level preview with zh-cn card text and the enlarg
   /* The implemented trigger: CardImage carries data-image-id, and the
    * document-level CardOverlay opens on mouseover (no delay on builder
    * tiles). Escape closes the page's own overlays, not the magnifier. */
-  await firstTile.locator('.tile-face').hover()
+  const faceBox = await firstTile.locator('.tile-face').boundingBox()
+  await page.mouse.move(faceBox.x + faceBox.width / 2, faceBox.y + faceBox.height / 2)
   const overlay = page.locator('.card-overlay')
   const svg = overlay.locator('.card-svg')
   await expect(svg).toBeVisible()
@@ -263,7 +264,9 @@ test('hover opens the document-level preview with zh-cn card text and the enlarg
    * URL and draws it at 300px, wider than the tile. SVG <image> has no
    * naturalWidth, so decode the exact href it draws through an Image(). */
   const href = await svg.locator('image').first().getAttribute('href')
-  expect(href).toMatch(/\/img\/arkham\/cards\/c01016\.avif$/)
+  /* WP6-P0: the engine's c-prefixed CardCode must resolve to the bare CDN
+   * art name; a c-prefixed href here means the 404 suppression is back. */
+  expect(href).toMatch(/\/img\/arkham\/cards\/01016\.avif$/)
   const naturalWidth = await page.evaluate(
     (url) =>
       new Promise((resolve, reject) => {
@@ -284,24 +287,264 @@ test('hover opens the document-level preview with zh-cn card text and the enlarg
   /* Localized text panel (dbCardPreview): the face is the English scan (the
    * host has no zh-cn art), so the overlay fills the reading panel from the
    * zh-cn ArkhamDB record -- name/type/traits/faction and the card text. */
-  const panel = overlay.locator('.card-data')
+  /* WP6 §3.3: the builder reads the unified brass panel, not the legacy
+   * two-box art; name/meta/traits/body hierarchy per DL §3.3 (D12 UI stack). */
+  const panel = overlay.locator('.card-data--brass')
   await expect(panel).toBeVisible()
-  await expect(panel.locator('.card-data-header')).toHaveText(zhCard.name)
+  await expect(panel.locator('.brass-name')).toHaveText(zhCard.name)
   /* S3 (R5): the panel is genuinely CJK and its name is the db record's. */
   expect(zhCard.name).toMatch(/[\u4e00-\u9fff]/)
   expect(await panel.innerText()).toMatch(/[\u4e00-\u9fff]/)
-  await expect(panel.locator('.card-info')).toContainText(zhCard.type_name)
-  await expect(panel.locator('.card-info')).toContainText(zhCard.traits)
-  await expect(panel.locator('.card-info')).toContainText(zhCard.faction_name)
+  await expect(panel.locator('.brass-meta')).toContainText(zhCard.type_name)
+  await expect(panel.locator('.brass-meta')).toContainText(zhCard.faction_name)
+  await expect(panel.locator('.brass-traits')).toContainText(zhCard.traits.split('.')[0])
   /* Icon tokens ([action], [combat]) render as spans; the leading sentence
    * before the first token is plain text on both sides. */
-  await expect(panel.locator('.card-text')).toContainText(zhCard.text.split('[')[0].trim())
+  await expect(panel.locator('.brass-text')).toContainText(zhCard.text.split('[')[0].trim())
+  /* Frame contract: opaque dark panel, 2px radius, interactive surface. */
+  await expect(overlay).toHaveClass(/card-overlay--brass/)
+  await expect(overlay).toHaveClass(/card-overlay--interactive/)
+  const frame = await overlay.evaluate((el) => {
+    const cs = getComputedStyle(el)
+    return { bg: cs.backgroundColor, radius: cs.borderTopLeftRadius, pe: cs.pointerEvents }
+  })
+  expect(frame.bg).toBe('rgb(28, 27, 26)')
+  expect(frame.radius).toBe('2px')
+  expect(frame.pe).toBe('auto')
+  expect(await panel.locator('.brass-name').evaluate((el) => getComputedStyle(el).fontSize)).toBe(
+    '18px',
+  )
 
   /* Implemented desktop close: mouseover of a non-card clears the overlay. */
   await page.locator('.collection-head .brass-panel-title').hover()
   await expect(svg).toHaveCount(0)
   await expect(panel).toHaveCount(0)
   await expect(overlay).toHaveClass(/card-overlay--empty/)
+})
+
+/* WP6 (r6 §4.1/§4.2): the popup stays anchored to its origin card -- stationary
+ * drift <=2px, the 100ms gap grace, the card->popup bridge, scroll re-anchor
+ * inside the grid's own scrollport, and hide when the origin leaves viewport.
+ * Also the two Package-4 recheck items: previewHint consumer and live flip. */
+test('WP6 desktop: anchored popup, gap grace, bridge, scroll re-anchor, hint and live flip', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'hover magnifier is desktop')
+  /* Deterministic faces: the CDN rate-limits serial contexts, so answer face
+   * and player-back URLs with committed local scans (portrait 1159x1657). */
+  const scanStub = readFileSync(
+    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+  )
+  await page.route('**/img/arkham/cards/*.avif', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
+  )
+  /* The shared six-card stub cannot overflow the grid scrollport, and the
+   * re-anchor assertions need a real inner scroll: extend the catalog with
+   * real guardian codes for this test only. */
+  const enCards = JSON.parse(
+    readFileSync(new URL('../../public/cards/cards_en.json', import.meta.url), 'utf8'),
+  )
+  const filler = (enCards.cards ?? enCards)
+    .filter((c) => c.faction_code === 'guardian' && c.type_code === 'asset')
+    .slice(0, 40)
+    .map((c) => ({
+      art: c.code,
+      cardCode: 'c' + c.code,
+      cardType: 'AssetType',
+      classSymbols: ['Guardian'],
+      slots: [],
+      name: { title: c.real_name ?? c.name, subtitle: null },
+      level: 0,
+      stage: null,
+      doubleSided: false,
+      cardTraits: [],
+      skills: [],
+    }))
+  await page.route('**/api/v1/arkham/cards**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        /* double-sided 01016 so the shared flip button exists (WP6 scope
+         * item 1: re-verify its top-left seat live post c-prefix P0) */
+        ...STUB_CARDS.map((c) => (c.cardCode === 'c01016' ? { ...c, doubleSided: true } : c)),
+        ...filler,
+      ]),
+    }),
+  )
+  await page.route('**/api/v1/site-settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        /* relative asset URLs stay unmarked (no unwatermark fetch stall) */
+        assetHost: '',
+        inviteOnly: false,
+        maintenance: false,
+      }),
+    }),
+  )
+  await page.reload()
+  const firstTile = page.locator('.tile-cell').first()
+  await expect(firstTile).toBeVisible()
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.tile-cell .tile-face img.card-front')
+    return img && img.complete && img.naturalWidth > 0
+  })
+  const face = firstTile.locator('.tile-face')
+  const faceCenter = async () => {
+    const b = await face.boundingBox()
+    return [b.x + b.width / 2, b.y + b.height / 2]
+  }
+  const [fx, fy] = await faceCenter()
+  await page.mouse.move(fx, fy)
+  const overlay = page.locator('.card-overlay')
+  const svg = overlay.locator('.card-svg')
+  /* Harness settle: the :hover face transform can emit a boundary mouseover
+   * that races the open tick under load; one re-hover settles it. */
+  if (!(await svg.isVisible().catch(() => false))) {
+    await page.waitForTimeout(300)
+    if (!(await svg.isVisible().catch(() => false))) {
+      await page.mouse.move(5, 5)
+      const [rx, ry] = await faceCenter()
+      await page.mouse.move(rx, ry)
+    }
+  }
+  await expect(svg).toBeVisible()
+  const href0 = await svg.locator('image').first().getAttribute('href')
+
+  /* stationary 3s: rect drift <= 2px (sample after the 140ms entry anim) */
+  await page.waitForTimeout(200)
+  const boxes = []
+  for (let i = 0; i < 4; i++) {
+    boxes.push(await overlay.boundingBox())
+    if (i < 3) await page.waitForTimeout(1000)
+  }
+  for (const b of boxes) {
+    expect(Math.abs(b.x - boxes[0].x)).toBeLessThanOrEqual(2)
+    expect(Math.abs(b.y - boxes[0].y)).toBeLessThanOrEqual(2)
+  }
+
+  /* bridge: pointer inside the popup keeps it open and does not re-target */
+  const ob = await overlay.boundingBox()
+  await page.mouse.move(ob.x + ob.width / 2, ob.y + ob.height / 2)
+  await page.waitForTimeout(1200)
+  await expect(svg).toBeVisible()
+  expect(await svg.locator('image').first().getAttribute('href')).toBe(href0)
+
+  /* gap grace: crossing a grid gap hides only after the 100ms grace */
+  const tb = await firstTile.locator('img.card-front').boundingBox()
+  await page.mouse.move(tb.x + tb.width + 4, tb.y + tb.height / 2)
+  await page.waitForTimeout(60)
+  await expect(svg).toBeVisible()
+  const [gx, gy] = await faceCenter()
+  await page.mouse.move(gx, gy)
+  await page.waitForTimeout(150)
+  await expect(svg).toBeVisible()
+
+  /* scroll re-anchor: programmatic inner scroll (no synthetic mouseover) */
+  const rel = async () => {
+    const o = await overlay.boundingBox()
+    const t = await firstTile.locator('img.card-front').boundingBox()
+    return { dx: o.x - (t.x + t.width), dy: o.y - t.y }
+  }
+  const before = await rel()
+  await page.locator('.card-grid').evaluate((el) => {
+    el.scrollTop += 160
+  })
+  await page.waitForTimeout(200)
+  await expect(svg).toBeVisible()
+  const after = await rel()
+  expect(Math.abs(after.dx - before.dx)).toBeLessThanOrEqual(2)
+  expect(Math.abs(after.dy - before.dy)).toBeLessThanOrEqual(2)
+
+  /* origin scrolled out of the viewport -> hidden, no auto-revive */
+  await page.locator('.card-grid').evaluate((el) => {
+    el.scrollTop += 3000
+  })
+  await page.waitForTimeout(250)
+  await expect(svg).toHaveCount(0)
+  await page.locator('.card-grid').evaluate((el) => {
+    el.scrollTop = 0
+  })
+  await page.waitForTimeout(250)
+  await expect(svg).toHaveCount(0)
+
+  /* previewHint consumer: hover chip on fine pointers */
+  const [hx, hy] = await faceCenter()
+  await page.mouse.move(hx, hy)
+  await expect(firstTile.locator('.tile-hint')).toBeVisible()
+  await expect(firstTile.locator('.tile-hint')).toHaveText('Click to add')
+
+  /* Package-4 recheck: flip button live at the top-left seat after the P0 fix */
+  await face.hover()
+  const flip = firstTile.locator('.card-container button:visible').first()
+  await expect(flip).toBeVisible()
+  const seat = await flip.evaluate((el) => {
+    const cs = getComputedStyle(el)
+    return { left: cs.left, top: cs.top }
+  })
+  expect(seat.left).toBe('5px')
+  expect(seat.top).toBe('5px')
+
+  await page.screenshot({ path: testInfo.outputPath('wp6-d-popup.png') })
+})
+
+/* WP6 (r6 §4.3): touch long-press survives <=10px jitter, a real pan cancels
+ * it, and lifting hides the builder preview (game stickiness untouched). */
+test('WP6 phone: jitter-tolerant long-press, lift hides, hint hidden on coarse', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'touch matrix is phone')
+  await page.route('**/api/v1/site-settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        assetHost: 'https://assets.arkhamhorror.app',
+        inviteOnly: false,
+        maintenance: false,
+      }),
+    }),
+  )
+  await page.reload()
+  const cell = page.locator('.tile-cell').first()
+  await expect(cell).toBeVisible()
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.tile-cell .tile-face img.card-front')
+    return img && img.complete && img.naturalWidth > 0
+  })
+  await expect(cell.locator('.tile-hint')).toBeHidden()
+  const bb = await cell.locator('.tile-face').boundingBox()
+  const cx = bb.x + bb.width / 2
+  const cy = bb.y + bb.height / 2
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type, x, y) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+    })
+  /* 4px jitter at 100ms: inside the tap tolerance, preview still opens */
+  await touch('touchStart', cx, cy)
+  await page.waitForTimeout(100)
+  await touch('touchMove', cx + 4, cy + 2)
+  await page.waitForTimeout(250)
+  const overlay = page.locator('.card-overlay')
+  await expect(overlay).toBeVisible()
+  await expect(overlay).toHaveClass(/isMobile/)
+  await page.screenshot({ path: testInfo.outputPath('wp6-m-hold.png') })
+  await touch('touchEnd', cx + 4, cy + 2)
+  await page.waitForTimeout(200)
+  await expect(overlay).toHaveClass(/card-overlay--empty/)
+  /* 15px pan: cancels the long-press, hands the gesture back to scroll */
+  await touch('touchStart', cx, cy)
+  await page.waitForTimeout(100)
+  await touch('touchMove', cx + 15, cy + 6)
+  await page.waitForTimeout(300)
+  await expect(overlay).toHaveClass(/card-overlay--empty/)
+  await touch('touchEnd', cx + 15, cy + 6)
+  /* lift after a long press must not add a card (WP3 duration guard) */
+  await expect(page.locator('.deck-fab .fab-count')).toHaveText('0/30')
 })
 
 test('recommended deck loads the fixture list as a draft and saves it detached (D3/D1)', async ({
@@ -767,11 +1010,20 @@ test('WP3 desktop: click adds, right-click and badge remove, menu fallback, reje
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        assetHost: 'https://assets.arkhamhorror.app',
+        /* relative asset URLs stay unmarked (no unwatermark fetch stall) */
+        assetHost: '',
         inviteOnly: false,
         maintenance: false,
       }),
     }),
+  )
+  /* Deterministic portrait faces from the committed scan (CDN rate-limits
+   * serial contexts and marked absolute URLs stall the unwatermark pass). */
+  const scanStub = readFileSync(
+    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+  )
+  await page.route('**/img/arkham/cards/*.avif', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
   )
   await page.reload()
   await expect(page.locator('.card-grid .tile-cell').first()).toBeVisible()
@@ -835,11 +1087,13 @@ test('WP3 phone: tap adds, long-press lift does not add, coarse affordances visi
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-390x844', 'bottom-sheet branch is <=800')
-  /* WP6-P0 workaround (test layer only): builder tiles hand CardOverlay a
-     c-prefixed code, the CDN 404s it and the mobile overlay hides itself
-     (--empty). Redirect c-prefixed faces to the bare code until WP6 lands. */
-  await page.route('**/img/arkham/cards/c*.avif', (route) =>
-    route.continue({ url: route.request().url().replace('/cards/c', '/cards/') }),
+  /* Deterministic faces: the CDN rate-limits serial contexts, so answer face
+   * and player-back URLs with committed local scans (portrait 1159x1657). */
+  const scanStub = readFileSync(
+    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+  )
+  await page.route('**/img/arkham/cards/*.avif', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
   )
   /* real asset host: printed face heights keep badge and menu trigger apart */
   await page.route('**/api/v1/site-settings', (route) =>
@@ -847,7 +1101,8 @@ test('WP3 phone: tap adds, long-press lift does not add, coarse affordances visi
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        assetHost: 'https://assets.arkhamhorror.app',
+        /* relative asset URLs stay unmarked (no unwatermark fetch stall) */
+        assetHost: '',
         inviteOnly: false,
         maintenance: false,
       }),
@@ -855,6 +1110,12 @@ test('WP3 phone: tap adds, long-press lift does not add, coarse affordances visi
   )
   await page.reload()
   await expect(page.locator('.card-grid .tile-cell').first()).toBeVisible()
+  /* settle the face before gesturing: pressing during the load window made
+     the preview assertion race the AR/open gate (flaky under serial runs) */
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.tile-cell .tile-face img.card-front')
+    return img && img.complete && img.naturalWidth > 0
+  })
   const cell = page.locator('.tile-cell').first()
   await expect(cell.locator('.tile-menu-wrap')).toHaveCSS('visibility', 'visible')
   const zero = cell.locator('.tile-badge')

@@ -69,6 +69,9 @@ export default {
     atLimit: 'At copy limit',
     previewHint: 'Click to add',
   },
+  preview: {
+    level: 'Lv {n}',
+  },
   deck: {
     title: 'Deck',
     namePlaceholder: 'Deck name',

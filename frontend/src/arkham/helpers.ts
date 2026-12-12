@@ -257,6 +257,11 @@ export function cardImgPath(art: string): string {
   // Custom card art is resolved by `imgsrc`, not by path.
   if (isCustomCardCode(art)) return art
 
+  // WP6-P0: the engine's CardCode JSON carries a leading 'c' (CardCode.hs
+  // ToJSON), while CDN art files are bare. Strip only c-before-digits so
+  // homebrew/custom codes (which never start that way) survive untouched.
+  art = art.replace(/^c(?=\d)/, '')
+
   // The local part is usually the printed number, but a card with no number in
   // the pack is named instead -- `:ages-unwound:xsoldier`, after the core
   // engine's `xpolyp`/`xreanimated`.

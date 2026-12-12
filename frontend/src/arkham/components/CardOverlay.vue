@@ -10,10 +10,17 @@ import {
   onUnmounted,
   type VNodeRef,
 } from 'vue'
-import { cardImg, formatContent, imgsrc, isLocalized, toCamelCase, withoutLanguageRoot } from '@/arkham/helpers'
+import { cardImg, formatContent, imgsrc, isLocalized, toCamelCase } from '@/arkham/helpers'
 import { useUnwatermarked, warmCards } from '@/arkham/unwatermark'
 import { cardPreviewImage, dbCardPreview, emptyDbCardPreview } from '@/arkham/cardPreview'
-import { LONG_PRESS_MS, pinchDistance, pinchMidpoint, type GesturePoint } from '@/arkham/touchGestures'
+import {
+  LONG_PRESS_MS,
+  TAP_MAX_DISTANCE_PX,
+  pinchDistance,
+  pinchMidpoint,
+  type GesturePoint,
+} from '@/arkham/touchGestures'
+import { frontImageCandidates } from '@/arkham/cardArt'
 import { originalArt } from '@/arkham/artVariants'
 import { hasEngineCardDef } from '@/arkham/customCards'
 import { BugAntIcon } from '@heroicons/vue/20/solid'
@@ -36,12 +43,26 @@ import { useDbCardStore, ArkhamDBCard } from '@/stores/dbCards'
 /* D13 (reverses D10): every surface reads the card data's faction_name
    (求生者), the upstream ArkhamDB zh-cn anchor. */
 
+/* WP6 (r6 §3.5): every prop defaults to the current game behaviour. The
+ * builder is the only caller that opts into the interactive brass reading
+ * popup and the lift-hides touch model; the behaviour layer (grace, re-anchor,
+ * jitter tolerance, 404 resilience) is a bug fix and applies to all surfaces. */
+const props = withDefaults(
+  defineProps<{
+    surface?: 'game' | 'builder'
+    readingPanel?: 'legacy' | 'brass'
+    interactive?: boolean
+    touchReleaseHides?: boolean
+  }>(),
+  { surface: 'game', readingPanel: 'legacy', interactive: false, touchReleaseHides: false },
+)
+
 /* =============================================================================
  * Constants, basic helpers, and caches
  * ========================================================================== */
 
-const CARD_RATIO = 0.705        // width / height (portrait)
-const OVERLAY_W = 300           // base width (portrait) or height (sideways)
+const CARD_RATIO = 0.705 // width / height (portrait)
+const OVERLAY_W = 300 // base width (portrait) or height (sideways)
 /* Must match `.card-modifiers` in this file's styles. The panel is a flex
    sibling of the card, so its width is part of the overlay's real width. */
 const MODIFIER_PANEL_W = 236
@@ -62,15 +83,15 @@ const PANEL_STACKS_BELOW_CARD = '(max-width: 800px)'
  *
  * All measured off the rendered panel. A row is taller on the stacked
  * breakpoint, where the source thumbnails are bigger. */
-const MAGNIFIER_ROW_PX = 37           // a row and the gap below it
+const MAGNIFIER_ROW_PX = 37 // a row and the gap below it
 const MAGNIFIER_ROW_PX_STACKED = 45
-const MAGNIFIER_HEADING_PX = 26       // a group heading and the gap above its section
-const MAGNIFIER_STAT_PX = 30          // one "5 -> 8" line above the list
-const MAGNIFIER_CHROME_PX = 53        // the panel's own padding and the "+N more" line
+const MAGNIFIER_HEADING_PX = 26 // a group heading and the gap above its section
+const MAGNIFIER_STAT_PX = 30 // one "5 -> 8" line above the list
+const MAGNIFIER_CHROME_PX = 53 // the panel's own padding and the "+N more" line
 /* A tall window should still not turn the magnifier into the whole list. */
 const MAGNIFIER_MAX_ROWS = 10
-const TAROT_H = 500             // fixed tarot height
-const VIEW_W = 1000             // stable viewBox width for percent → px mapping
+const TAROT_H = 500 // fixed tarot height
+const VIEW_W = 1000 // stable viewBox width for percent → px mapping
 
 // Cache natural aspect ratios (width / height) to infer sideways when needed
 const imgARCache = reactive(new Map<string, number>())
@@ -95,10 +116,16 @@ const loadAR = (url: string) => {
   i.decoding = 'async'
   i.onload = () => imgARCache.set(url, i.naturalWidth / i.naturalHeight)
   i.onerror = () => {
-    const english = withoutLanguageRoot(url)
-    if (english !== url) {
-      imgRedirect.set(url, english)
-      loadAR(english)
+    /* WP6 R4: walk the same candidate chain CardImage uses (alt extension,
+     * language root, alt of the english root) before declaring the face
+     * broken; only a full-chain failure suppresses the overlay. */
+    const chain = frontImageCandidates(url)
+    const next = chain
+      .slice(chain.indexOf(url) + 1)
+      .find((u) => u && u !== url && !imgBroken.has(u) && !imgARCache.has(u))
+    if (next) {
+      imgRedirect.set(url, next)
+      loadAR(next)
     } else {
       imgBroken.add(url)
     }
@@ -148,7 +175,9 @@ const COSMIC_EMISSARY_STARE_MS = 15000
 
 const normalizedCardCode = (value: string | undefined) => value?.replace(/^c/, '') ?? null
 
-const cosmicEmissaryData = (el: HTMLElement | null | undefined): CosmicEmissaryTimerContext | null => {
+const cosmicEmissaryData = (
+  el: HTMLElement | null | undefined,
+): CosmicEmissaryTimerContext | null => {
   const code = normalizedCardCode(el?.dataset.cardCode ?? el?.dataset.imageId)
   const gameId = el?.dataset.gameId
   const playerId = el?.dataset.playerId
@@ -156,18 +185,26 @@ const cosmicEmissaryData = (el: HTMLElement | null | undefined): CosmicEmissaryT
   return { gameId, playerId }
 }
 
-const sameCosmicEmissaryContext = (a: CosmicEmissaryTimerContext | null, b: CosmicEmissaryTimerContext | null) =>
-  !!a && !!b && a.gameId === b.gameId && a.playerId === b.playerId
+const sameCosmicEmissaryContext = (
+  a: CosmicEmissaryTimerContext | null,
+  b: CosmicEmissaryTimerContext | null,
+) => !!a && !!b && a.gameId === b.gameId && a.playerId === b.playerId
 
 watch(hoveredElement, (el) => {
   playabilityData.value = null
-  if (playabilityTimer !== null) { clearTimeout(playabilityTimer); playabilityTimer = null }
+  if (playabilityTimer !== null) {
+    clearTimeout(playabilityTimer)
+    playabilityTimer = null
+  }
 
   const code = normalizedCardCode(el?.dataset.cardCode ?? el?.dataset.imageId)
   const cosmic = cosmicEmissaryData(el)
   if (cosmic) {
     if (!sameCosmicEmissaryContext(cosmicEmissaryTimerContext, cosmic)) {
-      if (cosmicEmissaryTimer !== null) { clearTimeout(cosmicEmissaryTimer); cosmicEmissaryTimer = null }
+      if (cosmicEmissaryTimer !== null) {
+        clearTimeout(cosmicEmissaryTimer)
+        cosmicEmissaryTimer = null
+      }
       cosmicEmissaryTimerContext = cosmic
       cosmicEmissaryTimer = window.setTimeout(() => {
         const currentCosmic = cosmicEmissaryData(hoveredElement.value)
@@ -180,7 +217,10 @@ watch(hoveredElement, (el) => {
       }, COSMIC_EMISSARY_STARE_MS)
     }
   } else {
-    if (cosmicEmissaryTimer !== null) { clearTimeout(cosmicEmissaryTimer); cosmicEmissaryTimer = null }
+    if (cosmicEmissaryTimer !== null) {
+      clearTimeout(cosmicEmissaryTimer)
+      cosmicEmissaryTimer = null
+    }
     cosmicEmissaryTimerContext = null
   }
 
@@ -194,7 +234,9 @@ watch(hoveredElement, (el) => {
     try {
       const result = await fetchPlayability(playabilityGameId, investigatorId, cardId)
       if (hoveredElement.value === el) playabilityData.value = result
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }, 300)
 })
 
@@ -225,9 +267,14 @@ onUnmounted(() => {
  * ========================================================================== */
 
 const CARD_SELECTOR = '.card,[data-image-id],[data-target],[data-image]'
-const OVERLAY_BLOCKER_SELECTOR = '.draggable,.intro-text,.choice-modal-wrapper,.no-card-overlay,.mobile-card-sheet'
+const OVERLAY_BLOCKER_SELECTOR =
+  '.draggable,.intro-text,.choice-modal-wrapper,.no-card-overlay,.mobile-card-sheet'
 let hoverTimer: number | null = null
 let pressTimer: number | null = null
+let leaveTimer: number | null = null
+/* WP6 R6: a long-press survives finger jitter up to the tap tolerance. */
+let pressStart: { x: number; y: number } | null = null
+const LEAVE_GRACE_MS = 100
 let canDisablePress = false
 let currentPointerType = 'mouse'
 let dragActive = false
@@ -262,7 +309,11 @@ const onOverlayPointerDown = (e: PointerEvent) => {
     overlaySwipe = null
     overlayDragY.value = 0
     overlayGestureMoved = true
-  } else if (overlayPointers.size === 1 && overlayZoom.value === 1 && (cardOverlay.value?.scrollTop ?? 0) === 0) {
+  } else if (
+    overlayPointers.size === 1 &&
+    overlayZoom.value === 1 &&
+    (cardOverlay.value?.scrollTop ?? 0) === 0
+  ) {
     // The swipe-down close is the unzoomed, unscrolled gesture; a scrolled
     // long text scrolls back up instead of dismissing.
     overlaySwipe = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY }
@@ -278,7 +329,8 @@ const onOverlayPointerMove = (e: PointerEvent) => {
   point.y = e.clientY
   if (overlayPinch && overlayPointers.size >= 2) {
     const [a, b] = [...overlayPointers.values()]
-    const ratio = overlayPinch.startDistance > 0 ? pinchDistance(a, b) / overlayPinch.startDistance : 1
+    const ratio =
+      overlayPinch.startDistance > 0 ? pinchDistance(a, b) / overlayPinch.startDistance : 1
     overlayZoom.value = Math.min(PREVIEW_ZOOM_MAX, Math.max(1, overlayPinch.startZoom * ratio))
     const rect = cardImageEl.value?.getBoundingClientRect()
     if (rect && rect.width > 0 && rect.height > 0) {
@@ -289,7 +341,8 @@ const onOverlayPointerMove = (e: PointerEvent) => {
     if (e.cancelable) e.preventDefault()
   } else if (overlaySwipe && overlaySwipe.pointerId === e.pointerId) {
     const dy = e.clientY - overlaySwipe.startY
-    if (Math.abs(dy) > 6 || Math.abs(e.clientX - overlaySwipe.startX) > 6) overlayGestureMoved = true
+    if (Math.abs(dy) > 6 || Math.abs(e.clientX - overlaySwipe.startX) > 6)
+      overlayGestureMoved = true
     overlayDragY.value = Math.max(0, dy)
   }
 }
@@ -342,19 +395,24 @@ const targetFromEvent = (e: Event): HTMLElement | null => {
   // transformed bounding rects so the full visual card surface opens overlays.
   if (!(e instanceof MouseEvent)) return null
   const { clientX, clientY } = e
-  const candidates = Array.from(document.querySelectorAll<HTMLElement>('img.card,[data-image-id],[data-target],[data-image]'))
-    .reverse()
-  return candidates.find((el) => {
-    if (el.classList.contains('dragging') || el.classList.contains('no-overlay')) return false
-    const rect = el.getBoundingClientRect()
-    return rect.width > 0
-      && rect.height > 0
-      && clientX >= rect.left
-      && clientX <= rect.right
-      && clientY >= rect.top
-      && clientY <= rect.bottom
-      && !clippedAt(el, clientX, clientY)
-  }) ?? null
+  const candidates = Array.from(
+    document.querySelectorAll<HTMLElement>('img.card,[data-image-id],[data-target],[data-image]'),
+  ).reverse()
+  return (
+    candidates.find((el) => {
+      if (el.classList.contains('dragging') || el.classList.contains('no-overlay')) return false
+      const rect = el.getBoundingClientRect()
+      return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom &&
+        !clippedAt(el, clientX, clientY)
+      )
+    }) ?? null
+  )
 }
 
 /* Whether an ancestor's clipping means nothing is drawn there.
@@ -376,17 +434,72 @@ const clippedAt = (el: HTMLElement, x: number, y: number): boolean => {
   return false
 }
 
+/* WP6 R5: opening before the aspect is known snaps portrait->landscape on
+ * the first hover. Wait for the tile's own load (or 250ms) when neither the
+ * AR cache nor a loaded tile image can answer yet. */
+const openWhenReady = (el: HTMLElement) => {
+  const url = cardPreviewImage(el)
+  const arKnown = !!url && (imgARCache.has(url) || imgBroken.has(url) || imgRedirect.has(url))
+  const tileLoaded = el instanceof HTMLImageElement && el.naturalWidth > 0
+  if (arKnown || tileLoaded || !url) {
+    hoveredElement.value = el
+    canDisablePress = true
+    return
+  }
+  let done = false
+  const open = () => {
+    if (done) return
+    done = true
+    hoveredElement.value = el
+    canDisablePress = true
+  }
+  const timer = window.setTimeout(open, 250)
+  if (el instanceof HTMLImageElement) {
+    el.addEventListener(
+      'load',
+      () => {
+        clearTimeout(timer)
+        open()
+      },
+      { once: true },
+    )
+  }
+}
+
 const queueHover = (el: HTMLElement) => {
   hoverTimer = clearTimer(hoverTimer)
+  leaveTimer = clearTimer(leaveTimer)
   const delay = el.dataset.delay ? parseInt(el.dataset.delay, 10) : 0
   // Probe before the overlay opens rather than after, so a card whose art is
   // missing is already known broken by the time `card` is read.
   const probe = cardPreviewImage(el)
   if (probe) loadAR(probe)
-  hoverTimer = window.setTimeout(() => {
-    hoveredElement.value = el
-    canDisablePress = true
-  }, delay)
+  hoverTimer = window.setTimeout(() => openWhenReady(el), delay)
+}
+
+/* WP6 R1/R2: the keep-alive state machine. Leaving the card (or crossing the
+ * gap onto a non-card element) starts a 100ms grace instead of hiding at once;
+ * re-entering the card or the popup rect cancels it. */
+const pointInOverlay = (x: number, y: number): boolean => {
+  const rect = cardOverlay.value?.getBoundingClientRect()
+  return (
+    !!rect &&
+    rect.width > 0 &&
+    x >= rect.left &&
+    x <= rect.right &&
+    y >= rect.top &&
+    y <= rect.bottom
+  )
+}
+const cancelLeave = () => {
+  leaveTimer = clearTimer(leaveTimer)
+}
+const scheduleLeave = () => {
+  if (leaveTimer !== null || !hoveredElement.value) return
+  leaveTimer = window.setTimeout(() => {
+    leaveTimer = null
+    hoveredElement.value = null
+  }, LEAVE_GRACE_MS)
 }
 
 /* Un-watermarking a card costs a fetch and a pixel pass, and doing that at the
@@ -412,15 +525,50 @@ const maybeSweep = () => {
   if (Date.now() - lastSweep > 3000) sweepVisibleCards()
 }
 
+/* WP6 §4.1: after the origin scrolled out and the popup hid, scrolling back
+ * must not revive it -- the synthetic mouseover a scroll emits is not a hover.
+ * A real pointer move clears the latch, so re-hovering works again. */
+let scrollHidden = false
+/* WP6 §3.1/R3: scrolls, lazy-load layout shifts and :hover transforms emit
+ * synthetic boundary mouseovers (Chrome dispatches them BEFORE the scroll
+ * event). They repeat the previous pointer position with no intervening
+ * pointer move; a genuine hover always moves first. Such events are layout,
+ * not intent: no re-target, no hide. (movementX/Y cannot be used: CDP-driven
+ * test input reports zero movement for real moves too.) */
+let lastMoveCoords: { x: number; y: number } | null = null
+let lastOver: { x: number; y: number } | null = null
+/* A genuine mouseover always follows a pointer move to a NEW position; a
+ * boundary mouseover repeating the previous position is layout (scroll,
+ * lazy-load settle, :hover transform), never intent. */
+const isSyntheticBoundary = (e: MouseEvent) =>
+  !!lastOver && Math.abs(lastOver.x - e.clientX) <= 1 && Math.abs(lastOver.y - e.clientY) <= 1
+
 const onMouseOver = (e: MouseEvent) => {
   endDragIfIdle(e)
   maybeSweep()
   if (currentPointerType === 'touch' || dragActive) return
+  if (scrollHidden) return
+  if (isSyntheticBoundary(e)) return
+  lastOver = { x: e.clientX, y: e.clientY }
   lastPointer.value = { clientX: e.clientX, clientY: e.clientY }
+  /* WP6 R1: inside the popup the pointer must not re-target the magnifier at
+   * whatever card sits underneath (game: pointer-events none lets the event
+   * fall through; builder: the popup itself is the target). */
+  if (
+    (e.target as HTMLElement | null)?.closest?.('.card-overlay') ||
+    pointInOverlay(e.clientX, e.clientY)
+  ) {
+    cancelLeave()
+    return
+  }
   const el = targetFromEvent(e)
   hoverTimer = clearTimer(hoverTimer)
   if (!el || el.classList.contains('dragging') || el.classList.contains('no-overlay')) {
-    hoveredElement.value = null
+    scheduleLeave()
+    return
+  }
+  if (el === hoveredElement.value) {
+    cancelLeave()
     return
   }
   queueHover(el)
@@ -429,6 +577,7 @@ const onMouseOver = (e: MouseEvent) => {
 const onMouseLeave = () => {
   if (currentPointerType === 'touch') return
   hoverTimer = clearTimer(hoverTimer)
+  cancelLeave()
   hoveredElement.value = null
 }
 
@@ -450,6 +599,7 @@ const onPointerDown = (e: PointerEvent) => {
     const el = targetFromEvent(e)
     if (!el) return
     pressTimer = clearTimer(pressTimer)
+    pressStart = { x: e.clientX, y: e.clientY }
     pressTimer = window.setTimeout(() => queueHover(el), LONG_PRESS_MS) // long press
   }
 }
@@ -457,6 +607,17 @@ const onPointerDown = (e: PointerEvent) => {
 const onPointerMove = (e: PointerEvent) => {
   endDragIfIdle(e)
   currentPointerType = e.pointerType
+  if (e.pointerType !== 'touch') {
+    /* A scroll also dispatches a pointermove at the unchanged position; it
+     * is not intent, so it neither advances the move sequence nor clears the
+     * scrolled-out latch. */
+    const moved =
+      !lastMoveCoords ||
+      Math.abs(e.clientX - lastMoveCoords.x) > 1 ||
+      Math.abs(e.clientY - lastMoveCoords.y) > 1
+    lastMoveCoords = { x: e.clientX, y: e.clientY }
+    if (moved) scrollHidden = false
+  }
   lastPointer.value = { clientX: e.clientX, clientY: e.clientY }
   if (e.pointerType === 'touch') {
     // A swipe/pinch on the preview owns its moves; the location-preview
@@ -465,17 +626,43 @@ const onPointerMove = (e: PointerEvent) => {
     if (hoveredElement.value?.classList.contains('card--locations')) {
       hoveredElement.value = null
     }
-    pressTimer = clearTimer(pressTimer)
+    /* WP6 R6: jitter within the tap tolerance keeps the long-press alive;
+     * a real pan cancels it and hands the gesture back to scrolling. */
+    if (pressStart && pressTimer !== null) {
+      const dx = e.clientX - pressStart.x
+      const dy = e.clientY - pressStart.y
+      if (Math.hypot(dx, dy) > TAP_MAX_DISTANCE_PX) {
+        pressTimer = clearTimer(pressTimer)
+        pressStart = null
+      }
+    } else {
+      pressTimer = clearTimer(pressTimer)
+    }
+  } else if (hoveredElement.value && pointInOverlay(e.clientX, e.clientY)) {
+    /* Geometric bridge: with pointer-events:none the mouseover target under
+     * the popup is a board element, so the rect check is what keeps it open. */
+    cancelLeave()
   }
 }
 
 const onPointerUp = (e: PointerEvent) => {
   activeTouchPointers.delete(e.pointerId)
+  pressStart = null
   // A swipe/pinch just ended on the preview: it is not a tap-to-close.
   if (overlayGestureMoved) {
     overlayGestureMoved = false
     return
   }
+  /* WP6 §3.4: builder touch model -- the preview lives while the finger is
+   * down; lifting hides it (the game keeps its sticky layer until P3). Must
+   * precede the interactive guard: the full-screen mobile layer IS the lift
+   * target. */
+  if (props.touchReleaseHides && e.pointerType === 'touch' && hoveredElement.value) {
+    clearOverlay()
+    return
+  }
+  /* WP6 §3.2: clicking inside an interactive popup is reading, not dismiss. */
+  if (props.interactive && (e.target as HTMLElement | null)?.closest?.('.card-overlay')) return
   // A control layered on top of a card can change which face that card shows (the
   // act/agenda stack popover's flip button). Clicking it must leave the overlay up,
   // otherwise every click after the first dismisses it.
@@ -497,6 +684,8 @@ const clearOverlay = () => {
   canDisablePress = false
   hoverTimer = clearTimer(hoverTimer)
   pressTimer = clearTimer(pressTimer)
+  leaveTimer = clearTimer(leaveTimer)
+  pressStart = null
   playabilityTimer = clearTimer(playabilityTimer)
   cosmicEmissaryTimer = clearTimer(cosmicEmissaryTimer)
   cosmicEmissaryTimerContext = null
@@ -534,6 +723,10 @@ onMounted(() => {
   document.addEventListener('pointercancel', onPointerCancel, { passive: true })
   document.addEventListener('mouseover', onMouseOver)
   document.addEventListener('mouseleave', onMouseLeave)
+  window.addEventListener('scroll', reanchor, { capture: true, passive: true })
+  window.addEventListener('resize', reanchor)
+  /* lazy faces settling change row heights without a scroll event */
+  document.addEventListener('load', reanchor, { capture: true })
   document.addEventListener('dragstart', onDragStart)
   document.addEventListener('dragend', onDragEnd)
   document.addEventListener('drop', onDragEnd)
@@ -548,6 +741,10 @@ onUnmounted(() => {
   document.removeEventListener('pointercancel', onPointerCancel)
   document.removeEventListener('mouseover', onMouseOver)
   document.removeEventListener('mouseleave', onMouseLeave)
+  window.removeEventListener('scroll', reanchor, { capture: true })
+  window.removeEventListener('resize', reanchor)
+  document.removeEventListener('load', reanchor, { capture: true })
+  if (reanchorRAF !== null) cancelAnimationFrame(reanchorRAF)
   document.removeEventListener('dragstart', onDragStart)
   document.removeEventListener('dragend', onDragEnd)
   document.removeEventListener('drop', onDragEnd)
@@ -571,13 +768,42 @@ watch(hoveredElement, (el) => {
   hoveredObserver = null
   hoveredVersion.value++
   if (!el) return
-  hoveredObserver = new MutationObserver(() => { hoveredVersion.value++ })
+  hoveredObserver = new MutationObserver(() => {
+    hoveredVersion.value++
+  })
   hoveredObserver.observe(el, {
     attributes: true,
-    attributeFilter: ['src', 'style', 'class', 'data-image', 'data-image-id', 'data-card-code', 'data-errata', 'data-sideways'],
+    attributeFilter: [
+      'src',
+      'style',
+      'class',
+      'data-image',
+      'data-image-id',
+      'data-card-code',
+      'data-errata',
+      'data-sideways',
+    ],
   })
 })
-onUnmounted(() => { hoveredObserver?.disconnect(); hoveredObserver = null })
+onUnmounted(() => {
+  hoveredObserver?.disconnect()
+  hoveredObserver = null
+})
+
+/* WP6 R3: any layout shift of the origin (font swap settling the toolbar,
+ * lazy row settle) must re-anchor the popup, not drift it. */
+let originRO: ResizeObserver | null = null
+watch(hoveredElement, (el) => {
+  originRO?.disconnect()
+  originRO = null
+  if (!el) return
+  originRO = new ResizeObserver(() => reanchor())
+  originRO.observe(el)
+})
+onUnmounted(() => {
+  originRO?.disconnect()
+  originRO = null
+})
 
 const card = computed<string | null>(() => {
   void hoveredVersion.value
@@ -663,9 +889,9 @@ const sideways = computed<boolean>(() => {
        investigator. Guarded on the src matching, since a card showing one face
        can have the overlay resolve to the other. */
     if (
-      el instanceof HTMLImageElement
-      && el.naturalWidth > 0
-      && el.getAttribute('src') === url
+      el instanceof HTMLImageElement &&
+      el.naturalWidth > 0 &&
+      (el.getAttribute('src') === url || props.surface === 'builder')
     ) {
       return el.naturalWidth > el.naturalHeight
     }
@@ -677,7 +903,9 @@ const sideways = computed<boolean>(() => {
   return el.matches('.card, [data-image-id], [data-target]') && el.offsetWidth > el.offsetHeight
 })
 
-watch(card, (src) => { if (src) loadAR(src) })
+watch(card, (src) => {
+  if (src) loadAR(src)
+})
 
 /* =============================================================================
  * Overlay positioning
@@ -722,34 +950,100 @@ const getPosition = (el: HTMLElement): { top: number; left: number } => {
 
   const top = rect.top + window.scrollY - 40
   const bottom = top + height
-  const newTop = Math.max(0, bottom > window.innerHeight ? rect.bottom - height + window.scrollY - 40 : top)
+  const newTop = Math.max(
+    0,
+    bottom > window.innerHeight ? rect.bottom - height + window.scrollY - 40 : top,
+  )
 
   const viewportPad = 10
   const rightSide = rect.left + window.scrollX + rect.width + 10
-  if (rightSide + totalWidth < window.innerWidth) return { top: newTop, left: rightSide }
-  return {
-    top: newTop,
-    left: Math.max(window.scrollX + viewportPad, rect.left - totalWidth - 10),
-  }
+  const leftSide = rect.left - totalWidth - 10
+  const fitsRight = rightSide + totalWidth < window.innerWidth
+  const fitsLeft = leftSide >= window.scrollX + viewportPad
+  /* WP6 R3: side hysteresis -- a side that still fits is kept on re-anchor,
+   * so scrolling near the edge cannot flip the popup left/right repeatedly. */
+  const side =
+    anchoredSide === 'right' && fitsRight
+      ? 'right'
+      : anchoredSide === 'left' && fitsLeft
+        ? 'left'
+        : fitsRight
+          ? 'right'
+          : 'left'
+  anchoredSide = side
+  if (side === 'right') return { top: newTop, left: rightSide }
+  return { top: newTop, left: Math.max(window.scrollX + viewportPad, leftSide) }
 }
 
-watch([hoveredElement, sideways], ([el]) => {
-  if (!el) { overlayPosition.value = { top: 0, left: 0 }; return }
-  if (posRAF !== null) cancelAnimationFrame(posRAF)
-  posRAF = requestAnimationFrame(() => { overlayPosition.value = getPosition(el as HTMLElement) })
-}, { flush: 'post' })
+let anchoredSide: 'right' | 'left' | null = null
+let lastAnchoredEl: HTMLElement | null = null
+let reanchorRAF: number | null = null
+
+/* WP6 R3: the grid scrolls inside its own container, so document-coordinate
+ * placement drifts relative to the origin card. Re-anchor on any scroll
+ * (capture catches inner containers) and on resize; an origin that left the
+ * viewport or collapsed to zero height (lazy unload) hides the popup. */
+const reanchor = () => {
+  if (reanchorRAF !== null) return
+  reanchorRAF = requestAnimationFrame(() => {
+    reanchorRAF = null
+    const el = hoveredElement.value
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    if (
+      rect.width === 0 ||
+      rect.height === 0 ||
+      rect.bottom < 0 ||
+      rect.top > window.innerHeight ||
+      rect.right < 0 ||
+      rect.left > window.innerWidth
+    ) {
+      scrollHidden = true
+      clearOverlay()
+      return
+    }
+    overlayPosition.value = getPosition(el)
+  })
+}
+
+watch(
+  [hoveredElement, sideways],
+  ([el]) => {
+    if (el !== lastAnchoredEl) {
+      anchoredSide = null
+      lastAnchoredEl = (el as HTMLElement) ?? null
+    }
+    if (!el) {
+      overlayPosition.value = { top: 0, left: 0 }
+      return
+    }
+    if (posRAF !== null) cancelAnimationFrame(posRAF)
+    posRAF = requestAnimationFrame(() => {
+      overlayPosition.value = getPosition(el as HTMLElement)
+    })
+  },
+  { flush: 'post' },
+)
 
 /* =============================================================================
  * SVG sizing & transforms
  * ========================================================================== */
 
-const svgWidth = computed(() => (tarot.value ? Math.round(TAROT_H * CARD_RATIO)
-  : (sideways.value ? Math.round(OVERLAY_W / CARD_RATIO) : OVERLAY_W)))
-const svgHeight = computed(() => (tarot.value ? TAROT_H
-  : (sideways.value ? OVERLAY_W : Math.round(OVERLAY_W / CARD_RATIO))))
+const svgWidth = computed(() =>
+  tarot.value
+    ? Math.round(TAROT_H * CARD_RATIO)
+    : sideways.value
+      ? Math.round(OVERLAY_W / CARD_RATIO)
+      : OVERLAY_W,
+)
+const svgHeight = computed(() =>
+  tarot.value ? TAROT_H : sideways.value ? OVERLAY_W : Math.round(OVERLAY_W / CARD_RATIO),
+)
 
 const viewH = computed(() => Math.round(VIEW_W / CARD_RATIO))
-const viewBox = computed(() => (sideways.value ? `0 0 ${viewH.value} ${VIEW_W}` : `0 0 ${VIEW_W} ${viewH.value}`))
+const viewBox = computed(() =>
+  sideways.value ? `0 0 ${viewH.value} ${VIEW_W}` : `0 0 ${VIEW_W} ${viewH.value}`,
+)
 
 const groupTransform = computed(() => {
   if (!reversed.value && !upsideDown.value) return ''
@@ -772,15 +1066,18 @@ const xyFromPct = (p: Pct) => {
 const ds = <T extends string = string>(key: T) =>
   computed<string | null>(() => hoveredElement.value?.dataset?.[key as any] ?? null)
 
-const dsMap = <X>(key: keyof DOMStringMap, map: (v: string) => X): ComputedRef<X | null> =>
+const dsMap = <X,>(key: keyof DOMStringMap, map: (v: string) => X): ComputedRef<X | null> =>
   computed(() => {
     const v = hoveredElement.value?.dataset?.[key]
     return v !== undefined ? map(v) : null
   })
 
-const jsonDs = <T>(key: string): T => {
-  try { return JSON.parse(hoveredElement.value?.dataset?.[key] ?? '[]') as T }
-  catch { return [] as unknown as T }
+const jsonDs = <T,>(key: string): T => {
+  try {
+    return JSON.parse(hoveredElement.value?.dataset?.[key] ?? '[]') as T
+  } catch {
+    return [] as unknown as T
+  }
 }
 
 /* =============================================================================
@@ -793,7 +1090,7 @@ const evade = ds('evade')
 const victory = ds('victory')
 const keywords = ds('keywords')
 const playingCardOverlay = ds('pc')
-const swarm = dsMap('swarm', v => v === 'true')
+const swarm = dsMap('swarm', (v) => v === 'true')
 
 const depth = computed<number | null>(() => {
   const d = hoveredElement.value?.dataset?.depth
@@ -805,7 +1102,7 @@ const crossedOff = computed<string[] | null>(() => {
   return arr.length ? arr : null
 })
 
-type Checkmark = { left: number; top: number; }
+type Checkmark = { left: number; top: number }
 
 const checkmarks = computed<Checkmark[] | null>(() => {
   const arr = jsonDs<Checkmark[]>('checkmarks')
@@ -819,7 +1116,9 @@ const overlay = ds('overlay')
  * is global -- mounted once per view, with no game to read. Hover on a desktop
  * and the existing 200ms long press on a touch screen both land here, so the
  * full list needs no gesture of its own. */
-const modifierRows = computed<ModifierRow[]>(() => wireModifierRows(jsonDs<WireModifier[]>('modifiers')))
+const modifierRows = computed<ModifierRow[]>(() =>
+  wireModifierRows(jsonDs<WireModifier[]>('modifiers')),
+)
 const modifierStats = computed<StatReading[]>(() => jsonDs<StatReading[]>('stats'))
 
 /* Rows the panel may draw before it cuts the list off -- see the constants.
@@ -840,11 +1139,11 @@ const magnifierMaxRows = computed(() => {
      (`.isMobile` below), so there it has the whole window to work with. */
   const top = isMobile.value ? 0 : Math.max(0, overlayPosition.value.top - window.scrollY)
   let left =
-    viewportH.value
-    - top
-    - stacked
-    - MAGNIFIER_CHROME_PX
-    - modifierStats.value.length * MAGNIFIER_STAT_PX
+    viewportH.value -
+    top -
+    stacked -
+    MAGNIFIER_CHROME_PX -
+    modifierStats.value.length * MAGNIFIER_STAT_PX
 
   let rows = 0
   for (const section of groupModifierRows(modifierRows.value)) {
@@ -898,8 +1197,22 @@ const badgeSize = computed(() => {
  * ========================================================================== */
 
 const allCustomizations = new Set([
-  '09021', '09022', '09023', '09040', '09041', '09042', '09059', '09060',
-  '09061', '09079', '09080', '09081', '09099', '09100', '09101', '09119'
+  '09021',
+  '09022',
+  '09023',
+  '09040',
+  '09041',
+  '09042',
+  '09059',
+  '09060',
+  '09061',
+  '09079',
+  '09080',
+  '09081',
+  '09099',
+  '09100',
+  '09101',
+  '09119',
 ])
 
 const isSpirit = computed<boolean>(() => {
@@ -924,7 +1237,7 @@ const customizationVariant = computed<string>(() => {
 
 const additionalCard = computed<string | null>(() => {
   if (!cardCode.value) return null
-  if (!["88043"].includes(cardCode.value)) return null
+  if (!['88043'].includes(cardCode.value)) return null
   return imgsrc(`cards/${cardCode.value}b.avif`)
 })
 
@@ -1000,7 +1313,9 @@ const customizationSkills = computed<string[]>(() => {
   if (!cardCode.value || !customizations.value) return []
   const out: string[] = []
   for (const [, [, arr]] of customizations.value) {
-    arr.forEach(a => { if (a.tag === 'ChosenSkill') out.push(`skill-${cardCode.value}-${a.contents}`) })
+    arr.forEach((a) => {
+      if (a.tag === 'ChosenSkill') out.push(`skill-${cardCode.value}-${a.contents}`)
+    })
   }
   return out
 })
@@ -1011,98 +1326,107 @@ const customizationIndexes = computed<[number, number][]>(() => {
   if (!cardCode.value || !customizations.value) return []
   const out: [number, number][] = []
   for (const [row, [, arr]] of customizations.value) {
-    arr.forEach(a => { if (a.tag === 'ChosenIndex') out.push([row, Number(a.contents)]) })
+    arr.forEach((a) => {
+      if (a.tag === 'ChosenIndex') out.push([row, Number(a.contents)])
+    })
   }
   return out
 })
 
 /** -------------------- Tick tables ----------------- **/
-type TickTable = Record<string, { top: Record<number, number>, left: Record<number, number> }>
+type TickTable = Record<string, { top: Record<number, number>; left: Record<number, number> }>
 const TICK_TABLE: TickTable = {
   // Hunter's Armor (09021)
   '09021': {
     top: { 0: 21.0, 1: 31.9, 2: 42.8, 3: 47.0, 4: 51.3, 5: 62.2, 6: 76.3 },
-    left: { 1: 10.0, 2: 13.0, 3: 16.6 }
+    left: { 1: 10.0, 2: 13.0, 3: 16.6 },
   },
   // Runic Axe (09022)
   '09022': {
     top: { 0: 20.5, 1: 27.2, 2: 36.8, 3: 49.1, 4: 58.6, 5: 71.2, 6: 77.8, 7: 84.3 },
-    left: { 1: 10.0, 2: 13.0, 3: 16.1, 4: 19.1 }
+    left: { 1: 10.0, 2: 13.0, 3: 16.1, 4: 19.1 },
   },
   // Custom Modifications (09023)
   '09023': {
     top: { 0: 21.0, 1: 35.3, 2: 42.8, 3: 53.6, 4: 64.4, 5: 75.2 },
-    left: { 1: 10.0, 2: 13.3, 3: 16.8, 4: 20.5 }
+    left: { 1: 10.0, 2: 13.3, 3: 16.8, 4: 20.5 },
   },
   // Alchemical Distillation (09040)
   '09040': {
     top: { 0: 21.0, 1: 28.6, 2: 36.2, 3: 47.0, 4: 54.7, 5: 62.1, 6: 76.2 },
-    left: { 1: 10.0, 2: 13.3, 3: 16.8, 4: 20.5, 5: 23.8 }
+    left: { 1: 10.0, 2: 13.3, 3: 16.8, 4: 20.5, 5: 23.8 },
   },
   // Empirical Hypothesis (09041)
   '09041': {
     top: { 0: 20.3, 1: 27.1, 2: 33.7, 3: 40.2, 4: 46.9, 5: 59.3, 6: 68.9, 7: 78.4 },
-    left: { 1: 10.0, 2: 12.9, 3: 15.8, 4: 18.9 }
+    left: { 1: 10.0, 2: 12.9, 3: 15.8, 4: 18.9 },
   },
   // The Raven Quill (09042)
   '09042': {
     top: { 1: 26.7, 2: 33.1, 3: 39.6, 4: 46.3, 5: 52.9, 6: 62.2, 7: 71.9 },
-    left: { 1: 10.0, 2: 12.9, 3: 15.8, 4: 18.9 }
+    left: { 1: 10.0, 2: 12.9, 3: 15.8, 4: 18.9 },
   },
   // Damning Testimony (09059)
   '09059': {
     top: { 0: 20.5, 1: 34.6, 2: 42.1, 3: 49.5, 4: 63.8, 5: 74.8 },
-    left: { 1: 9.9, 2: 13.3, 3: 16.6, 4: 19.9 }
+    left: { 1: 9.9, 2: 13.3, 3: 16.6, 4: 19.9 },
   },
   // Friends in Low Places (09060)
   '09060': {
     top: { 1: 26.2, 2: 35.9, 3: 48.4, 4: 57.9, 5: 67.3, 6: 74.0, 7: 80.5 },
-    left: { 1: 9.9, 2: 12.7, 3: 15.6 }
+    left: { 1: 9.9, 2: 12.7, 3: 15.6 },
   },
   // Honed Instinct (09061)
   '09061': {
     top: { 0: 20.9, 1: 27.5, 2: 34.2, 3: 40.5, 4: 47.3, 5: 54.0, 6: 60.5, 7: 70.1 },
-    left: { 1: 9.8, 2: 12.7, 3: 15.6, 4: 18.7, 5: 22.0 }
+    left: { 1: 9.8, 2: 12.7, 3: 15.6, 4: 18.7, 5: 22.0 },
   },
   // Living Ink (09079)
   '09079': {
     top: { 1: 27.4, 2: 38.4, 3: 52.6, 4: 63.5, 5: 67.6, 6: 71.8, 7: 82.7 },
-    left: { 1: 9.8, 2: 13.2, 3: 16.6 }
+    left: { 1: 9.8, 2: 13.2, 3: 16.6 },
   },
   // Summoned Servitor (09080)
   '09080': {
     top: { 0: 20.2, 1: 29.7, 2: 39.3, 3: 51.7, 4: 58.3, 5: 67.9, 6: 74.5, 7: 83.9 },
-    left: { 1: 9.8, 2: 12.6, 3: 15.7, 4: 18.7, 5: 21.7 }
+    left: { 1: 9.8, 2: 12.6, 3: 15.7, 4: 18.7, 5: 21.7 },
   },
   // Power Word (09081) — non-mutated
   '09081': {
     top: { 0: 20.4, 1: 30.1, 2: 39.5, 3: 49.0, 4: 58.6, 5: 65.3, 6: 74.8, 7: 81.4 },
-    left: { 1: 9.8, 2: 12.6, 3: 15.6 }
+    left: { 1: 9.8, 2: 12.6, 3: 15.6 },
   },
   // Pocket Multi Tool (09099)
   '09099': {
     top: { 0: 21.0, 1: 31.9, 2: 39.5, 3: 46.9, 4: 54.6, 5: 62.0, 6: 69.7 },
-    left: { 1: 9.8, 2: 13.0, 3: 16.6, 4: 19.8 }
+    left: { 1: 9.8, 2: 13.0, 3: 16.6, 4: 19.8 },
   },
   // Makeshift Trap (09100)
   '09100': {
     top: { 0: 21.1, 1: 28.7, 2: 39.5, 3: 46.9, 4: 57.8, 5: 68.8, 6: 79.7 },
-    left: { 1: 9.8, 2: 13.2, 3: 16.6, 4: 20.1 }
+    left: { 1: 9.8, 2: 13.2, 3: 16.6, 4: 20.1 },
   },
   // Grizzled (09101)
   '09101': {
     top: { 1: 27.3, 2: 35.5, 3: 43.5, 4: 61.6, 5: 76.5 },
-    left: { 1: 9.8, 2: 13.4, 3: 16.7, 4: 20.4, 5: 23.8 }
+    left: { 1: 9.8, 2: 13.4, 3: 16.7, 4: 20.4, 5: 23.8 },
   },
   // Hyperphysical Shotcaster (09119)
   '09119': {
     top: { 0: 20.9, 1: 30.3, 2: 42.5, 3: 57.5, 4: 69.8, 5: 82.0, 6: 88.3 },
-    left: { 1: 9.8, 2: 12.6, 3: 15.6, 4: 18.7 }
+    left: { 1: 9.8, 2: 12.6, 3: 15.6, 4: 18.7 },
   },
 }
 // Power Word (09081) — mutated tops override
 const TICK_TABLE_MUT_09081_TOP: Record<number, number> = {
-  0: 20.7, 1: 30.3, 2: 36.8, 3: 46.3, 4: 55.9, 5: 62.6, 6: 72.0, 7: 78.6,
+  0: 20.7,
+  1: 30.3,
+  2: 36.8,
+  3: 46.3,
+  4: 55.9,
+  5: 62.6,
+  6: 72.0,
+  7: 78.6,
 }
 
 type TickParsed = { code: string; first: number; idx: number }
@@ -1112,13 +1436,14 @@ const parseTickId = (id: string): TickParsed | null => {
 }
 
 const parsedTicks = computed<TickParsed[]>(() =>
-  (customizationTicks.value ?? []).map(parseTickId).filter((x): x is TickParsed => !!x)
+  (customizationTicks.value ?? []).map(parseTickId).filter((x): x is TickParsed => !!x),
 )
 
 const tickPct = (tp: TickParsed): { top?: number; left?: number } => {
   const base = TICK_TABLE[tp.code]
   if (!base) return {}
-  const topMap = (tp.code === '09081' && customizationVariant.value) ? TICK_TABLE_MUT_09081_TOP : base.top
+  const topMap =
+    tp.code === '09081' && customizationVariant.value ? TICK_TABLE_MUT_09081_TOP : base.top
   return { top: topMap[tp.first], left: base.left[tp.idx] }
 }
 
@@ -1156,21 +1481,23 @@ const queueFit = () => {
   })
 }
 
-const setLabelRef = (id: string, deps: () => string): VNodeRef => (el) => {
-  const textEl = el instanceof SVGTextElement ? el : null
-  if (!textEl) {
-    labelRefs.delete(id)
-    labelFits.delete(id)
-    labelDepsSig.delete(id)
-    return
+const setLabelRef =
+  (id: string, deps: () => string): VNodeRef =>
+  (el) => {
+    const textEl = el instanceof SVGTextElement ? el : null
+    if (!textEl) {
+      labelRefs.delete(id)
+      labelFits.delete(id)
+      labelDepsSig.delete(id)
+      return
+    }
+    labelRefs.set(id, textEl)
+    const sig = deps()
+    if (labelDepsSig.get(id) !== sig) {
+      labelDepsSig.set(id, sig)
+      queueFit()
+    }
   }
-  labelRefs.set(id, textEl)
-  const sig = deps()
-  if (labelDepsSig.get(id) !== sig) {
-    labelDepsSig.set(id, sig)
-    queueFit()
-  }
-}
 
 const labelTransform = (id: string, item: LabelRender) => {
   const fit = labelFits.get(id)
@@ -1185,8 +1512,8 @@ const LABEL_TABLE: Record<string, Record<string, LabelGeom>> = {
   '09101': {
     '0-0': { top: 18.0, left: 35.2, width: 25.0, height: 5.8 },
     '0-1': { top: 18.0, left: 64.0, width: 25.0, height: 5.8 },
-    '1-0': { top: 27.5, left: 8.0,  width: 25.0, height: 5.8 },
-    '2-0': { top: 35.5, left: 8.0,  width: 25.0, height: 5.8 },
+    '1-0': { top: 27.5, left: 8.0, width: 25.0, height: 5.8 },
+    '2-0': { top: 35.5, left: 8.0, width: 25.0, height: 5.8 },
   },
   // Living Ink (09079) — labels unused; circles below.
   '09079': {},
@@ -1203,7 +1530,15 @@ const LABEL_TABLE: Record<string, Record<string, LabelGeom>> = {
   },
 }
 
-type LabelRender = { x: number; y: number; w: number; h: number; text: string; code: string; key: string }
+type LabelRender = {
+  x: number
+  y: number
+  w: number
+  h: number
+  text: string
+  code: string
+  key: string
+}
 const parseLabelId = (id: string) => {
   const m = id.match(/^label-(\d+)-(\d+)-(\d+)$/)
   return m ? { code: m[1], key: `${m[2]}-${m[3]}` } : null
@@ -1212,7 +1547,12 @@ const parseLabelId = (id: string) => {
 const rectFromPct = (r: LabelGeom) => {
   const vbW = sideways.value ? viewH.value : VIEW_W
   const vbH = sideways.value ? VIEW_W : viewH.value
-  return { x: (r.left / 100) * vbW, y: (r.top / 100) * vbH, w: (r.width / 100) * vbW, h: (r.height / 100) * vbH }
+  return {
+    x: (r.left / 100) * vbW,
+    y: (r.top / 100) * vbH,
+    w: (r.width / 100) * vbW,
+    h: (r.height / 100) * vbH,
+  }
 }
 
 const labelItems = computed<LabelRender[]>(() =>
@@ -1225,16 +1565,16 @@ const labelItems = computed<LabelRender[]>(() =>
     if (!geom) return []
     const px = rectFromPct(geom)
     return [{ x: px.x, y: px.y, w: px.w, h: px.h, text, code: parsed.code, key: parsed.key }]
-  })
+  }),
 )
 
 /** -------------------- Skills (09079 Living Ink) circles -------------------- **/
 type SkillGeom = { top: number; left: number } // % units
 const SKILL_TABLE_09079: Record<string, SkillGeom> = {
-  'SkillWillpower': { top: 18.6, left: 42.5 },
-  'SkillIntellect': { top: 18.6, left: 55.0 },
-  'SkillCombat':    { top: 18.6, left: 68.4 },
-  'SkillAgility':   { top: 18.6, left: 81.0 },
+  SkillWillpower: { top: 18.6, left: 42.5 },
+  SkillIntellect: { top: 18.6, left: 55.0 },
+  SkillCombat: { top: 18.6, left: 68.4 },
+  SkillAgility: { top: 18.6, left: 81.0 },
 }
 
 type SkillRender = { cx: number; cy: number; r: number; name: string }
@@ -1244,14 +1584,14 @@ const skillItems = computed<SkillRender[]>(() => {
   const vbH = sideways.value ? VIEW_W : viewH.value
   const sizePct = 7.0
   const r = 0.5 * (sizePct / 100) * vbW
-  return (customizationSkills.value ?? []).flatMap(cls => {
+  return (customizationSkills.value ?? []).flatMap((cls) => {
     const m = cls.match(/^skill-(\d+)-(.+)$/)
     if (!m) return []
     const skillName = m[2]
     const pos = SKILL_TABLE_09079[skillName]
     if (!pos) return []
     const cx = (pos.left / 100) * vbW + r
-    const cy = (pos.top  / 100) * vbH + r
+    const cy = (pos.top / 100) * vbH + r
     return [{ cx, cy, r, name: skillName }]
   })
 })
@@ -1267,7 +1607,7 @@ const DOMINANCE_ROW = 5
 const DOMINANCE_SLOT_ORDER = ['ally', 'arcane'] as const
 const DOMINANCE_WORDS: Record<string, LabelGeom> = {
   arcane: { top: 69.5, left: 36.2, width: 12.0, height: 3.6 },
-  ally:   { top: 69.5, left: 49.8, width: 7.1,  height: 3.6 },
+  ally: { top: 69.5, left: 49.8, width: 7.1, height: 3.6 },
 }
 
 type ChoiceRing = { cx: number; cy: number; rx: number; ry: number; name: string }
@@ -1296,17 +1636,25 @@ const dbCardText = ref<string>('')
 const dbCardFlavor = ref<string>('')
 const dbCardCustomizationText = ref<string>('')
 
-const dbCardData = computed<boolean>(() =>
-  !!(dbCardName.value || dbCardTypeName.value || dbCardFactionName.value || dbCardTraits.value || dbCardText.value || dbCardCustomizationText.value || dbCardFlavor.value)
+const dbCardData = computed<boolean>(
+  () =>
+    !!(
+      dbCardName.value ||
+      dbCardTypeName.value ||
+      dbCardFactionName.value ||
+      dbCardTraits.value ||
+      dbCardText.value ||
+      dbCardCustomizationText.value ||
+      dbCardFlavor.value
+    ),
 )
 
 /* The field extraction itself is shared with MobileCardSheet (cardPreview.ts);
  * only the localization guard and the ref wiring are this component's own. */
-const applyDbCard = (dbCard: ArkhamDBCard, needBack: boolean, tabooSuffix: string | undefined) => {
-  const fields = !card.value || isLocalized(card.value)
-    ? emptyDbCardPreview()
-    : dbCardPreview(dbCard, needBack, tabooSuffix)
-
+type DbFields = ReturnType<typeof emptyDbCardPreview>
+/* WP6 R8: one-shot commit. Clearing the refs before recomputing made the
+ * panel v-if flicker (and the width jump 602<->300) on every attribute bump. */
+const commitDbFields = (fields: DbFields) => {
   dbCardName.value = fields.name
   dbCardTypeName.value = fields.typeName
   dbCardFactionName.value = fields.factionName
@@ -1316,6 +1664,19 @@ const applyDbCard = (dbCard: ArkhamDBCard, needBack: boolean, tabooSuffix: strin
   dbCardFlavor.value = fields.flavor
   dbCardCustomizationText.value = fields.customizationText
 }
+const applyDbCard = (dbCard: ArkhamDBCard, needBack: boolean, tabooSuffix: string | undefined) => {
+  commitDbFields(
+    !card.value || isLocalized(card.value)
+      ? emptyDbCardPreview()
+      : dbCardPreview(dbCard, needBack, tabooSuffix),
+  )
+}
+
+/* WP6 brass meta line: level + code come from the joined ArkhamDB record. */
+const brassLevel = computed<number | null>(() => {
+  const code = overlayCardCode.value
+  return code ? (store.getDbCard(code)?.level ?? null) : null
+})
 
 /* We reached `front` through the `<code>b` alias, so the hovered face is a back, and a
  * single-sided record carries no back_* fields describing it. Ask the engine whether
@@ -1324,7 +1685,12 @@ const applyDbCard = (dbCard: ArkhamDBCard, needBack: boolean, tabooSuffix: strin
  * enemy is hiding there -- look up the record filed under the face's own name instead.
  * When the engine has no def for the face it is only the front's back art (Atlach-Nacha's
  * spinner face, Hank Samson's transformed face), and the front does describe it. */
-const resolveHiddenFace = async (src: string, code: string, front: ArkhamDBCard, tabooSuffix: string | undefined) => {
+const resolveHiddenFace = async (
+  src: string,
+  code: string,
+  front: ArkhamDBCard,
+  tabooSuffix: string | undefined,
+) => {
   let faceDef: CardDef | null
   if (cardDefCache.has(code)) {
     faceDef = cardDefCache.get(code) ?? null
@@ -1345,9 +1711,11 @@ const resolveHiddenFace = async (src: string, code: string, front: ArkhamDBCard,
 }
 
 watchEffect(() => {
-  dbCardName.value = dbCardTypeName.value = dbCardFactionName.value = dbCardFactionCode.value = dbCardTraits.value = dbCardText.value = dbCardCustomizationText.value = dbCardFlavor.value = ''
   const src = card.value
-  if (!src) return
+  if (!src) {
+    commitDbFields(emptyDbCardPreview())
+    return
+  }
   const m = src.match(/(\d+b?)(_.*)?\.avif$/)
   if (!m) return
   const code = originalArt(m[1])
@@ -1358,7 +1726,10 @@ watchEffect(() => {
   const dbCard = store.getDbCard(code)
   if (!dbCard) return
   const needBack = dbCard.code !== code
-  if (needBack && !dbCard.double_sided) return void resolveHiddenFace(src, code, dbCard, tabooSuffix)
+  /* The async hidden-face path keeps the previous fields until it resolves
+   * instead of flashing an empty panel. */
+  if (needBack && !dbCard.double_sided)
+    return void resolveHiddenFace(src, code, dbCard, tabooSuffix)
 
   applyDbCard(dbCard, needBack, tabooSuffix)
 })
@@ -1374,266 +1745,360 @@ watchEffect(() => {
         left: overlayPosition.left + 'px',
         transform: isMobile && overlayDragY > 0 ? `translateY(${overlayDragY}px)` : undefined,
       }"
-      :class="{ sideways, tarot, isMobile, overPopover, overModal, 'card-overlay--empty': !cardImage }"
+      :class="{
+        sideways,
+        tarot,
+        isMobile,
+        overPopover,
+        overModal,
+        'card-overlay--empty': !cardImage,
+        'card-overlay--interactive': interactive,
+        'card-overlay--brass': readingPanel === 'brass',
+      }"
       @pointerdown="onOverlayPointerDown"
       @pointermove="onOverlayPointerMove"
       @pointerup="onOverlayPointerUp"
       @pointercancel="onOverlayPointerCancel"
     >
-    <div
-      class="card-image"
-      ref="cardImageEl"
-      :style="isMobile && overlayZoom > 1 ? { transform: `scale(${overlayZoom})`, transformOrigin: overlayZoomOrigin } : undefined"
-    >
-      <svg
-        v-if="cardImage"
-        class="card-svg"
-        :viewBox="viewBox"
-        :width="svgWidth"
-        :height="svgHeight"
-        :style="`width:${svgWidth}px;height:${svgHeight}px`"
-        preserveAspectRatio="xMidYMid meet"
+      <div
+        class="card-image"
+        ref="cardImageEl"
+        :style="
+          isMobile && overlayZoom > 1
+            ? { transform: `scale(${overlayZoom})`, transformOrigin: overlayZoomOrigin }
+            : undefined
+        "
       >
-        <g :transform="groupTransform" :data-pc="playingCardOverlay">
-          <image
-            :href="cardImage"
-            x="0" y="0"
-            :width="sideways ? viewH : VIEW_W"
-            :height="sideways ? VIEW_W : viewH"
-          />
-          <image
-            v-if="playingCardOverlay"
-            :href="playingCardOverlay"
-            class="playing-card-overlay"
-            x="25" y="30"
-            width="160"
-          />
-          <image
-            v-if="overlay"
-            :href="overlay"
-            x="0" y="0"
-            :width="sideways ? viewH : VIEW_W"
-            :height="sideways ? VIEW_W : viewH"
-          />
-
-          <template v-if="damage">
-            <template v-for="i in Math.min(damage, 3)" :key="'d'+i">
-              <template v-if="damagePositions[i-1]">
-                <image
-                  :href="imgsrc('damage-overlay.png')"
-                  :x="xyFromPct(damagePositions[i-1]).x - badgeSize.w/2"
-                  :y="xyFromPct(damagePositions[i-1]).y - badgeSize.h/2"
-                  :width="badgeSize.w"
-                  :height="badgeSize.h"
-                />
-              </template>
-            </template>
-          </template>
-
-          <template v-if="horror">
-            <template v-for="i in Math.min(horror, 3)" :key="'h'+i">
-              <template v-if="horrorPositions[i-1]">
-                <image
-                  :href="imgsrc('horror-overlay.png')"
-                  :x="xyFromPct(horrorPositions[i-1]).x - badgeSize.w/2"
-                  :y="xyFromPct(horrorPositions[i-1]).y - badgeSize.h/2"
-                  :width="badgeSize.w"
-                  :height="badgeSize.h"
-                />
-              </template>
-            </template>
-          </template>
-
-          <template v-for="pos in checkmarks" :key="`checkmark-${pos.top}-${pos.left}`">
-            <template v-if="pos.top !== undefined && pos.left !== undefined">
-              <g
-                :transform="(() => {
-                  const vbW = sideways ? viewH : VIEW_W;
-                  const vbH = sideways ? VIEW_W : viewH;
-                  const x = (pos.left! / 100) * vbW;
-                  const y = (pos.top!  / 100) * vbH;
-                  const s = tickSize;
-                  return `translate(${x - s/2}, ${y - s/2}) scale(${s/24})`;
-                })()"
-                fill="#690000"
-                aria-label="tick"
-              >
-                <path d="M20.285 2l-11.285 11.567-5.286-5.011-3.714 3.716 9 8.728 15-15.285z"/>
-              </g>
-            </template>
-          </template>
-        </g>
-      </svg>
-
-      <font-awesome-icon v-if="isSpirit && cardImage" :icon="['fas', 'ghost']" class="spirit-icon" />
-
-      <svg
-        v-if="additionalCardImage"
-        class="card-svg customizations-svg"
-        :width="svgWidth"
-        :height="svgHeight"
-        :style="`width:${svgWidth}px;height:${svgHeight}px`"
-        :viewBox="viewBox"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        <g :transform="groupTransform">
-          <image
-            :href="additionalCardImage"
-            x="0" y="0"
-            :width="sideways ? viewH : VIEW_W"
-            :height="sideways ? VIEW_W : viewH"
-          />
-        </g>
-      </svg>
-
-      <svg
-        v-if="customizationsCard"
-        class="card-svg customizations-svg"
-        :width="svgWidth"
-        :height="svgHeight"
-        :style="`width:${svgWidth}px;height:${svgHeight}px`"
-        :viewBox="viewBox"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        <g :transform="groupTransform">
-          <image
-            :href="customizationsCard"
-            x="0" y="0"
-            :width="sideways ? viewH : VIEW_W"
-            :height="sideways ? VIEW_W : viewH"
-          />
-
-          <template v-for="tp in parsedTicks" :key="`cust-${tp.code}-${tp.first}-${tp.idx}`">
-            <template v-if="tickPct(tp).top !== undefined && tickPct(tp).left !== undefined">
-              <g
-                :transform="(() => {
-                  const vbW = sideways ? viewH : VIEW_W;
-                  const vbH = sideways ? VIEW_W : viewH;
-                  const pos = tickPct(tp);
-                  const x = (pos.left! / 100) * vbW;
-                  const y = (pos.top!  / 100) * vbH;
-                  const s = tickSize;
-                  return `translate(${x - s/2}, ${y - s/2}) scale(${s/24})`;
-                })()"
-                fill="currentColor"
-                aria-label="tick"
-              >
-                <path d="M20.285 2l-11.285 11.567-5.286-5.011-3.714 3.716 9 8.728 15-15.285z"/>
-              </g>
-            </template>
-          </template>
-
-          <template v-for="item in labelItems" :key="`lbl-${item.code}-${item.key}`">
-            <g :data-w="item.w" :data-h="item.h" :transform="labelTransform(`lbl-${item.code}-${item.key}`, item)">
-              <text
-                :ref="setLabelRef(
-                  `lbl-${item.code}-${item.key}`,
-                  () => [item.text, item.w.toFixed(2), item.h.toFixed(2), sideways ? 'S' : 'P'].join('|')
-                )"
-                x="0" y="0"
-                :font-size="BASE_LABEL_FONT"
-                style="font-weight: 600;"
-              >
-                {{ item.text }}
-              </text>
-            </g>
-          </template>
-
-          <template v-for="s in skillItems" :key="`skill-09079-${s.name}`">
-            <circle :cx="s.cx" :cy="s.cy" :r="s.r" fill="rgba(0,0,0,0.4)" stroke="var(--neutral-extra-dark)" stroke-width="2" />
-          </template>
-
-          <template v-for="c in choiceRings" :key="`choice-${cardCode}-${c.name}`">
-            <ellipse :cx="c.cx" :cy="c.cy" :rx="c.rx" :ry="c.ry" fill="rgba(0,0,0,0.4)" stroke="var(--neutral-extra-dark)" stroke-width="2" />
-          </template>
-        </g>
-      </svg>
-
-      <div v-for="entry in crossedOff" :key="entry" class="crossed-off" :class="{ [toCamelCase(entry)]: true }"></div>
-
-      <p v-if="cardErrata" class="card-errata" v-html="`Errata: ${formatContent(cardErrata)}`"></p>
-    </div>
-
-    <div
-      class="card-data"
-      v-if="dbCardData"
-      :class="{ reversed, Reversed: upsideDown, [`faction-${dbCardFactionCode || 'neutral'}`]: true }"
-    >
-      <div class="card-data-header">
-        <p v-if="dbCardName"><b>{{ dbCardName }}</b></p>
-      </div>
-      <div class="card-data-body">
-        <div class="card-info">
-          <div>
-            <p v-if="dbCardTypeName">{{ dbCardTypeName }}</p>
-            <p v-if="dbCardTraits"><span style="font-style: italic;">{{ dbCardTraits }}</span></p>
-          </div>
-          <div>
-            <p v-if="dbCardFactionName">{{ dbCardFactionName }}</p>
-          </div>
-        </div>
-        <div v-if="dbCardText" class="card-text">
-          <p v-html="dbCardText"></p>
-        </div>
-        <div v-if="dbCardFlavor" class="card-flavor">
-          <p v-html="dbCardFlavor"></p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Read-only: the overlay is pointer-events:none, and a hoverable source
-         thumbnail here would re-target the magnifier at that card. -->
-    <div class="card-modifiers" v-if="modifierRows.length > 0 && magnifierMaxRows > 0">
-      <ModifierPanel :rows="modifierRows" :stats="modifierStats" :max-rows="magnifierMaxRows" />
-    </div>
-
-    <span class="swarm" v-if="swarm"><BugAntIcon aria-hidden="true" /></span>
-    <span class="fight" v-if="fight">{{ fight }}</span>
-    <span class="health" v-if="health">{{ health }}</span>
-    <span class="evade" v-if="evade">{{ evade }}</span>
-    <span class="victory" v-if="victory">{{ $t('gameUi.victory', { victory }) }}</span>
-    <span class="keywords" v-if="keywords">{{ keywords }}.</span>
-    <PoolItem class="depth" v-if="depth" type="resource" :amount="depth" />
-
-    <div class="spent-keys" v-if="spentKeys.length > 0">
-      <KeyToken v-for="k in spentKeys" :key="keyToId(k)" :keyToken="k" @choose="() => {}"/>
-    </div>
-
-    <div
-      class="card-data card-data-customization"
-      v-if="dbCardCustomizationText"
-      :class="{ [`faction-${dbCardFactionCode || 'neutral'}`]: true }"
-    >
-      <div class="card-data-header">
-        <p v-if="dbCardName"><b>{{ dbCardName }}</b></p>
-      </div>
-      <div class="card-data-body">
-        <p v-html="dbCardCustomizationText"></p>
-      </div>
-    </div>
-
-    <div v-if="playabilityData && debug.active" class="playability-panel">
-      <ul class="playability-checks">
-        <li
-          v-for="[name, detail] in playabilityData.checks"
-          :key="name"
-          :class="detail === null ? 'check-passed' : 'check-failed'"
+        <svg
+          v-if="cardImage"
+          class="card-svg"
+          :viewBox="viewBox"
+          :width="svgWidth"
+          :height="svgHeight"
+          :style="`width:${svgWidth}px;height:${svgHeight}px`"
+          preserveAspectRatio="xMidYMid meet"
         >
-          <span class="check-icon">{{ detail === null ? '✓' : '✗' }}</span>
-          <span class="check-body">
-            <span class="check-name">{{ name }}</span>
-            <span v-if="detail !== null" class="check-detail">{{ detail }}</span>
-          </span>
-        </li>
-      </ul>
-    </div>
+          <g :transform="groupTransform" :data-pc="playingCardOverlay">
+            <image
+              :href="cardImage"
+              x="0"
+              y="0"
+              :width="sideways ? viewH : VIEW_W"
+              :height="sideways ? VIEW_W : viewH"
+            />
+            <image
+              v-if="playingCardOverlay"
+              :href="playingCardOverlay"
+              class="playing-card-overlay"
+              x="25"
+              y="30"
+              width="160"
+            />
+            <image
+              v-if="overlay"
+              :href="overlay"
+              x="0"
+              y="0"
+              :width="sideways ? viewH : VIEW_W"
+              :height="sideways ? VIEW_W : viewH"
+            />
+
+            <template v-if="damage">
+              <template v-for="i in Math.min(damage, 3)" :key="'d' + i">
+                <template v-if="damagePositions[i - 1]">
+                  <image
+                    :href="imgsrc('damage-overlay.png')"
+                    :x="xyFromPct(damagePositions[i - 1]).x - badgeSize.w / 2"
+                    :y="xyFromPct(damagePositions[i - 1]).y - badgeSize.h / 2"
+                    :width="badgeSize.w"
+                    :height="badgeSize.h"
+                  />
+                </template>
+              </template>
+            </template>
+
+            <template v-if="horror">
+              <template v-for="i in Math.min(horror, 3)" :key="'h' + i">
+                <template v-if="horrorPositions[i - 1]">
+                  <image
+                    :href="imgsrc('horror-overlay.png')"
+                    :x="xyFromPct(horrorPositions[i - 1]).x - badgeSize.w / 2"
+                    :y="xyFromPct(horrorPositions[i - 1]).y - badgeSize.h / 2"
+                    :width="badgeSize.w"
+                    :height="badgeSize.h"
+                  />
+                </template>
+              </template>
+            </template>
+
+            <template v-for="pos in checkmarks" :key="`checkmark-${pos.top}-${pos.left}`">
+              <template v-if="pos.top !== undefined && pos.left !== undefined">
+                <g
+                  :transform="
+                    (() => {
+                      const vbW = sideways ? viewH : VIEW_W
+                      const vbH = sideways ? VIEW_W : viewH
+                      const x = (pos.left! / 100) * vbW
+                      const y = (pos.top! / 100) * vbH
+                      const s = tickSize
+                      return `translate(${x - s / 2}, ${y - s / 2}) scale(${s / 24})`
+                    })()
+                  "
+                  fill="#690000"
+                  aria-label="tick"
+                >
+                  <path d="M20.285 2l-11.285 11.567-5.286-5.011-3.714 3.716 9 8.728 15-15.285z" />
+                </g>
+              </template>
+            </template>
+          </g>
+        </svg>
+
+        <font-awesome-icon
+          v-if="isSpirit && cardImage"
+          :icon="['fas', 'ghost']"
+          class="spirit-icon"
+        />
+
+        <svg
+          v-if="additionalCardImage"
+          class="card-svg customizations-svg"
+          :width="svgWidth"
+          :height="svgHeight"
+          :style="`width:${svgWidth}px;height:${svgHeight}px`"
+          :viewBox="viewBox"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <g :transform="groupTransform">
+            <image
+              :href="additionalCardImage"
+              x="0"
+              y="0"
+              :width="sideways ? viewH : VIEW_W"
+              :height="sideways ? VIEW_W : viewH"
+            />
+          </g>
+        </svg>
+
+        <svg
+          v-if="customizationsCard"
+          class="card-svg customizations-svg"
+          :width="svgWidth"
+          :height="svgHeight"
+          :style="`width:${svgWidth}px;height:${svgHeight}px`"
+          :viewBox="viewBox"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <g :transform="groupTransform">
+            <image
+              :href="customizationsCard"
+              x="0"
+              y="0"
+              :width="sideways ? viewH : VIEW_W"
+              :height="sideways ? VIEW_W : viewH"
+            />
+
+            <template v-for="tp in parsedTicks" :key="`cust-${tp.code}-${tp.first}-${tp.idx}`">
+              <template v-if="tickPct(tp).top !== undefined && tickPct(tp).left !== undefined">
+                <g
+                  :transform="
+                    (() => {
+                      const vbW = sideways ? viewH : VIEW_W
+                      const vbH = sideways ? VIEW_W : viewH
+                      const pos = tickPct(tp)
+                      const x = (pos.left! / 100) * vbW
+                      const y = (pos.top! / 100) * vbH
+                      const s = tickSize
+                      return `translate(${x - s / 2}, ${y - s / 2}) scale(${s / 24})`
+                    })()
+                  "
+                  fill="currentColor"
+                  aria-label="tick"
+                >
+                  <path d="M20.285 2l-11.285 11.567-5.286-5.011-3.714 3.716 9 8.728 15-15.285z" />
+                </g>
+              </template>
+            </template>
+
+            <template v-for="item in labelItems" :key="`lbl-${item.code}-${item.key}`">
+              <g
+                :data-w="item.w"
+                :data-h="item.h"
+                :transform="labelTransform(`lbl-${item.code}-${item.key}`, item)"
+              >
+                <text
+                  :ref="
+                    setLabelRef(`lbl-${item.code}-${item.key}`, () =>
+                      [item.text, item.w.toFixed(2), item.h.toFixed(2), sideways ? 'S' : 'P'].join(
+                        '|',
+                      ),
+                    )
+                  "
+                  x="0"
+                  y="0"
+                  :font-size="BASE_LABEL_FONT"
+                  style="font-weight: 600"
+                >
+                  {{ item.text }}
+                </text>
+              </g>
+            </template>
+
+            <template v-for="s in skillItems" :key="`skill-09079-${s.name}`">
+              <circle
+                :cx="s.cx"
+                :cy="s.cy"
+                :r="s.r"
+                fill="rgba(0,0,0,0.4)"
+                stroke="var(--neutral-extra-dark)"
+                stroke-width="2"
+              />
+            </template>
+
+            <template v-for="c in choiceRings" :key="`choice-${cardCode}-${c.name}`">
+              <ellipse
+                :cx="c.cx"
+                :cy="c.cy"
+                :rx="c.rx"
+                :ry="c.ry"
+                fill="rgba(0,0,0,0.4)"
+                stroke="var(--neutral-extra-dark)"
+                stroke-width="2"
+              />
+            </template>
+          </g>
+        </svg>
+
+        <div
+          v-for="entry in crossedOff"
+          :key="entry"
+          class="crossed-off"
+          :class="{ [toCamelCase(entry)]: true }"
+        ></div>
+
+        <p
+          v-if="cardErrata"
+          class="card-errata"
+          v-html="`Errata: ${formatContent(cardErrata)}`"
+        ></p>
+      </div>
+
+      <!-- WP6 §3.3: builder-scoped unified brass reading panel (D12: name and
+         body stay on the UI stack; faction colour rides the meta word only). -->
+      <div v-if="dbCardData && readingPanel === 'brass'" class="card-data card-data--brass">
+        <p v-if="dbCardName" class="brass-name">{{ dbCardName }}</p>
+        <p class="brass-meta">
+          <span
+            v-if="dbCardFactionName"
+            class="brass-faction"
+            :style="{ color: `var(--${dbCardFactionCode || 'neutral'}-light, var(--warm-muted))` }"
+            >{{ dbCardFactionName }}</span
+          >
+          <template v-if="dbCardTypeName"> · {{ dbCardTypeName }}</template>
+          <template v-if="brassLevel !== null">
+            · {{ $t('deckBuilder.preview.level', { n: brassLevel }) }}</template
+          >
+          <template v-if="overlayCardCode"> · {{ overlayCardCode }}</template>
+        </p>
+        <p v-if="dbCardTraits" class="brass-traits">{{ dbCardTraits }}</p>
+        <div class="brass-rule"></div>
+        <div v-if="dbCardText" class="brass-text" v-html="dbCardText"></div>
+        <div v-if="dbCardFlavor" class="brass-flavor" v-html="dbCardFlavor"></div>
+      </div>
+
+      <div
+        class="card-data"
+        v-else-if="dbCardData"
+        :class="{
+          reversed,
+          Reversed: upsideDown,
+          [`faction-${dbCardFactionCode || 'neutral'}`]: true,
+        }"
+      >
+        <div class="card-data-header">
+          <p v-if="dbCardName">
+            <b>{{ dbCardName }}</b>
+          </p>
+        </div>
+        <div class="card-data-body">
+          <div class="card-info">
+            <div>
+              <p v-if="dbCardTypeName">{{ dbCardTypeName }}</p>
+              <p v-if="dbCardTraits">
+                <span style="font-style: italic">{{ dbCardTraits }}</span>
+              </p>
+            </div>
+            <div>
+              <p v-if="dbCardFactionName">{{ dbCardFactionName }}</p>
+            </div>
+          </div>
+          <div v-if="dbCardText" class="card-text">
+            <p v-html="dbCardText"></p>
+          </div>
+          <div v-if="dbCardFlavor" class="card-flavor">
+            <p v-html="dbCardFlavor"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Read-only: the overlay is pointer-events:none, and a hoverable source
+         thumbnail here would re-target the magnifier at that card. -->
+      <div class="card-modifiers" v-if="modifierRows.length > 0 && magnifierMaxRows > 0">
+        <ModifierPanel :rows="modifierRows" :stats="modifierStats" :max-rows="magnifierMaxRows" />
+      </div>
+
+      <span class="swarm" v-if="swarm"><BugAntIcon aria-hidden="true" /></span>
+      <span class="fight" v-if="fight">{{ fight }}</span>
+      <span class="health" v-if="health">{{ health }}</span>
+      <span class="evade" v-if="evade">{{ evade }}</span>
+      <span class="victory" v-if="victory">{{ $t('gameUi.victory', { victory }) }}</span>
+      <span class="keywords" v-if="keywords">{{ keywords }}.</span>
+      <PoolItem class="depth" v-if="depth" type="resource" :amount="depth" />
+
+      <div class="spent-keys" v-if="spentKeys.length > 0">
+        <KeyToken v-for="k in spentKeys" :key="keyToId(k)" :keyToken="k" @choose="() => {}" />
+      </div>
+
+      <div
+        class="card-data card-data-customization"
+        v-if="dbCardCustomizationText"
+        :class="{ [`faction-${dbCardFactionCode || 'neutral'}`]: true }"
+      >
+        <div class="card-data-header">
+          <p v-if="dbCardName">
+            <b>{{ dbCardName }}</b>
+          </p>
+        </div>
+        <div class="card-data-body">
+          <p v-html="dbCardCustomizationText"></p>
+        </div>
+      </div>
+
+      <div v-if="playabilityData && debug.active" class="playability-panel">
+        <ul class="playability-checks">
+          <li
+            v-for="[name, detail] in playabilityData.checks"
+            :key="name"
+            :class="detail === null ? 'check-passed' : 'check-failed'"
+          >
+            <span class="check-icon">{{ detail === null ? '✓' : '✗' }}</span>
+            <span class="check-body">
+              <span class="check-name">{{ name }}</span>
+              <span v-if="detail !== null" class="check-detail">{{ detail }}</span>
+            </span>
+          </li>
+        </ul>
+      </div>
     </div>
   </Teleport>
 </template>
 
 <style scoped>
-.fight, .evade, .health, .swarm {
-  font-family: "Teutonic";
+.fight,
+.evade,
+.health,
+.swarm {
+  font-family: 'Teutonic';
   position: absolute;
   color: white;
   font-weight: bold;
@@ -1659,7 +2124,7 @@ watchEffect(() => {
   font-size: 1.6em;
   top: 10%;
   transform: translate(-50%, 0);
-  left:50%;
+  left: 50%;
 }
 
 .evade {
@@ -1672,7 +2137,7 @@ watchEffect(() => {
   color: rgba(0, 0, 0, 0.6);
   top: 47%;
   transform: translate(-50%, 0);
-  left:50%;
+  left: 50%;
   font-weight: 900;
   font-size: 0.8em;
 }
@@ -1682,7 +2147,7 @@ watchEffect(() => {
   position: absolute;
   color: rgba(0, 0, 0, 0.6);
   top: 23.2%;
-  left:13%;
+  left: 13%;
   font-weight: bold;
   font-size: 0.8em;
 }
@@ -1735,7 +2200,7 @@ watchEffect(() => {
 }
 
 .card-data-header {
-  font-size: 1.0em;
+  font-size: 1em;
   font-family: sans-serif;
   background-color: var(--panel-color);
   padding: 3% 15px;
@@ -1757,8 +2222,8 @@ watchEffect(() => {
   margin-top: 8px;
 }
 
-.card-data-body :deep(span[class$="-icon"]),
-.card-data-body :deep(span[class*=" -icon"]) {
+.card-data-body :deep(span[class$='-icon']),
+.card-data-body :deep(span[class*=' -icon']) {
   font-size: 1.25em;
 }
 
@@ -1812,6 +2277,107 @@ watchEffect(() => {
     animation: none;
   }
 }
+
+/* WP6 R4: a fully broken face leaves no 0x0 shell on any surface. */
+.card-overlay--empty {
+  display: none;
+}
+
+/* WP6 §3.2: builder-only interactive popup; the game keeps pointer-events:none
+   so board density and pass-through semantics are unchanged until P3. */
+.card-overlay--interactive {
+  pointer-events: auto;
+}
+.card-overlay--interactive .card-data {
+  overflow-y: auto;
+  max-height: calc(100vh - 24px);
+}
+
+/* WP6 §3.3: one unified brass frame -- dark opaque panel, hairline border,
+   2px radius, CardDetailsModal shadow, 8px gutter; no new raster or pattern. */
+.card-overlay--brass {
+  padding: 8px;
+  gap: 8px;
+  background: var(--surface-panel);
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  animation: overlayIn 140ms ease-out;
+}
+.card-overlay--brass .card-image {
+  border-radius: 10px; /* printed asset edge, no second UI frame */
+}
+.card-data--brass {
+  width: 300px;
+  margin-left: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  aspect-ratio: auto;
+  font-family: inherit; /* D12: UI stack for name and reading body */
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  max-height: calc(100vh - 40px);
+  scrollbar-width: thin;
+}
+.brass-name {
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--parchment);
+}
+.brass-meta {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--warm-muted);
+}
+.brass-traits {
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 600; /* CJK: weight, not synthetic italic (DL R6) */
+  color: var(--warm-muted);
+}
+.brass-rule {
+  height: 1px;
+  background: color-mix(in srgb, var(--brass-rule) 40%, transparent);
+}
+.brass-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--parchment-dim);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.brass-flavor {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--warm-muted);
+}
+.isMobile .card-data--brass {
+  width: min(340px, calc(100vw - 32px));
+  max-height: none;
+}
+.isMobile .brass-text,
+.isMobile .brass-flavor {
+  font-size: 14px;
+}
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-overlay--brass {
+    animation: none;
+  }
+}
 /* A third column beside the card and its text, so the magnified card keeps its
    full size and the list grows downward instead of over it. */
 .card-modifiers {
@@ -1862,7 +2428,7 @@ watchEffect(() => {
 
 .card-overlay.sideways {
   /* on narrow portrait screens, allow horizontal scroll if both SVGs visible */
-  @media (max-width: 800px) and (orientation: portrait){
+  @media (max-width: 800px) and (orientation: portrait) {
     overflow: auto;
   }
 }
@@ -1880,9 +2446,14 @@ watchEffect(() => {
   overflow: hidden;
 }
 
-.reversed, .Reversed { transform: rotateZ(180deg); }
+.reversed,
+.Reversed {
+  transform: rotateZ(180deg);
+}
 
-.card-image { position: relative; }
+.card-image {
+  position: relative;
+}
 
 .card-errata {
   width: 300px;
@@ -1904,14 +2475,19 @@ watchEffect(() => {
   z-index: var(--z-index-3);
   font-size: 1.7em;
   color: rgba(180, 230, 255, 0.95);
-  filter:
-    drop-shadow(0 0 1px rgba(0, 0, 0, 0.9))
-    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8))
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8))
     drop-shadow(0 0 5px rgba(130, 200, 255, 0.7));
   pointer-events: none;
 }
 
-@keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
 
 .crossed-off {
   position: absolute;
@@ -1921,18 +2497,44 @@ watchEffect(() => {
   width: 33%;
 }
 
-.brianBurnham { top: 31.8%; }
-.otheraGilman { top: 36.0%; }
-.joyceLittle { top: 40.4%; }
-.barnabasMarsh { top: 44.2%; }
-.zadokAllen { top: 48.5%; }
-.robertFriendly { top: 53%; }
-.innsmouthJail { top: 65.4%; }
-.shorewardSlums { top: 69.5%; }
-.sawboneAlley { top: 73.9%; }
-.theHouseOnWaterStreet { top: 78%; width: 50%; }
-.esotericOrderOfDagon { top: 82.2%; width: 50%; }
-.newChurchGreen { top: 86.7%; }
+.brianBurnham {
+  top: 31.8%;
+}
+.otheraGilman {
+  top: 36%;
+}
+.joyceLittle {
+  top: 40.4%;
+}
+.barnabasMarsh {
+  top: 44.2%;
+}
+.zadokAllen {
+  top: 48.5%;
+}
+.robertFriendly {
+  top: 53%;
+}
+.innsmouthJail {
+  top: 65.4%;
+}
+.shorewardSlums {
+  top: 69.5%;
+}
+.sawboneAlley {
+  top: 73.9%;
+}
+.theHouseOnWaterStreet {
+  top: 78%;
+  width: 50%;
+}
+.esotericOrderOfDagon {
+  top: 82.2%;
+  width: 50%;
+}
+.newChurchGreen {
+  top: 86.7%;
+}
 
 .spent-keys {
   position: absolute;
@@ -2051,11 +2653,29 @@ watchEffect(() => {
   padding: 2px 0;
 }
 
-.check-passed { color: #4caf50; }
-.check-failed { color: #f44336; }
+.check-passed {
+  color: #4caf50;
+}
+.check-failed {
+  color: #f44336;
+}
 
-.check-icon { flex-shrink: 0; font-weight: bold; }
-.check-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.check-name { word-break: break-word; }
-.check-detail { font-style: italic; color: #ffb74d; word-break: break-word; }
+.check-icon {
+  flex-shrink: 0;
+  font-weight: bold;
+}
+.check-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.check-name {
+  word-break: break-word;
+}
+.check-detail {
+  font-style: italic;
+  color: #ffb74d;
+  word-break: break-word;
+}
 </style>
