@@ -75,6 +75,10 @@ export interface CatalogCard extends CardChoiceCandidate {
   cycle: number | null
   bonded: boolean
   signature: boolean
+  /* Locked to another investigator (restrictions.investigator excludes this one). */
+  deckOnly: boolean
+  /* Within the investigator's faction+level access. */
+  accessible: boolean
   /* May be manually added: accessible, not bonded, not deck-only-locked, not
    * an already-locked signature, and known to the card data. */
   buildable: boolean
@@ -176,6 +180,8 @@ export function buildCatalog(
       cycle: set?.cycle ?? null,
       bonded,
       signature,
+      deckOnly: lockedToOther,
+      accessible,
       buildable: !!db && !bonded && !lockedToOther && accessible && !signature,
       maxCopies: db ? maxCopies(db) : 0,
       sizeCost: db ? sizeCost(db) : 1,

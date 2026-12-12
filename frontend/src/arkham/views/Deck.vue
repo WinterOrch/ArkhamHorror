@@ -541,6 +541,7 @@ watch(deckRef, (el) => {
                 :title="$t('deckUi.editOverlay')"
                 @click.prevent="startOverlay"
               ><font-awesome-icon icon="layer-group" /></a>
+              <a class="action-btn" href="#" :title="$t('pageTitles.deckBuilder')" :aria-label="$t('pageTitles.deckBuilder')" @click.prevent="router.push({ path: '/deck-builder', query: { deck: deck.id } })"><font-awesome-icon icon="pen" /></a>
               <a class="action-btn action-btn--delete" href="#" :title="$t('deck.deleteDeck')" @click.prevent="deleting = true"><font-awesome-icon icon="trash" /></a>
             </div>
           </div>

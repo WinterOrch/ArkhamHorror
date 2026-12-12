@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import * as Arkham from '@/arkham/types/Deck'
 import Prompt from '@/components/Prompt.vue'
 import { fetchDecks, deleteDeck, syncDeck, deckErrorMessage } from '@/arkham/api'
@@ -15,6 +16,7 @@ import { useSettings } from '@/stores/settings'
 import { loadLibrary } from '@/arkham/customCardLibrary'
 
 const { t } = useI18n()
+const router = useRouter()
 
 // A deck laid over with your own investigator draws its row from your library.
 const { customCardsEnabled } = storeToRefs(useSettings())
@@ -77,6 +79,7 @@ async function sync(deck: Arkham.Deck) {
     <div id="decks">
       <header class="decks-header">
         <h2>{{ $t('decks') }}</h2>
+        <PrimaryButton :label="t('pageTitles.deckBuilder')" @click="router.push('/deck-builder')" />
         <PrimaryButton :label="showNewDeck ? t('cancel') : t('deckList.newDeck')" :danger="showNewDeck" @click="showNewDeck = !showNewDeck" />
       </header>
 
@@ -133,6 +136,7 @@ async function sync(deck: Arkham.Deck) {
 .decks-header {
   display: flex;
   align-items: center;
+  gap: 8px;
   margin-bottom: 10px;
 
   h2 {

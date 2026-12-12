@@ -86,6 +86,16 @@ export default [
     props: true,
   },
   {
+    /* The deckbuilder (Phase 3). Query carries the context: `investigator=<code>`
+     * starts a fresh build, `deck=<deckId>` loads a saved deck for editing.
+     * `mode=upgrade&game=<id>` is reserved for the P1 between-scenario upgrade. */
+    path: '/deck-builder',
+    name: 'DeckBuilder',
+    component: () => import('@/arkham/views/DeckBuilder.vue'),
+    meta: { requiresAuth: true, title: "Arkham Horror: Deck Builder" },
+    props: true,
+  },
+  {
     path: '/achievements',
     name: 'Achievements',
     component: () => import('@/arkham/views/Achievements.vue'),

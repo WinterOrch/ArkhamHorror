@@ -1,0 +1,600 @@
+<script lang="ts" setup>
+/* The deckbuilder page (Phase 3, interaction-analysis §3 / visual-analysis §4).
+ * Three columns at >=1024 (investigator / collection / deck); the deck becomes a
+ * right drawer on tablet and a bottom sheet on mobile (<=800), where the
+ * investigator collapses to a summary bar and a SegmentedToggle switches
+ * collection/deck. The page owns data loading, the shared filter state, the
+ * card-detail modal, the investigator picker, the library drawer and the
+ * document-level CardOverlay; the panels own their own editing actions. */
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { useCardStore } from '@/stores/cards'
+import { useDbCardStore } from '@/stores/dbCards'
+import { useDeckBuilderStore } from '@/stores/deckBuilder'
+import { loadCampaignMessages } from '@/locales/campaigns'
+import { fetchDeck } from '@/arkham/api'
+import { normalizeCardCode } from '@/arkham/deckRestrictions'
+import { maxCopies, type CardLookup } from '@/arkham/deckBuilderRules'
+import { isTypingTarget } from '@/arkham/helpers'
+import { IsMobile } from '@/arkham/isMobile'
+import { portraitImage } from '@/arkham/cardImages'
+import { localizedInvestigatorName } from '@/arkham/investigatorName'
+import {
+  buildCatalog,
+  filterCatalog,
+  defaultCatalogFilters,
+  type CatalogCard,
+  type CatalogFilters,
+} from '@/arkham/deckBuilderCatalog'
+import type { CardDef } from '@/arkham/types/CardDef'
+import DeckBuilderInvestigator from '@/arkham/components/DeckBuilderInvestigator.vue'
+import DeckBuilderCollection from '@/arkham/components/DeckBuilderCollection.vue'
+import DeckBuilderDeck from '@/arkham/components/DeckBuilderDeck.vue'
+import DeckBuilderLibrary from '@/arkham/components/DeckBuilderLibrary.vue'
+import InvestigatorPicker from '@/arkham/components/InvestigatorPicker.vue'
+import CardDetailsModal from '@/arkham/components/CardDetailsModal.vue'
+import CardOverlay from '@/arkham/components/CardOverlay.vue'
+import SegmentedToggle from '@/components/SegmentedToggle.vue'
+import Prompt from '@/components/Prompt.vue'
+import { useToast } from '@/toasts'
+
+const { t } = useI18n()
+const route = useRoute()
+const toast = useToast()
+
+const cards = useCardStore()
+const db = useDbCardStore()
+const builder = useDeckBuilderStore()
+const { isMobile } = IsMobile()
+
+const ready = ref(false)
+const cardsFailed = ref(false)
+const filters = ref<CatalogFilters>(defaultCatalogFilters())
+
+const pickerOpen = ref(false)
+const libraryOpen = ref(false)
+const investigatorDrawerOpen = ref(false)
+const deckDrawerOpen = ref(false)
+const mobileView = ref<'collection' | 'deck'>('collection')
+const selectedCard = ref<CardDef | null>(null)
+const pendingDeckId = ref<string | null>(null)
+
+const collectionRef = ref<InstanceType<typeof DeckBuilderCollection> | null>(null)
+
+/* <=1023 the deck leaves the grid for an overlay (right drawer on tablet,
+ * bottom sheet on mobile). One spelling for the breakpoint the CSS also uses. */
+const narrowMq = window.matchMedia('(max-width: 1023px)')
+const isNarrow = ref(narrowMq.matches)
+function onNarrowChange(e: MediaQueryListEvent) {
+  isNarrow.value = e.matches
+}
+narrowMq.addEventListener?.('change', onNarrowChange)
+
+const lookup: CardLookup = (code) => db.getDbCard(normalizeCardCode(code))
+
+const investigator = computed(() =>
+  builder.investigatorCode ? db.getDbCard(builder.investigatorCode) : null,
+)
+
+const defByCode = computed(() => {
+  const map = new Map<string, CardDef>()
+  for (const def of cards.cards) map.set(normalizeCardCode(def.art), def)
+  return map
+})
+
+const catalog = computed(() => buildCatalog(cards.cards, investigator.value, lookup))
+const filteredCards = computed(() => filterCatalog(catalog.value, filters.value, investigator.value))
+
+const countByArt = computed(() => {
+  const counts: Record<string, number> = {}
+  for (const [code, count] of Object.entries(builder.slots)) {
+    counts[normalizeCardCode(code)] = (counts[normalizeCardCode(code)] ?? 0) + count
+  }
+  return counts
+})
+
+const cardsLoading = computed(() => !cards.loaded && !cardsFailed.value)
+const dbFailed = computed(() => db.failedLangs.has(localStorage.getItem('language') || 'en'))
+
+const investigatorName = computed(() =>
+  investigator.value ? localizedInvestigatorName(investigator.value.real_name ?? investigator.value.name) : '',
+)
+
+const target = computed(() => investigator.value?.deck_requirements?.size ?? 30)
+
+/* The deck panel sits inline in the grid only on wide desktop; elsewhere it is
+ * an overlay the floating counter button (or the mobile toggle) opens. */
+const deckInline = computed(() => !isNarrow.value)
+const deckOverlayOpen = computed(() =>
+  isMobile.value ? mobileView.value === 'deck' : deckDrawerOpen.value,
+)
+
+const mobileOptions = computed(() => [
+  { value: 'collection' as const, label: t('deckBuilder.tabs.collection') },
+  { value: 'deck' as const, label: t('deckBuilder.tabs.deck'), count: builder.counts.total },
+])
+
+function openDetails(card: CatalogCard | CardDef) {
+  selectedCard.value = 'def' in card ? card.def : card
+}
+
+const detailsIndex = computed(() =>
+  selectedCard.value ? filteredCards.value.findIndex((c) => c.def.art === selectedCard.value!.art) : -1,
+)
+const hasPrev = computed(() => detailsIndex.value > 0)
+const hasNext = computed(() => detailsIndex.value >= 0 && detailsIndex.value < filteredCards.value.length - 1)
+function stepDetails(delta: number) {
+  const next = filteredCards.value[detailsIndex.value + delta]
+  if (next) selectedCard.value = next.def
+}
+
+function chooseInvestigator(code: string) {
+  pickerOpen.value = false
+  investigatorDrawerOpen.value = false
+  builder.startBuild(code)
+  filters.value = { ...defaultCatalogFilters(), buildableOnly: filters.value.buildableOnly }
+}
+
+async function loadDeck(deckId: string) {
+  try {
+    const deck = await fetchDeck(deckId)
+    builder.loadFromDeck(deck)
+    libraryOpen.value = false
+  } catch {
+    toast.error(t('deckBuilder.deck.loadFailed'), { timeout: 8000 })
+  }
+}
+
+function onLibraryLoad(deck: { id: string }) {
+  // Replacing a dirty build is deliberate: confirm first (interaction §3.6).
+  if (builder.dirty) {
+    pendingDeckId.value = deck.id
+    return
+  }
+  loadDeck(deck.id)
+}
+
+function confirmLoad() {
+  const id = pendingDeckId.value
+  pendingDeckId.value = null
+  if (id) loadDeck(id)
+}
+
+function addMax(code: string) {
+  const card = builder.lookupCard(code)
+  if (card) builder.setCount(code, maxCopies(card))
+}
+
+function openDeckOverlay() {
+  if (isMobile.value) mobileView.value = 'deck'
+  else deckDrawerOpen.value = true
+}
+
+function closeDeckOverlay() {
+  if (isMobile.value) mobileView.value = 'collection'
+  else deckDrawerOpen.value = false
+}
+
+async function retryCards() {
+  await cards.fetchCards()
+  cardsFailed.value = !cards.loaded
+}
+
+function closeTopOverlay(): boolean {
+  if (selectedCard.value) { selectedCard.value = null; return true }
+  if (pickerOpen.value) { pickerOpen.value = false; return true }
+  if (libraryOpen.value) { libraryOpen.value = false; return true }
+  if (investigatorDrawerOpen.value) { investigatorDrawerOpen.value = false; return true }
+  if (isMobile.value && mobileView.value === 'deck') { mobileView.value = 'collection'; return true }
+  if (deckDrawerOpen.value) { deckDrawerOpen.value = false; return true }
+  return false
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    if (closeTopOverlay()) event.preventDefault()
+    return
+  }
+  if (isTypingTarget(event.target)) return
+  if (event.key === '/') {
+    event.preventDefault()
+    if (isMobile.value) mobileView.value = 'collection'
+    collectionRef.value?.focusSearch()
+  }
+}
+
+onMounted(async () => {
+  window.addEventListener('keydown', onKeydown)
+  await loadCampaignMessages('deckBuilder')
+  await cards.fetchCards()
+  if (!cards.loaded) cardsFailed.value = true
+  void db.initDbCards()
+
+  const deckId = typeof route.query.deck === 'string' ? route.query.deck : null
+  const investigatorCode = typeof route.query.investigator === 'string' ? route.query.investigator : null
+  if (deckId) {
+    await loadDeck(deckId)
+  } else if (investigatorCode) {
+    builder.startBuild(investigatorCode)
+  } else if (!builder.investigatorCode) {
+    pickerOpen.value = true
+  }
+  ready.value = true
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  narrowMq.removeEventListener?.('change', onNarrowChange)
+})
+
+watch(
+  () => builder.investigatorCode,
+  (code) => {
+    if (code) pickerOpen.value = false
+  },
+)
+</script>
+
+<template>
+  <div class="deckbuilder" :class="{ 'deckbuilder--mobile': isMobile }">
+    <p v-if="dbFailed" class="db-notice" role="status">{{ t('deckBuilder.states.dbFailed') }}</p>
+
+    <div v-if="cardsFailed" class="cards-failed brass-panel" role="alert">
+      <p>{{ t('deckBuilder.states.cardsFailed') }}</p>
+      <button type="button" class="brass-secondary" @click="retryCards">
+        {{ t('deckBuilder.states.cardsRetry') }}
+      </button>
+    </div>
+
+    <!-- Mobile investigator summary bar -->
+    <header v-if="isMobile && investigator" class="summary-bar">
+      <img class="summary-portrait" :src="portraitImage(investigator.code)" :alt="investigatorName" />
+      <div class="summary-main">
+        <span class="summary-name">{{ investigatorName }}</span>
+        <span class="summary-stats">
+          <span class="pip" :style="{ background: 'var(--willpower)' }">{{ investigator.skill_willpower }}</span>
+          <span class="pip" :style="{ background: 'var(--intellect)' }">{{ investigator.skill_intellect }}</span>
+          <span class="pip" :style="{ background: 'var(--combat)' }">{{ investigator.skill_combat }}</span>
+          <span class="pip" :style="{ background: 'var(--agility)' }">{{ investigator.skill_agility }}</span>
+        </span>
+      </div>
+      <button type="button" class="brass-secondary summary-change" @click="investigatorDrawerOpen = true">
+        {{ t('deckBuilder.investigator.change') }}
+      </button>
+    </header>
+
+    <SegmentedToggle
+      v-if="isMobile"
+      class="mobile-toggle"
+      :model-value="mobileView"
+      :options="mobileOptions"
+      :label="t('deckBuilder.title')"
+      @update:model-value="mobileView = $event"
+    />
+
+    <div class="columns" :class="{ 'columns--narrow': isNarrow && !isMobile }">
+      <DeckBuilderInvestigator
+        v-if="!isMobile"
+        class="col-left"
+        :investigator="investigator"
+        :filters="filters"
+        @change-investigator="pickerOpen = true"
+        @update:filters="filters = $event"
+      />
+
+      <DeckBuilderCollection
+        ref="collectionRef"
+        class="col-middle"
+        :cards="filteredCards"
+        :filters="filters"
+        :loading="cardsLoading || !ready"
+        :counts="countByArt"
+        @add="builder.addCard"
+        @remove="builder.removeCard"
+        @add-max="addMax"
+        @remove-all="(code) => builder.setCount(code, 0)"
+        @details="openDetails"
+        @update:filters="filters = $event"
+      />
+
+      <DeckBuilderDeck
+        v-if="deckInline"
+        class="col-right"
+        :investigator="investigator"
+        :def-by-code="defByCode"
+        :lookup="lookup"
+        @open-library="libraryOpen = true"
+        @open-details="openDetails"
+      />
+    </div>
+
+    <!-- Floating deck counter (tablet/mobile): opens the deck overlay -->
+    <button
+      v-if="isNarrow && investigator"
+      type="button"
+      class="deck-fab"
+      :aria-label="t('deckBuilder.a11y.counterLive', { n: builder.counts.total, target })"
+      @click="openDeckOverlay"
+    >
+      <span class="fab-count">{{ builder.counts.total }}/{{ target }}</span>
+      <span class="fab-label">{{ t('deckBuilder.tabs.deck') }}</span>
+    </button>
+
+    <!-- Deck overlay: right drawer on tablet, bottom sheet on mobile -->
+    <Teleport to="body">
+      <div
+        v-if="!deckInline && deckOverlayOpen"
+        class="deck-overlay"
+        :class="{ 'deck-overlay--sheet': isMobile }"
+        @click.self="closeDeckOverlay"
+      >
+        <div class="deck-overlay-inner" :class="{ 'deck-overlay-inner--sheet': isMobile }">
+          <button
+            type="button"
+            class="deck-overlay-close"
+            :aria-label="t('deckBuilder.mobile.closeSheet')"
+            @click="closeDeckOverlay"
+          >×</button>
+          <DeckBuilderDeck
+            :investigator="investigator"
+            :def-by-code="defByCode"
+            :lookup="lookup"
+            @open-library="libraryOpen = true"
+            @open-details="openDetails"
+          />
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Mobile investigator drawer -->
+    <Teleport to="body">
+      <div v-if="isMobile && investigatorDrawerOpen" class="inv-overlay" @click.self="investigatorDrawerOpen = false">
+        <div class="inv-overlay-inner">
+          <button type="button" class="deck-overlay-close" :aria-label="t('deckBuilder.mobile.closeSheet')" @click="investigatorDrawerOpen = false">×</button>
+          <DeckBuilderInvestigator
+            :investigator="investigator"
+            :filters="filters"
+            @change-investigator="pickerOpen = true"
+            @update:filters="filters = $event"
+          />
+        </div>
+      </div>
+    </Teleport>
+
+    <InvestigatorPicker v-if="pickerOpen" @select="chooseInvestigator" @close="pickerOpen = false" />
+
+    <DeckBuilderLibrary v-if="libraryOpen" @load="onLibraryLoad" @close="libraryOpen = false" />
+
+    <CardDetailsModal
+      v-if="selectedCard"
+      :card="selectedCard"
+      :has-prev="hasPrev"
+      :has-next="hasNext"
+      @close="selectedCard = null"
+      @prev="stepDetails(-1)"
+      @next="stepDetails(1)"
+    />
+
+    <Prompt
+      v-if="pendingDeckId"
+      :prompt="t('deckBuilder.deck.loadConfirm')"
+      :yes="confirmLoad"
+      :no="() => (pendingDeckId = null)"
+    />
+
+    <CardOverlay />
+  </div>
+</template>
+
+<style scoped>
+.deckbuilder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  min-height: calc(100vh - var(--nav-height));
+  background: var(--surface-deep);
+  box-sizing: border-box;
+}
+
+.db-notice {
+  color: var(--brass-step);
+  font-size: 12.5px;
+  margin: 0;
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  padding: 6px 10px;
+  background: var(--surface-panel);
+}
+
+.cards-failed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--parchment-dim);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: clamp(240px, 18vw, 260px) minmax(0, 1fr) clamp(320px, 26vw, 380px);
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  height: calc(100vh - var(--nav-height) - 28px);
+}
+.columns--narrow {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+.col-left,
+.col-middle,
+.col-right {
+  min-height: 0;
+}
+
+.summary-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-panel);
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  padding: 8px 10px;
+}
+.summary-portrait {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.summary-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.summary-name {
+  color: var(--parchment);
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+.summary-stats {
+  display: flex;
+  gap: 5px;
+}
+.pip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  border-radius: 999px;
+  color: white;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0 6px;
+}
+.summary-change {
+  flex-shrink: 0;
+}
+
+.mobile-toggle {
+  flex-shrink: 0;
+}
+
+.deck-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--z-index-49);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--parchment-bright);
+  color: var(--ink);
+  border: 1px solid var(--brass-rule);
+  border-radius: 999px;
+  padding: 10px 18px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+.fab-count {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fab-label {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.deck-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-overlay);
+  display: flex;
+  justify-content: flex-end;
+  background: color-mix(in srgb, var(--surface-deep) 70%, transparent);
+}
+.deck-overlay--sheet {
+  align-items: flex-end;
+  justify-content: center;
+}
+.deck-overlay-inner {
+  position: relative;
+  width: min(420px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--surface-panel);
+  border-left: 1px solid var(--brass-border);
+  padding: 16px;
+  box-sizing: border-box;
+}
+.deck-overlay-inner--sheet {
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+  border-left: none;
+  border-top: 1px solid var(--brass-border);
+  border-radius: 8px 8px 0 0;
+}
+.deck-overlay-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  background: var(--surface-panel);
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  color: var(--warm-muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+.deck-overlay-close:hover {
+  color: var(--parchment);
+}
+
+.inv-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-overlay);
+  display: flex;
+  justify-content: flex-start;
+  background: color-mix(in srgb, var(--surface-deep) 70%, transparent);
+}
+.inv-overlay-inner {
+  position: relative;
+  width: min(320px, 86%);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--surface-panel);
+  border-right: 1px solid var(--brass-border);
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 800px) {
+  .deckbuilder {
+    padding: 10px;
+    height: auto;
+  }
+  .columns {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .col-middle {
+    min-height: 60vh;
+  }
+}
+</style>

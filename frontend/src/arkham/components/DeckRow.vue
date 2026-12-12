@@ -10,12 +10,19 @@ interface Props {
   deck: Arkham.Deck
   sync?: () => void
   markDelete?: () => void
+  /* When set, clicking the row selects it (the builder's library drawer loads
+   * it) instead of navigating to the read-only deck page. */
+  select?: () => void
 }
 
 const props = defineProps<Props>()
 const router = useRouter()
 
 function navigateToDeck() {
+  if (props.select) {
+    props.select()
+    return
+  }
   router.push({ name: 'Deck', params: { deckId: props.deck.id } })
 }
 
