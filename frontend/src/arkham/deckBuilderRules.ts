@@ -134,6 +134,26 @@ function requiredRandomWeaknesses(investigator: ArkhamDBCard | null): number {
   return random.filter(isBasicWeaknessRequirement).length
 }
 
+/* The locked content a fresh build starts with (interaction-analysis §3.3):
+ * each required signature at its default version, plus one `c01000`
+ * placeholder per required random basic weakness. The engine draws the real
+ * weaknesses at game start; the placeholder keeps the count honest until then. */
+export function startingSlots(investigator: ArkhamDBCard | null): Record<string, number> {
+  const slots: Record<string, number> = {}
+  for (const { required } of signatureRequirements(investigator)) {
+    slots[required] = (slots[required] ?? 0) + 1
+  }
+  const random = requiredRandomWeaknesses(investigator)
+  if (random > 0) slots['c01000'] = random
+  return slots
+}
+
+/* Signatures and weaknesses are required content: auto-added, locked against
+ * manual add/remove, and exempt from the deck size (the locked group). */
+export function isLockedCard(card: ArkhamDBCard, investigator: ArkhamDBCard | null): boolean {
+  return !!card.subtype_code || signatureCodes(investigator).has(normalizeCardCode(card.code))
+}
+
 /* The general legality verdict for a deck list. Signatures and weaknesses are
  * required content: exempt from size and access, but still subject to copy
  * limits and "deck only" locks. Bonded cards are skipped entirely (D6). */

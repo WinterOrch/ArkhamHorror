@@ -10,6 +10,10 @@ export interface CardChoiceCandidate {
   text: string
   pack: string
   custom: boolean
+  /* Other names the card answers to -- the localized and untranslated titles
+   * beside the displayed one, so a search finds a card by either name while
+   * the translation loads (the Cards.vue search-index pattern). */
+  aliases?: string[]
 }
 
 export interface CardChoiceFilters {
@@ -35,7 +39,7 @@ export function filterCardChoices<T extends CardChoiceCandidate>(
     if (filters.level && String(card.level ?? '') !== filters.level) return false
     if (filters.trait && !card.traits.includes(filters.trait)) return false
     if (filters.pack && card.pack !== filters.pack) return false
-    const searchable = [card.name, card.subtitle, card.code, card.text, ...card.traits]
+    const searchable = [card.name, card.subtitle, card.code, card.text, ...card.traits, ...(card.aliases ?? [])]
       .join(' ')
       .toLocaleLowerCase()
     return terms.every((term) => searchable.includes(term))

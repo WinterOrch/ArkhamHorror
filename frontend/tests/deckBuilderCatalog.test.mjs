@@ -1,0 +1,222 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { resolve } from 'node:path'
+import { before, after, test } from 'node:test'
+import { createServer } from 'vite'
+
+// The builder catalog (Phase 3): joins engine CardDefs with the real slim
+// ArkhamDB export and exercises the collection filters, slot subtabs,
+// buildable flags and right-panel grouping against actual card shapes.
+
+const root = resolve('.')
+const cards = JSON.parse(fs.readFileSync(resolve(root, 'public/cards/cards_en.json'), 'utf8'))
+const byCode = new Map(cards.map((c) => [c.code, c]))
+const lookup = (code) => byCode.get(code) ?? byCode.get(`${code}a`) ?? null
+
+let server
+let catalog
+before(async () => {
+  server = await createServer({
+    root,
+    server: { middlewareMode: true },
+    appType: 'custom',
+    logLevel: 'silent',
+  })
+  catalog = await server.ssrLoadModule('/src/arkham/deckBuilderCatalog.ts')
+})
+after(async () => {
+  await server?.close()
+})
+
+// Minimal engine defs for the cards under test; fields mirror what the server
+// sends (CardDef.hs): classSymbols capitalized, slots as SlotType names.
+const def = (art, cardType, classSymbols, extra = {}) => ({
+  cardCode: `c${art}`,
+  art,
+  cardType,
+  classSymbols,
+  level: extra.level ?? 0,
+  name: { title: lookup(art)?.real_name ?? art, subtitle: null },
+  cardTraits: [],
+  skills: [],
+  cost: extra.cost ?? null,
+  otherSide: null,
+  doubleSided: false,
+  meta: {},
+  errata: null,
+  slots: extra.slots ?? [],
+  bondedWith: extra.bondedWith ?? [],
+  encounterSet: extra.encounterSet ?? null,
+})
+
+const roland = lookup('01001')
+
+const defs = [
+  def('01016', 'AssetType', ['Guardian'], { slots: ['HandSlot'] }),
+  def('01017', 'AssetType', ['Guardian']),
+  def('01039', 'SkillType', ['Seeker']),
+  def('01006', 'AssetType', ['Neutral'], { slots: ['HandSlot'] }),
+  def('02014', 'AssetType', ['Neutral']),
+  def('02305', 'AssetType', ['Rogue'], { level: 4, slots: ['AccessorySlot'] }),
+  def('05316', 'AssetType', ['Mystic'], { slots: ['ArcaneSlot'], bondedWith: [[3, 'c05317']] }),
+  def('05317', 'AssetType', ['Mystic'], { slots: ['ArcaneSlot'] }),
+  def('06020', 'AssetType', ['Guardian']),
+  def('02310', 'AssetType', ['Neutral'], { level: 5, slots: ['AllySlot'] }),
+  // A two-slot asset: appears under both hand and arcane subtabs.
+  def('10035', 'AssetType', ['Guardian'], { level: 4, slots: ['HandSlot', 'ArcaneSlot', 'HandSlot'] }),
+  // Campaign card (encounter set) and investigator: never in the collection.
+  def('01000', 'AssetType', ['Neutral'], { encounterSet: 'core' }),
+  def('01001', 'InvestigatorType', ['Guardian', 'Seeker']),
+]
+
+const build = (investigator = roland) => catalog.buildCatalog(defs, investigator, lookup)
+const entry = (list, art) => list.find((c) => c.art === art)
+
+test('buildCatalog excludes investigators, weaknesses, campaign and homebrew cards', () => {
+  const list = build()
+  assert.ok(!entry(list, '01001'), 'investigator excluded')
+  assert.ok(!entry(list, '01000'), 'campaign card excluded')
+  assert.ok(!list.some((c) => c.art === '01007'), 'signature weakness excluded')
+  const homebrew = def(':test-box:001', 'AssetType', ['Guardian'])
+  const custom = def('*custom1', 'AssetType', ['Guardian'])
+  const joined = catalog.buildCatalog([...defs, homebrew, custom], roland, lookup)
+  assert.ok(!joined.some((c) => c.art.startsWith(':') || c.art.startsWith('*')))
+  assert.ok(entry(list, '01016'))
+  assert.ok(entry(list, '01039'))
+})
+
+test('slotTokens dedupes Hand x2 and keeps combined slots', () => {
+  assert.deepEqual(catalog.slotTokens({ slots: ['HandSlot', 'HandSlot'] }), ['hand'])
+  assert.deepEqual(catalog.slotTokens({ slots: ['HandSlot', 'ArcaneSlot'] }), ['hand', 'arcane'])
+  assert.deepEqual(catalog.slotTokens({ slots: [] }), [])
+  assert.deepEqual(catalog.slotTokens({ slots: ['TarotSlot', 'HeadSlot'] }), ['tarot', 'head'])
+  assert.deepEqual(entry(build(), '10035').slots, ['hand', 'arcane'])
+})
+
+test('buildable flags: access, deck-only, bonded, signature', () => {
+  const list = build()
+  assert.equal(entry(list, '01016').buildable, true, 'guardian 0 accessible to Roland')
+  assert.equal(entry(list, '01039').buildable, true, 'seeker 0 accessible to Roland')
+  assert.equal(entry(list, '02305').buildable, false, 'rogue 4 not accessible to Roland')
+  assert.equal(entry(list, '02014').buildable, false, 'Duke is deck-only for Pete')
+  assert.equal(entry(list, '05317').buildable, false, 'Blood-Rite is bonded')
+  assert.equal(entry(list, '05317').bonded, true)
+  assert.equal(entry(list, '01006').buildable, false, 'signature is locked, not manually addable')
+  assert.equal(entry(list, '01006').signature, true)
+  // Duke is Pete's signature: auto-added and locked for him, deck-only-locked
+  // for everyone else (Roland above).
+  const peteList = build(lookup('02005'))
+  assert.equal(entry(peteList, '02014').signature, true)
+  assert.equal(entry(peteList, '02014').buildable, false)
+})
+
+test('copy ceilings and size costs come from the printed fields', () => {
+  const list = build()
+  assert.equal(entry(list, '01016').maxCopies, 2)
+  assert.equal(entry(list, '06020').maxCopies, 3, 'myriad')
+  assert.equal(entry(list, '02305').maxCopies, 1, 'exceptional')
+  assert.equal(entry(list, '02305').sizeCost, 2, 'exceptional costs two deck slots')
+  assert.equal(entry(list, '05317').maxCopies, 0, 'bonded never addable')
+})
+
+test('availableClasses and accessOptions expand the deck_options union', () => {
+  assert.deepEqual(catalog.availableClasses(roland), ['guardian', 'seeker', 'neutral'])
+  assert.deepEqual(catalog.accessOptions(roland), [
+    { faction: 'guardian', min: 0, max: 5 },
+    { faction: 'seeker', min: 0, max: 2 },
+    { faction: 'neutral', min: 0, max: 5 },
+  ])
+  // No deck_options data: the class filter degrades to every class.
+  assert.deepEqual(catalog.availableClasses(null), [...catalog.CLASS_ORDER])
+})
+
+test('filterCatalog is conjunctive across cycle/type/slot/class/buildable', () => {
+  const list = build()
+  const filters = { ...catalog.defaultCatalogFilters(), buildableOnly: false }
+  const withFilters = (over) => catalog.filterCatalog(list, { ...filters, ...over }, roland)
+
+  assert.ok(withFilters({ type: 'skill' }).every((c) => c.type === 'skill'))
+  assert.ok(withFilters({ type: 'asset', slot: 'hand' }).some((c) => c.art === '10035'))
+  assert.ok(!withFilters({ type: 'asset', slot: 'hand' }).some((c) => c.art === '01017'))
+  assert.ok(withFilters({ type: 'asset', slot: 'arcane' }).some((c) => c.art === '10035'))
+  assert.ok(withFilters({ type: 'asset', slot: 'none' }).some((c) => c.art === '01017'))
+  assert.ok(withFilters({ cycle: 1 }).every((c) => c.cycle === 1))
+  assert.ok(!withFilters({ cycle: 2 }).some((c) => c.art === '01016'))
+
+  // Single class shows that class plus neutral; 'all' is the available union.
+  const guardian = withFilters({ classFilter: 'guardian' })
+  assert.ok(guardian.some((c) => c.art === '01016'))
+  assert.ok(guardian.some((c) => c.art === '01006'), 'neutral rides along')
+  assert.ok(!guardian.some((c) => c.art === '01039'), 'seeker excluded')
+  const all = withFilters({ classFilter: 'all' })
+  assert.ok(!all.some((c) => c.art === '02305'), 'rogue outside the available union')
+
+  // buildableOnly hides the off-class, deck-only and bonded cards.
+  const buildable = withFilters({ buildableOnly: true })
+  assert.ok(!buildable.some((c) => ['02305', '02014', '05317', '01006'].includes(c.art)))
+})
+
+test('search is multi-word AND and hits localized aliases and codes', () => {
+  const list = build()
+  const filters = { ...catalog.defaultCatalogFilters(), buildableOnly: false }
+  const search = (query) => catalog.filterCatalog(list, { ...filters, query }, roland)
+  assert.deepEqual(search('physical training').map((c) => c.art), ['01017'])
+  assert.deepEqual(search('01017').map((c) => c.art), ['01017'])
+  assert.deepEqual(search('training physical').map((c) => c.art), ['01017'])
+  assert.equal(search('physical nonexistent').length, 0)
+  // The displayed name plus the untranslated real_name both answer.
+  const zhLookup = (code) => {
+    const card = lookup(code)
+    return card ? { ...card, name: `中文名${code}` } : null
+  }
+  const zhList = catalog.buildCatalog(defs, roland, zhLookup)
+  const zhFilters = { ...catalog.defaultCatalogFilters(), buildableOnly: false }
+  assert.deepEqual(
+    catalog.filterCatalog(zhList, { ...zhFilters, query: `中文名01017` }, roland).map((c) => c.art),
+    ['01017'],
+  )
+  assert.deepEqual(
+    catalog.filterCatalog(zhList, { ...zhFilters, query: 'physical training' }, roland).map((c) => c.art),
+    ['01017'],
+  )
+})
+
+test('sorts: code default, name, level, cost', () => {
+  const list = build()
+  const filters = { ...catalog.defaultCatalogFilters(), buildableOnly: false }
+  const sorted = (sort) => catalog.filterCatalog(list, { ...filters, sort }, roland).map((c) => c.art)
+  const byCode = sorted('code')
+  assert.deepEqual(byCode, [...byCode].sort((a, b) => parseInt(a) - parseInt(b)))
+  const byLevel = sorted('level')
+  const levels = byLevel.map((art) => entry(list, art).level)
+  assert.deepEqual(levels, [...levels].sort((a, b) => a - b))
+  const byName = sorted('name')
+  const names = byName.map((art) => entry(list, art).name)
+  assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)))
+})
+
+test('groupDeckSlots splits main/locked and reports bonded auto-imports', () => {
+  const defByCode = new Map(defs.map((d) => [d.art, d]))
+  const slots = {
+    '01016': 2, // hand asset
+    '01017': 1, // slotless asset
+    '01039': 2, // skill
+    '05316': 1, // bonded source
+    '01006': 1, // signature (locked)
+    '01007': 1, // signature weakness (locked)
+    'c01000': 1, // random basic weakness placeholder (locked)
+  }
+  const grouping = catalog.groupDeckSlots(slots, roland, lookup, defByCode)
+  const keys = grouping.sections.map((s) => s.key)
+  assert.deepEqual(keys, ['asset:hand', 'asset:arcane', 'asset:none', 'skill'])
+  const hand = grouping.sections[0]
+  assert.equal(hand.count, 2)
+  assert.deepEqual(hand.rows.map((r) => r.code), ['01016'])
+  // Signatures first, then weaknesses (Cover Up before the random placeholder).
+  assert.deepEqual(grouping.locked.map((r) => r.code), ['01006', '01007', '01000'])
+  assert.ok(grouping.locked.every((r) => r.locked))
+  // D6: Occult Lexicon brings 3 Blood-Rites per copy, display-only.
+  assert.deepEqual(grouping.bonded, [
+    { code: '05317', name: lookup('05317').name, count: 3, sourceName: lookup('05316').name },
+  ])
+})

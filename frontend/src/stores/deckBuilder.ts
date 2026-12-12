@@ -14,9 +14,11 @@ import {
   generalDeckLegality,
   isBonded,
   isCardAccessible,
+  isLockedCard,
   maxCopies,
   signatureCodes,
   sizeCost,
+  startingSlots,
   type CardLookup,
   type LegalityReport,
 } from '@/arkham/deckBuilderRules'
@@ -175,21 +177,71 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
       this.dirty = true
     },
 
-    /* Load a saved deck for editing. The base list (not the overlay-applied
-     * playList) is what the builder edits; the investigator resolves through
-     * alternate_front when present. */
-    loadFromDeck(deck: Deck) {
-      const list = deck.list
-      this.investigatorCode = deckInvestigatorCode(list)
-      this.slots = { ...list.slots }
-      this.sideSlots = { ...(list.sideSlots ?? {}) }
-      this.meta = parseMeta(list.meta)
-      this.tabooId = list.taboo_id ?? null
-      this.deckId = deck.id
-      this.deckName = deck.name
-      this.deckUrl = deck.url
+    /* Begin a fresh build for an investigator: the locked signatures and
+     * random-basic-weakness placeholders are auto-added (interaction-analysis
+     * §3.3); everything else starts empty. */
+    startBuild(investigatorCode: string) {
+      const code = normalizeCardCode(investigatorCode)
+      this.investigatorCode = code
+      this.slots = startingSlots(this.lookupCard(code))
+      this.sideSlots = {}
+      this.meta = {}
+      this.tabooId = null
+      this.deckId = null
+      this.deckName = ''
+      this.deckUrl = null
       this.detachedFromSource = false
       this.dirty = false
+    },
+
+    /* Clear the main deck only: the locked signatures and weaknesses stay
+     * (interaction-analysis §3.6). */
+    clearMainDeck() {
+      const investigator = this.investigatorCode ? this.lookupCard(this.investigatorCode) : null
+      let changed = false
+      for (const rawCode of Object.keys(this.slots)) {
+        const card = this.lookupCard(rawCode)
+        if (card && isLockedCard(card, investigator)) continue
+        delete this.slots[rawCode]
+        changed = true
+      }
+      if (changed) this.dirty = true
+    },
+
+    /* Load a raw decklist (a saved deck's list, a fetched recommended list, an
+     * imported draft) into the editing state. The investigator resolves through
+     * alternate_front when present; meta may arrive as a JSON string or an
+     * already-parsed object. */
+    loadDecklist(
+      list: {
+        investigator_code: string
+        slots: Record<string, number>
+        sideSlots?: Record<string, number>
+        meta?: string | Record<string, unknown>
+        taboo_id?: number | null
+      },
+      opts: { deckId?: string | null; name?: string; url?: string | null } = {},
+    ) {
+      this.investigatorCode = deckInvestigatorCode({
+        investigator_code: list.investigator_code,
+        slots: list.slots,
+        meta: typeof list.meta === 'string' ? list.meta : JSON.stringify(list.meta ?? {}),
+      })
+      this.slots = { ...list.slots }
+      this.sideSlots = { ...(list.sideSlots ?? {}) }
+      this.meta = typeof list.meta === 'string' ? parseMeta(list.meta) : { ...(list.meta ?? {}) }
+      this.tabooId = list.taboo_id ?? null
+      this.deckId = opts.deckId ?? null
+      this.deckName = opts.name ?? ''
+      this.deckUrl = opts.url ?? null
+      this.detachedFromSource = false
+      this.dirty = false
+    },
+
+    /* Load a saved deck for editing. The base list (not the overlay-applied
+     * playList) is what the builder edits. */
+    loadFromDeck(deck: Deck) {
+      this.loadDecklist(deck.list, { deckId: deck.id, name: deck.name, url: deck.url })
     },
 
     /* deckId ? PUT (edit in place) : POST (new deck). D1: an edit-save clears the
