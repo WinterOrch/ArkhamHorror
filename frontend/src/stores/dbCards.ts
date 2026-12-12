@@ -146,6 +146,12 @@ function buildRealNameIndex(cards: ArkhamDBCard[]): Map<string, ArkhamDBCard | n
   return index
 }
 
+/* The load currently in flight, so a second caller awaits the first one's
+ * fetch instead of returning while dbCards is still empty: the deckbuilder
+ * reads deck_requirements synchronously right after awaiting initDbCards,
+ * and getDbCard fires the same init during the first render. */
+let inFlightInit: Promise<void> | null = null
+
 export const useDbCardStore = defineStore("dbCards", {
   state: (): DbCardsState => ({
     dbCards: [],
@@ -225,22 +231,31 @@ export const useDbCardStore = defineStore("dbCards", {
       const language = localStorage.getItem('language') || 'en'
 
       if (this.lang === language && this.dbCards.length > 0) return
-      if (this.loadingLang === language) return
+      if (this.loadingLang === language) return inFlightInit ?? undefined
       if (this.failedLangs.has(language)) return
 
       this.lang = language
       this.loadingLang = language
 
-      try {
-        await this.fetchDbCards(language)
-      } catch (e) {
-        // Callers fire this off without awaiting it, so swallow the rejection
-        // rather than leaving an unhandled one behind on every card lookup.
-        this.failedLangs.add(language)
-        console.error('Failed to load card data', e)
-      } finally {
-        if (this.loadingLang === language) this.loadingLang = null
-      }
+      const load = (async () => {
+        try {
+          await this.fetchDbCards(language)
+        } catch (e) {
+          // Callers fire this off without awaiting it, so swallow the rejection
+          // rather than leaving an unhandled one behind on every card lookup.
+          this.failedLangs.add(language)
+          console.error('Failed to load card data', e)
+        } finally {
+          // A language switch starts a newer load under a different
+          // loadingLang; only the current load clears the shared handle.
+          if (this.loadingLang === language) {
+            this.loadingLang = null
+            inFlightInit = null
+          }
+        }
+      })()
+      inFlightInit = load
+      return load
     }
   }
 })

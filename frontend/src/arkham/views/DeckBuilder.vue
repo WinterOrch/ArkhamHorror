@@ -271,7 +271,12 @@ onMounted(async () => {
   await loadCampaignMessages('deckBuilder')
   await cards.fetchCards()
   if (!cards.loaded) cardsFailed.value = true
-  void db.initDbCards()
+  /* The localized data must be in before startBuild: the locked signatures
+   * and random-weakness placeholders are read from deck_requirements at
+   * build start (interaction §3.3), and a fire-and-forget init left the
+   * first cold load with an empty locked group. initDbCards records failures
+   * in failedLangs rather than rejecting, so awaiting it is safe. */
+  await db.initDbCards()
 
   const deckId = typeof route.query.deck === 'string' ? route.query.deck : null
   const investigatorCode =
