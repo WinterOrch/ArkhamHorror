@@ -5,10 +5,11 @@ import { localizeArkhamDBBaseUrl } from '@/arkham/helpers'
 import { backImageCandidates, cardBackImage, cardFrontImage, frontImageCandidates, hasCardBackArt } from '@/arkham/cardArt'
 import { nextImageCandidate } from '@/arkham/helpers'
 import { cardClassNames, cardCost, cardIcons, cardSetText, cardTitleParts, cardTraits, cardType, levelText } from '@/arkham/cardDetails'
+import { builderClassNames } from '@/arkham/deckBuilderClassText'
 import type { CardDef } from '@/arkham/types/CardDef'
 import { useUnwatermarked } from '@/arkham/unwatermark'
 
-const props = defineProps<{ card: CardDef, unimplemented?: boolean, hasPrev?: boolean, hasNext?: boolean }>()
+const props = defineProps<{ card: CardDef, unimplemented?: boolean, hasPrev?: boolean, hasNext?: boolean, i18nClassNames?: boolean }>()
 const emit = defineEmits<{ close: [], prev: [], next: [] }>()
 
 const ignoreVariants = inject<boolean>('cardIgnoreArtVariants', false)
@@ -46,7 +47,9 @@ const backDisplay = useUnwatermarked(backSrc)
 
 const titleParts = computed(() => cardTitleParts(props.card))
 const title = computed(() => props.unimplemented ? `#${props.card.art}` : titleParts.value.title)
-const classNames = computed(() => cardClassNames(props.card))
+/* D10: the builder opts into i18n classNames (生存者); other surfaces keep
+ * cardDetails' data-first default (求生者). */
+const classNames = computed(() => props.i18nClassNames ? builderClassNames(props.card) : cardClassNames(props.card))
 const type = computed(() => props.card.cardType ? cardType(props.card) : '')
 const cost = computed(() => cardCost(props.card))
 const icons = computed(() => cardIcons(props.card))
