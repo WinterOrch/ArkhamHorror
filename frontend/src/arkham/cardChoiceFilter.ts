@@ -39,7 +39,14 @@ export function filterCardChoices<T extends CardChoiceCandidate>(
     if (filters.level && String(card.level ?? '') !== filters.level) return false
     if (filters.trait && !card.traits.includes(filters.trait)) return false
     if (filters.pack && card.pack !== filters.pack) return false
-    const searchable = [card.name, card.subtitle, card.code, card.text, ...card.traits, ...(card.aliases ?? [])]
+    const searchable = [
+      card.name,
+      card.subtitle,
+      card.code,
+      card.text,
+      ...card.traits,
+      ...(card.aliases ?? []),
+    ]
       .join(' ')
       .toLocaleLowerCase()
     return terms.every((term) => searchable.includes(term))

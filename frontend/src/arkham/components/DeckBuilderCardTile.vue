@@ -93,7 +93,9 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
     </div>
 
     <div class="tile-footer">
-      <span class="tile-count" :class="{ 'tile-count--on': added, 'brass-badge': maxed }">{{ addedLabel }}</span>
+      <span class="tile-count" :class="{ 'tile-count--on': added, 'brass-badge': maxed }">{{
+        addedLabel
+      }}</span>
       <span class="tile-buttons">
         <span class="tile-menu-wrap">
           <button
@@ -104,13 +106,45 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
             :aria-expanded="menuOpen"
             aria-haspopup="menu"
             @click.stop="toggleMenu"
-          >…</button>
+          >
+            …
+          </button>
           <div v-if="menuOpen" class="tile-menu" role="menu" @click.stop>
-            <button type="button" role="menuitem" :disabled="disabled || maxed" @click="menuAction(() => emit('add', card.art))">{{ t('deckBuilder.card.addOne', { name: card.name }) }}</button>
-            <button type="button" role="menuitem" :disabled="disabled || maxed" @click="menuAction(() => emit('addMax', card.art))">{{ t('deckBuilder.card.addMax') }}</button>
-            <button type="button" role="menuitem" :disabled="count === 0" @click="menuAction(() => emit('remove', card.art))">{{ t('deckBuilder.card.removeOne', { name: card.name }) }}</button>
-            <button type="button" role="menuitem" :disabled="count === 0" @click="menuAction(() => emit('removeAll', card.art))">{{ t('deckBuilder.card.removeAll') }}</button>
-            <button type="button" role="menuitem" @click="menuAction(() => emit('details', card))">{{ t('deckBuilder.card.viewDetails') }}</button>
+            <button
+              type="button"
+              role="menuitem"
+              :disabled="disabled || maxed"
+              @click="menuAction(() => emit('add', card.art))"
+            >
+              {{ t('deckBuilder.card.addOne', { name: card.name }) }}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              :disabled="disabled || maxed"
+              @click="menuAction(() => emit('addMax', card.art))"
+            >
+              {{ t('deckBuilder.card.addMax') }}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              :disabled="count === 0"
+              @click="menuAction(() => emit('remove', card.art))"
+            >
+              {{ t('deckBuilder.card.removeOne', { name: card.name }) }}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              :disabled="count === 0"
+              @click="menuAction(() => emit('removeAll', card.art))"
+            >
+              {{ t('deckBuilder.card.removeAll') }}
+            </button>
+            <button type="button" role="menuitem" @click="menuAction(() => emit('details', card))">
+              {{ t('deckBuilder.card.viewDetails') }}
+            </button>
           </div>
         </span>
         <button
@@ -118,9 +152,16 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
           class="tile-icon tile-add"
           :disabled="disabled || maxed"
           :aria-label="t('deckBuilder.card.addOne', { name: card.name })"
-          :title="disabledReason ?? (maxed ? t('deckBuilder.card.atLimit') : t('deckBuilder.card.addOne', { name: card.name }))"
+          :title="
+            disabledReason ??
+            (maxed
+              ? t('deckBuilder.card.atLimit')
+              : t('deckBuilder.card.addOne', { name: card.name }))
+          "
           @click.stop="emit('add', card.art)"
-        >+</button>
+        >
+          +
+        </button>
       </span>
     </div>
   </div>
@@ -162,7 +203,9 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
 .tile--disabled .tile-face {
   opacity: 0.42;
   filter: grayscale(0.55);
-  transition: opacity 120ms ease-out, filter 120ms ease-out;
+  transition:
+    opacity 120ms ease-out,
+    filter 120ms ease-out;
 }
 .tile--disabled:hover .tile-face {
   opacity: 0.85;
@@ -232,7 +275,9 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
   line-height: 1;
   cursor: pointer;
   padding: 0;
-  transition: color 120ms ease-out, background-color 120ms ease-out;
+  transition:
+    color 120ms ease-out,
+    background-color 120ms ease-out;
 }
 .tile-icon:hover:not(:disabled) {
   color: var(--parchment);

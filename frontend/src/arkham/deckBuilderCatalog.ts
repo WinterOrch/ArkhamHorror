@@ -118,7 +118,8 @@ export function accessOptions(
   for (const option of investigator?.deck_options ?? []) {
     if (option.not || !option.faction || !option.level) continue
     for (const faction of option.faction) {
-      if (!byFaction.has(faction)) byFaction.set(faction, { min: option.level.min, max: option.level.max })
+      if (!byFaction.has(faction))
+        byFaction.set(faction, { min: option.level.min, max: option.level.max })
     }
   }
   return CLASS_ORDER.filter((faction) => byFaction.has(faction)).map((faction) => ({
@@ -153,7 +154,10 @@ export function buildCatalog(
     const subtitle = db?.subname ?? def.name.subtitle ?? ''
     const deckOnly = db?.restrictions?.investigator
     const lockedToOther =
-      !!deckOnly && Object.keys(deckOnly).length > 0 && !!investigatorCode && !(investigatorCode in deckOnly)
+      !!deckOnly &&
+      Object.keys(deckOnly).length > 0 &&
+      !!investigatorCode &&
+      !(investigatorCode in deckOnly)
     const bonded = db ? isBonded(db) : false
     const signature = signatures.has(normalizeCardCode(art))
     const accessible = db ? isCardAccessible(db, investigator) : false
@@ -166,7 +170,9 @@ export function buildCatalog(
       code: art,
       name: title,
       subtitle,
-      aliases: [...new Set([db?.name, db?.real_name, def.name.title].filter((n): n is string => !!n))],
+      aliases: [
+        ...new Set([db?.name, db?.real_name, def.name.title].filter((n): n is string => !!n)),
+      ],
       classes: def.classSymbols.map((symbol) => symbol.toLowerCase()),
       type,
       level: def.level ?? 0,
@@ -344,9 +350,9 @@ export function groupDeckSlots(
     const type: CatalogType | 'other' =
       dbType === 'asset' || dbType === 'event' || dbType === 'skill'
         ? dbType
-        : (def ? TYPE_BY_CARDTYPE[def.cardType] : undefined) ?? 'other'
+        : ((def ? TYPE_BY_CARDTYPE[def.cardType] : undefined) ?? 'other')
     const slot: SlotToken | 'none' | null =
-      type === 'asset' ? (def ? slotTokens(def)[0] ?? 'none' : 'none') : null
+      type === 'asset' ? (def ? (slotTokens(def)[0] ?? 'none') : 'none') : null
     const key = slot ? `${type}:${slot}` : type
     const section = sections.get(key) ?? { key, type, slot, rows: [], count: 0 }
     section.rows.push(row)
@@ -377,7 +383,8 @@ export function groupDeckSlots(
   for (const section of ordered) section.rows.sort((a, b) => a.name.localeCompare(b.name))
   // Signatures first, weaknesses after them.
   locked.sort(
-    (a, b) => Number(!!a.db?.subtype_code) - Number(!!b.db?.subtype_code) || a.name.localeCompare(b.name),
+    (a, b) =>
+      Number(!!a.db?.subtype_code) - Number(!!b.db?.subtype_code) || a.name.localeCompare(b.name),
   )
 
   return { sections: ordered, locked, bonded: [...bonded.values()] }

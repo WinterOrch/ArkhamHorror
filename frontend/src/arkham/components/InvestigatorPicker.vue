@@ -37,7 +37,9 @@ onMounted(load)
 const investigators = computed(() =>
   codes.value
     .map((code) => db.getDbCard(code))
-    .filter((card): card is NonNullable<typeof card> => !!card && card.type_code === 'investigator'),
+    .filter(
+      (card): card is NonNullable<typeof card> => !!card && card.type_code === 'investigator',
+    ),
 )
 
 const filtered = computed(() => {
@@ -46,9 +48,7 @@ const filtered = computed(() => {
   return investigators.value.filter((card) => {
     const name = localizedInvestigatorName(card.real_name ?? card.name).toLowerCase()
     return (
-      name.includes(q) ||
-      (card.real_name ?? '').toLowerCase().includes(q) ||
-      card.code.includes(q)
+      name.includes(q) || (card.real_name ?? '').toLowerCase().includes(q) || card.code.includes(q)
     )
   })
 })
@@ -61,10 +61,22 @@ function onBackdrop(event: MouseEvent) {
 <template>
   <Teleport to="body">
     <div class="picker-backdrop" @click="onBackdrop" @keydown.esc="emit('close')">
-      <div class="picker brass-panel" role="dialog" aria-modal="true" :aria-label="t('deckBuilder.investigator.pickTitle')">
+      <div
+        class="picker brass-panel"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="t('deckBuilder.investigator.pickTitle')"
+      >
         <header class="picker-head">
           <h2 class="brass-panel-title">{{ t('deckBuilder.investigator.pickTitle') }}</h2>
-          <button type="button" class="picker-close" :aria-label="t('deckBuilder.mobile.closeSheet')" @click="emit('close')">×</button>
+          <button
+            type="button"
+            class="picker-close"
+            :aria-label="t('deckBuilder.mobile.closeSheet')"
+            @click="emit('close')"
+          >
+            ×
+          </button>
         </header>
 
         <input
@@ -78,9 +90,13 @@ function onBackdrop(event: MouseEvent) {
         <p v-if="loading" class="picker-status">{{ t('deckBuilder.investigator.loading') }}</p>
         <div v-else-if="failed" class="picker-status">
           <p>{{ t('deckBuilder.investigator.loadFailed') }}</p>
-          <button type="button" class="brass-secondary" @click="load">{{ t('deckBuilder.investigator.retry') }}</button>
+          <button type="button" class="brass-secondary" @click="load">
+            {{ t('deckBuilder.investigator.retry') }}
+          </button>
         </div>
-        <p v-else-if="filtered.length === 0" class="picker-status">{{ t('deckBuilder.investigator.empty') }}</p>
+        <p v-else-if="filtered.length === 0" class="picker-status">
+          {{ t('deckBuilder.investigator.empty') }}
+        </p>
 
         <div v-else class="picker-grid">
           <button
@@ -90,8 +106,15 @@ function onBackdrop(event: MouseEvent) {
             class="picker-card"
             @click="emit('select', card.code)"
           >
-            <img class="picker-portrait" :src="portraitImage(card.code)" :alt="card.name" loading="lazy" />
-            <span class="picker-name">{{ localizedInvestigatorName(card.real_name ?? card.name) }}</span>
+            <img
+              class="picker-portrait"
+              :src="portraitImage(card.code)"
+              :alt="card.name"
+              loading="lazy"
+            />
+            <span class="picker-name">{{
+              localizedInvestigatorName(card.real_name ?? card.name)
+            }}</span>
           </button>
         </div>
       </div>
@@ -186,7 +209,9 @@ function onBackdrop(event: MouseEvent) {
   border-radius: 4px;
   padding: 6px;
   cursor: pointer;
-  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+  transition:
+    border-color 120ms ease-out,
+    background-color 120ms ease-out;
 }
 .picker-card:hover,
 .picker-card:focus-visible {

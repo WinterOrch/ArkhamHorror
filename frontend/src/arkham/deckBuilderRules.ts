@@ -157,7 +157,10 @@ export function isLockedCard(card: ArkhamDBCard, investigator: ArkhamDBCard | nu
 /* The general legality verdict for a deck list. Signatures and weaknesses are
  * required content: exempt from size and access, but still subject to copy
  * limits and "deck only" locks. Bonded cards are skipped entirely (D6). */
-export function generalDeckLegality(deckList: SelectableDeckList, lookup: CardLookup): LegalityReport {
+export function generalDeckLegality(
+  deckList: SelectableDeckList,
+  lookup: CardLookup,
+): LegalityReport {
   const errors: LegalityError[] = []
   const investigatorCode = deckInvestigatorCode(deckList)
   const investigator = lookup(investigatorCode)
@@ -237,7 +240,11 @@ export function generalDeckLegality(deckList: SelectableDeckList, lookup: CardLo
   if (actualRandom < requiredRandom) {
     errors.push({
       messageKey: 'deckBuilder.legality.missingRandomWeakness',
-      params: { count: actualRandom, required: requiredRandom, missing: requiredRandom - actualRandom },
+      params: {
+        count: actualRandom,
+        required: requiredRandom,
+        missing: requiredRandom - actualRandom,
+      },
     })
   } else if (actualRandom > requiredRandom) {
     errors.push({

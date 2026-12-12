@@ -78,10 +78,22 @@ function onBackdrop(event: MouseEvent) {
 <template>
   <Teleport to="body">
     <div class="library-backdrop" @click="onBackdrop" @keydown.esc="emit('close')">
-      <aside class="library brass-panel" role="dialog" aria-modal="true" :aria-label="t('deckBuilder.deck.libraryTitle')">
+      <aside
+        class="library brass-panel"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="t('deckBuilder.deck.libraryTitle')"
+      >
         <header class="library-head">
           <h2 class="brass-panel-title">{{ t('deckBuilder.deck.libraryTitle') }}</h2>
-          <button type="button" class="library-close" :aria-label="t('deckBuilder.deck.closeLibrary')" @click="emit('close')">×</button>
+          <button
+            type="button"
+            class="library-close"
+            :aria-label="t('deckBuilder.deck.closeLibrary')"
+            @click="emit('close')"
+          >
+            ×
+          </button>
         </header>
 
         <DeckToolbar

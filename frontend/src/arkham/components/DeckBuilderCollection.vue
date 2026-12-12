@@ -65,7 +65,10 @@ const sortOptions: { value: CatalogSort; label: string }[] = [
 
 function setType(type: string) {
   // Slot subtabs only mean anything for assets; reset when leaving them.
-  patch({ type: type as CatalogFilters['type'], slot: type === 'asset' ? props.filters.slot : 'all' })
+  patch({
+    type: type as CatalogFilters['type'],
+    slot: type === 'asset' ? props.filters.slot : 'all',
+  })
 }
 
 const searchInput = ref<HTMLInputElement | null>(null)
@@ -92,13 +95,19 @@ function onCellKey(event: KeyboardEvent, card: CatalogCard) {
   } else if (key === '-' || key === 'Delete' || key === 'Backspace') {
     event.preventDefault()
     emit('remove', card.art)
-  } else if (key === 'ArrowRight' || key === 'ArrowLeft' || key === 'ArrowDown' || key === 'ArrowUp') {
+  } else if (
+    key === 'ArrowRight' ||
+    key === 'ArrowLeft' ||
+    key === 'ArrowDown' ||
+    key === 'ArrowUp'
+  ) {
     event.preventDefault()
     const cells = Array.from(grid.value?.querySelectorAll<HTMLElement>('.tile-cell') ?? [])
     const index = cells.indexOf(event.currentTarget as HTMLElement)
     if (index === -1) return
     const columns = getComputedStyle(grid.value!).gridTemplateColumns.split(' ').length
-    const delta = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : key === 'ArrowDown' ? columns : -columns
+    const delta =
+      key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : key === 'ArrowDown' ? columns : -columns
     cells[Math.max(0, Math.min(cells.length - 1, index + delta))]?.focus()
   }
 }
@@ -119,13 +128,17 @@ function clearFilters() {
   <section class="collection brass-panel" :aria-label="t('deckBuilder.a11y.collectionRegion')">
     <header class="collection-head">
       <h2 class="brass-panel-title">{{ t('deckBuilder.tabs.collection') }}</h2>
-      <span class="result-count" aria-live="polite">{{ t('deckBuilder.filters.resultCount', { n: cards.length }) }}</span>
+      <span class="result-count" aria-live="polite">{{
+        t('deckBuilder.filters.resultCount', { n: cards.length })
+      }}</span>
       <label class="pool-select">
         <span class="sr-only">{{ t('deckBuilder.filters.poolLabel') }}</span>
         <select
           :value="filters.buildableOnly ? 'buildable' : 'all'"
           :aria-label="t('deckBuilder.filters.poolLabel')"
-          @change="patch({ buildableOnly: ($event.target as HTMLSelectElement).value === 'buildable' })"
+          @change="
+            patch({ buildableOnly: ($event.target as HTMLSelectElement).value === 'buildable' })
+          "
         >
           <option value="buildable">{{ t('deckBuilder.filters.buildableOnly') }}</option>
           <option value="all">{{ t('deckBuilder.filters.poolAll') }}</option>
@@ -150,11 +163,19 @@ function clearFilters() {
         :aria-label="t('deckBuilder.filters.clearSearch')"
         :title="t('deckBuilder.filters.clearSearch')"
         @click="patch({ query: '' })"
-      >×</button>
+      >
+        ×
+      </button>
       <label class="sort-label">
         <span class="sr-only">{{ t('deckBuilder.filters.sortLabel') }}</span>
-        <select class="sort-select" :value="filters.sort" @change="patch({ sort: ($event.target as HTMLSelectElement).value as CatalogSort })">
-          <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+        <select
+          class="sort-select"
+          :value="filters.sort"
+          @change="patch({ sort: ($event.target as HTMLSelectElement).value as CatalogSort })"
+        >
+          <option v-for="option in sortOptions" :key="option.value" :value="option.value">
+            {{ option.label }}
+          </option>
         </select>
       </label>
     </div>
@@ -166,7 +187,9 @@ function clearFilters() {
         class="brass-tab"
         :aria-selected="filters.cycle === null"
         @click="patch({ cycle: null })"
-      >{{ t('deckBuilder.filters.allCycles') }}</button>
+      >
+        {{ t('deckBuilder.filters.allCycles') }}
+      </button>
       <button
         v-for="cycle in cycleList"
         :key="cycle.code"
@@ -175,7 +198,9 @@ function clearFilters() {
         class="brass-tab"
         :aria-selected="filters.cycle === cycle.cycle"
         @click="patch({ cycle: cycle.cycle })"
-      >{{ cycleLabel(cycle.code, cycle.name) }}</button>
+      >
+        {{ cycleLabel(cycle.code, cycle.name) }}
+      </button>
     </div>
 
     <SegmentedToggle
@@ -186,7 +211,12 @@ function clearFilters() {
       @update:model-value="setType"
     />
 
-    <div v-if="filters.type === 'asset'" class="brass-tabs slot-tabs" role="tablist" :aria-label="t('deckBuilder.a11y.slotTabs')">
+    <div
+      v-if="filters.type === 'asset'"
+      class="brass-tabs slot-tabs"
+      role="tablist"
+      :aria-label="t('deckBuilder.a11y.slotTabs')"
+    >
       <button
         v-for="option in slotOptions"
         :key="option.value"
@@ -195,7 +225,9 @@ function clearFilters() {
         class="brass-tab"
         :aria-selected="filters.slot === option.value"
         @click="patch({ slot: option.value })"
-      >{{ option.label }}</button>
+      >
+        {{ option.label }}
+      </button>
     </div>
 
     <div v-if="loading" class="skeleton-grid" aria-hidden="true">
@@ -205,7 +237,9 @@ function clearFilters() {
     <div v-else-if="cards.length === 0" class="empty-state">
       <p class="empty-title">{{ t('deckBuilder.filters.emptyTitle') }}</p>
       <p class="empty-body">{{ t('deckBuilder.filters.emptyBody') }}</p>
-      <button type="button" class="brass-secondary" @click="clearFilters">{{ t('deckBuilder.filters.clearFilters') }}</button>
+      <button type="button" class="brass-secondary" @click="clearFilters">
+        {{ t('deckBuilder.filters.clearFilters') }}
+      </button>
     </div>
 
     <div v-else ref="grid" class="card-grid">
