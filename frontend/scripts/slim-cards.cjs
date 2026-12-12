@@ -44,6 +44,18 @@ const KEEP_FIELDS = [
   'double_sided',
   'encounter_code',
   'deck_requirements',
+  // Deckbuilding fields (deckbuilder G3): class/level options, copy limits,
+  // pack identity, and per-card restrictions/slots.
+  'deck_options',
+  'deck_limit',
+  'pack_code',
+  'quantity',
+  'exceptional',
+  'myriad',
+  'permanent',
+  'restrictions',
+  'slot',
+  'real_slot',
 ]
 
 function slimCards(cards) {

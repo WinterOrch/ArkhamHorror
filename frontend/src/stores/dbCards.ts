@@ -35,6 +35,69 @@ export interface ArkhamDBCard {
     card?: Record<string, Record<string, string> | null>
     random?: unknown[]
   }
+  // Investigator cards only: deckbuilding options. The mainstream shape is
+  // faction+level; ArkhamDB also emits trait/tag/not/limit/select variants on
+  // some investigators (see the full export public/cards_en.json), so every
+  // field is optional.
+  deck_options?: ArkhamDBDeckOption[]
+  // Max copies per deck; 0 means the card cannot be added manually (bonded).
+  deck_limit?: number
+  pack_code?: string
+  // Copies in the pack (encounter sets repeat cards).
+  quantity?: number
+  exceptional?: boolean
+  myriad?: boolean
+  permanent?: boolean
+  restrictions?: ArkhamDBRestrictions
+  // Printed slot text, e.g. "Hand x2. Arcane"; real_slot is the same without
+  // flavor decorations and may be "".
+  slot?: string
+  real_slot?: string
+}
+
+// Level range in deck_options entries (ArkhamDB "level": {min, max}).
+export interface ArkhamDBLevelRange {
+  min: number
+  max: number
+}
+
+export interface ArkhamDBDeckOption {
+  faction?: string[]
+  level?: ArkhamDBLevelRange
+  trait?: string[]
+  tag?: string[]
+  type?: string[]
+  slot?: string[]
+  uses?: string[]
+  text?: string[]
+  not?: boolean
+  permanent?: boolean
+  ignore_match?: boolean
+  limit?: number
+  error?: string
+  name?: string
+  id?: string
+  atleast?: { factions: number; min: number }
+  base_level?: ArkhamDBLevelRange
+  faction_select?: string[]
+  deck_size_select?: string[]
+  option_select?: {
+    id: string
+    name: string
+    trait?: string[]
+    type?: string[]
+    level?: ArkhamDBLevelRange
+    size?: number
+  }[]
+}
+
+// Per-card deckbuilding restrictions: signature cards locked to their
+// investigator (code → code), class locks (faction → min/max level bounds,
+// false = unrestricted), and trait locks (allowed traits).
+export interface ArkhamDBRestrictions {
+  investigator?: Record<string, string>
+  faction?: Record<string, { min: boolean; max: boolean }>
+  trait?: string[]
 }
 
 export interface DbCardsState {
