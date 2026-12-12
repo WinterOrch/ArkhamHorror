@@ -590,13 +590,34 @@ test('WP2 desktop: parchment pips, shield nameplate, ranges in filter rows', asy
   expect(pipBg).toBe('rgb(240, 223, 201)')
   const badge = inv.locator('.nameplate .faction-badge')
   await expect(badge).toHaveAttribute('aria-label', 'Guardian')
-  /* supervisor geometry: the glyph must sit on the shield axis (cx/cy ±0.5px) */
-  const outer = await badge.boundingBox()
-  const inner = await badge.locator('svg').boundingBox()
-  expect(Math.abs(inner.x + inner.width / 2 - (outer.x + outer.width / 2))).toBeLessThanOrEqual(0.5)
-  expect(Math.abs(inner.y + inner.height / 2 - (outer.y + outer.height / 2))).toBeLessThanOrEqual(
-    0.5,
-  )
+  /* supervisor geometry: ink centering is the component contract -- the
+   * symbol center sits at viewBox (12,14) on every size (lg here, sm below;
+   * chip is covered by tests/badgeGeometry.test.mjs). */
+  const axis = async (loc) => {
+    const outer = await loc.boundingBox()
+    const inner = await loc.locator('svg').boundingBox()
+    return {
+      vx: ((inner.x + inner.width / 2 - outer.x) / outer.width) * 24,
+      vy: ((inner.y + inner.height / 2 - outer.y) / outer.height) * 28,
+      outer,
+    }
+  }
+  const lg = await axis(badge)
+  expect(Math.abs(lg.vx - 12)).toBeLessThanOrEqual(0.5)
+  expect(Math.abs(lg.vy - 14)).toBeLessThanOrEqual(0.5)
+  /* nameplate carrier placement is DESIGN (printed top-left straddle), pinned
+   * so a future "center it" patch reads as a regression */
+  const plate = await inv.locator('.nameplate').boundingBox()
+  expect(Math.abs(lg.outer.x - plate.x - 10)).toBeLessThanOrEqual(1)
+  expect(Math.abs(lg.outer.y - plate.y + 14)).toBeLessThanOrEqual(1)
+  const guardianRow = inv.locator('.class-row', { hasText: 'Guardian' })
+  const sm = await axis(guardianRow.locator('.faction-badge'))
+  expect(Math.abs(sm.vx - 12)).toBeLessThanOrEqual(0.5)
+  expect(Math.abs(sm.vy - 14)).toBeLessThanOrEqual(0.5)
+  const rowText = await guardianRow.locator('span').nth(0).boundingBox()
+  expect(
+    Math.abs(sm.outer.y + sm.outer.height / 2 - (rowText.y + rowText.height / 2)),
+  ).toBeLessThanOrEqual(0.5)
   await expect(inv.locator('.access-text')).toHaveCount(0)
   await expect(inv.locator('.access-head .brass-badge')).toHaveText('30')
   for (const [name, range] of [

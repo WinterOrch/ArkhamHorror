@@ -7,11 +7,12 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { GLYPH_PATHS, SHIELD_PATH } from '@/arkham/glyphPaths'
+import { BADGE_DIMS, badgeSymbolBox, type BadgeSize } from '@/arkham/badgeGeometry'
 
 const props = withDefaults(
   defineProps<{
     faction: string
-    size?: 'lg' | 'sm' | 'chip'
+    size?: BadgeSize
     /* Decorative repeats (filter rows, summary bar) hide from AT: the
        adjacent text already names the faction. */
     decorative?: boolean
@@ -21,23 +22,11 @@ const props = withDefaults(
 
 const { t } = useI18n()
 
-const dims = computed(() =>
-  props.size === 'lg'
-    ? { w: 28, h: 32 }
-    : props.size === 'sm'
-      ? { w: 20, h: 23 }
-      : { w: 16, h: 18 },
-)
+const dims = computed(() => BADGE_DIMS[props.size])
 const symbol = computed(() => GLYPH_PATHS[`faction-${props.faction}`] ?? '')
-/* Centered on the shield axis: the outer viewBox is 24 wide (shield cx=12),
- * so x = (24 - s) / 2; vertically the shield body spans 1.5..26.5 (cy=14). */
-const symbolBox = computed(() =>
-  props.size === 'lg'
-    ? { x: 5, y: 7, s: 14 }
-    : props.size === 'sm'
-      ? { x: 7, y: 9, s: 10 }
-      : { x: 8, y: 10, s: 8 },
-)
+/* Ink centering is the component contract (badgeGeometry): every size centers
+ * the symbol on the shield axis; consumers never patch this per surface. */
+const symbolBox = computed(() => badgeSymbolBox(props.size))
 const fill = computed(() =>
   props.faction === 'multiclass' ? 'var(--multiclass-dark)' : `var(--${props.faction}-extra-dark)`,
 )
