@@ -770,7 +770,8 @@
     "campaignLog": "Campaign Log",
     "joinGame": "Join Game",
     "claimSeat": "Claim Seat",
-    "replay": "Replay"
+    "replay": "Replay",
+    "deckBuilder": "Deck Builder"
   },
   "debugUi": {
   "addSlot": "Add Slot",

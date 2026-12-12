@@ -320,6 +320,31 @@
       "placeResource": "放置资源"
     }
   },
+  "cardSetNames": {
+    "cycles": {
+      "core": "核心包",
+      "dwl": "敦威治遗产",
+      "ptc": "卡尔克萨之路",
+      "tfa": "失落的时代",
+      "tcu": "万象无终",
+      "tde": "食梦者",
+      "tic": "印斯茅斯暗潮",
+      "eoe": "地球边缘",
+      "tsk": "猩红钥匙",
+      "fhv": "铁杉谷盛宴",
+      "tdc": "淹灭之城",
+      "core2026": "核心包 2026",
+      "small_campaign_expansions": "小型战役扩展",
+      "deckbuilding_expansions": "构筑扩展",
+      "return": "重返……",
+      "investigator": "调查员起始牌组",
+      "investigator2": "调查员起始牌组",
+      "side_stories": "支线故事",
+      "side_stories2": "支线故事",
+      "promotional": "促销卡牌",
+      "parallel": "平行调查员"
+    }
+  },
   "cardsView": {
     "browseSets": "浏览扩展包",
     "searchCards": "搜索卡牌...",
@@ -1815,6 +1840,11 @@
     "whatMayItDo": "它可以做什么？"
   },
   "classNames": {
+    "guardian": "守护者",
+    "seeker": "探求者",
+    "rogue": "潜修者",
+    "mystic": "秘术师",
+    "survivor": "幸存者",
     "neutral": "中立"
   },
   "connections": {
@@ -2150,6 +2180,7 @@
     "campaignLog": "战役日志",
     "joinGame": "加入游戏",
     "claimSeat": "认领座位",
-    "replay": "回放"
+    "replay": "回放",
+    "deckBuilder": "牌组构筑"
   }
 }
