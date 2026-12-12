@@ -1613,6 +1613,17 @@ export const validateDeck = async (deckList: ArkhamDbDecklist): Promise<void> =>
   }
 }
 
+/* Edit a saved deck's name and list in place (PUT arkham/decks/:id). The server
+ * clears the deck's url with the same write (D1: a manual edit detaches it from
+ * its source), so the returned deck comes back url-less. */
+export const updateDeck = async (
+  deckId: string,
+  update: { name: string; list: ArkhamDbDecklist },
+): Promise<Deck> => {
+  const { data } = await api.put(`arkham/decks/${deckId}`, update)
+  return deckDecoder.decodePromise(data)
+}
+
 export interface ArkhamBuildConnection {
   accountId: string
   username: string
