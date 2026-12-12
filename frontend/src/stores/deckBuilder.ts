@@ -1,0 +1,224 @@
+/* Builder editing state (technical-feasibility §1.4). This store holds only the
+ * deck being edited -- the card catalog stays read-only in the `cards`/`dbCards`
+ * stores so building a deck never pollutes the global cache.
+ *
+ * Save semantics (D1): editing a saved deck PUTs name+list in place; the server
+ * clears its url with the same write, and the client drops deckUrl and raises
+ * the detached-from-source badge. A fresh build POSTs a new deck with no url.
+ * Illegal decks may still be saved as drafts (D2); legality is feedback, not a
+ * save gate. */
+import { defineStore } from 'pinia'
+import * as Api from '@/arkham/api'
+import { normalizeCardCode, deckInvestigatorCode } from '@/arkham/deckRestrictions'
+import {
+  generalDeckLegality,
+  isBonded,
+  isCardAccessible,
+  maxCopies,
+  signatureCodes,
+  sizeCost,
+  type CardLookup,
+  type LegalityReport,
+} from '@/arkham/deckBuilderRules'
+import { useDbCardStore, type ArkhamDBCard } from '@/stores/dbCards'
+import type { ArkhamDbDecklist, Deck } from '@/arkham/types/Deck'
+
+export interface DeckBuilderState {
+  investigatorCode: string | null
+  slots: Record<string, number>
+  sideSlots: Record<string, number>
+  meta: Record<string, unknown>
+  tabooId: number | null
+  deckId: string | null
+  deckName: string
+  deckUrl: string | null
+  dirty: boolean
+  /* True once an imported deck has been edited and saved, detaching it from its
+   * source url (D1). Drives the "detached from source" badge. */
+  detachedFromSource: boolean
+}
+
+function parseMeta(meta: string | undefined): Record<string, unknown> {
+  if (!meta) return {}
+  try {
+    const parsed: unknown = JSON.parse(meta)
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {}
+  } catch {
+    return {}
+  }
+}
+
+export const useDeckBuilderStore = defineStore('deckBuilder', {
+  state: (): DeckBuilderState => ({
+    investigatorCode: null,
+    slots: {},
+    sideSlots: {},
+    meta: {},
+    tabooId: null,
+    deckId: null,
+    deckName: '',
+    deckUrl: null,
+    dirty: false,
+    detachedFromSource: false,
+  }),
+
+  getters: {
+    /* The editing state assembled into the server's ArkhamDB decklist shape.
+     * meta is serialized to a JSON string because the backend stores it as Text. */
+    deckList(state): ArkhamDbDecklist {
+      const investigator = state.investigatorCode
+        ? useDbCardStore().getDbCard(state.investigatorCode)
+        : null
+      const code = state.investigatorCode ?? ''
+      return {
+        id: state.deckId ?? '',
+        url: state.deckUrl,
+        name: state.deckName,
+        investigator_code: code,
+        investigator_name: investigator?.real_name ?? investigator?.name ?? code,
+        slots: { ...state.slots },
+        sideSlots: Object.keys(state.sideSlots).length > 0 ? { ...state.sideSlots } : undefined,
+        meta: Object.keys(state.meta).length > 0 ? JSON.stringify(state.meta) : undefined,
+        taboo_id: state.tabooId,
+      }
+    },
+
+    legality(state): LegalityReport {
+      const db = useDbCardStore()
+      const lookup: CardLookup = (code) => db.getDbCard(normalizeCardCode(code))
+      return generalDeckLegality(
+        {
+          investigator_code: state.investigatorCode ?? '',
+          slots: state.slots,
+          meta: JSON.stringify(state.meta),
+          taboo_id: state.tabooId,
+        },
+        lookup,
+      )
+    },
+
+    /* Display counters over the countable main deck (signatures, weaknesses and
+     * bonded cards excluded, matching the size rule). `total` is the deck-size
+     * contribution; xp is the total level invested. */
+    counts(state): {
+      total: number
+      byClass: Record<string, number>
+      byLevel: Record<number, number>
+      xp: number
+    } {
+      const db = useDbCardStore()
+      const investigator = state.investigatorCode ? db.getDbCard(state.investigatorCode) : null
+      const signatures = signatureCodes(investigator)
+      let total = 0
+      let xp = 0
+      const byClass: Record<string, number> = {}
+      const byLevel: Record<number, number> = {}
+      for (const [rawCode, count] of Object.entries(state.slots)) {
+        if (count <= 0) continue
+        const code = normalizeCardCode(rawCode)
+        const card = db.getDbCard(code)
+        if (!card || card.type_code === 'investigator' || isBonded(card)) continue
+        if (signatures.has(code) || card.subtype_code) continue
+        total += sizeCost(card) * count
+        const faction = card.faction_code ?? 'neutral'
+        byClass[faction] = (byClass[faction] ?? 0) + count
+        const level = card.xp ?? 0
+        byLevel[level] = (byLevel[level] ?? 0) + count
+        xp += level * count
+      }
+      return { total, byClass, byLevel, xp }
+    },
+  },
+
+  actions: {
+    lookupCard(code: string): ArkhamDBCard | null {
+      return useDbCardStore().getDbCard(normalizeCardCode(code))
+    },
+
+    /* Manual add (interaction-analysis §3.3): only buildable, non-bonded cards,
+     * capped at the copy ceiling. Size overflow is allowed (legality flags it). */
+    addCard(code: string, count = 1) {
+      const bare = normalizeCardCode(code)
+      const card = this.lookupCard(bare)
+      if (!card || isBonded(card)) return
+      const investigator = this.investigatorCode ? this.lookupCard(this.investigatorCode) : null
+      if (!isCardAccessible(card, investigator)) return
+      const current = this.slots[bare] ?? 0
+      const next = Math.min(current + count, maxCopies(card))
+      if (next <= current) return
+      this.slots[bare] = next
+      this.dirty = true
+    },
+
+    removeCard(code: string, count = 1) {
+      const bare = normalizeCardCode(code)
+      const current = this.slots[bare] ?? 0
+      if (current <= 0) return
+      const next = Math.max(current - count, 0)
+      if (next === 0) delete this.slots[bare]
+      else this.slots[bare] = next
+      this.dirty = true
+    },
+
+    setCount(code: string, count: number) {
+      const bare = normalizeCardCode(code)
+      if (count <= 0) {
+        if (this.slots[bare] !== undefined) {
+          delete this.slots[bare]
+          this.dirty = true
+        }
+        return
+      }
+      const card = this.lookupCard(bare)
+      if (!card || isBonded(card)) return
+      this.slots[bare] = Math.min(count, maxCopies(card))
+      this.dirty = true
+    },
+
+    /* Load a saved deck for editing. The base list (not the overlay-applied
+     * playList) is what the builder edits; the investigator resolves through
+     * alternate_front when present. */
+    loadFromDeck(deck: Deck) {
+      const list = deck.list
+      this.investigatorCode = deckInvestigatorCode(list)
+      this.slots = { ...list.slots }
+      this.sideSlots = { ...(list.sideSlots ?? {}) }
+      this.meta = parseMeta(list.meta)
+      this.tabooId = list.taboo_id ?? null
+      this.deckId = deck.id
+      this.deckName = deck.name
+      this.deckUrl = deck.url
+      this.detachedFromSource = false
+      this.dirty = false
+    },
+
+    /* deckId ? PUT (edit in place) : POST (new deck). D1: an edit-save clears the
+     * source url server-side; the client mirrors that and raises the detached
+     * badge. A fresh build is saved with no url (D3 seeded drafts detach too). */
+    async save(): Promise<Deck> {
+      const list = this.deckList
+      if (this.deckId) {
+        const hadUrl = !!this.deckUrl
+        const updated = await Api.updateDeck(this.deckId, { name: this.deckName, list })
+        this.deckId = updated.id
+        this.deckName = updated.name
+        this.deckUrl = updated.url
+        if (hadUrl) this.detachedFromSource = true
+        this.dirty = false
+        return updated
+      }
+      const created = await Api.newDeck(`local-${Date.now()}`, this.deckName, null, list, null)
+      this.deckId = created.id
+      this.deckName = created.name
+      this.deckUrl = created.url
+      this.dirty = false
+      return created
+    },
+
+    /* Server-side "is every card implemented" check (validateDeck). Throws on
+     * rejection; the caller surfaces the error. */
+    async validateRemote(): Promise<void> {
+      await Api.validateDeck(this.deckList)
+    },
+  },
+})
