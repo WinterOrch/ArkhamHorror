@@ -30,6 +30,7 @@ const emit = defineEmits<{
   addMax: [code: string]
   removeAll: [code: string]
   details: [card: CatalogCard]
+  atLimit: [code: string]
   'update:filters': [filters: CatalogFilters]
 }>()
 
@@ -91,10 +92,16 @@ function illegalReason(card: CatalogCard): string | null {
 const grid = ref<HTMLElement | null>(null)
 
 function onCellKey(event: KeyboardEvent, card: CatalogCard) {
+  /* R3 §7.1: inner controls (badge / menu) own their Enter/Space/arrows;
+   * without this guard a badge Enter would bubble into an add. */
+  if ((event.target as HTMLElement).closest('button')) return
   const key = event.key
   if (key === 'Enter' || key === '+') {
     event.preventDefault()
-    if (!illegalReason(card)) emit('add', card.art)
+    if (illegalReason(card)) return
+    const n = props.counts[card.art] ?? 0
+    if (card.maxCopies > 0 && n >= card.maxCopies) emit('atLimit', card.art)
+    else emit('add', card.art)
   } else if (key === '-' || key === 'Delete' || key === 'Backspace') {
     event.preventDefault()
     emit('remove', card.art)
@@ -252,6 +259,15 @@ function clearFilters() {
         :key="card.art"
         class="tile-cell"
         tabindex="0"
+        role="group"
+        :aria-label="
+          t('deckBuilder.a11y.tileLabel', {
+            name: card.name,
+            n: counts[card.art] ?? 0,
+            m: card.maxCopies,
+          })
+        "
+        :aria-disabled="illegalReason(card) !== null || undefined"
         @keydown="onCellKey($event, card)"
       >
         <DeckBuilderCardTile
@@ -263,6 +279,7 @@ function clearFilters() {
           @add-max="emit('addMax', $event)"
           @remove-all="emit('removeAll', $event)"
           @details="emit('details', $event)"
+          @at-limit="emit('atLimit', $event)"
         />
       </div>
     </div>

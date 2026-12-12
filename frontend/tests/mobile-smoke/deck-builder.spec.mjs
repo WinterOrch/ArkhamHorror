@@ -48,6 +48,15 @@ const STUB_CARDS = [
     name: 'Machete',
   },
   { art: '01022', cardType: 'EventType', classSymbols: ['Guardian'], slots: [], name: 'Evidence!' },
+  /* bonded (deck_limit 0): buildable=false but in-class, so it surfaces as a
+     disabled tile once buildable-only is lifted -- WP3 disabled-face target */
+  {
+    art: '05314',
+    cardType: 'EventType',
+    classSymbols: ['Guardian'],
+    slots: [],
+    name: 'Soothing Melody',
+  },
 ].map((c) => ({
   art: c.art,
   cardCode: `c${c.art}`,
@@ -150,22 +159,26 @@ test('three panels render with the investigator and a 0/30 counter', async ({ pa
   await expect(page.locator('.locked-group .locked-row')).toHaveCount(3)
 })
 
-test('add and remove update the counter, tile footer and deck row', async ({ page }, testInfo) => {
+test('add and remove update the counter, tile badge and deck row', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
   const firstTile = page.locator('.tile-cell').first()
-  await firstTile.locator('.tile-add').click()
+  /* WP3: the face itself is the add affordance; the footer is gone. */
+  await expect(firstTile.locator('.tile-footer')).toHaveCount(0)
+  await expect(firstTile.locator('.tile-badge')).toHaveCSS('visibility', 'hidden')
+  await firstTile.locator('.tile-face').click()
   await expect(page.locator('.counter-current')).toHaveText('1')
-  await expect(firstTile.locator('.tile-count')).toHaveText('Added 1/2')
+  await expect(firstTile.locator('.tile-badge .badge-count')).toHaveText('1/2')
   const row = page.locator('.deck-body .deck-group:not(.locked-group) .deck-row').first()
   await expect(row.locator('.row-count')).toHaveText('×1')
   await row.locator('.row-remove').click()
   await expect(page.locator('.counter-current')).toHaveText('0')
-  await expect(firstTile.locator('.tile-count')).toHaveText('Added 0/2')
+  await expect(firstTile.locator('.tile-badge .badge-count')).toHaveText('0/2')
+  await expect(firstTile.locator('.tile-badge')).toHaveCSS('visibility', 'hidden')
 })
 
 test('save POSTs the deck; an illegal deck cannot start (D2)', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
-  await page.locator('.tile-cell').first().locator('.tile-add').click()
+  await page.locator('.tile-cell').first().locator('.tile-face').click()
   await expect(page.locator('.counter-current')).toHaveText('1')
   /* 1/30 is illegal: start disabled, save still allowed (draft). */
   await expect(page.locator('.start-btn')).toBeDisabled()
@@ -182,7 +195,7 @@ test('save POSTs the deck; an illegal deck cannot start (D2)', async ({ page }, 
 
 test('a dirty build confirms before leaving the page', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
-  await page.locator('.tile-cell').first().locator('.tile-add').click()
+  await page.locator('.tile-cell').first().locator('.tile-face').click()
   await page.locator('#nav a[href="#/decks"]').first().click()
   const dialog = page.locator('dialog')
   await expect(dialog.locator('.prompt-text')).toContainText('Unsaved changes will be lost')
@@ -200,7 +213,7 @@ test('mobile: summary bar, floating counter and deck bottom sheet', async ({ pag
   await expect(page.locator('.summary-bar')).toBeVisible()
   await expect(page.locator('.col-right')).toHaveCount(0)
   await expect(page.locator('.deck-fab .fab-count')).toHaveText('0/30')
-  await page.locator('.tile-cell').first().locator('.tile-add').click()
+  await page.locator('.tile-cell').first().locator('.tile-face').click()
   await expect(page.locator('.deck-fab .fab-count')).toHaveText('1/30')
   await page.locator('.deck-fab').click()
   const sheet = page.locator('.deck-overlay--sheet')
@@ -478,8 +491,30 @@ test('WP1 geometry desktop: footer in flow, closes square and optical, selects s
   await page.locator('.picker-close').click()
 
   /* locked signature rows may lack a server def under the stub catalog; the
-     collection tile face always carries one. */
-  await page.locator('.tile-cell .tile-face').first().click()
+     collection tile face always carries one. WP3: details live in the menu. */
+  /* real asset host: unloaded stub faces are 42px tall and would clip the
+     upward menu; the geometry under test assumes printed face heights */
+  await page.route('**/api/v1/site-settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        assetHost: 'https://assets.arkhamhorror.app',
+        inviteOnly: false,
+        maintenance: false,
+      }),
+    }),
+  )
+  await page.reload()
+  await expect(page.locator('.card-grid .tile-cell').first()).toBeVisible()
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.tile-cell .tile-face img.card')
+    return img && img.complete && img.naturalWidth > 0
+  })
+  const firstCell = page.locator('.tile-cell').first()
+  await firstCell.hover()
+  await firstCell.locator('.tile-menu-wrap .tile-icon').click()
+  await firstCell.locator('.tile-menu button').last().click()
   const modalClose = await closeBox(page, '.details .close')
   expect(modalClose.w).toBe(32)
   expect(modalClose.h).toBe(32)
@@ -506,7 +541,7 @@ test('WP1 geometry mobile: sheet footer in flow and close in head row', async ({
   const sortBefore = await selectRhythm(page, '.sort-select')
   expect(sortBefore.appearance).toBe('none')
   expect(sortBefore.h).toBe(36)
-  await page.locator('.tile-cell').first().locator('.tile-add').click()
+  await page.locator('.tile-cell').first().locator('.tile-face').click()
   await page.locator('.deck-fab').click()
   const sheet = page.locator('.deck-overlay--sheet')
   await expect(sheet).toBeVisible()
@@ -679,5 +714,138 @@ test('WP2 mobile: summary bar carries compact parchment pips and the shield', as
   await page.screenshot({
     path: '/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp2-m-summary.png',
     clip: await bar.boundingBox(),
+  })
+})
+
+/* WP3 (R3): the face is the add affordance; badge/right-click remove; the
+ * menu is the fallback and the details home; maxed/disabled rejects are
+ * never silent; keyboard keeps Enter=add on the cell but the badge owns
+ * its own Enter (remove). */
+test('WP3 desktop: click adds, right-click and badge remove, menu fallback, rejects', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
+  /* real asset host: unloaded stub faces are 42px tall and would clip the
+     upward menu; the geometry under test assumes printed face heights */
+  await page.route('**/api/v1/site-settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        assetHost: 'https://assets.arkhamhorror.app',
+        inviteOnly: false,
+        maintenance: false,
+      }),
+    }),
+  )
+  await page.reload()
+  await expect(page.locator('.card-grid .tile-cell').first()).toBeVisible()
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.tile-cell .tile-face img.card')
+    return img && img.complete && img.naturalWidth > 0
+  })
+  const cell = page.locator('.tile-cell').first()
+  const face = cell.locator('.tile-face')
+  const badge = cell.locator('.tile-badge')
+  await face.click()
+  await expect(badge.locator('.badge-count')).toHaveText('1/2')
+  await face.click()
+  await expect(badge.locator('.badge-count')).toHaveText('2/2')
+  /* full = the app-wide brass-badge spelling */
+  await expect(badge).toHaveCSS('background-color', 'rgb(200, 169, 110)')
+  /* maxed face click: no add, shake + live announcement */
+  await face.click()
+  await expect(page.locator('.counter-current')).toHaveText('2')
+  await expect(page.locator('p[role="status"]')).toContainText('Copy limit reached')
+  /* badge click removes one */
+  await badge.click()
+  await expect(badge.locator('.badge-count')).toHaveText('1/2')
+  /* right-click on the face removes one */
+  await face.click({ button: 'right' })
+  await expect(badge.locator('.badge-count')).toHaveText('0/2')
+  /* right-click at 0 copies falls back to the menu, opening upward */
+  await face.click({ button: 'right' })
+  const menu = cell.locator('.tile-menu')
+  await expect(menu).toBeVisible()
+  const mb = await menu.boundingBox()
+  const tb = await cell.locator('.tile-menu-wrap .tile-icon').boundingBox()
+  expect(mb.y + mb.height).toBeLessThanOrEqual(tb.y + 1)
+  await page.locator('.brass-panel-title').first().click()
+  await expect(menu).toHaveCount(0)
+  /* disabled card: face click rejects, no badge rendered. The default
+     buildable-only filter hides off-class cards, so lift it first. */
+  await page.locator('.buildable-row input').setChecked(false)
+  const disabledCell = page.locator('.tile-cell', { has: page.locator('.tile--disabled') }).first()
+  await expect(disabledCell.locator('.tile-badge')).toHaveCount(0)
+  const before = await page.locator('.counter-current').innerText()
+  await disabledCell.locator('.tile-face').click()
+  await expect(page.locator('.counter-current')).toHaveText(before)
+  /* keyboard: cell Enter adds; badge Enter removes (inner-control guard) */
+  await cell.focus()
+  await page.keyboard.press('Enter')
+  await expect(badge.locator('.badge-count')).toHaveText('1/2')
+  await badge.focus()
+  await page.keyboard.press('Enter')
+  await expect(badge.locator('.badge-count')).toHaveText('0/2')
+  const mid = await page.locator('.col-middle').boundingBox()
+  await page.screenshot({
+    path: '/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp3-d-grid.png',
+    clip: { x: mid.x, y: mid.y, width: mid.width, height: Math.min(mid.height, 880) },
+  })
+})
+
+/* WP3 tap guard (R3 §3.1, mandatory): a long-press preview lift must NOT
+ * add; a real tap adds; coarse pointers keep menu and 0-state badge visible. */
+test('WP3 phone: tap adds, long-press lift does not add, coarse affordances visible', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'bottom-sheet branch is <=800')
+  /* WP6-P0 workaround (test layer only): builder tiles hand CardOverlay a
+     c-prefixed code, the CDN 404s it and the mobile overlay hides itself
+     (--empty). Redirect c-prefixed faces to the bare code until WP6 lands. */
+  await page.route('**/img/arkham/cards/c*.avif', (route) =>
+    route.continue({ url: route.request().url().replace('/cards/c', '/cards/') }),
+  )
+  /* real asset host: printed face heights keep badge and menu trigger apart */
+  await page.route('**/api/v1/site-settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        assetHost: 'https://assets.arkhamhorror.app',
+        inviteOnly: false,
+        maintenance: false,
+      }),
+    }),
+  )
+  await page.reload()
+  await expect(page.locator('.card-grid .tile-cell').first()).toBeVisible()
+  const cell = page.locator('.tile-cell').first()
+  await expect(cell.locator('.tile-menu-wrap')).toHaveCSS('visibility', 'visible')
+  const zero = cell.locator('.tile-badge')
+  await expect(zero).toHaveCSS('visibility', 'visible')
+  await expect(zero.locator('.badge-plus')).toBeVisible()
+  const box = await cell.locator('.tile-face').boundingBox()
+  const cx = box.x + box.width / 2
+  const cy = box.y + box.height / 2
+  /* real tap = add */
+  await page.touchscreen.tap(cx, cy)
+  await expect(page.locator('.deck-fab .fab-count')).toHaveText('1/30')
+  /* badge tap = remove */
+  await cell.locator('.tile-badge').click()
+  await expect(page.locator('.deck-fab .fab-count')).toHaveText('0/30')
+  /* long-press 350ms then lift: preview owns the gesture, no add */
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: cx, y: cy }],
+  })
+  await page.waitForTimeout(350)
+  await expect(page.locator('.card-overlay')).toBeVisible()
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await page.waitForTimeout(150)
+  await expect(page.locator('.deck-fab .fab-count')).toHaveText('0/30')
+  await page.screenshot({
+    path: '/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp3-m-grid.png',
   })
 })

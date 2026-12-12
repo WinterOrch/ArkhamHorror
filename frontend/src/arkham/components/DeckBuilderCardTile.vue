@@ -1,13 +1,23 @@
 <script lang="ts" setup>
-/* One collection tile (visual-analysis §4.5): the printed face (CardImage, so
- * hover/long-press preview and flip come from the shared CardOverlay contract)
- * plus a footer row outside the face -- "已加入 n/m" left, "…" and "+" right.
- * Single click/tap opens the details modal; double-click adds; the footer "+"
- * adds and the "…" menu carries the rest. A click is held briefly so a
- * double-click can cancel it and add instead of opening the modal. */
-import { ref, computed, onBeforeUnmount } from 'vue'
+/* One collection tile (R3, work-order WP3): the printed face IS the add
+ * affordance -- single click / tap adds immediately (no 240ms hold, no
+ * double-click path). Remove = right-click on the face (count>0) or a click
+ * on the top-right count badge; the "…" menu (bottom-right overlay, always
+ * visible on coarse pointers) keeps add-max / remove-all / details and is
+ * the fallback for right-click at 0 copies or on disabled cards.
+ *
+ * Tap guard (R3 §3.1, mandatory): CardOverlay opens its long-press preview
+ * at 200ms but does not swallow the lift click, so a touch click is only an
+ * add when touchGestures.isTap(duration, distance) holds -- the same
+ * contract MobileCardSheet uses. Mouse clicks always pass.
+ *
+ * The footer row is gone (R3 §6: -34px per tile); the badge carries the
+ * count in four states (R3 §4.2) and the flip button moves to the top-left
+ * inside this tile's scope only (:deep, CardImage body untouched). */
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CardImage from '@/arkham/components/CardImage.vue'
+import { isTap } from '@/arkham/touchGestures'
 import type { CatalogCard } from '@/arkham/deckBuilderCatalog'
 
 const props = defineProps<{
@@ -24,6 +34,7 @@ const emit = defineEmits<{
   addMax: [code: string]
   removeAll: [code: string]
   details: [card: CatalogCard]
+  atLimit: [code: string]
 }>()
 
 const { t } = useI18n()
@@ -34,23 +45,72 @@ const added = computed(() => props.count > 0)
 const disabled = computed(() => props.disabledReason !== null)
 
 const menuOpen = ref(false)
-let clickTimer: number | null = null
+const root = ref<HTMLElement | null>(null)
 
-function onFaceClick() {
-  if (clickTimer !== null) return // a double-click is in flight
-  clickTimer = window.setTimeout(() => {
-    clickTimer = null
-    emit('details', props.card)
-  }, 240)
+/* Last pointer press on the face: the tap guard compares the lift click
+ * against it (touch only; mouse clicks are never gated). */
+const press = ref<{ type: string; t: number; x: number; y: number; dist: number } | null>(null)
+
+function onPointerDown(e: PointerEvent) {
+  press.value = { type: e.pointerType, t: e.timeStamp, x: e.clientX, y: e.clientY, dist: 0 }
+}
+function onPointerMove(e: PointerEvent) {
+  const p = press.value
+  if (!p || e.pointerType !== p.type) return
+  if (e.pointerType === 'mouse' && e.buttons === 0) return
+  p.dist = Math.max(p.dist, Math.hypot(e.clientX - p.x, e.clientY - p.y))
+}
+function onPointerCancel() {
+  press.value = null
 }
 
-function onFaceDblClick() {
-  if (clickTimer !== null) {
-    window.clearTimeout(clickTimer)
-    clickTimer = null
+/* One-shot feedback classes, cleared on animationend. */
+const bump = ref(false)
+const shake = ref(false)
+const flagPulse = ref(false)
+watch(
+  () => props.count,
+  (n, o) => {
+    if (n !== o) bump.value = true
+  },
+)
+
+function onFaceClick(e: MouseEvent) {
+  if (disabled.value) {
+    flagPulse.value = true
+    return
   }
-  if (!disabled.value) emit('add', props.card.art)
+  if (maxed.value) {
+    shake.value = true
+    emit('atLimit', props.card.art)
+    return
+  }
+  const p = press.value
+  if (p && p.type === 'touch' && !isTap(e.timeStamp - p.t, p.dist)) return // long-press preview owns this gesture
+  emit('add', props.card.art)
 }
+
+function onFaceContext(e: MouseEvent) {
+  e.preventDefault()
+  if (!disabled.value && props.count > 0) emit('remove', props.card.art)
+  else if (!menuOpen.value) toggleMenu()
+}
+
+function endBadgeAnim() {
+  bump.value = false
+  shake.value = false
+}
+
+function onBadgeClick() {
+  if (props.count > 0) emit('remove', props.card.art)
+  else emit('add', props.card.art)
+}
+
+const badgeLabel = computed(() =>
+  props.count > 0
+    ? `${t('deckBuilder.card.removeOne', { name: props.card.name })} ${props.count}/${max.value}`
+    : t('deckBuilder.card.addOne', { name: props.card.name }),
+)
 
 function closeMenu() {
   menuOpen.value = false
@@ -62,7 +122,6 @@ function menuAction(action: () => void) {
 }
 
 onBeforeUnmount(() => {
-  if (clickTimer !== null) window.clearTimeout(clickTimer)
   document.removeEventListener('pointerdown', onOutside)
 })
 
@@ -70,98 +129,130 @@ function onOutside(e: PointerEvent) {
   if (!(e.target as HTMLElement)?.closest?.('.tile-menu-wrap')) closeMenu()
 }
 
+const menuDown = ref(false)
+
 function toggleMenu() {
   menuOpen.value = !menuOpen.value
-  if (menuOpen.value) document.addEventListener('pointerdown', onOutside)
-  else document.removeEventListener('pointerdown', onOutside)
+  if (menuOpen.value) {
+    document.addEventListener('pointerdown', onOutside)
+    /* Upward is the default (the trigger sits at the face bottom), but a
+     * short face (lazy/unloaded art) or a short scrollport can clip the menu
+     * above the grid's top edge -- flip down when it does not fit. */
+    menuDown.value = false
+    nextTick(() => {
+      const menu = root.value?.querySelector('.tile-menu')
+      const grid = root.value?.closest('.card-grid')
+      if (!menu || !grid) return
+      const m = menu.getBoundingClientRect()
+      const g = grid.getBoundingClientRect()
+      if (m.top < g.top) menuDown.value = true
+    })
+  } else document.removeEventListener('pointerdown', onOutside)
 }
-
-const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, m: max.value }))
 </script>
 
 <template>
   <div
+    ref="root"
     class="tile"
     :class="{ added, maxed, 'tile--disabled': disabled }"
     :title="disabledReason ?? undefined"
-    role="group"
-    :aria-label="card.name"
   >
-    <div class="tile-face" @click="onFaceClick" @dblclick="onFaceDblClick">
+    <div
+      class="tile-face"
+      @click="onFaceClick"
+      @contextmenu="onFaceContext"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointercancel="onPointerCancel"
+    >
       <CardImage :card="card.def" :data-image-id="card.def.cardCode" :alt="card.name" />
-      <span v-if="disabled" class="tile-flag">{{ disabledReason }}</span>
-    </div>
+      <span
+        v-if="disabled"
+        class="tile-flag"
+        :class="{ 'tile-flag--pulse': flagPulse }"
+        @animationend="flagPulse = false"
+        >{{ disabledReason }}</span
+      >
 
-    <div class="tile-footer">
-      <span class="tile-count" :class="{ 'tile-count--on': added, 'brass-badge': maxed }">{{
-        addedLabel
-      }}</span>
-      <span class="tile-buttons">
-        <span class="tile-menu-wrap">
-          <button
-            type="button"
-            class="tile-icon"
-            :aria-label="t('deckBuilder.card.more')"
-            :title="t('deckBuilder.card.more')"
-            :aria-expanded="menuOpen"
-            aria-haspopup="menu"
-            @click.stop="toggleMenu"
-          >
-            …
-          </button>
-          <div v-if="menuOpen" class="tile-menu" role="menu" @click.stop>
-            <button
-              type="button"
-              role="menuitem"
-              :disabled="disabled || maxed"
-              @click="menuAction(() => emit('add', card.art))"
-            >
-              {{ t('deckBuilder.card.addOne', { name: card.name }) }}
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              :disabled="disabled || maxed"
-              @click="menuAction(() => emit('addMax', card.art))"
-            >
-              {{ t('deckBuilder.card.addMax') }}
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              :disabled="count === 0"
-              @click="menuAction(() => emit('remove', card.art))"
-            >
-              {{ t('deckBuilder.card.removeOne', { name: card.name }) }}
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              :disabled="count === 0"
-              @click="menuAction(() => emit('removeAll', card.art))"
-            >
-              {{ t('deckBuilder.card.removeAll') }}
-            </button>
-            <button type="button" role="menuitem" @click="menuAction(() => emit('details', card))">
-              {{ t('deckBuilder.card.viewDetails') }}
-            </button>
-          </div>
-        </span>
+      <!-- Count badge (R3 §4): top-right stadium, four states. Disabled cards
+           render none (the flag already explains why). -->
+      <button
+        v-if="!disabled"
+        type="button"
+        class="tile-badge"
+        :class="{
+          'tile-badge--zero': count === 0,
+          'tile-badge--full': maxed,
+          'tile-badge--bump': bump,
+          'tile-badge--shake': shake,
+        }"
+        :aria-label="badgeLabel"
+        :title="badgeLabel"
+        @click.stop="onBadgeClick"
+        @animationend="endBadgeAnim"
+      >
+        <span class="badge-plus" aria-hidden="true">+</span>
+        <span class="badge-count" aria-hidden="true">{{ count }}/{{ max }}</span>
+      </button>
+
+      <!-- "…" survives the footer as a face overlay; menu opens upward so it
+           never spills past the scrolling grid's bottom edge. -->
+      <span class="tile-menu-wrap">
         <button
           type="button"
-          class="tile-icon tile-add"
-          :disabled="disabled || maxed"
-          :aria-label="t('deckBuilder.card.addOne', { name: card.name })"
-          :title="
-            disabledReason ??
-            (maxed
-              ? t('deckBuilder.card.atLimit')
-              : t('deckBuilder.card.addOne', { name: card.name }))
-          "
-          @click.stop="emit('add', card.art)"
+          class="tile-icon"
+          :aria-label="t('deckBuilder.card.more')"
+          :title="t('deckBuilder.card.more')"
+          :aria-expanded="menuOpen"
+          aria-haspopup="menu"
+          @click.stop="toggleMenu"
         >
-          +
+          …
         </button>
+        <div
+          v-if="menuOpen"
+          class="tile-menu"
+          :class="{ 'tile-menu--down': menuDown }"
+          role="menu"
+          @click.stop
+        >
+          <button
+            type="button"
+            role="menuitem"
+            :disabled="disabled || maxed"
+            @click="menuAction(() => emit('add', card.art))"
+          >
+            {{ t('deckBuilder.card.addOne', { name: card.name }) }}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            :disabled="disabled || maxed"
+            @click="menuAction(() => emit('addMax', card.art))"
+          >
+            {{ t('deckBuilder.card.addMax') }}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            :disabled="count === 0"
+            @click="menuAction(() => emit('remove', card.art))"
+          >
+            {{ t('deckBuilder.card.removeOne', { name: card.name }) }}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            :disabled="count === 0"
+            @click="menuAction(() => emit('removeAll', card.art))"
+          >
+            {{ t('deckBuilder.card.removeAll') }}
+          </button>
+          <button type="button" role="menuitem" @click="menuAction(() => emit('details', card))">
+            {{ t('deckBuilder.card.viewDetails') }}
+          </button>
+        </div>
       </span>
     </div>
   </div>
@@ -187,12 +278,25 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
     margin: 0;
     max-width: none;
     width: 100%;
+    transition: transform 80ms ease-out;
   }
   :deep(.card) {
     width: 100%;
     height: auto;
     display: block;
   }
+  /* R3 §4.4: the shared flip button defaults to top-right, exactly the badge
+     seat. Move it top-left INSIDE this tile only; CardImage body untouched. */
+  :deep(.card-container button) {
+    top: 5px;
+    left: 5px;
+    right: auto;
+  }
+}
+
+/* Press feedback (R3 §3.2.1). */
+.tile-face:active :deep(.card-container) {
+  transform: scale(0.97);
 }
 
 .tile:hover .tile-face,
@@ -216,7 +320,8 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
   position: absolute;
   left: 4px;
   bottom: 4px;
-  max-width: calc(100% - 8px);
+  /* leave room for the bottom-right menu overlay */
+  max-width: calc(100% - 40px);
   background: color-mix(in srgb, var(--surface-deep) 82%, transparent);
   color: var(--parchment-dim);
   border: 1px solid var(--brass-border);
@@ -229,36 +334,124 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
   white-space: nowrap;
   pointer-events: none;
 }
-
-.tile-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  height: 26px;
-  margin-top: 8px;
+.tile-flag--pulse {
+  animation: flag-pulse 200ms ease-out;
+}
+@keyframes flag-pulse {
+  0% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
-.tile-count {
-  font-size: 12px;
-  color: var(--warm-muted);
-  font-variant-numeric: tabular-nums;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tile-count--on {
-  color: var(--parchment);
-}
-.tile-count.brass-badge {
-  color: var(--ink);
-}
-
-.tile-buttons {
+/* Count badge: stadium, four states (R3 §4.2). */
+.tile-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  flex-shrink: 0;
+  justify-content: center;
+  background: color-mix(in srgb, var(--surface-deep) 78%, transparent);
+  color: var(--parchment);
+  border: 1px solid var(--brass-border);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out,
+    border-color 120ms ease-out;
+}
+.tile-badge:hover {
+  border-color: var(--brass-rule);
+}
+.badge-plus {
+  display: none;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+/* 0 copies: hidden on fine pointers (hover/focus ghost teaches the seat),
+ * a "+" affordance always visible on coarse pointers. */
+.tile-badge--zero {
+  visibility: hidden;
+  background: transparent;
+  color: var(--warm-muted);
+  border-color: color-mix(in srgb, var(--brass-border) 60%, transparent);
+}
+.tile:hover .tile-badge--zero,
+.tile:focus-within .tile-badge--zero {
+  visibility: visible;
+}
+/* full: the app-wide "maxed count" spelling, same family as .brass-badge */
+.tile-badge--full {
+  background: var(--brass-badge);
+  color: var(--ink);
+  border-color: var(--brass-rule);
+}
+.tile-badge--bump {
+  animation: badge-bump 180ms ease-out;
+}
+@keyframes badge-bump {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.tile-badge--shake {
+  animation: badge-shake 220ms ease-out;
+}
+@keyframes badge-shake {
+  0% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-2px);
+  }
+  40% {
+    transform: translateX(2px);
+  }
+  60% {
+    transform: translateX(-1px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* "…" overlay, bottom-right; upward menu. */
+.tile-menu-wrap {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 3;
+  display: inline-flex;
+  visibility: hidden;
+}
+.tile:hover .tile-menu-wrap,
+.tile:focus-within .tile-menu-wrap {
+  visibility: visible;
 }
 
 .tile-icon {
@@ -267,7 +460,7 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
+  background: color-mix(in srgb, var(--surface-deep) 78%, transparent);
   border: 1px solid var(--brass-border);
   border-radius: 2px;
   color: var(--warm-muted);
@@ -287,20 +480,11 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
   opacity: 0.4;
   cursor: not-allowed;
 }
-.tile-add {
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.tile-menu-wrap {
-  position: relative;
-  display: inline-flex;
-}
 
 .tile-menu {
   position: absolute;
   right: 0;
-  top: calc(100% + 4px);
+  bottom: calc(100% + 4px);
   z-index: var(--z-index-50);
   min-width: 160px;
   display: flex;
@@ -310,6 +494,10 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
   border-radius: 4px;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
   padding: 4px;
+}
+.tile-menu--down {
+  bottom: auto;
+  top: calc(100% + 4px);
 }
 .tile-menu button {
   background: transparent;
@@ -330,11 +518,40 @@ const addedLabel = computed(() => t('deckBuilder.card.added', { n: props.count, 
   cursor: not-allowed;
 }
 
+/* Coarse pointers have no hover: menu and 0-state badge stay visible. */
+@media (pointer: coarse) {
+  .tile-menu-wrap {
+    visibility: visible;
+  }
+  .tile-badge--zero {
+    visibility: visible;
+    background: color-mix(in srgb, var(--surface-deep) 78%, transparent);
+    color: var(--brass-step);
+    border-color: var(--brass-border);
+  }
+  .tile-badge--zero .badge-plus {
+    display: inline;
+  }
+  .tile-badge--zero .badge-count {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tile-face,
   .tile-icon,
-  .tile--disabled .tile-face {
+  .tile-badge,
+  .tile--disabled .tile-face,
+  .tile-face :deep(.card-container) {
     transition-duration: 0.01s;
+  }
+  .tile-badge--bump,
+  .tile-badge--shake,
+  .tile-flag--pulse {
+    animation: none;
+  }
+  .tile-face:active :deep(.card-container) {
+    transform: none;
   }
 }
 </style>

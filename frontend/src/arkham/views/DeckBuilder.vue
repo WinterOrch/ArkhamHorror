@@ -212,6 +212,43 @@ function addMax(code: string) {
   if (card) builder.setCount(code, maxCopies(card))
 }
 
+/* R3 §7.2: one polite live region for the whole collection, fed by wrappers
+ * around the store calls so announcements reflect the executed count. */
+const collectionStatus = ref('')
+
+function liveName(code: string): string {
+  return builder.lookupCard(code)?.name ?? code
+}
+
+function onCollectionAdd(code: string) {
+  const before = countByArt.value[code] ?? 0
+  builder.addCard(code)
+  const after = countByArt.value[code] ?? 0
+  const card = builder.lookupCard(code)
+  if (after > before) {
+    collectionStatus.value = t('deckBuilder.a11y.addedLive', {
+      name: liveName(code),
+      n: after,
+      m: card ? maxCopies(card) : 2,
+    })
+  } else {
+    collectionStatus.value = t('deckBuilder.a11y.atLimitLive', { name: liveName(code) })
+  }
+}
+
+function onCollectionRemove(code: string) {
+  const before = countByArt.value[code] ?? 0
+  builder.removeCard(code)
+  const after = countByArt.value[code] ?? 0
+  if (after < before) {
+    collectionStatus.value = t('deckBuilder.a11y.removedLive', { name: liveName(code) })
+  }
+}
+
+function onCollectionAtLimit(code: string) {
+  collectionStatus.value = t('deckBuilder.a11y.atLimitLive', { name: liveName(code) })
+}
+
 function openDeckOverlay() {
   if (isMobile.value) mobileView.value = 'deck'
   else deckDrawerOpen.value = true
@@ -369,6 +406,8 @@ watch(
       @update:model-value="mobileView = $event"
     />
 
+    <p class="sr-only" role="status" aria-live="polite">{{ collectionStatus }}</p>
+
     <div class="columns" :class="{ 'columns--narrow': isNarrow && !isMobile }">
       <DeckBuilderInvestigator
         v-if="!isMobile"
@@ -386,11 +425,12 @@ watch(
         :filters="filters"
         :loading="cardsLoading || !ready"
         :counts="countByArt"
-        @add="builder.addCard"
-        @remove="builder.removeCard"
+        @add="onCollectionAdd"
+        @remove="onCollectionRemove"
         @add-max="addMax"
         @remove-all="(code) => builder.setCount(code, 0)"
         @details="openDetails"
+        @at-limit="onCollectionAtLimit"
         @update:filters="filters = $event"
       />
 
@@ -606,6 +646,18 @@ watch(
   font-size: 16px;
   font-weight: 700;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .summary-name-row {
   position: relative;
   display: flex;
