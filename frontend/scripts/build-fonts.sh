@@ -32,14 +32,18 @@
 # glyphs a campaign's flavor text reaches for is not something this script can
 # know.
 #
-# Arkham Serif SC (design-language.md §3.1, decisions D5/D8) is the Chinese
-# serif display/reading face. Its sources are the static SC OTFs (one per
-# weight, so no instancer step); the subset is GB2312 level-1 common hanzi
-# UNION the zh locale corpus (scripts/build-serif-corpus.cjs ->
-# fonts-src/arkham-serif-sc-union.txt) + CJK punctuation / fullwidth /
-# mixed-latin ranges. Budget (D8 revision): <=1.2MB woff2 per weight, <=2.4MB
-# for the pair; over budget rejects the subset plan (§6.3) rather than shipping
-# it. The original 450KB budget was unreachable at the mandated coverage.
+# Arkham Serif SC (design-language.md §3.1, decisions D5/D8/D11/D12) is the
+# Chinese serif display/reading face. Its sources are the static SC OTFs (one
+# per weight, so no instancer step), fetched by scripts/fetch-serif-sources.sh
+# (pinned commit + sha256); the subset is GB2312 level-1 common hanzi UNION the
+# zh locale corpus UNION the investigator name/subname/traits of the runtime
+# card data (D12 adopted scope; scripts/build-serif-corpus.cjs ->
+# fonts-src/arkham-serif-sc-union.txt) + CJK punctuation / fullwidth ranges.
+# D11 splits the family: the big CJK faces plus tiny latin faces (U+0020-007E)
+# from the same sources, so pure-latin serif surfaces fetch only tens of KB.
+# Budget (D8 revision): <=1.2MB woff2 per weight, <=2.4MB for the CJK pair;
+# over budget rejects the subset plan (§6.3) rather than shipping it. The
+# original 450KB budget was unreachable at the mandated coverage.
 #
 # Requires fonttools with brotli:  pip install 'fonttools[woff]'
 #
@@ -107,31 +111,39 @@ printf '  %-28s %9s -> %8d\n' "(of which bold, lazy)" "" \
   "$(stat -f%z "$OUT/NotoSans-700.woff2" 2>/dev/null || stat -c%s "$OUT/NotoSans-700.woff2")"
 total_out=$((total_out + $(stat -f%z "$OUT/NotoSans-700.woff2" 2>/dev/null || stat -c%s "$OUT/NotoSans-700.woff2")))
 
-echo ">> Arkham Serif SC: subset (D5/D8)"
+echo ">> Arkham Serif SC: subset (D5/D8/D11/D12)"
 # Sources: the static SC OTFs from googlefonts/noto-cjk, Serif/SubsetOTF/SC/
 # NotoSerifSC-{Regular,Bold}.otf (the full Serif/OTF/SimplifiedChinese files
-# exceed jsdelivr's 20MB gh cap; the SubsetOTF ones serve fine):
-#   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Regular.otf
-#   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Bold.otf
-# Landed under D8 (design-language.md §3.1): at the mandated GB2312 level-1 +
-# zh locale corpus coverage (4227 chars) the subset measures ~1.05-1.11MB woff2
-# per weight, which the original 450KB budget could not reach; D8 revised the
-# budget to <=1.2MB per weight (<=2.4MB for the pair). The sources are committed
-# so the subset regenerates from a fresh clone; the budget gate below still
-# rejects an over-budget subset rather than shipping it (§6.3).
+# exceed jsdelivr's 20MB gh cap; the SubsetOTF ones serve fine). They are NOT
+# committed (F-07: 23.7MB of repo weight); scripts/fetch-serif-sources.sh
+# downloads them pinned to commit f8d157532fbfaeda587e826d4cd5b21a49186f7c
+# with sha256 verification:
+#   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/SubsetOTF/SC/NotoSerifSC-Regular.otf
+#   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/SubsetOTF/SC/NotoSerifSC-Bold.otf
+# Landed under D8 (design-language.md §3.1): at the mandated coverage the
+# subset measures ~1.1-1.2MB woff2 per weight, which the original 450KB budget
+# could not reach; D8 revised the budget to <=1.2MB per weight (<=2.4MB for
+# the CJK pair). The budget gate below still rejects an over-budget subset
+# rather than shipping it (§6.3).
 if [ ! -f "$SRC/NotoSerifSC-Regular.otf" ] || [ ! -f "$SRC/NotoSerifSC-Bold.otf" ]; then
-  echo "  sources absent — skipping regeneration (committed arkham-serif-sc-*.woff2 still ship)"
+  echo "  sources absent — run scripts/fetch-serif-sources.sh to regenerate (committed arkham-serif-sc-*.woff2 still ship)"
 else
-  # The subset text-file is GB2312 level-1 UNION the zh locale corpus, built by
-  # scripts/build-serif-corpus.cjs so the coverage is reproducible from one
-  # script. pyftsubset ignores characters the font does not cover.
+  # The subset text-file is GB2312 level-1 UNION the zh locale corpus UNION
+  # the investigator name/subname/traits of the runtime card data (D12),
+  # built by scripts/build-serif-corpus.cjs so the coverage is reproducible
+  # from one script. pyftsubset ignores characters the font does not cover.
   serif_union="$SRC/arkham-serif-sc-union.txt"
   [ -f "$serif_union" ] || {
     echo "missing $serif_union — run: node scripts/build-serif-corpus.cjs" >&2
     exit 1
   }
   SERIF_UNICODES="U+3000-303F,U+FF00-FFEF,U+0020-007E,U+2000-206F"
-  # D8 (design-language.md §3.1): <=1.2MB woff2 per weight, <=2.4MB for the pair.
+  # D8 (design-language.md §3.1): <=1.2MB woff2 per weight, <=2.4MB for the
+  # CJK pair. F-06 口径: "1.2MB" is read as MiB — 1200*1024 = 1,228,800 B
+  # (decimal 1.2MB would be 1,200,000 B; the MiB gate is the looser reading,
+  # +2.4%). The gate applies to each big CJK face; the D11 latin faces are a
+  # separate tens-of-KB asset class, reported below. The per-weight gates
+  # mathematically imply the pair gate (2*1200*1024).
   serif_budget=$((1200 * 1024))
   for weight in 400 700; do
     case "$weight" in
@@ -167,7 +179,33 @@ print(f"  {out}: cmap covers {len(union)}/{len(union)} union chars (100%)")
 PYEOF
     report "arkham-serif-sc-$weight.woff2" "$serif_bytes" "$serif_out"
   done
+  # D11 (F-01 fix): the tiny latin faces of the same family — ascii letters,
+  # digits and basic punctuation only. fonts.css routes U+0020-007E here and
+  # keeps the CJK faces' range free of ascii, so a pure-latin serif surface
+  # (english builder counters/nameplates) fetches tens of KB, not the CJK
+  # faces. Same sources/weights/flags as the big faces.
+  for weight in 400 700; do
+    case "$weight" in
+      400) serif_src="$SRC/NotoSerifSC-Regular.otf" ;;
+      700) serif_src="$SRC/NotoSerifSC-Bold.otf" ;;
+    esac
+    latin_out="$OUT/arkham-serif-sc-latin-$weight.woff2"
+    pyftsubset "$serif_src" \
+      --output-file="$latin_out" \
+      --flavor=woff2 --unicodes="U+0020-007E" \
+      --layout-features='*' --desubroutinize
+    # Same source files as the big faces above; charge only the output, the
+    # way the NotoSans pair charges its one variable source once.
+    latin_bytes=$(stat -f%z "$latin_out" 2>/dev/null || stat -c%s "$latin_out")
+    printf '  %-28s %9s -> %8d  (D11 latin split, same sources)\n' \
+      "arkham-serif-sc-latin-$weight.woff2" "" "$latin_bytes"
+    total_out=$((total_out + latin_bytes))
+  done
 fi
+
+# F-05 machine gate (runs even when the OTF sources are absent — it reads the
+# shipped woff2): corpus ↔ unicode-range ↔ cmap ↔ runtime nameplate text.
+node scripts/check-serif-coherence.cjs
 
 echo ">> display + icon faces: whole-font woff2"
 for f in "$SRC"/*.ttf "$SRC"/*.otf; do

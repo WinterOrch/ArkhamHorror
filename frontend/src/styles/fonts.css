@@ -45,36 +45,53 @@
 
 /* Arkham Serif SC (D5/D8, design-language.md §3.1) is the Chinese serif
  * display/reading face, landed under D8. Sources: the static Noto Serif SC
- * SubsetOTFs from googlefonts/noto-cjk (Serif/SubsetOTF/SC/), subset by
- * scripts/build-fonts.sh to GB2312 level-1 UNION the zh locale corpus
- * (scripts/build-serif-corpus.cjs -> fonts-src/arkham-serif-sc-union.txt,
- * 4227 chars, asserted 100% cmap coverage) plus the CJK punctuation /
- * fullwidth / mixed-latin ranges. Provenance:
- *   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Regular.otf
- *   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Bold.otf
- * Measured woff2: 400 = 1,105,412 B, 700 = 1,166,696 B (2,272,108 B for the
- * pair), within the D8 budget of <=1.2MB per weight / <=2.4MB total. The
- * original 450KB budget was unreachable at this mandated coverage
- * (DEVIATION-FONT, resolved by D8).
+ * SubsetOTFs from googlefonts/noto-cjk (Serif/SubsetOTF/SC/), fetched by
+ * scripts/fetch-serif-sources.sh pinned to commit
+ * f8d157532fbfaeda587e826d4cd5b21a49186f7c (sha256-verified; the sources are
+ * no longer committed — F-07). scripts/build-fonts.sh subsets them to
+ * GB2312 level-1 UNION the zh locale corpus UNION the investigator
+ * name/subname/traits of the runtime card data (D12 adopted scope;
+ * scripts/build-serif-corpus.cjs -> fonts-src/arkham-serif-sc-union.txt,
+ * 4341 chars, asserted 100% cmap coverage) plus the CJK punctuation /
+ * fullwidth / mixed-latin ranges.
  *
- * unicode-range is gated to CJK ideographs + CJK/general punctuation +
- * fullwidth + digits so pure-latin surfaces never fetch the face (§3.1:
- * "unicode-range 限定 CJK"). The subset also carries U+0020-007E for mixed
- * CJK/latin text, but latin letters and the corpus's occasional Greek/symbol
- * glyphs fall back per-glyph to the system serif after the bundled family —
- * the same per-glyph fallback doctrine as Noto Sans. 400/700 mirror the Noto
- * Sans weight decision (500->400, 600/800->700, no synthesis); font-display:
- * swap draws the system serif first and repaints when the face lands. No
- * critical-path preload: the builder route chunk triggers the fetch on first
- * serif layout. System fallbacks stay AFTER "Arkham Serif SC" in every serif
- * stack (components.css brass primitives + the DeckBuilder surfaces). */
+ * D11 (Phase 7, F-01 fix): the family ships as FOUR faces — two big CJK
+ * faces and two tiny latin faces cut from the same sources. The CJK faces'
+ * unicode-range carries NO ascii digits or letters; the tiny faces carry
+ * U+0020-007E. A pure-latin builder page therefore fetches only the tens-of-KB
+ * latin face (the old digits-in-range hole downloaded the whole 1.1MB CJK
+ * face for a counter), while zh pages fetch CJK + latin and mixed CJK/latin
+ * text stays in one family. Measured woff2: CJK 400 = 1,141,756 B,
+ * 700 = 1,204,152 B (2,345,908 B for the pair, within the D8 budget of
+ * <=1.2MB per weight / <=2.4MB for the pair, read as MiB: 1200*1024 B);
+ * latin 400 = 49,056 B, 700 = 49,020 B. The original 450KB budget was
+ * unreachable at the mandated coverage (DEVIATION-FONT, resolved by D8).
+ *
+ * unicode-range is gated to CJK ideographs (U+4E00-9FFF plus Ext A
+ * U+3400-4DBF — F-03, so the corpus's 㗳 U+35F3 is reachable) + CJK/general
+ * punctuation + fullwidth. 33 corpus characters (Greek codename letters,
+ * card suits, arrows, Latin-1 punctuation/accents) are intentionally OUTSIDE
+ * every declared range: they per-glyph-fallback to the system serif after
+ * the bundled family, keeping the ranges CJK-gated so latin surfaces never
+ * fetch the CJK face. Each is rationale-documented in
+ * fonts-src/serif-range-exemptions.txt and machine-gated by
+ * scripts/check-serif-coherence.cjs (corpus ↔ range ↔ cmap ↔ runtime
+ * nameplate text). The nameplate separator · U+00B7 and é U+E9 (André Patel)
+ * fall back the same way — punctuation/accented latin, not CJK ideographs.
+ *
+ * 400/700 mirror the Noto Sans weight decision (500->400, 600/800->700, no
+ * synthesis); font-display: swap draws the system serif first and repaints
+ * when the face lands. No critical-path preload: the builder route chunk
+ * triggers the fetch on first serif layout. System fallbacks stay AFTER
+ * "Arkham Serif SC" in every serif stack (components.css brass primitives +
+ * the DeckBuilder surfaces). */
 @font-face {
   font-family: "Arkham Serif SC";
   src: url("../assets/fonts/arkham-serif-sc-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0030-0039, U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+  unicode-range: U+2000-206F, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
 }
 
 @font-face {
@@ -83,7 +100,29 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0030-0039, U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+  unicode-range: U+2000-206F, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+/* The tiny latin faces of the same family (D11): ascii letters, digits and
+ * basic punctuation for mixed CJK/latin text and for pure-latin serif
+ * surfaces (counters, english nameplates), so those never pull the CJK
+ * faces. Same sources, same weights, same swap doctrine. */
+@font-face {
+  font-family: "Arkham Serif SC";
+  src: url("../assets/fonts/arkham-serif-sc-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}
+
+@font-face {
+  font-family: "Arkham Serif SC";
+  src: url("../assets/fonts/arkham-serif-sc-latin-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E;
 }
 
 @font-face {

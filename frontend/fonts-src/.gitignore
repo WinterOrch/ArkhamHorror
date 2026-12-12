@@ -1,0 +1,7 @@
+# The Arkham Serif SC subset sources are fetched on demand, not committed
+# (F-07: 23.7MB raw / 20.3MB packed of permanent repo weight). Provenance and
+# sha256 pins live in scripts/fetch-serif-sources.sh; the shipped woff2
+# subsets under src/assets/fonts/ stay committed. ArnoPro-Regular.otf and the
+# other faces keep their existing tracked/skip-worktree convention.
+NotoSerifSC-Regular.otf
+NotoSerifSC-Bold.otf

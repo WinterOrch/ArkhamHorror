@@ -11,9 +11,9 @@ name: Mobile checks
 
 on:
   push:
-    branches: [ "mobile-ux", "main" ]
+    branches: [ "mobile-ux", "main", "deckbuilder" ]
   pull_request:
-    branches: [ "mobile-ux", "main" ]
+    branches: [ "mobile-ux", "main", "deckbuilder" ]
   workflow_dispatch:
     inputs:
       base_url:

@@ -1,0 +1,49 @@
+# Arkham Serif SC unicode-range exemptions (F-05, Phase 7).
+#
+# Corpus characters intentionally OUTSIDE every declared unicode-range in
+# src/styles/fonts.css. They are in the subset cmap (the union feeds
+# pyftsubset) but the declared ranges stay CJK-gated so latin surfaces never
+# fetch the CJK face (D8/D11); these glyphs per-glyph-fallback to the system
+# serif after the bundled family — the fonts.css doctrine.
+#
+# scripts/check-serif-coherence.cjs asserts:
+#   (corpus \ this list) ⊆ declared ranges, every listed char is in the
+#   corpus and outside the ranges (no stale entries), and any runtime
+#   nameplate char outside the ranges is listed here (no silent drift).
+#
+# Format: U+<codepoint> TAB <char> TAB <rationale>. One entry per line.
+# Re-run scripts/build-serif-corpus.cjs and re-review this list after any
+# locale or investigator-name change.
+U+00AD	­	soft hyphen: invisible formatting in locale story text; UI surfaces only
+U+00AE	®	copyright notice (locales base.json about/copyright); UI sans
+U+00B7	·	investigator name separator on the serif nameplate (156 names, e.g. 阿喀琦·奥耶莉); Latin-1 punctuation, not CJK — intentional per-glyph fallback to system serif; declaring it would route latin-page punctuation into the CJK face
+U+00D7	×	scenario setup text (theDrownedCity/theFeastOfHemlockVale 3×3 grids); story UI surfaces
+U+00E4	ä	transliterated scenario text (inTooDeep "Iä-Y'ha-nthlei"); story UI surfaces
+U+00E6	æ	card-name key DæmonicInfluence (base.json) and scenario text; UI/story surfaces
+U+00E9	é	zh investigator 60351 "André Patel" on the serif nameplate; accented latin, not CJK — intentional per-glyph fallback to system serif (same doctrine as U+00B7)
+U+0393	Γ	campaign/scenario log text (Greek-letter codenames, e.g. theScarletKeys); story UI surfaces
+U+0394	Δ	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+0398	Θ	theScarletKeys safehouse time track + theFeastOfHemlockVale codex titles; story UI surfaces
+U+03A0	Π	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03A3	Σ	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03A6	Φ	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03A8	Ψ	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03A9	Ω	theFeastOfHemlockVale codex titles; story UI surfaces
+U+03B1	α	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03B2	β	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03B3	γ	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03B4	δ	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03B5	ε	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03B6	ζ	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03B8	θ	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03C8	ψ	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+03C9	ω	campaign/scenario log text (Greek-letter codenames); story UI surfaces
+U+2122	™	about copyright text (base.json copyrightBody/copyrightArtwork); UI sans
+U+2190	←	navigation label (base.json back "← 你的游戏"); UI sans
+U+2192	→	navigation labels (base.json goToGame/viewSet); UI sans
+U+2212	−	UI help text (base.json traumaHint/overlayHelpDeck minus sign); UI sans
+U+2660	♠	scenario poker text (theDreamEaters beyondTheGatesOfSleep, fortuneAndFolly); story UI surfaces
+U+2663	♣	scenario poker text (theDreamEaters, fortuneAndFolly); story UI surfaces
+U+2665	♥	builder health pip glyph (DeckBuilderInvestigator.vue .pip-glyph, UI sans) and scenario poker text; never on bundled-serif surfaces
+U+2666	♦	scenario poker text (theDreamEaters, fortuneAndFolly); story UI surfaces
+U+2713	✓	UI status toast (base.json copied "✓ 已复制"); UI sans
