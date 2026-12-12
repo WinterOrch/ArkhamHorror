@@ -14,6 +14,12 @@ export default {
     access: '可用卡牌',
     levelRange: '{min}–{max} 级',
     skills: '技能',
+    skillNames: {
+      willpower: '意志',
+      intellect: '智力',
+      combat: '战斗',
+      agility: '敏捷',
+    },
     health: '生命',
     sanity: '理智',
     deckSize: '牌组张数',

@@ -7,6 +7,8 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { portraitImage } from '@/arkham/cardImages'
 import { localizedInvestigatorName } from '@/arkham/investigatorName'
+import FactionBadge from '@/arkham/components/FactionBadge.vue'
+import StatPip from '@/arkham/components/StatPip.vue'
 import type { ArkhamDBCard } from '@/stores/dbCards'
 import { accessOptions, availableClasses, type CatalogFilters } from '@/arkham/deckBuilderCatalog'
 
@@ -32,7 +34,9 @@ const classes = computed(() => availableClasses(props.investigator))
 const access = computed(() => accessOptions(props.investigator))
 const deckSize = computed(() => props.investigator?.deck_requirements?.size ?? 30)
 
-const skills = computed(() => {
+type SkillKey = 'willpower' | 'intellect' | 'combat' | 'agility'
+
+const skills = computed<{ key: SkillKey; value: number }[]>(() => {
   const inv = props.investigator
   if (!inv) return []
   return [
@@ -43,18 +47,24 @@ const skills = computed(() => {
   ]
 })
 
+/* The nameplate shield names the investigator's own faction, not the first
+ * entry of the access list. */
+const plateFaction = computed(
+  () => props.investigator?.faction_code ?? classes.value[0] ?? 'neutral',
+)
+
 function patch(part: Partial<CatalogFilters>) {
   emit('update:filters', { ...props.filters, ...part })
 }
 
-const accessText = computed(() =>
-  access.value
-    .map(
-      (a) =>
-        `${t(`classNames.${a.faction}`)} ${t('deckBuilder.investigator.levelRange', { min: a.min, max: a.max })}`,
-    )
-    .join(' · '),
-)
+/* R2 §5: the access prose paragraph is gone; each faction's level range
+ * rides in its filter row's right column instead. */
+const accessByFaction = computed(() => new Map(access.value.map((a) => [a.faction, a])))
+
+function rangeText(faction: string): string {
+  const a = accessByFaction.value.get(faction)
+  return a ? t('deckBuilder.investigator.levelRange', { min: a.min, max: a.max }) : ''
+}
 </script>
 
 <template>
@@ -62,45 +72,32 @@ const accessText = computed(() =>
     <template v-if="investigator">
       <img class="portrait" :src="portrait" :alt="name" />
       <div class="nameplate">
+        <FactionBadge class="plate-badge" :faction="plateFaction" size="lg" />
         <h2 class="inv-name">{{ name }}</h2>
         <p v-if="investigator.subname" class="inv-subtitle">{{ investigator.subname }}</p>
       </div>
 
       <div class="stat-row">
-        <span
-          class="pip"
-          :style="{ background: 'var(--health)' }"
-          :title="t('deckBuilder.investigator.health')"
-        >
-          <span class="pip-glyph">♥</span>{{ investigator.health }}
-        </span>
-        <span
-          class="pip"
-          :style="{ background: 'var(--sanity)' }"
-          :title="t('deckBuilder.investigator.sanity')"
-        >
-          <span class="pip-glyph">✦</span>{{ investigator.sanity }}
-        </span>
+        <StatPip kind="health" :value="investigator.health" />
+        <StatPip kind="sanity" :value="investigator.sanity" />
       </div>
 
       <div class="skills">
-        <span
-          v-for="skill in skills"
-          :key="skill.key"
-          class="pip"
-          :style="{ background: `var(--${skill.key})` }"
-          :title="t(`deckBuilder.investigator.skills`)"
-        >
-          <span :class="`${skill.key}-icon pip-glyph`"></span>{{ skill.value }}
-        </span>
+        <StatPip v-for="skill in skills" :key="skill.key" :kind="skill.key" :value="skill.value" />
       </div>
 
       <hr class="brass-hairline rule" />
 
       <div class="access">
-        <h3 class="field-label">{{ t('deckBuilder.investigator.access') }}</h3>
-        <p class="access-text">{{ accessText }}</p>
-        <p class="deck-size">{{ t('deckBuilder.investigator.deckSize') }}: {{ deckSize }}</p>
+        <div class="access-head">
+          <h3 class="field-label">{{ t('deckBuilder.investigator.access') }}</h3>
+          <span
+            class="brass-badge"
+            :aria-label="`${t('deckBuilder.investigator.deckSize')} ${deckSize}`"
+            :title="t('deckBuilder.investigator.deckSize')"
+            >{{ deckSize }}</span
+          >
+        </div>
       </div>
 
       <div class="class-filter" role="radiogroup" :aria-label="t('deckBuilder.a11y.classFilter')">
@@ -111,7 +108,9 @@ const accessText = computed(() =>
           :aria-checked="filters.classFilter === 'all'"
           @click="patch({ classFilter: 'all' })"
         >
-          {{ t('deckBuilder.filters.allClasses') }}
+          <span class="row-glyph" aria-hidden="true"></span>
+          <span>{{ t('deckBuilder.filters.allClasses') }}</span>
+          <span></span>
         </button>
         <button
           v-for="cls in classes"
@@ -122,8 +121,9 @@ const accessText = computed(() =>
           :aria-checked="filters.classFilter === cls"
           @click="patch({ classFilter: cls })"
         >
-          <span :class="`${cls}-icon`"></span>
+          <FactionBadge :faction="cls" size="sm" decorative />
           <span>{{ t(`classNames.${cls}`) }}</span>
+          <span class="row-range">{{ rangeText(cls) }}</span>
         </button>
       </div>
 
@@ -154,7 +154,9 @@ const accessText = computed(() =>
 .investigator {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  /* R2 §5 density: the left column runs a tighter rhythm than the other
+     panels so the whole stack fits without scrolling at 900px. */
+  gap: 10px;
   overflow-y: auto;
   min-height: 0;
   scrollbar-width: thin;
@@ -168,17 +170,37 @@ const accessText = computed(() =>
   object-position: top;
   border-radius: 2px;
   border: 1px solid var(--brass-border);
+  /* R2 §5: portrait and nameplate read as one card object, not two. */
+  margin-bottom: -10px;
 }
 
 .nameplate {
+  position: relative;
   background: var(--parchment-card);
   color: var(--ink);
   border-radius: 2px;
+  border: 1px solid var(--brass-border);
   padding: 8px 10px;
   text-align: center;
 }
+/* Double-line brass frame: inner hairline inset from the outer border. */
+.nameplate::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 1px solid color-mix(in srgb, var(--brass-rule) 55%, transparent);
+  border-radius: 1px;
+  pointer-events: none;
+}
+/* Shield straddles the portrait/nameplate seam. */
+.plate-badge {
+  position: absolute;
+  top: -14px;
+  left: 10px;
+}
 .inv-name {
-  font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family:
+    'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
@@ -186,9 +208,11 @@ const accessText = computed(() =>
 }
 .inv-subtitle {
   /* No synthetic oblique on CJK (design-language R6): the subname is
-     distinguished by size and color instead. */
+     distinguished by size, color and a separator hairline instead. */
   font-size: 12.5px;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
+  padding-top: 3px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
   color: color-mix(in srgb, var(--ink) 75%, transparent);
 }
 
@@ -199,46 +223,24 @@ const accessText = computed(() =>
   justify-content: center;
   flex-wrap: wrap;
 }
-.pip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  min-width: 40px;
-  justify-content: center;
-  border-radius: 999px;
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  padding: 3px 9px;
-}
-.pip-glyph {
-  font-size: 13px;
-}
-
 .rule {
   border: none;
   border-bottom: 1px solid color-mix(in srgb, var(--brass-rule) 40%, transparent);
   margin: 2px 0;
 }
 
+.access-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 .field-label {
   color: var(--brass-rule);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  margin: 0 0 4px;
-}
-.access-text {
-  color: var(--parchment-dim);
-  font-size: 13px;
-  line-height: 1.5;
   margin: 0;
-}
-.deck-size {
-  color: var(--warm-muted);
-  font-size: 12.5px;
-  margin: 4px 0 0;
 }
 
 .class-filter {
@@ -247,7 +249,8 @@ const accessText = computed(() =>
   gap: 2px;
 }
 .class-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
   align-items: center;
   gap: 8px;
   background: transparent;
@@ -261,6 +264,14 @@ const accessText = computed(() =>
   transition:
     background-color 120ms ease-out,
     color 120ms ease-out;
+}
+.row-range {
+  color: var(--warm-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.class-row[aria-checked='true'] .row-range {
+  color: var(--parchment-dim);
 }
 .class-row:hover {
   color: var(--parchment);

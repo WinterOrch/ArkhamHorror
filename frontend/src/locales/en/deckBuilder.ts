@@ -15,6 +15,12 @@ export default {
     access: 'Card access',
     levelRange: 'levels {min}–{max}',
     skills: 'Skills',
+    skillNames: {
+      willpower: 'Willpower',
+      intellect: 'Intellect',
+      combat: 'Combat',
+      agility: 'Agility',
+    },
     health: 'Health',
     sanity: 'Sanity',
     deckSize: 'Deck size',

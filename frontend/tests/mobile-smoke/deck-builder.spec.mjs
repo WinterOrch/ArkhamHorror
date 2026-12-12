@@ -544,3 +544,112 @@ test('D14: zh locale loads zh-cn card data for the nameplate', async ({ page }, 
   await expect(page.locator('.inv-name')).toContainText('罗兰')
   expect(await page.locator('.inv-name').innerText()).not.toContain('羅蘭')
 })
+
+/* WP2 (R2): the investigator column reads as one printed card object --
+ * parchment stat plates with the canonical glyphs, a shield straddling the
+ * nameplate seam, level ranges riding in the filter rows, deck size in the
+ * group head badge. The old bright pills and access prose are gone. */
+test('WP2 desktop: parchment pips, shield nameplate, ranges in filter rows', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
+  /* real asset host so the evidence screenshot carries the portrait */
+  await page.route('**/api/v1/site-settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        assetHost: 'https://assets.arkhamhorror.app',
+        inviteOnly: false,
+        maintenance: false,
+      }),
+    }),
+  )
+  await page.reload()
+  await expect(page.locator('.card-grid .tile-cell').first()).toBeVisible()
+  const inv = page.locator('.investigator')
+  await expect(inv.locator('.stat-pip')).toHaveCount(6)
+  await expect(inv.locator('.pip')).toHaveCount(0)
+  for (const [kind, label] of [
+    ['willpower', 'Willpower'],
+    ['intellect', 'Intellect'],
+    ['combat', 'Combat'],
+    ['agility', 'Agility'],
+    ['health', 'Health'],
+    ['sanity', 'Sanity'],
+  ]) {
+    await expect(inv.locator(`.stat-pip.${kind}`)).toHaveAttribute(
+      'aria-label',
+      new RegExp(`^${label} \\d+$`),
+    )
+  }
+  /* parchment ground + ink numeral: the 4.28:1 white-on-base pills are gone */
+  const pipBg = await inv
+    .locator('.stat-pip.willpower')
+    .evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(pipBg).toBe('rgb(240, 223, 201)')
+  const badge = inv.locator('.nameplate .faction-badge')
+  await expect(badge).toHaveAttribute('aria-label', 'Guardian')
+  await expect(inv.locator('.access-text')).toHaveCount(0)
+  await expect(inv.locator('.access-head .brass-badge')).toHaveText('30')
+  for (const [name, range] of [
+    ['Guardian', 'levels 0–5'],
+    ['Seeker', 'levels 0–2'],
+    ['Neutral', 'levels 0–5'],
+  ]) {
+    await expect(inv.locator('.class-row', { hasText: name }).locator('.row-range')).toHaveText(
+      range,
+    )
+  }
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.investigator .portrait')
+    return img && img.complete && img.naturalWidth > 0
+  })
+  const box = await inv.boundingBox()
+  console.log(`WP2 left column height: ${box.height}px`)
+  await page.screenshot({
+    path: '/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp2-d-left.png',
+    clip: {
+      x: box.x - 4,
+      y: box.y - 4,
+      width: box.width + 8,
+      height: Math.min(box.height + 8, 892),
+    },
+  })
+})
+
+test('WP2 mobile: summary bar carries compact parchment pips and the shield', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'summary bar is the mobile branch')
+  await page.route('**/api/v1/site-settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        assetHost: 'https://assets.arkhamhorror.app',
+        inviteOnly: false,
+        maintenance: false,
+      }),
+    }),
+  )
+  await page.reload()
+  await expect(page.locator('.summary-bar')).toBeVisible()
+  const bar = page.locator('.summary-bar')
+  /* all six plates on a single row */
+  const tops = await bar
+    .locator('.stat-pip')
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top))
+  expect(new Set(tops.map((t) => Math.round(t))).size).toBe(1)
+  await expect(bar.locator('.stat-pip.compact')).toHaveCount(6)
+  await expect(bar.locator('.pip')).toHaveCount(0)
+  await expect(bar.locator('.faction-badge')).toBeVisible()
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.summary-portrait')
+    return img && img.complete && img.naturalWidth > 0
+  })
+  await page.screenshot({
+    path: '/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp2-m-summary.png',
+    clip: await bar.boundingBox(),
+  })
+})

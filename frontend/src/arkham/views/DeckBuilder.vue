@@ -35,6 +35,8 @@ import DeckBuilderLibrary from '@/arkham/components/DeckBuilderLibrary.vue'
 import InvestigatorPicker from '@/arkham/components/InvestigatorPicker.vue'
 import CardDetailsModal from '@/arkham/components/CardDetailsModal.vue'
 import CardOverlay from '@/arkham/components/CardOverlay.vue'
+import FactionBadge from '@/arkham/components/FactionBadge.vue'
+import StatPip from '@/arkham/components/StatPip.vue'
 import SegmentedToggle from '@/components/SegmentedToggle.vue'
 import Prompt from '@/components/Prompt.vue'
 import { useToast } from '@/toasts'
@@ -333,20 +335,9 @@ watch(
         :alt="investigatorName"
       />
       <div class="summary-main">
-        <span class="summary-name">{{ investigatorName }}</span>
-        <span class="summary-stats">
-          <span class="pip" :style="{ background: 'var(--willpower)' }">{{
-            investigator.skill_willpower
-          }}</span>
-          <span class="pip" :style="{ background: 'var(--intellect)' }">{{
-            investigator.skill_intellect
-          }}</span>
-          <span class="pip" :style="{ background: 'var(--combat)' }">{{
-            investigator.skill_combat
-          }}</span>
-          <span class="pip" :style="{ background: 'var(--agility)' }">{{
-            investigator.skill_agility
-          }}</span>
+        <span class="summary-name-row">
+          <FactionBadge :faction="investigator.faction_code ?? 'neutral'" size="sm" decorative />
+          <span class="summary-name">{{ investigatorName }}</span>
         </span>
       </div>
       <button
@@ -356,6 +347,17 @@ watch(
       >
         {{ t('deckBuilder.investigator.change') }}
       </button>
+      <!-- R2 §5: all six plates on one full-width row under the name row,
+           indented past the portrait; six pips cannot fit beside the
+           change button at 390px. -->
+      <span class="summary-stats">
+        <StatPip kind="willpower" :value="investigator.skill_willpower" compact />
+        <StatPip kind="intellect" :value="investigator.skill_intellect" compact />
+        <StatPip kind="combat" :value="investigator.skill_combat" compact />
+        <StatPip kind="agility" :value="investigator.skill_agility" compact />
+        <StatPip kind="health" :value="investigator.health" compact />
+        <StatPip kind="sanity" :value="investigator.sanity" compact />
+      </span>
     </header>
 
     <SegmentedToggle
@@ -575,7 +577,8 @@ watch(
 .summary-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   background: var(--surface-panel);
   border: 1px solid var(--brass-border);
   border-radius: 2px;
@@ -603,22 +606,27 @@ watch(
   font-size: 16px;
   font-weight: 700;
 }
+.summary-name-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* The shield straddles the portrait/name seam instead of stealing name
+   width (the name must stay on one line at 390px). */
+.summary-name-row .faction-badge {
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+}
 .summary-stats {
   display: flex;
-  gap: 5px;
-}
-.pip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  height: 22px;
-  border-radius: 999px;
-  color: white;
-  font-size: 12.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  padding: 0 6px;
+  gap: 4px;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  padding-left: 66px;
 }
 .summary-change {
   flex-shrink: 0;
