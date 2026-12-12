@@ -178,7 +178,7 @@ const accessText = computed(() =>
   text-align: center;
 }
 .inv-name {
-  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 18px;
   font-weight: 700;
   line-height: 1.3;

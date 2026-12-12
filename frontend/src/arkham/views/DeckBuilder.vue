@@ -574,7 +574,7 @@ watch(
 }
 .summary-name {
   color: var(--parchment);
-  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 16px;
   font-weight: 700;
 }
@@ -621,7 +621,7 @@ watch(
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 }
 .fab-count {
-  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

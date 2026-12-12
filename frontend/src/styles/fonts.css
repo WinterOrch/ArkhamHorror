@@ -43,17 +43,48 @@
   font-display: swap;
 }
 
-/* Arkham Serif SC (D5, design-language.md §3.1) is the approved Chinese serif
- * display/reading face, but no @font-face ships yet: at the mandated GB2312
- * level-1 + zh locale corpus coverage the subset measures ~1.05MB per weight
- * against the 450KB budget, and §3.1 rejects over-budget subsets
- * (DEVIATION-FONT, asset pending). Serif chrome therefore uses the system
- * stack "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif.
- * scripts/build-serif-corpus.cjs regenerates the corpus清单 and
- * scripts/build-fonts.sh carries the subset branch with the budget gate;
- * once the subset plan is renegotiated, declare the two weights here with
- * font-display: swap and a CJK-only unicode-range so pure-latin pages never
- * fetch them, and prepend "Arkham Serif SC" to the serif stacks. */
+/* Arkham Serif SC (D5/D8, design-language.md §3.1) is the Chinese serif
+ * display/reading face, landed under D8. Sources: the static Noto Serif SC
+ * SubsetOTFs from googlefonts/noto-cjk (Serif/SubsetOTF/SC/), subset by
+ * scripts/build-fonts.sh to GB2312 level-1 UNION the zh locale corpus
+ * (scripts/build-serif-corpus.cjs -> fonts-src/arkham-serif-sc-union.txt,
+ * 4227 chars, asserted 100% cmap coverage) plus the CJK punctuation /
+ * fullwidth / mixed-latin ranges. Provenance:
+ *   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Regular.otf
+ *   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Serif/SubsetOTF/SC/NotoSerifSC-Bold.otf
+ * Measured woff2: 400 = 1,105,412 B, 700 = 1,166,696 B (2,272,108 B for the
+ * pair), within the D8 budget of <=1.2MB per weight / <=2.4MB total. The
+ * original 450KB budget was unreachable at this mandated coverage
+ * (DEVIATION-FONT, resolved by D8).
+ *
+ * unicode-range is gated to CJK ideographs + CJK/general punctuation +
+ * fullwidth + digits so pure-latin surfaces never fetch the face (§3.1:
+ * "unicode-range 限定 CJK"). The subset also carries U+0020-007E for mixed
+ * CJK/latin text, but latin letters and the corpus's occasional Greek/symbol
+ * glyphs fall back per-glyph to the system serif after the bundled family —
+ * the same per-glyph fallback doctrine as Noto Sans. 400/700 mirror the Noto
+ * Sans weight decision (500->400, 600/800->700, no synthesis); font-display:
+ * swap draws the system serif first and repaints when the face lands. No
+ * critical-path preload: the builder route chunk triggers the fetch on first
+ * serif layout. System fallbacks stay AFTER "Arkham Serif SC" in every serif
+ * stack (components.css brass primitives + the DeckBuilder surfaces). */
+@font-face {
+  font-family: "Arkham Serif SC";
+  src: url("../assets/fonts/arkham-serif-sc-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0030-0039, U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: "Arkham Serif SC";
+  src: url("../assets/fonts/arkham-serif-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0030-0039, U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
 
 @font-face {
   font-family: "Arkham";

@@ -461,7 +461,7 @@ const sectionTitle = (type: string, slot: string | null): string => {
   margin: 0;
 }
 .counter {
-  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 26px;
   font-weight: 700;
   line-height: 1.1;
@@ -629,7 +629,7 @@ const sectionTitle = (type: string, slot: string | null): string => {
   align-items: center;
   gap: 8px;
   color: var(--brass-rule);
-  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 15px;
   font-weight: 700;
   margin: 0 0 4px;
