@@ -8,7 +8,14 @@
  * inline three-panel branch); the bottom-sheet flow on phone-390x844. Other
  * projects skip -- the layout branches they exercise are covered by the
  * sign-in suite's matrix and the font gate.
+ *
+ * Two desktop-only chain tests round out the MVP: the hover magnifier
+ * (document-level CardOverlay with the zh-cn dbCardPreview text panel -- the
+ * accepted DEVIATION-PREVIEW surface, since MobileCardSheet needs a live game)
+ * and the recommended-deck load (D3 catalog -> POST decks/fetch -> draft rows
+ * -> save payload, D1 url detach).
  */
+import { readFileSync } from 'node:fs'
 import { test, expect } from '@playwright/test'
 
 const STUB_CARDS = [
@@ -201,4 +208,156 @@ test('mobile: summary bar, floating counter and deck bottom sheet', async ({ pag
   await expect(sheet.locator('.counter-current')).toHaveText('1')
   await sheet.locator('.deck-overlay-close').click()
   await expect(sheet).toHaveCount(0)
+})
+
+test('hover opens the document-level preview with zh-cn card text and the enlarged scan', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'the hover magnifier is the desktop branch')
+  /* Card face scans live on the CDN, not in the repo; answer every face URL
+   * with a committed portrait card scan so the magnifier probes, aspect cache
+   * and SVG <image> all decode real pixels (a 404 marks the face broken and
+   * suppresses the whole overlay). */
+  const scanStub = readFileSync(
+    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+  )
+  await page.route('**/img/arkham/cards/*.avif', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
+  )
+  /* Boot zh-cn: this init script registers after the beforeEach one, so it
+   * wins on the reload. The panel text comes from the same committed export
+   * vite serves (cards_zh-cn.json -> dbCards -> dbCardPreview). */
+  await page.addInitScript(() => localStorage.setItem('language', 'zh-cn'))
+  await page.reload()
+  const firstTile = page.locator('.tile-cell').first()
+  await expect(firstTile).toBeVisible()
+  const zhCard = JSON.parse(
+    readFileSync(new URL('../../public/cards_zh-cn.json', import.meta.url), 'utf8'),
+  ).find((c) => c.code === '01016')
+
+  /* The implemented trigger: CardImage carries data-image-id, and the
+   * document-level CardOverlay opens on mouseover (no delay on builder
+   * tiles). Escape closes the page's own overlays, not the magnifier. */
+  await firstTile.locator('.tile-face').hover()
+  const overlay = page.locator('.card-overlay')
+  const svg = overlay.locator('.card-svg')
+  await expect(svg).toBeVisible()
+
+  /* Enlarged scan: the overlay resolves the tile's data-image-id to the face
+   * URL and draws it at 300px, wider than the tile. SVG <image> has no
+   * naturalWidth, so decode the exact href it draws through an Image(). */
+  const href = await svg.locator('image').first().getAttribute('href')
+  expect(href).toMatch(/\/img\/arkham\/cards\/c01016\.avif$/)
+  const naturalWidth = await page.evaluate(
+    (url) =>
+      new Promise((resolve, reject) => {
+        const img = new Image()
+        img.onload = () => resolve(img.naturalWidth)
+        img.onerror = () => reject(new Error(`preview image failed to load: ${url}`))
+        img.src = url
+      }),
+    href,
+  )
+  expect(naturalWidth).toBeGreaterThan(0)
+  const tileImg = firstTile.locator('img.card-front')
+  expect(await tileImg.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0)
+  const svgBox = await svg.boundingBox()
+  const tileBox = await tileImg.boundingBox()
+  expect(svgBox.width).toBeGreaterThan(tileBox.width)
+
+  /* Localized text panel (dbCardPreview): the face is the English scan (the
+   * host has no zh-cn art), so the overlay fills the reading panel from the
+   * zh-cn ArkhamDB record -- name/type/traits/faction and the card text. */
+  const panel = overlay.locator('.card-data')
+  await expect(panel).toBeVisible()
+  await expect(panel.locator('.card-data-header')).toHaveText(zhCard.name)
+  await expect(panel.locator('.card-info')).toContainText(zhCard.type_name)
+  await expect(panel.locator('.card-info')).toContainText(zhCard.traits)
+  await expect(panel.locator('.card-info')).toContainText(zhCard.faction_name)
+  /* Icon tokens ([action], [combat]) render as spans; the leading sentence
+   * before the first token is plain text on both sides. */
+  await expect(panel.locator('.card-text')).toContainText(zhCard.text.split('[')[0].trim())
+
+  /* Implemented desktop close: mouseover of a non-card clears the overlay. */
+  await page.locator('.collection-head .brass-panel-title').hover()
+  await expect(svg).toHaveCount(0)
+  await expect(panel).toHaveCount(0)
+  await expect(overlay).toHaveClass(/card-overlay--empty/)
+})
+
+test('recommended deck loads the fixture list as a draft and saves it detached (D3/D1)', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
+  /* The seed maps each catalog sourceUrl to harness/fixtures/decks/<id>.json;
+   * take the first covered entry for the stub investigator (01001). */
+  const catalog = JSON.parse(
+    readFileSync(new URL('../../src/arkham/data/recommended-decks.json', import.meta.url), 'utf8'),
+  )
+  const entry = catalog['01001'][0]
+  const deckId = entry.sourceUrl.match(/\/view\/(\d+)$/)[1]
+  const fixture = JSON.parse(
+    readFileSync(new URL(`../../harness/fixtures/decks/${deckId}.json`, import.meta.url), 'utf8'),
+  )
+  let fetchBody = null
+  await page.route('**/api/v1/arkham/decks/fetch', (route) => {
+    fetchBody = route.request().postDataJSON()
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(fixture),
+    })
+  })
+
+  await page.getByRole('tab', { name: 'Recommended' }).click()
+  await expect(page.locator('.recommended-item')).toHaveCount(catalog['01001'].length)
+  const firstItem = page.locator('.recommended-item').first()
+  await expect(firstItem.locator('.recommended-name')).toHaveText(entry.name)
+  /* D3 attribution: the entry's source link is visible before loading. */
+  const source = firstItem.locator('.recommended-source')
+  await expect(source).toBeVisible()
+  await expect(source).toHaveAttribute('href', entry.sourceUrl)
+
+  await firstItem.locator('button').click()
+  await expect(page.locator('.toast--success', { hasText: 'Loaded' })).toBeVisible()
+  expect(fetchBody).toEqual({ url: entry.sourceUrl })
+  /* Loading hands the list up as a draft and switches back to the deck view. */
+  await expect(page.locator('.recommended')).toHaveCount(0)
+  await expect(page.locator('.deck-name')).toHaveValue(entry.name)
+  await expect(page.locator('.dirty-badge')).toHaveCount(0)
+
+  /* Rows and counter reflect the fixture: Roland's two signatures (01006,
+   * 01007) and the random basic weakness slot (01000) lock, everything else
+   * counts toward the 30-card target. The full card data behind the join is
+   * the real cards_en.json vite serves, not the five-card catalog stub. */
+  const lockedCodes = ['01006', '01007', '01000']
+  const mainTotal = Object.entries(fixture.slots).reduce(
+    (n, [code, count]) => (lockedCodes.includes(code) ? n : n + count),
+    0,
+  )
+  const mainRows = Object.keys(fixture.slots).filter((code) => !lockedCodes.includes(code)).length
+  await expect(page.locator('.counter-current')).toHaveText(String(mainTotal))
+  await expect(page.locator('.counter-target')).toHaveText('30')
+  await expect(page.locator('.locked-group .locked-row')).toHaveCount(lockedCodes.length)
+  const rows = page.locator('.deck-body .deck-group:not(.locked-group) .deck-row')
+  await expect(rows).toHaveCount(mainRows)
+  for (const card of STUB_CARDS) {
+    const count = fixture.slots[card.art]
+    if (!count) continue
+    await expect(rows.filter({ hasText: card.name.title }).locator('.row-count')).toHaveText(
+      `×${count}`,
+    )
+  }
+
+  /* Draft: save is allowed, and the fixture is a legal 30-card Roland deck. */
+  await expect(page.locator('.save-btn')).toBeEnabled()
+  await expect(page.locator('.legality')).toHaveClass(/legality--ok/)
+  await expect(page.locator('.start-btn')).toBeEnabled()
+
+  /* No deckId was loaded, so save POSTs a new deck carrying the fixture slots
+   * verbatim and no source url (D1: a seeded draft never keeps its url). */
+  await page.locator('.save-btn').click()
+  await expect(page.locator('.toast--success', { hasText: 'Saved' })).toBeVisible()
+  expect(createdDeckBody).not.toBeNull()
+  expect(createdDeckBody.deckName).toBe(entry.name)
+  expect(createdDeckBody.deckList.investigator_code).toBe('01001')
+  expect(createdDeckBody.deckList.slots).toEqual(fixture.slots)
+  expect(createdDeckBody.deckUrl).toBeNull()
+  await expect(page.locator('.action-row .danger')).toBeVisible()
 })
