@@ -56,12 +56,15 @@ const slotOptions = computed(() => [
   { value: 'none', label: t('deckBuilder.filters.noSlot') },
 ])
 
-const sortOptions: { value: CatalogSort; label: string }[] = [
+/* computed, not a setup-time const: the deckBuilder scope merges lazily in
+ * the page's onMounted, so labels resolved once at setup would freeze the
+ * raw keys (the template's t() calls re-resolve after the merge). */
+const sortOptions = computed<{ value: CatalogSort; label: string }[]>(() => [
   { value: 'code', label: t('deckBuilder.filters.sort.code') },
   { value: 'name', label: t('deckBuilder.filters.sort.name') },
   { value: 'level', label: t('deckBuilder.filters.sort.level') },
   { value: 'cost', label: t('deckBuilder.filters.sort.cost') },
-]
+])
 
 function setType(type: string) {
   // Slot subtabs only mean anything for assets; reset when leaving them.
