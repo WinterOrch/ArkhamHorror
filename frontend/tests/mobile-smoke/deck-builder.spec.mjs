@@ -590,6 +590,13 @@ test('WP2 desktop: parchment pips, shield nameplate, ranges in filter rows', asy
   expect(pipBg).toBe('rgb(240, 223, 201)')
   const badge = inv.locator('.nameplate .faction-badge')
   await expect(badge).toHaveAttribute('aria-label', 'Guardian')
+  /* supervisor geometry: the glyph must sit on the shield axis (cx/cy ±0.5px) */
+  const outer = await badge.boundingBox()
+  const inner = await badge.locator('svg').boundingBox()
+  expect(Math.abs(inner.x + inner.width / 2 - (outer.x + outer.width / 2))).toBeLessThanOrEqual(0.5)
+  expect(Math.abs(inner.y + inner.height / 2 - (outer.y + outer.height / 2))).toBeLessThanOrEqual(
+    0.5,
+  )
   await expect(inv.locator('.access-text')).toHaveCount(0)
   await expect(inv.locator('.access-head .brass-badge')).toHaveText('30')
   for (const [name, range] of [

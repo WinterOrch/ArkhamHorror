@@ -29,12 +29,14 @@ const dims = computed(() =>
       : { w: 16, h: 18 },
 )
 const symbol = computed(() => GLYPH_PATHS[`faction-${props.faction}`] ?? '')
+/* Centered on the shield axis: the outer viewBox is 24 wide (shield cx=12),
+ * so x = (24 - s) / 2; vertically the shield body spans 1.5..26.5 (cy=14). */
 const symbolBox = computed(() =>
   props.size === 'lg'
-    ? { x: 7, y: 7, s: 14 }
+    ? { x: 5, y: 7, s: 14 }
     : props.size === 'sm'
-      ? { x: 5, y: 6, s: 10 }
-      : { x: 4, y: 5, s: 8 },
+      ? { x: 7, y: 9, s: 10 }
+      : { x: 8, y: 10, s: 8 },
 )
 const fill = computed(() =>
   props.faction === 'multiclass' ? 'var(--multiclass-dark)' : `var(--${props.faction}-extra-dark)`,
