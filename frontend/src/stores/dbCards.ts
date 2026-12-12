@@ -53,6 +53,14 @@ export interface ArkhamDBCard {
   // flavor decorations and may be "".
   slot?: string
   real_slot?: string
+  // Investigator cards only: printed stats for the builder's investigator
+  // panel (skill pips, health, sanity).
+  skill_willpower?: number
+  skill_intellect?: number
+  skill_combat?: number
+  skill_agility?: number
+  health?: number
+  sanity?: number
 }
 
 // Level range in deck_options entries (ArkhamDB "level": {min, max}).

@@ -102,6 +102,11 @@ export type CardDef = {
   permanent?: boolean;
   /* In-play/game limits (cdLimits); omitted when empty, decoder defaults to []. */
   limits?: CardLimit[];
+  /* Bonded cards the engine auto-generates from this source card (cdBondedWith):
+   * [count, cardCode] pairs, codes with the leading 'c'. Omitted when empty,
+   * decoder defaults to []. The builder shows these as display-only info rows
+   * (D6) -- they are never manually added or counted. */
+  bondedWith?: [number, string][];
 }
 
 const cardCostDecoder = JsonDecoder.oneOf<CardCost>([
@@ -195,6 +200,7 @@ export const cardDefDecoder = JsonDecoder.object<CardDef>(
     exceptional: withDefault(false, JsonDecoder.boolean()),
     permanent: withDefault(false, JsonDecoder.boolean()),
     limits: withDefault<CardLimit[]>([], JsonDecoder.array<CardLimit>(cardLimitDecoder, 'CardLimit[]')),
+    bondedWith: withDefault<[number, string][]>([], JsonDecoder.array<[number, string]>(JsonDecoder.tuple([JsonDecoder.number(), JsonDecoder.string()], '[number, CardCode]'), '[number, CardCode][]')),
   },
   'CardDef',
 );

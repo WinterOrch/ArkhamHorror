@@ -56,6 +56,14 @@ const KEEP_FIELDS = [
   'restrictions',
   'slot',
   'real_slot',
+  // Investigator stats for the deckbuilder's left panel (skill pips, health,
+  // sanity). Only investigator records carry them.
+  'skill_willpower',
+  'skill_intellect',
+  'skill_combat',
+  'skill_agility',
+  'health',
+  'sanity',
 ]
 
 function slimCards(cards) {

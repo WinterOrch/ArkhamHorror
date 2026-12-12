@@ -62,6 +62,7 @@ test('cardDefDecoder defaults the deckbuilding fields on legacy payloads', async
     assert.equal(decoded.exceptional, false)
     assert.equal(decoded.permanent, false)
     assert.deepEqual(decoded.limits, [])
+    assert.deepEqual(decoded.bondedWith, [])
   })
 })
 
@@ -74,11 +75,13 @@ test('cardDefDecoder decodes every DeckRestriction and CardLimit variant', async
       exceptional: true,
       permanent: true,
       limits,
+      bondedWith: [[3, 'c10036']],
     })
     assert.deepEqual(decoded.deckRestrictions, deckRestrictions)
     assert.deepEqual(decoded.slots, ['HandSlot', 'ArcaneSlot'])
     assert.equal(decoded.exceptional, true)
     assert.equal(decoded.permanent, true)
     assert.deepEqual(decoded.limits, limits)
+    assert.deepEqual(decoded.bondedWith, [[3, 'c10036']])
   })
 })
