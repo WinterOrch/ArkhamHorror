@@ -46,8 +46,24 @@ const cycle = ref<number | null>(null)
 const gridEl = ref<HTMLElement | null>(null)
 const searchEl = ref<HTMLInputElement | null>(null)
 const eagerCount = ref(12)
-const loaded = ref<Record<string, boolean>>({})
 const broken = ref<Record<string, number>>({})
+/* Progressive mount (r9 §3.4: no long task >50ms on the first screen): painting
+ * 105 tiles in one flush is a ~750ms main-thread block, and re-rendering the
+ * whole grid per image load multiplied it. Tiles land in small rAF chunks; the
+ * first screen is up within a few frames and the rest follows while idle. */
+const renderedCount = ref(0)
+let chunkHandle = 0
+function scheduleChunks(total: number) {
+  cancelAnimationFrame(chunkHandle)
+  renderedCount.value = Math.min(4, total)
+  const step = () => {
+    if (renderedCount.value >= total) return
+    renderedCount.value = Math.min(total, renderedCount.value + 4)
+    chunkHandle = requestAnimationFrame(step)
+  }
+  chunkHandle = requestAnimationFrame(step)
+}
+onUnmounted(() => cancelAnimationFrame(chunkHandle))
 
 async function load() {
   loading.value = true
@@ -182,10 +198,6 @@ function onImgError(card: ArkhamDBCard) {
   broken.value = { ...broken.value, [card.code]: (broken.value[card.code] ?? 0) + 1 }
 }
 
-function onImgLoad(card: ArkhamDBCard) {
-  loaded.value = { ...loaded.value, [card.code]: true }
-}
-
 function onSearchKey(event: KeyboardEvent) {
   if (event.key !== 'ArrowDown') return
   const first = gridEl.value?.querySelector<HTMLElement>('.picker-card')
@@ -237,7 +249,14 @@ function onBackdrop(event: MouseEvent) {
   if (event.target === event.currentTarget) emit('close')
 }
 
-watch(filtered, () => nextTick(measureEager))
+watch(
+  filtered,
+  (list) => {
+    scheduleChunks(list.length)
+    void nextTick(measureEager)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -338,7 +357,7 @@ watch(filtered, () => nextTick(measureEager))
 
         <div v-else ref="gridEl" class="picker-grid" @keydown="onGridKey">
           <button
-            v-for="(card, i) in filtered"
+            v-for="(card, i) in filtered.slice(0, renderedCount)"
             :key="card.code"
             type="button"
             class="picker-card"
@@ -362,7 +381,6 @@ watch(filtered, () => nextTick(measureEager))
               <img
                 v-if="imgFor(card).src"
                 class="picker-portrait"
-                :class="{ 'is-loaded': loaded[card.code] }"
                 :src="imgFor(card).src"
                 :srcset="imgFor(card).srcSet"
                 :sizes="imgFor(card).sizes"
@@ -370,7 +388,6 @@ watch(filtered, () => nextTick(measureEager))
                 :loading="i < eagerCount ? 'eager' : 'lazy'"
                 :fetchpriority="i < 6 ? 'high' : undefined"
                 decoding="async"
-                @load="onImgLoad(card)"
                 @error="onImgError(card)"
               />
               <span v-else class="picker-initial" aria-hidden="true">
@@ -556,11 +573,6 @@ watch(filtered, () => nextTick(measureEager))
   height: 100%;
   object-fit: cover;
   object-position: top;
-  opacity: 0;
-  transition: opacity 160ms ease-out;
-}
-.picker-portrait.is-loaded {
-  opacity: 1;
 }
 .picker-initial {
   position: absolute;
@@ -631,8 +643,7 @@ watch(filtered, () => nextTick(measureEager))
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .picker-card,
-  .picker-portrait {
+  .picker-card {
     transition-duration: 0.01s;
   }
   .picker-skeleton {

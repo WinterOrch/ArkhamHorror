@@ -1702,10 +1702,12 @@ test('WP11 picker: faction + cycle + search compose with AND, clear restores', a
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'picker probe on desktop')
   await openPickerWithVersions(page)
   const count = () => page.locator('.picker-grid .picker-card').count()
+  /* tiles mount in rAF chunks; wait for the whole grid before counting */
+  await expect(page.locator('.picker-grid .picker-card')).toHaveCount(WP11_CODES.length - 5)
   const all = await count()
-  expect(all).toBe(WP11_CODES.length - 5)
   /* faction chip: survivor keeps Wendy(90037 parallel survivor)+Hank(10015) */
   await page.locator('.faction-chip', { hasText: /求生者|Survivor/ }).click()
+  await expect(page.locator('.picker-grid .picker-card')).toHaveCount(2)
   const survivorCodes = await page
     .locator('.picker-grid .picker-card')
     .evaluateAll((els) => els.map((e) => e.getAttribute('data-code')))
@@ -1717,9 +1719,10 @@ test('WP11 picker: faction + cycle + search compose with AND, clear restores', a
   await expect(page.locator('.picker-card[data-code="10015"]')).toHaveCount(1)
   /* clear restores everything */
   await page.locator('.picker-clear').click()
-  expect(await count()).toBe(all)
+  await expect(page.locator('.picker-grid .picker-card')).toHaveCount(all)
   /* cycle select: parallel cycle keeps only 900xx */
   await page.locator('.cycle-select').selectOption('90')
+  await expect(page.locator('.picker-grid .picker-card')).toHaveCount(2)
   const cycleCodes = await page
     .locator('.picker-grid .picker-card')
     .evaluateAll((els) => els.map((e) => e.getAttribute('data-code')))
