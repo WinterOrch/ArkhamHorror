@@ -1145,3 +1145,105 @@ test('WP3 phone: tap adds, long-press lift does not add, coarse affordances visi
     path: '/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp3-m-grid.png',
   })
 })
+
+test('WP7 desktop: loading placeholder reserves the face; error keeps the back and retries', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'face lifecycle matrix is desktop')
+  const scanStub = readFileSync(
+    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+  )
+  let faceMode = 'delay'
+  await page.route('**/img/arkham/cards/*.avif', async (route) => {
+    if (faceMode === 'delay') {
+      await new Promise((r) => setTimeout(r, 900))
+      return route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub })
+    }
+    if (faceMode === '404') return route.fulfill({ status: 404, body: '' })
+    return route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub })
+  })
+  await page.reload()
+  const firstTile = page.locator('.tile-cell').first()
+  const tile = firstTile.locator('.tile')
+  await expect(firstTile).toBeVisible()
+  /* Loading: card-back placeholder at the reserved scan aspect, broken icon
+   * suppressed, face box already at full height (no CLS when the face lands). */
+  await expect(tile).toHaveClass(/tile--loading/)
+  const loadBox = await firstTile.locator('.tile-face').boundingBox()
+  expect(loadBox.height).toBeGreaterThan(150)
+  const loadingStyle = await firstTile.locator('img.card-front').evaluate((el) => {
+    const cs = getComputedStyle(el)
+    return { opacity: cs.opacity, bg: cs.backgroundImage }
+  })
+  expect(loadingStyle.opacity).toBe('0')
+  expect(loadingStyle.bg).toContain('backs/')
+  await page.screenshot({ path: testInfo.outputPath('wp7-d-loading.png') })
+  /* Face lands: placeholder gone, box unchanged, face opaque. */
+  await expect(tile).not.toHaveClass(/tile--loading/, { timeout: 6000 })
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.tile-cell .tile-face img.card-front')
+    return img && img.complete && img.naturalWidth > 0
+  })
+  const readyBox = await firstTile.locator('.tile-face').boundingBox()
+  expect(Math.abs(readyBox.height - loadBox.height)).toBeLessThanOrEqual(2)
+  expect(
+    await firstTile.locator('img.card-front').evaluate((el) => getComputedStyle(el).opacity),
+  ).toBe('1')
+  /* Every candidate 404s: the tile keeps the back and offers a retry. */
+  faceMode = '404'
+  await page.reload()
+  await expect(tile).toHaveClass(/tile--error/, { timeout: 9000 })
+  const retry = firstTile.locator('.tile-retry')
+  await expect(retry).toBeVisible()
+  const errStyle = await firstTile.locator('img.card-front').evaluate((el) => {
+    const cs = getComputedStyle(el)
+    return { opacity: cs.opacity, bg: cs.backgroundImage }
+  })
+  expect(errStyle.opacity).toBe('0')
+  expect(errStyle.bg).toContain('backs/')
+  const errBox = await firstTile.locator('.tile-face').boundingBox()
+  expect(Math.abs(errBox.height - loadBox.height)).toBeLessThanOrEqual(2)
+  await page.screenshot({ path: testInfo.outputPath('wp7-d-error.png') })
+  /* Retry with healthy faces recovers, and the retry click never adds. */
+  faceMode = 'ok'
+  await retry.click()
+  await expect(tile).not.toHaveClass(/tile--error/, { timeout: 6000 })
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.tile-cell .tile-face img.card-front')
+    return img && img.complete && img.naturalWidth > 0
+  })
+  await expect(page.locator('.counter-current')).toHaveText('0')
+  await expect(firstTile.locator('.tile-badge .badge-count')).toHaveText('0/2')
+})
+
+test('WP7 phone: error keeps the back; tap retry recovers without adding', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'face lifecycle matrix is phone')
+  const scanStub = readFileSync(
+    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+  )
+  let faceMode = '404'
+  await page.route('**/img/arkham/cards/*.avif', async (route) => {
+    if (faceMode === '404') return route.fulfill({ status: 404, body: '' })
+    return route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub })
+  })
+  await page.reload()
+  const cell = page.locator('.tile-cell').first()
+  const tile = cell.locator('.tile')
+  await expect(tile).toHaveClass(/tile--error/, { timeout: 9000 })
+  const retry = cell.locator('.tile-retry')
+  await expect(retry).toBeVisible()
+  await expect(cell.locator('.tile-hint')).toBeHidden()
+  const bb = await cell.locator('.tile-face').boundingBox()
+  expect(bb.height).toBeGreaterThan(120)
+  await page.screenshot({ path: testInfo.outputPath('wp7-m-error.png') })
+  faceMode = 'ok'
+  await retry.tap()
+  await expect(tile).not.toHaveClass(/tile--error/, { timeout: 6000 })
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.tile-cell .tile-face img.card-front')
+    return img && img.complete && img.naturalWidth > 0
+  })
+  await expect(page.locator('.deck-fab .fab-count')).toHaveText('0/30')
+})

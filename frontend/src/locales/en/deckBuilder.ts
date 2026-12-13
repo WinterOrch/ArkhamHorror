@@ -68,6 +68,8 @@ export default {
     offClass: 'Outside available classes',
     atLimit: 'At copy limit',
     previewHint: 'Click to add',
+    loadFailed: 'Card face unavailable',
+    retry: 'Retry',
   },
   preview: {
     level: 'Lv {n}',

@@ -67,6 +67,8 @@ export default {
     offClass: '超出可用职业',
     atLimit: '已达上限',
     previewHint: '点击加入牌组',
+    loadFailed: '卡面加载失败',
+    retry: '重试',
   },
   preview: {
     level: '{n} 级',

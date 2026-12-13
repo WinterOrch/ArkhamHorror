@@ -14,9 +14,11 @@
  * The footer row is gone (R3 §6: -34px per tile); the badge carries the
  * count in four states (R3 §4.2) and the flip button moves to the top-left
  * inside this tile's scope only (:deep, CardImage body untouched). */
-import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ArrowPathIcon } from '@heroicons/vue/20/solid'
 import CardImage from '@/arkham/components/CardImage.vue'
+import { cardBackImage } from '@/arkham/cardArt'
 import { isTap } from '@/arkham/touchGestures'
 import type { CatalogCard } from '@/arkham/deckBuilderCatalog'
 
@@ -46,6 +48,67 @@ const disabled = computed(() => props.disabledReason !== null)
 
 const menuOpen = ref(false)
 const root = ref<HTMLElement | null>(null)
+
+/* WP7 (work-order): the tile owns its face lifecycle -- a card-back
+ * placeholder reserves the face box until the scan is decoded, and a failed
+ * face keeps the back plus a retry affordance. All of it is tile-level
+ * (capture listeners + scoped :deep); the shared CardImage body is untouched.
+ * CardImage still walks its own candidate chain on error; only an error whose
+ * src stays put afterwards means the chain is exhausted. */
+const faceState = ref<'loading' | 'ready' | 'error'>('loading')
+const backUrl = computed(() => cardBackImage(props.card.def))
+/* CDN scans are uniform: portrait 423x600, landscape 600x423. Reserving the
+ * matching box keeps the grid from jumping when the face lands (no CLS). */
+const landscape = computed(() => /Investigator|Act|Agenda|Location/.test(props.card.def.cardType))
+const faceAspect = computed(() => (landscape.value ? '600 / 423' : '423 / 600'))
+
+function frontImg(): HTMLImageElement | null {
+  return root.value?.querySelector('img.card-front') ?? null
+}
+function syncFace() {
+  const img = frontImg()
+  if (img && img.complete && img.naturalWidth > 0) faceState.value = 'ready'
+}
+function onFaceLoad(e: Event) {
+  const el = e.target
+  if (el instanceof HTMLImageElement && el.classList.contains('card-front')) {
+    faceState.value = 'ready'
+  }
+}
+function onFaceError(e: Event) {
+  const el = e.target
+  if (!(el instanceof HTMLImageElement) || !el.classList.contains('card-front')) return
+  const at = el.src
+  nextTick(() =>
+    requestAnimationFrame(() => {
+      if (el.src === at && !(el.complete && el.naturalWidth > 0)) faceState.value = 'error'
+    }),
+  )
+}
+/* Remount the shared CardImage (tile-level :key) so its candidate chain
+   restarts from the first URL; patching img.src from here would be reverted
+   by Vue on the next render. */
+const faceKey = ref(0)
+function retryFace() {
+  faceState.value = 'loading'
+  faceKey.value++
+}
+onMounted(() => {
+  root.value?.addEventListener('load', onFaceLoad, true)
+  root.value?.addEventListener('error', onFaceError, true)
+  syncFace()
+})
+onBeforeUnmount(() => {
+  root.value?.removeEventListener('load', onFaceLoad, true)
+  root.value?.removeEventListener('error', onFaceError, true)
+})
+watch(
+  () => props.card.def.cardCode,
+  () => {
+    faceState.value = 'loading'
+    nextTick(syncFace)
+  },
+)
 
 /* Last pointer press on the face: the tap guard compares the lift click
  * against it (touch only; mouse clicks are never gated). */
@@ -155,21 +218,47 @@ function toggleMenu() {
   <div
     ref="root"
     class="tile"
-    :class="{ added, maxed, 'tile--disabled': disabled }"
+    :class="{
+      added,
+      maxed,
+      'tile--disabled': disabled,
+      'tile--loading': faceState === 'loading',
+      'tile--error': faceState === 'error',
+    }"
     :title="disabledReason ?? undefined"
   >
     <div
       class="tile-face"
+      :style="{ '--tile-back': `url('${backUrl}')`, '--tile-aspect': faceAspect }"
       @click="onFaceClick"
       @contextmenu="onFaceContext"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointercancel="onPointerCancel"
     >
-      <CardImage :card="card.def" :data-image-id="card.def.cardCode" :alt="card.name" />
+      <CardImage
+        :key="faceKey"
+        :card="card.def"
+        :data-image-id="card.def.cardCode"
+        :alt="card.name"
+      />
       <!-- WP6: the previewHint locale finally has a consumer -- a hover-only
            chip on the tile (fine pointers); touch reads the menu instead. -->
       <span class="tile-hint" aria-hidden="true">{{ t('deckBuilder.card.previewHint') }}</span>
+      <!-- WP7: a dead face keeps the card back and offers a retry; the click
+           never reaches the add affordance. -->
+      <button
+        v-if="faceState === 'error'"
+        type="button"
+        class="tile-retry"
+        :aria-label="t('deckBuilder.card.retry')"
+        :title="t('deckBuilder.card.loadFailed')"
+        @click.stop="retryFace"
+        @pointerdown.stop
+      >
+        <ArrowPathIcon aria-hidden="true" />
+        <span class="retry-text">{{ t('deckBuilder.card.retry') }}</span>
+      </button>
       <span
         v-if="disabled"
         class="tile-flag"
@@ -276,18 +365,23 @@ function toggleMenu() {
   outline-offset: 2px;
   transition: outline-color 120ms ease-out;
 
-  /* CardImage carries its own 10px margin; neutralize it so the grid gap rules. */
-  :deep(.card-container) {
-    margin: 0;
-    max-width: none;
-    width: 100%;
-    transition: transform 80ms ease-out;
-  }
-  :deep(.card) {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
+  /* CardImage carries its own 10px margin; neutralize it so the grid gap rules.
+     Top-level (below) with the .tile-face prefix: CardImage's own scoped rule
+     has equal specificity and can inject later, so nesting alone loses. */
+}
+
+/* CardImage neutralization, top-level so the scoped :deep outranks the
+   shared component's own equal-specificity rule regardless of inject order. */
+.tile-face :deep(.card-container) {
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  transition: transform 80ms ease-out;
+}
+.tile-face :deep(.card) {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 /* R3 §4.4: the shared flip button defaults to top-right, exactly the badge
@@ -298,6 +392,67 @@ function toggleMenu() {
   top: 5px;
   left: 5px;
   right: auto;
+}
+
+/* WP7: tile-level face placeholder. Until the scan decodes (or once it has
+   failed for good) the face shows the card back at the reserved scan aspect,
+   so the grid never jumps and a broken icon never leaks. Shared CardImage is
+   styled only through this tile's scoped :deep. */
+.tile--loading .tile-face :deep(img.card-front),
+.tile--error .tile-face :deep(img.card-front) {
+  opacity: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--tile-aspect);
+  object-fit: cover;
+  background: var(--tile-back) center / cover no-repeat;
+}
+.tile--loading .tile-face::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 6px;
+  height: 2px;
+  background: var(--brass-rule);
+  animation: tile-load 1.2s ease-in-out infinite;
+}
+@keyframes tile-load {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+/* Bottom-centre, never over the face centre: the face stays the add
+   affordance even when its art is dead. */
+.tile-retry {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--surface-panel);
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  color: var(--brass-rule);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tile-retry svg {
+  width: 14px;
+  height: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile--loading .tile-face::after {
+    animation: none;
+  }
 }
 
 /* Press feedback (R3 §3.2.1). */
