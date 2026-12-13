@@ -58,7 +58,10 @@ function scheduleChunks(total: number) {
   renderedCount.value = Math.min(4, total)
   const step = () => {
     if (renderedCount.value >= total) return
-    renderedCount.value = Math.min(total, renderedCount.value + 4)
+    /* Small chunks until the first screen is up (long-task budget), then
+     * bigger idle chunks so the full grid lands quickly. */
+    const size = renderedCount.value < eagerCount.value ? 4 : 16
+    renderedCount.value = Math.min(total, renderedCount.value + size)
     chunkHandle = requestAnimationFrame(step)
   }
   chunkHandle = requestAnimationFrame(step)
