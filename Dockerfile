@@ -112,8 +112,8 @@ RUN \
 ARG TARGETARCH
 
 ARG GHC=9.14.1
-ARG CABAL=3.16.0.0
-ARG STACK=3.7.1
+ARG CABAL=3.16.1.0
+ARG STACK=3.11.1
 ARG CACHE_ID="${TARGETARCH}-${GHC}-${CABAL}-${STACK}"
 ENV CACHE_ID=${CACHE_ID}
 ENV BOOTSTRAP_HASKELL_NONINTERACTIVE=1
@@ -140,6 +140,7 @@ RUN mkdir -p \
 WORKDIR /opt/arkham/src/backend
 COPY ./backend/stack.yaml ./backend/stack.yaml.lock /opt/arkham/src/backend/
 COPY ./backend/stackage-snapshots /opt/arkham/src/backend/stackage-snapshots
+COPY ./backend/vendor /opt/arkham/src/backend/vendor
 COPY ./backend/arkham-api/package.yaml /opt/arkham/src/backend/arkham-api/package.yaml
 COPY ./backend/cards-discover/package.yaml /opt/arkham/src/backend/cards-discover/package.yaml
 COPY ./backend/ah3e/package.yaml /opt/arkham/src/backend/ah3e/package.yaml
