@@ -72,6 +72,7 @@ services:
       - postgres_password
     ports:
       # host 3000/3001 belong to the existing arkham-offline container
+      - "3000:3000"
       - "3010:3000"
       # third edition frontend
       - "3011:3001"
