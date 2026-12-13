@@ -104,3 +104,7 @@ skills-lock.json
 # Local homebrew working data (guide transcriptions, codegen maps); the
 # checked-in guide is docs/homebrew.md
 docs/homebrew/
+
+# vendored build-time tarballs (network-blocked hosts); local deploy only
+backend/vendor/
+infra/bindists/
