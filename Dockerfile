@@ -139,6 +139,7 @@ RUN mkdir -p \
 
 WORKDIR /opt/arkham/src/backend
 COPY ./backend/stack.yaml ./backend/stack.yaml.lock /opt/arkham/src/backend/
+COPY ./backend/stackage-snapshots /opt/arkham/src/backend/stackage-snapshots
 COPY ./backend/arkham-api/package.yaml /opt/arkham/src/backend/arkham-api/package.yaml
 COPY ./backend/cards-discover/package.yaml /opt/arkham/src/backend/cards-discover/package.yaml
 COPY ./backend/ah3e/package.yaml /opt/arkham/src/backend/ah3e/package.yaml
