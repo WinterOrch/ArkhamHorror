@@ -269,7 +269,11 @@ export function isCardAccessible(
   investigator: ArkhamDBCard | null,
   selections?: DeckSelections | null,
 ): boolean {
-  const options = investigator?.deck_options
+  /* Fail-closed (r7 D): an unresolvable investigator grants nothing. The
+   * graceful true below is only for a KNOWN investigator whose export lacks
+   * deck_options (display falls back to the card back). */
+  if (!investigator) return false
+  const options = investigator.deck_options
   if (!options || options.length === 0) return true
   const { grants, exclusions } = effectiveOptions(investigator, selections)
   if (exclusions.some((option) => claimOption(card, { ...option, not: false }))) return false

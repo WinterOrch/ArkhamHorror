@@ -409,3 +409,8 @@ test('WP9 special-rules cross-check: fixed signature counts equal printed deck_l
   )
   assert.equal(lookup('06008').deck_limit, 3)
 })
+
+test('WP9 fix: isCardAccessible is fail-closed on a null investigator', () => {
+  assert.equal(rules.isCardAccessible(lookup('01016'), null), false)
+  assert.equal(rules.canManuallyAdd(lookup('01016'), null, lookup), false)
+})
