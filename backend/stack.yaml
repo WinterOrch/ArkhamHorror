@@ -3,7 +3,10 @@ require-stack-version: ">= 3.7.1"
 concurrent-tests: true
 system-ghc: true
 install-ghc: false
-resolver: nightly-2026-08-09
+# Vendored snapshot (jsdelivr fetch of commercialhaskell/stackage-snapshots
+# master/nightly/2026/8/9.yaml): raw.githubusercontent.com is unreachable from
+# the docker build container. Same content the named resolver would fetch.
+resolver: stackage-snapshots/nightly-2026-08-09.yaml
 compiler: ghc-9.14.1
 notify-if-nix-on-path: false
 

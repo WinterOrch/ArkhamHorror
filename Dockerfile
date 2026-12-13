@@ -117,6 +117,13 @@ RUN \
 RUN chmod +x /usr/bin/ghcup && \
     ghcup config set gpg-setting GPGNone
 
+# Vendored ghcup metadata: raw.githubusercontent.com SSL-times-out from the
+# build container; the bindist URLs inside this yaml point at
+# downloads.haskell.org, which the container reaches fine.
+COPY ./infra/ghcup/ghcup-0.1.0.yaml /opt/ghcup/ghcup-0.1.0.yaml
+ARG GHCUP_METADATA_URL=file:///opt/ghcup/ghcup-0.1.0.yaml
+ENV GHCUP_METADATA_URL=${GHCUP_METADATA_URL}
+
 ARG GHC=9.14.1
 ARG CABAL=3.16.0.0
 ARG STACK=3.7.1
@@ -131,6 +138,11 @@ RUN \
     ghcup -v install stack --isolate /usr/local/bin --force ${STACK}
 
 FROM base AS dependencies
+
+# Hackage via TUNA: hackage.fpcomplete.com connection-resets from the build
+# container. Global config so the /root/.stack cache mount cannot hide it.
+RUN mkdir -p /etc/stack && \
+    printf 'package-index:\n  url: https://mirrors.tuna.tsinghua.edu.cn/hackage/\n' > /etc/stack/config.yaml
 
 RUN mkdir -p \
   /opt/arkham/bin \
