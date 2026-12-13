@@ -1355,6 +1355,23 @@ test('WP9 sort redesign: visible label + dir chip + level filter + persistence',
   const levels = await page.locator('.tile-level').allTextContents()
   expect(levels.length).toBeGreaterThan(0)
   expect(levels.every((l) => l.trim() === '0')).toBe(true)
+  await page.locator('.level-select').selectOption('all')
+  /* G-WP9-SORT8: all eight comparators are selectable and surface in the chip. */
+  const modes = [
+    ['code', 'Code'],
+    ['name', 'Name'],
+    ['level', 'Level'],
+    ['cost', 'Cost'],
+    ['class', 'Class'],
+    ['type', 'Type'],
+    ['xp', 'XP'],
+    ['slot', 'Slot'],
+  ]
+  for (const [value, label] of modes) {
+    await page.locator('.sort-select').selectOption(value)
+    await expect(page.locator('.sort-chip')).toContainText(label)
+    expect(await page.locator('.tile-cell').count()).toBeGreaterThan(0)
+  }
 })
 
 test('WP9 Mandy selects: size 50 links the signature to x3 and the target to 50', async ({

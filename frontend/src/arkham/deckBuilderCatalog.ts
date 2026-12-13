@@ -309,7 +309,7 @@ export function buildCatalog(
   return entries
 }
 
-export type CatalogSort = 'code' | 'name' | 'level' | 'cost'
+export type CatalogSort = 'code' | 'name' | 'level' | 'cost' | 'class' | 'type' | 'xp' | 'slot'
 export type SortDir = 'asc' | 'desc'
 
 export interface CatalogFilters {
@@ -358,6 +358,41 @@ function sortCatalog(cards: CatalogCard[], sort: CatalogSort, dir: SortDir = 'as
         (a, b) =>
           sign * ((cardCost(a.def) ?? Infinity) - (cardCost(b.def) ?? Infinity)) || tie(a, b),
       )
+    case 'class': {
+      const rank = (c: CatalogCard) => {
+        const idx = c.classes
+          .map((cls) => CLASS_ORDER.indexOf(cls as (typeof CLASS_ORDER)[number]))
+          .filter((i) => i >= 0)
+        return idx.length ? Math.min(...idx) : CLASS_ORDER.length
+      }
+      return sorted.sort((a, b) => sign * (rank(a) - rank(b)) || tie(a, b))
+    }
+    case 'type': {
+      const rank = (c: CatalogCard) => {
+        const i = TYPE_ORDER.indexOf(c.type)
+        return i >= 0 ? i : TYPE_ORDER.length
+      }
+      return sorted.sort((a, b) => sign * (rank(a) - rank(b)) || tie(a, b))
+    }
+    case 'xp': {
+      /* Printed XP; cards without a level (null) stay LAST in both directions. */
+      const xp = (c: CatalogCard) => c.db?.xp ?? null
+      return sorted.sort((a, b) => {
+        const xa = xp(a)
+        const xb = xp(b)
+        if (xa === null && xb === null) return tie(a, b)
+        if (xa === null) return 1
+        if (xb === null) return -1
+        return sign * (xa - xb) || tie(a, b)
+      })
+    }
+    case 'slot': {
+      const rank = (c: CatalogCard) => {
+        const idx = c.slots.map((sl) => SLOT_ORDER.indexOf(sl)).filter((i) => i >= 0)
+        return idx.length ? Math.min(...idx) : SLOT_ORDER.length
+      }
+      return sorted.sort((a, b) => sign * (rank(a) - rank(b)) || tie(a, b))
+    }
     default:
       return sorted.sort(tie)
   }
@@ -439,7 +474,9 @@ export interface DeckGrouping {
   bonded: BondedInfo[]
 }
 
-const TYPE_ORDER: (CatalogType | 'other')[] = ['asset', 'event', 'skill', 'other']
+/* G-WP9-SORT8: the type comparator reuses the deck-grouping order (single
+ * spelling); unknown tokens sort last. */
+export const TYPE_ORDER: (CatalogType | 'other')[] = ['asset', 'event', 'skill', 'other']
 
 /* Group the main deck by type then slot, split off the locked signatures and
  * weaknesses, and collect the bonded cards the engine will auto-generate from

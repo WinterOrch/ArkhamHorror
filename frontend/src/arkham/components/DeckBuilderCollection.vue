@@ -70,6 +70,10 @@ const sortOptions = computed<{ value: CatalogSort; label: string }[]>(() => [
   { value: 'name', label: t('deckBuilder.filters.sort.name') },
   { value: 'level', label: t('deckBuilder.filters.sort.level') },
   { value: 'cost', label: t('deckBuilder.filters.sort.cost') },
+  { value: 'class', label: t('deckBuilder.filters.sort.class') },
+  { value: 'type', label: t('deckBuilder.filters.sort.type') },
+  { value: 'xp', label: t('deckBuilder.filters.sort.xp') },
+  { value: 'slot', label: t('deckBuilder.filters.sort.slot') },
 ])
 
 /* WP9 sort redesign: 4 comparators x asc/desc = 8 modes, a visible label and

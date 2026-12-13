@@ -347,3 +347,61 @@ test('WP9 accessSummary surfaces splash edges, selects and the data-missing flag
   assert.equal(missing.dataMissing, true)
   assert.equal(missing.size, 30)
 })
+
+/* --- G-WP9-SORT8: eight comparators, direction, null-last XP, stable ties --- */
+
+test('WP9 sort8: all eight modes order correctly and reverse with direction', () => {
+  const list = build()
+  const base = { ...catalog.defaultCatalogFilters(), buildableOnly: false }
+  const modes = ['code', 'name', 'level', 'cost', 'class', 'type', 'xp', 'slot']
+  const classRank = (c) => {
+    const idx = c.classes.map((f) => catalog.CLASS_ORDER.indexOf(f)).filter((i) => i >= 0)
+    return idx.length ? Math.min(...idx) : catalog.CLASS_ORDER.length
+  }
+  const typeRank = (c) => {
+    const i = catalog.TYPE_ORDER.indexOf(c.type)
+    return i >= 0 ? i : catalog.TYPE_ORDER.length
+  }
+  const slotRank = (c) => {
+    const idx = c.slots.map((s) => catalog.SLOT_ORDER.indexOf(s)).filter((i) => i >= 0)
+    return idx.length ? Math.min(...idx) : catalog.SLOT_ORDER.length
+  }
+  const ranks = { class: classRank, type: typeRank, slot: slotRank }
+  for (const mode of modes) {
+    const asc = catalog.filterCatalog(list, { ...base, sort: mode, sortDir: 'asc' }, roland)
+    const desc = catalog.filterCatalog(list, { ...base, sort: mode, sortDir: 'desc' }, roland)
+    assert.equal(asc.length, desc.length)
+    assert.ok(asc.length > 0)
+    if (mode === 'xp') {
+      /* null XP stays last in BOTH directions; the numeric head reverses */
+      for (const dir of [asc, desc]) {
+        const nulls = dir.filter((c) => (c.db?.xp ?? null) === null)
+        const nums = dir.filter((c) => (c.db?.xp ?? null) !== null)
+        assert.deepEqual(dir.slice(nums.length), nulls)
+      }
+      const an = asc.filter((c) => (c.db?.xp ?? null) !== null).map((c) => c.db.xp)
+      const dn = desc.filter((c) => (c.db?.xp ?? null) !== null).map((c) => c.db.xp)
+      assert.deepEqual(dn, [...an].reverse())
+      continue
+    }
+    assert.deepEqual(
+      desc.map((c) => c.art),
+      [...asc.map((c) => c.art)].reverse(),
+      mode,
+    )
+    if (ranks[mode]) {
+      const seq = asc.map(ranks[mode])
+      assert.deepEqual(
+        seq,
+        [...seq].sort((a, b) => a - b),
+        `${mode} asc ranks`,
+      )
+      /* stable tiebreak: equal ranks keep code order */
+      for (let i = 1; i < asc.length; i++) {
+        if (ranks[mode](asc[i]) === ranks[mode](asc[i - 1])) {
+          assert.ok(parseInt(asc[i - 1].art, 10) <= parseInt(asc[i].art, 10), `${mode} tie`)
+        }
+      }
+    }
+  }
+})
