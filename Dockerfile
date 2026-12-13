@@ -130,7 +130,7 @@ FROM base AS dependencies
 # Hackage via TUNA: hackage.fpcomplete.com connection-resets from the build
 # container. Global config so the /root/.stack cache mount cannot hide it.
 RUN mkdir -p /etc/stack && \
-    printf 'package-index:\n  url: https://mirrors.tuna.tsinghua.edu.cn/hackage/\n' > /etc/stack/config.yaml
+    printf 'package-index:\n  download-prefix: https://mirrors.tuna.tsinghua.edu.cn/hackage/\n' > /etc/stack/config.yaml
 
 RUN mkdir -p \
   /opt/arkham/bin \
