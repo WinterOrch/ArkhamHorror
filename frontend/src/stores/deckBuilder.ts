@@ -12,6 +12,9 @@ import * as Api from '@/arkham/api'
 import { normalizeCardCode, deckInvestigatorCode } from '@/arkham/deckRestrictions'
 import {
   canManuallyAdd,
+  claimRoom,
+  effectiveOptions,
+  emptySelections,
   generalDeckLegality,
   isBonded,
   isLockedCard,
@@ -21,6 +24,7 @@ import {
   startingSlots,
   titleCopyRoom,
   type CardLookup,
+  type DeckSelections,
   type LegalityReport,
 } from '@/arkham/deckBuilderRules'
 import { useDbCardStore, type ArkhamDBCard } from '@/stores/dbCards'
@@ -35,6 +39,10 @@ export interface DeckBuilderState {
   deckId: string | null
   deckName: string
   deckUrl: string | null
+  /* WP9 S5: the select-family choices (Mandy size/secondary, Tony secondary,
+   * parallel Wendy trait, parallel Lola two classes). Persisted inside meta so
+   * a saved deck reloads with the same instantiated rules. */
+  selections: DeckSelections
   dirty: boolean
   /* True once an imported deck has been edited and saved, detaching it from its
    * source url (D1). Drives the "detached from source" badge. */
@@ -61,6 +69,7 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
     deckId: null,
     deckName: '',
     deckUrl: null,
+    selections: emptySelections(),
     dirty: false,
     detachedFromSource: false,
   }),
@@ -81,7 +90,7 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
         investigator_name: investigator?.real_name ?? investigator?.name ?? code,
         slots: { ...state.slots },
         sideSlots: Object.keys(state.sideSlots).length > 0 ? { ...state.sideSlots } : undefined,
-        meta: Object.keys(state.meta).length > 0 ? JSON.stringify(state.meta) : undefined,
+        meta: JSON.stringify({ ...state.meta, deckBuilderSelections: state.selections }),
         taboo_id: state.tabooId,
       }
     },
@@ -97,7 +106,18 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
           taboo_id: state.tabooId,
         },
         lookup,
+        state.selections,
       )
+    },
+
+    /* WP9: the deck-size target after select instantiation (Mandy 30/40/50,
+     * parallel Wendy +5). */
+    targetSize(state): number {
+      const investigator = state.investigatorCode
+        ? useDbCardStore().getDbCard(state.investigatorCode)
+        : null
+      const { sizeOverride, sizeBonus } = effectiveOptions(investigator, state.selections)
+      return (sizeOverride ?? investigator?.deck_requirements?.size ?? 30) + sizeBonus
     },
 
     /* Display counters over the countable main deck (signatures, weaknesses and
@@ -145,9 +165,12 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
       const bare = normalizeCardCode(code)
       const card = this.lookupCard(bare)
       const investigator = this.investigatorCode ? this.lookupCard(this.investigatorCode) : null
-      if (!canManuallyAdd(card, investigator, this.lookupCard)) return
+      if (!canManuallyAdd(card, investigator, this.lookupCard, this.selections)) return
       const current = this.slots[bare] ?? 0
-      const room = titleCopyRoom(this.slots, bare, card!, this.lookupCard)
+      const room = Math.min(
+        titleCopyRoom(this.slots, bare, card!, this.lookupCard),
+        claimRoom(this.slots, card!, investigator, this.lookupCard, this.selections),
+      )
       const next = Math.min(current + count, current + room, maxCopies(card!))
       if (next <= current) return
       this.slots[bare] = next
@@ -180,9 +203,12 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
         }
         return
       }
-      if (!canManuallyAdd(card, investigator, this.lookupCard)) return
+      if (!canManuallyAdd(card, investigator, this.lookupCard, this.selections)) return
       const current = this.slots[bare] ?? 0
-      const room = titleCopyRoom(this.slots, bare, card!, this.lookupCard)
+      const room = Math.min(
+        titleCopyRoom(this.slots, bare, card!, this.lookupCard),
+        claimRoom(this.slots, card!, investigator, this.lookupCard, this.selections),
+      )
       const next = Math.min(count, current + room, maxCopies(card!))
       if (next <= 0) return
       this.slots[bare] = next
@@ -192,10 +218,11 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
     /* Begin a fresh build for an investigator: the locked signatures and
      * random-basic-weakness placeholders are auto-added (interaction-analysis
      * §3.3); everything else starts empty. */
-    startBuild(investigatorCode: string) {
+    startBuild(investigatorCode: string, selections?: DeckSelections | null) {
       const code = normalizeCardCode(investigatorCode)
       this.investigatorCode = code
-      this.slots = startingSlots(this.lookupCard(code))
+      this.selections = selections ? { ...emptySelections(), ...selections } : emptySelections()
+      this.slots = startingSlots(this.lookupCard(code), this.selections)
       this.sideSlots = {}
       this.meta = {}
       this.tabooId = null
@@ -204,6 +231,19 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
       this.deckUrl = null
       this.detachedFromSource = false
       this.dirty = false
+    },
+
+    /* WP9 S5: change a select choice and re-instantiate the locked signature
+     * counts (Mandy size -> Occult Evidence x1/x2/x3). Main-deck cards stay. */
+    applySelections(next: DeckSelections) {
+      this.selections = { ...emptySelections(), ...next }
+      const investigator = this.investigatorCode ? this.lookupCard(this.investigatorCode) : null
+      const locked = startingSlots(investigator, this.selections)
+      for (const [code, count] of Object.entries(locked)) {
+        if (code === 'c01000') continue
+        this.slots[code] = count
+      }
+      this.dirty = true
     },
 
     /* Clear the main deck only: the locked signatures and weaknesses stay
@@ -241,7 +281,11 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
       })
       this.slots = { ...list.slots }
       this.sideSlots = { ...(list.sideSlots ?? {}) }
-      this.meta = typeof list.meta === 'string' ? parseMeta(list.meta) : { ...(list.meta ?? {}) }
+      const meta = typeof list.meta === 'string' ? parseMeta(list.meta) : { ...(list.meta ?? {}) }
+      const savedSelections = meta.deckBuilderSelections as DeckSelections | undefined
+      this.selections = { ...emptySelections(), ...(savedSelections ?? {}) }
+      delete meta.deckBuilderSelections
+      this.meta = meta
       this.tabooId = list.taboo_id ?? null
       this.deckId = opts.deckId ?? null
       this.deckName = opts.name ?? ''

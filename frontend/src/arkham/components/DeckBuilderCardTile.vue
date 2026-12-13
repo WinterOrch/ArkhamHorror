@@ -242,6 +242,14 @@ function toggleMenu() {
         :data-image-id="card.def.cardCode"
         :alt="card.name"
       />
+      <!-- WP9/r10: printed level as a top-left chip (always, incl. 0 -- the
+           level is data). Renders in loading/error states too: no CLS. -->
+      <span
+        class="tile-level"
+        :class="{ 'tile-level--xp': (card.level ?? 0) > 0 }"
+        aria-hidden="true"
+        >{{ card.level ?? 0 }}</span
+      >
       <!-- WP6: the previewHint locale finally has a consumer -- a hover-only
            chip on the tile (fine pointers); touch reads the menu instead. -->
       <span class="tile-hint" aria-hidden="true">{{ t('deckBuilder.card.previewHint') }}</span>
@@ -390,8 +398,30 @@ function toggleMenu() {
 .tile-face :deep(.card-container .front button),
 .tile-face :deep(.card-container .back button) {
   top: 5px;
-  left: 5px;
+  /* WP9: the level chip owns the top-left corner; the flip seat shifts one
+     chip-width right (tile-scoped, CardImage body untouched). */
+  left: 34px;
   right: auto;
+}
+.tile-level {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 2;
+  min-width: 20px;
+  padding: 1px 4px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--warm-muted);
+  background: color-mix(in srgb, var(--surface-deep) 78%, transparent);
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.tile-level--xp {
+  color: var(--brass-step);
 }
 
 /* WP7: tile-level face placeholder. Until the scan decodes (or once it has

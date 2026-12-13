@@ -4,7 +4,7 @@
  * with the left panel's checkbox through the shared filters object), and the
  * tile grid. Filtering itself is pure (deckBuilderCatalog.filterCatalog); this
  * component only renders the result and forwards add/remove/details. */
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import cycles from '@/arkham/data/cycles.json'
 import SegmentedToggle from '@/components/SegmentedToggle.vue'
@@ -14,6 +14,7 @@ import {
   type CatalogCard,
   type CatalogFilters,
   type CatalogSort,
+  type SortDir,
 } from '@/arkham/deckBuilderCatalog'
 
 const props = defineProps<{
@@ -70,6 +71,45 @@ const sortOptions = computed<{ value: CatalogSort; label: string }[]>(() => [
   { value: 'level', label: t('deckBuilder.filters.sort.level') },
   { value: 'cost', label: t('deckBuilder.filters.sort.cost') },
 ])
+
+/* WP9 sort redesign: 4 comparators x asc/desc = 8 modes, a visible label and
+ * a status chip (the old select hid its label sr-only), persisted per browser. */
+const SORT_STORE_KEY = 'deckbuilder-sort'
+const levelOptions = computed(() => [
+  { value: 'all', label: t('deckBuilder.filters.levelAll') },
+  ...[0, 1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) })),
+])
+const sortChip = computed(
+  () =>
+    `${sortOptions.value.find((o) => o.value === props.filters.sort)?.label ?? ''} ${
+      props.filters.sortDir === 'asc' ? '↑' : '↓'
+    }`,
+)
+function toggleDir() {
+  patch({ sortDir: (props.filters.sortDir === 'asc' ? 'desc' : 'asc') as SortDir })
+}
+onMounted(() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SORT_STORE_KEY) ?? 'null') as {
+      sort?: CatalogSort
+      sortDir?: SortDir
+    } | null
+    if (saved?.sort && saved.sort !== props.filters.sort) patch({ sort: saved.sort })
+    if (saved?.sortDir && saved.sortDir !== props.filters.sortDir) patch({ sortDir: saved.sortDir })
+  } catch {
+    /* unreadable storage: keep defaults */
+  }
+})
+watch(
+  () => [props.filters.sort, props.filters.sortDir],
+  ([sort, sortDir]) => {
+    try {
+      localStorage.setItem(SORT_STORE_KEY, JSON.stringify({ sort, sortDir }))
+    } catch {
+      /* storage unavailable: sorting still works for the session */
+    }
+  },
+)
 
 function setType(type: string) {
   // Slot subtabs only mean anything for assets; reset when leaving them.
@@ -181,8 +221,30 @@ function clearFilters() {
       >
         ×
       </button>
+    </div>
+
+    <div class="filter-row">
+      <label class="level-label">
+        <span class="control-name">{{ t('deckBuilder.filters.level') }}</span>
+        <select
+          class="brass-select level-select"
+          :value="String(filters.level)"
+          @change="
+            patch({
+              level:
+                ($event.target as HTMLSelectElement).value === 'all'
+                  ? 'all'
+                  : parseInt(($event.target as HTMLSelectElement).value, 10),
+            })
+          "
+        >
+          <option v-for="option in levelOptions" :key="option.value" :value="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </label>
       <label class="sort-label">
-        <span class="sr-only">{{ t('deckBuilder.filters.sortLabel') }}</span>
+        <span class="control-name">{{ t('deckBuilder.filters.sortLabel') }}</span>
         <select
           class="brass-select sort-select"
           :value="filters.sort"
@@ -193,6 +255,16 @@ function clearFilters() {
           </option>
         </select>
       </label>
+      <button
+        type="button"
+        class="brass-secondary sort-dir"
+        :aria-label="t('deckBuilder.filters.sortDirToggle')"
+        :title="t('deckBuilder.filters.sortDirToggle')"
+        @click="toggleDir"
+      >
+        {{ filters.sortDir === 'asc' ? '↑' : '↓' }}
+      </button>
+      <span class="sort-chip" aria-live="polite">{{ sortChip }}</span>
     </div>
 
     <div class="brass-tabs cycle-tabs" role="tablist" :aria-label="t('deckBuilder.a11y.cycleTabs')">
@@ -322,7 +394,21 @@ function clearFilters() {
 .search-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  row-gap: 6px;
+}
+/* WP9: the sort/level controls live on their own row so the search row's
+ * height never depends on label widths (a late locale merge must not shift the
+ * grid origin by a position-only delta the overlay's RO cannot see). */
+.filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  row-gap: 6px;
+  margin-top: 6px;
+  min-height: var(--control-h);
 }
 .search-input {
   flex: 1;

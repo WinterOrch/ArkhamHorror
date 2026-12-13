@@ -173,3 +173,43 @@ test('WP8-D the copy ceiling aggregates printed versions of one title', () => {
   )
   assert.equal(err, undefined, 'nothing over the ceiling could enter')
 })
+
+/* --- WP9 selects / claim room / meta round-trip --- */
+
+test('WP9 store: Zoey splash room caps the 6th off-class card', async () => {
+  const store = await freshStore()
+  store.startBuild('02001')
+  for (const code of ['01033', '01076', '01080', '01066', '01077']) store.addCard(code)
+  store.addCard('01030')
+  assert.equal(store.slots['01030'], undefined, '6th splash card refused')
+  assert.equal(store.slots['01033'], 1)
+})
+
+test('WP9 store: Mandy size select re-instantiates the signature count and persists via meta', async () => {
+  const store = await freshStore()
+  store.startBuild('06002')
+  assert.equal(store.slots['06008'], 1)
+  assert.equal(store.targetSize, 30)
+  store.applySelections({ ...store.selections, deckSize: 50, factionChoices: ['mystic'] })
+  assert.equal(store.slots['06008'], 3)
+  assert.equal(store.targetSize, 50)
+  const list = store.deckList
+  const meta = JSON.parse(list.meta)
+  assert.equal(meta.deckBuilderSelections.deckSize, 50)
+  const revived = await freshStore()
+  revived.loadDecklist({ ...list, id: 'x' })
+  assert.equal(revived.selections.deckSize, 50)
+  assert.deepEqual(revived.selections.factionChoices, ['mystic'])
+})
+
+test('WP9 store: Rex cannot add a Fortune card even at level 0', async () => {
+  const store = await freshStore()
+  store.startBuild('02002')
+  const fortune = (await import('node:fs')).readFileSync('public/cards_en.json', 'utf8')
+  const cards = JSON.parse(fortune)
+  const f = cards.find(
+    (c) => c.faction_code === 'seeker' && (c.real_traits ?? '').includes('Fortune.'),
+  )
+  store.addCard(f.code)
+  assert.equal(store.slots[f.code], undefined)
+})

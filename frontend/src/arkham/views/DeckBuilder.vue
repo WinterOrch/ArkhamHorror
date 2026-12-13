@@ -107,9 +107,11 @@ const defByCode = computed(() => {
   return map
 })
 
-const catalog = computed(() => buildCatalog(cards.cards, investigator.value, lookup))
+const catalog = computed(() =>
+  buildCatalog(cards.cards, investigator.value, lookup, builder.selections),
+)
 const filteredCards = computed(() =>
-  filterCatalog(catalog.value, filters.value, investigator.value),
+  filterCatalog(catalog.value, filters.value, investigator.value, builder.selections),
 )
 
 const countByArt = computed(() => {
@@ -129,7 +131,7 @@ const investigatorName = computed(() =>
     : '',
 )
 
-const target = computed(() => investigator.value?.deck_requirements?.size ?? 30)
+const target = computed(() => builder.targetSize)
 
 /* The deck panel sits inline in the grid only on wide desktop; elsewhere it is
  * an overlay the floating counter button (or the mobile toggle) opens. */
@@ -175,6 +177,19 @@ function applyInvestigator(code: string) {
   builder.startBuild(code)
   filters.value = { ...defaultCatalogFilters(), buildableOnly: filters.value.buildableOnly }
 }
+
+/* F-WP8-NAV: a mounted hash change of ?investigator= used to be ignored (only
+ * cold loads applied it). Route through the same dirty-confirm switch path as
+ * the picker so an edited build is never silently discarded. */
+watch(
+  () => route.query.investigator,
+  (next) => {
+    if (typeof next !== 'string' || !next) return
+    const code = normalizeCardCode(next)
+    if (code === builder.investigatorCode) return
+    chooseInvestigator(code)
+  },
+)
 
 function confirmSwitch() {
   const code = pendingSwitch.value
@@ -414,8 +429,10 @@ watch(
         class="col-left"
         :investigator="investigator"
         :filters="filters"
+        :selections="builder.selections"
         @change-investigator="pickerOpen = true"
         @update:filters="filters = $event"
+        @update:selections="builder.applySelections($event)"
       />
 
       <DeckBuilderCollection
@@ -441,6 +458,7 @@ watch(
         :investigator="investigator"
         :def-by-code="defByCode"
         :lookup="lookup"
+        :target="target"
         @open-library="libraryOpen = true"
         @open-details="openDetails"
       />
@@ -469,6 +487,7 @@ watch(
         <div class="deck-overlay-inner" :class="{ 'deck-overlay-inner--sheet': isMobile }">
           <DeckBuilderDeck
             :investigator="investigator"
+            :target="target"
             :def-by-code="defByCode"
             :lookup="lookup"
             @open-library="libraryOpen = true"
@@ -512,6 +531,8 @@ watch(
           </div>
           <DeckBuilderInvestigator
             :investigator="investigator"
+            :selections="builder.selections"
+            @update:selections="builder.applySelections($event)"
             :filters="filters"
             @change-investigator="pickerOpen = true"
             @update:filters="filters = $event"

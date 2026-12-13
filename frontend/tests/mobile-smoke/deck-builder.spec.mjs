@@ -423,8 +423,16 @@ test('WP6 desktop: anchored popup, gap grace, bridge, scroll re-anchor, hint and
   await expect(svg).toBeVisible()
   const href0 = await svg.locator('image').first().getAttribute('href')
 
-  /* stationary 3s: rect drift <= 2px (sample after the 140ms entry anim) */
-  await page.waitForTimeout(200)
+  /* stationary 3s: rect drift <= 2px. Settle first: under suite load the open
+   * tick can start late, so a fixed 200ms wait may sample the 140ms entry anim
+   * in flight; wait until two consecutive rects agree, then measure drift. */
+  let prev = await overlay.boundingBox()
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(150)
+    const cur = await overlay.boundingBox()
+    if (Math.abs(cur.x - prev.x) <= 0.5 && Math.abs(cur.y - prev.y) <= 0.5) break
+    prev = cur
+  }
   const boxes = []
   for (let i = 0; i < 4; i++) {
     boxes.push(await overlay.boundingBox())
@@ -494,7 +502,7 @@ test('WP6 desktop: anchored popup, gap grace, bridge, scroll re-anchor, hint and
     const cs = getComputedStyle(el)
     return { left: cs.left, top: cs.top }
   })
-  expect(seat.left).toBe('5px')
+  expect(seat.left).toBe('34px') /* WP9: level chip owns top-left */
   expect(seat.top).toBe('5px')
 
   await page.screenshot({ path: testInfo.outputPath('wp6-d-popup.png') })
@@ -1259,7 +1267,9 @@ test('WP7 phone: error keeps the back; tap retry recovers without adding', async
 })
 
 /* WP8 (r7 A/C): the store/catalog single source, observed through the UI. */
-test('WP8 Zoey pool hides other signatures; all-cards shows them disabled', async ({ page }, testInfo) => {
+test('WP8 Zoey pool hides other signatures; all-cards shows them disabled', async ({
+  page,
+}, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
   /* Local override (later route wins): the ownership targets join the pool
    * without reordering the shared stub's first tile for the other tests. */
@@ -1288,7 +1298,9 @@ test('WP8 Zoey pool hides other signatures; all-cards shows them disabled', asyn
   await page.locator('.buildable-row input').uncheck()
   const other = page.locator('.tile-cell', { has: page.locator('[data-image-id="c01006"]') })
   await expect(other).toHaveCount(1)
-  await expect(other.locator('.tile-face')).toHaveAttribute('aria-disabled', 'true')
+  /* aria-disabled lives on the cell (Collection); the face carries the flag. */
+  await expect(other).toHaveAttribute('aria-disabled', 'true')
+  await expect(other.locator('.tile-flag')).toContainText('Specific investigator only')
 })
 
 test('WP8 parallel Zoey starts without deckOnly false positives', async ({ page }, testInfo) => {
@@ -1299,4 +1311,85 @@ test('WP8 parallel Zoey starts without deckOnly false positives', async ({ page 
   const right = await page.locator('.col-right').innerText()
   expect(right).not.toContain('restricted to another investigator')
   expect(right).toContain('more cards needed')
+})
+
+test('WP9 F-WP8-NAV: a mounted ?investigator= change switches the build (dirty confirms)', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'route-watch probe on desktop')
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  await page.evaluate(() => {
+    location.hash = '#/deck-builder?investigator=02001'
+  })
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.inv-name')?.textContent?.includes('Zoey') ||
+      document.body.textContent.includes('佐伊'),
+    null,
+    { timeout: 15_000 },
+  )
+  /* dirty build: switching again must confirm, not silently discard */
+  await page.locator('.tile-cell .tile').first().click()
+  await page.evaluate(() => {
+    location.hash = '#/deck-builder?investigator=01001'
+  })
+  await page.locator('.prompt-text').waitFor({ timeout: 10_000 })
+  await page.locator('.btn--confirm').click()
+  await expect(page.locator('.inv-name')).toContainText('Roland')
+})
+
+test('WP9 sort redesign: visible label + dir chip + level filter + persistence', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'sort probe on desktop')
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  await expect(page.locator('.sort-label .control-name')).toBeVisible()
+  await expect(page.locator('.sort-chip')).toContainText('↑')
+  await page.locator('.sort-dir').click()
+  await expect(page.locator('.sort-chip')).toContainText('↓')
+  const stored = await page.evaluate(() => localStorage.getItem('deckbuilder-sort'))
+  expect(JSON.parse(stored).sortDir).toBe('desc')
+  await page.locator('.level-select').selectOption('0')
+  const levels = await page.locator('.tile-level').allTextContents()
+  expect(levels.length).toBeGreaterThan(0)
+  expect(levels.every((l) => l.trim() === '0')).toBe(true)
+})
+
+test('WP9 Mandy selects: size 50 links the signature to x3 and the target to 50', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'select probe on desktop')
+  /* Mandy's union is seeker/mystic/neutral: the shared guardian stub would
+   * render an empty pool, so join real seeker/neutral defs for this test. */
+  const enCards = JSON.parse(
+    readFileSync(new URL('../../public/cards/cards_en.json', import.meta.url), 'utf8'),
+  )
+  const extra = (enCards.cards ?? enCards)
+    .filter((c) => ['seeker', 'neutral'].includes(c.faction_code) && c.type_code === 'asset')
+    .slice(0, 6)
+    .map((c) => ({
+      art: c.code,
+      cardCode: 'c' + c.code,
+      cardType: 'AssetType',
+      classSymbols: [c.faction_code.charAt(0).toUpperCase() + c.faction_code.slice(1)],
+      slots: ['HandSlot'],
+      name: { title: c.real_name ?? c.name, subtitle: null },
+      level: c.xp ?? 0,
+      stage: null,
+      doubleSided: false,
+      cardTraits: [],
+      skills: [],
+    }))
+  stubEngineCards = [...STUB_CARDS, ...extra]
+  await page.goto('/#/deck-builder?investigator=06002', { waitUntil: 'load' })
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  const sizeSelect = page.locator('.select-row select').first()
+  await sizeSelect.selectOption('50')
+  await expect(page.locator('.locked-row').filter({ hasText: 'Occult Evidence' })).toContainText(
+    '3',
+  )
+  await expect(page.locator('.counter-target')).toContainText('50')
 })

@@ -146,14 +146,14 @@ test('filterCatalog is conjunctive across cycle/type/slot/class/buildable', () =
   assert.ok(withFilters({ cycle: 1 }).every((c) => c.cycle === 1))
   assert.ok(!withFilters({ cycle: 2 }).some((c) => c.art === '01016'))
 
-  // Single class shows that class plus neutral; 'all' is the available union.
+  // WP9: a concrete class tab is EXACT; neutral rides only in 'all'/neutral.
   const guardian = withFilters({ classFilter: 'guardian' })
   assert.ok(guardian.some((c) => c.art === '01016'))
-  assert.ok(
-    guardian.some((c) => c.art === '01006'),
-    'neutral rides along',
-  )
+  assert.ok(!guardian.some((c) => c.art === '01006'), 'neutral no longer leaks in')
   assert.ok(!guardian.some((c) => c.art === '01039'), 'seeker excluded')
+  const neutral = withFilters({ classFilter: 'neutral' })
+  assert.ok(neutral.some((c) => c.art === '01006'))
+  assert.ok(!neutral.some((c) => c.art === '01016'))
   const all = withFilters({ classFilter: 'all' })
   assert.ok(!all.some((c) => c.art === '02305'), 'rogue outside the available union')
 
@@ -304,4 +304,46 @@ test('WP8 variant Roland owns his signatures; 01506 is signature, not buildable'
 
 test('WP8-C unresolvable investigator yields an empty pool (fail-closed)', () => {
   assert.deepEqual(catalog.buildCatalog(defs, null, lookup), [])
+})
+
+/* --- WP9 level filter / sort direction / summary --- */
+
+test('WP9 level filter is conjunctive and sortDir reverses every comparator', () => {
+  const list = build()
+  const base = { ...catalog.defaultCatalogFilters(), buildableOnly: false }
+  const lvl0 = catalog.filterCatalog(list, { ...base, level: 0 }, roland)
+  assert.ok(lvl0.length > 0)
+  assert.ok(lvl0.every((c) => (c.level ?? 0) === 0))
+  assert.ok(
+    !catalog.filterCatalog(list, { ...base, level: 5 }, roland).some((c) => (c.level ?? 0) !== 5),
+  )
+  for (const sort of ['code', 'name', 'level', 'cost']) {
+    const asc = catalog.filterCatalog(list, { ...base, sort, sortDir: 'asc' }, roland)
+    const desc = catalog.filterCatalog(list, { ...base, sort, sortDir: 'desc' }, roland)
+    assert.deepEqual(
+      desc.map((c) => c.art),
+      [...asc.map((c) => c.art)].reverse(),
+    )
+  }
+})
+
+test('WP9 accessSummary surfaces splash edges, selects and the data-missing flag', () => {
+  const zoey = lookup('02001')
+  const s = catalog.accessSummary(zoey)
+  assert.ok(s.edges.some((e) => e.kind === 'splash' && e.limit === 5))
+  assert.equal(s.size, 30)
+  assert.equal(s.dataMissing, false)
+  const mandy = lookup('06002')
+  const ms = catalog.accessSummary(mandy, {
+    deckSize: 40,
+    factionChoices: ['rogue'],
+    optionChoices: {},
+  })
+  assert.equal(ms.size, 40)
+  assert.ok(ms.selects.some((d) => d.kind === 'size' && d.sizes.includes(50)))
+  const rows = ms.rows.map((r) => r.faction)
+  assert.ok(rows.includes('rogue') && !rows.includes('mystic'))
+  const missing = catalog.accessSummary({ code: 'x' })
+  assert.equal(missing.dataMissing, true)
+  assert.equal(missing.size, 30)
 })

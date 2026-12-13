@@ -31,6 +31,7 @@ const props = defineProps<{
   investigator: ArkhamDBCard | null
   defByCode: Map<string, CardDef>
   lookup: CardLookup
+  target?: number
 }>()
 
 const emit = defineEmits<{
@@ -53,7 +54,9 @@ const requestFailed = ref(false)
 const clearPrompt = ref(false)
 const deletePrompt = ref(false)
 
-const target = computed(() => props.investigator?.deck_requirements?.size ?? 30)
+/* WP9: the instantiated target (selects) comes from the view/store, not the
+ * raw deck_requirements -- Mandy 30/40/50, parallel Wendy +5. */
+const target = computed(() => props.target ?? props.investigator?.deck_requirements?.size ?? 30)
 const counts = computed(() => store.counts)
 const legality = computed(() => store.legality)
 const grouping = computed(() =>
@@ -453,7 +456,8 @@ const sectionTitle = (type: string, slot: string | null): string => {
 }
 
 .counter {
-  font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family:
+    'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 26px;
   font-weight: 700;
   line-height: 1.1;
@@ -621,7 +625,8 @@ const sectionTitle = (type: string, slot: string | null): string => {
   align-items: center;
   gap: 8px;
   color: var(--brass-rule);
-  font-family: 'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  font-family:
+    'Arkham Serif SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   font-size: 15px;
   font-weight: 700;
   margin: 0 0 4px;

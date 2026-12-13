@@ -23,6 +23,7 @@ import {
   type SelectableDeckList,
 } from '@/arkham/deckRestrictions'
 import type { ArkhamDBCard, ArkhamDBDeckOption } from '@/stores/dbCards'
+import { signatureCount } from '@/arkham/deckSpecialRules'
 
 /* A structured, UI-reusable verdict. `messageKey` is an i18n key under
  * deckBuilder.legality.* (the en/zh-cn translations land with the builder UI in
@@ -62,16 +63,21 @@ export function sizeCost(card: ArkhamDBCard): number {
   return card.exceptional ? 2 : 1
 }
 
-type SignatureRequirement = { required: string; alternates: string[] }
+type SignatureRequirement = { required: string; alternates: string[]; count: number }
 
 /* deck_requirements.card maps each required signature code to its alternate
  * versions (also keyed by code). Either the default or any alternate satisfies
  * the requirement. */
-function signatureRequirements(investigator: ArkhamDBCard | null): SignatureRequirement[] {
+function signatureRequirements(
+  investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
+): SignatureRequirement[] {
   const required = investigator?.deck_requirements?.card ?? {}
+  const investigatorCode = investigator ? normalizeCardCode(investigator.code) : ''
   return Object.entries(required).map(([code, alternates]) => ({
     required: normalizeCardCode(code),
     alternates: Object.keys(alternates ?? {}).map(normalizeCardCode),
+    count: signatureCount(investigatorCode, normalizeCardCode(code), selections),
   }))
 }
 
@@ -97,32 +103,227 @@ function cardFactions(card: ArkhamDBCard): string[] {
   ].filter((faction): faction is string => !!faction)
 }
 
-/* A faction+level deck_options entry grants access when the card shares one of
- * the entry's factions and its level falls in the entry's range. Entries that
- * only carry trait/tag/text/uses/select filters (no faction) are deferred edge
- * cases and grant nothing here; `not` entries are exclusions, never grants. */
-function matchesOption(card: ArkhamDBCard, option: ArkhamDBDeckOption): boolean {
-  if (option.not) return false
-  const optionFactions = option.faction
-  if (!optionFactions) return false
-  if (!cardFactions(card).some((faction) => optionFactions.includes(faction))) return false
-  const level = option.level
-  if (level) {
-    const xp = card.xp ?? 0
-    if (xp < level.min || xp > level.max) return false
+/* ── WP9 option-claim model (r11 §5.3) ───────────────────────────────────────
+ * The upstream deck_options vocabulary is wider than faction+level: trait /
+ * tag / type / uses / text grants, `not` exclusions, per-option `limit`
+ * allowances, `atleast` faction quotas and three select families. All of it is
+ * consumed HERE (single source); catalog / store / legality read these
+ * predicates and never re-parse deck_options themselves.
+ *
+ * The upstream slim export carries no `tags`/`uses` columns, so those two
+ * matchers derive from the printed text (registered bridging, unit-pinned):
+ *   uc = uses (charges/charge), hh = heals horror, st = Spell trait,
+ *   se = seal. A future export that carries the columns wins over derivation.
+ */
+
+export type DeckSelections = {
+  /* Mandy deck_size_select */
+  deckSize?: number | null
+  /* faction_select occurrences in option order (Mandy/Tony secondary, Lola x2) */
+  factionChoices?: (string | null)[]
+  /* option_select keyed by option id (or name when id absent): Wendy trait */
+  optionChoices?: Record<string, string>
+}
+
+export const emptySelections = (): DeckSelections => ({
+  deckSize: null,
+  factionChoices: [],
+  optionChoices: {},
+})
+
+function cardTraits(card: ArkhamDBCard): string[] {
+  return (card.real_traits ?? card.traits ?? '')
+    .split('.')
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean)
+}
+
+function cardText(card: ArkhamDBCard): string {
+  return [card.text, card.real_text].filter((t): t is string => !!t).join('\n')
+}
+
+export function derivedTags(card: ArkhamDBCard): string[] {
+  const tags = new Set<string>((card as { tags?: string[] }).tags ?? [])
+  const text = cardText(card)
+  if (/uses\s*\(\s*(charges|charge)\s*\)/i.test(text)) tags.add('uc')
+  if (/heal[s]?[^.\n]*horror|horror[^.\n]*heal[s]?/i.test(text)) tags.add('hh')
+  if (cardTraits(card).includes('spell')) tags.add('st')
+  if (/\bseal\b/i.test(text)) tags.add('se')
+  return [...tags]
+}
+
+export function derivedUses(card: ArkhamDBCard): string[] {
+  const uses = (card as { uses?: { type?: string }[] }).uses
+  if (Array.isArray(uses)) return uses.map((u) => u?.type ?? '').filter(Boolean)
+  const found = new Set<string>()
+  for (const m of cardText(card).matchAll(/uses\s*\(\s*([a-z]+)\s*\)/gi))
+    found.add(m[1].toLowerCase())
+  return [...found]
+}
+
+function inRange(xp: number, range?: { min: number; max: number }): boolean {
+  if (!range) return true
+  return xp >= range.min && xp <= range.max
+}
+
+/* Does the card satisfy every criterion the option carries? Criteria combine
+ * with AND (Carolyn: text+tag+level; Mandy secondary: faction+type+level).
+ * An option with no criterion besides level/limit is a universal splash
+ * allowance at that level (Zoey's "<=5 other-class level 0"). */
+export function claimOption(card: ArkhamDBCard, option: ArkhamDBDeckOption): boolean {
+  if (option.not || option.ignore_match) return false
+  if (!inRange(card.xp ?? 0, option.level ?? option.base_level)) return false
+  if (option.faction && option.faction.length > 0) {
+    if (!cardFactions(card).some((f) => option.faction!.includes(f))) return false
   }
+  if (option.trait && option.trait.length > 0) {
+    const traits = cardTraits(card)
+    if (!option.trait.some((t) => traits.includes(t.toLowerCase()))) return false
+  }
+  if (option.tag && option.tag.length > 0) {
+    const tags = derivedTags(card)
+    if (!option.tag.some((t) => tags.includes(t.toLowerCase()))) return false
+  }
+  if (option.type && option.type.length > 0) {
+    if (!option.type.includes(card.type_code)) return false
+  }
+  if (option.uses && option.uses.length > 0) {
+    const uses = derivedUses(card)
+    if (!option.uses.some((u) => uses.includes(u.toLowerCase()))) return false
+  }
+  if (option.slot && option.slot.length > 0) {
+    const slot = (card.real_slot ?? card.slot ?? '').toLowerCase()
+    if (!option.slot.some((s) => slot.includes(s.toLowerCase()))) return false
+  }
+  if (option.text && option.text.length > 0) {
+    const text = cardText(card)
+    if (!option.text.some((pattern) => new RegExp(pattern).test(text))) return false
+  }
+  if (option.permanent === true && !card.permanent) return false
+  if (option.permanent === false && card.permanent) return false
   return true
 }
 
-/* Whether the investigator may include the card at all. With no deck_options
- * data the check degrades gracefully (interaction-analysis §4): access cannot
- * be validated, so it is not enforced. */
-export function isCardAccessible(card: ArkhamDBCard, investigator: ArkhamDBCard | null): boolean {
-  const options = investigator?.deck_options
-  if (!options || options.length === 0) return true
-  return options.some((option) => matchesOption(card, option))
+export type EffectiveOptions = {
+  grants: ArkhamDBDeckOption[]
+  exclusions: ArkhamDBDeckOption[]
+  /* deck_size_select choice (Mandy) replaces deck_requirements.size */
+  sizeOverride: number | null
+  /* option_select "both" adds deck slots (parallel Wendy +5) */
+  sizeBonus: number
+  /* true when the investigator carries any select family the UI must surface */
+  hasSelects: boolean
 }
 
+/* Instantiate the select families against the stored choices (first option is
+ * the default so a fresh build is legal-by-default and the UI can show it). */
+export function effectiveOptions(
+  investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
+): EffectiveOptions {
+  const grants: ArkhamDBDeckOption[] = []
+  const exclusions: ArkhamDBDeckOption[] = []
+  let sizeOverride: number | null = null
+  let sizeBonus = 0
+  let hasSelects = false
+  let factionSelectIndex = 0
+  for (const option of investigator?.deck_options ?? []) {
+    if (option.not) {
+      exclusions.push(option)
+      continue
+    }
+    if (option.deck_size_select) {
+      hasSelects = true
+      const sizes = option.deck_size_select.map((s) => parseInt(s, 10))
+      const chosen = selections?.deckSize ?? sizes[0]
+      sizeOverride = sizes.includes(chosen) ? chosen : sizes[0]
+      continue
+    }
+    if (option.faction_select) {
+      hasSelects = true
+      const chosen = selections?.factionChoices?.[factionSelectIndex] ?? option.faction_select[0]
+      factionSelectIndex += 1
+      grants.push({ ...option, faction: [chosen] })
+      continue
+    }
+    if (option.option_select) {
+      hasSelects = true
+      const key = option.id ?? option.name ?? 'option'
+      const chosenId = selections?.optionChoices?.[key] ?? option.option_select[0]?.id
+      const chosen = option.option_select.find((o) => o.id === chosenId) ?? option.option_select[0]
+      if (chosen) {
+        grants.push({ ...option, ...chosen, option_select: undefined })
+        sizeBonus += chosen.size ?? 0
+      }
+      continue
+    }
+    grants.push(option)
+  }
+  return { grants, exclusions, sizeOverride, sizeBonus, hasSelects }
+}
+
+/* Access = claimed by some grant AND not deducted by a `not` exclusion (S3).
+ * With no deck_options data the registered graceful degradation stays. */
+export function isCardAccessible(
+  card: ArkhamDBCard,
+  investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
+): boolean {
+  const options = investigator?.deck_options
+  if (!options || options.length === 0) return true
+  const { grants, exclusions } = effectiveOptions(investigator, selections)
+  if (exclusions.some((option) => claimOption(card, { ...option, not: false }))) return false
+  return grants.some((option) => claimOption(card, option))
+}
+
+/* First-match claim tally per grant (the limit counters) plus per-faction
+ * counts for `atleast`. Signatures/weaknesses/bonded never claim (locked). */
+export function claimTally(
+  slots: Record<string, number>,
+  investigator: ArkhamDBCard | null,
+  lookup: CardLookup,
+  selections?: DeckSelections | null,
+): { perGrant: number[]; perFaction: Record<string, number> } {
+  const { grants } = effectiveOptions(investigator, selections)
+  const perGrant = grants.map(() => 0)
+  const perFaction: Record<string, number> = {}
+  const signatures = signatureCodes(investigator)
+  for (const [rawCode, count] of Object.entries(slots)) {
+    if (count <= 0) continue
+    const code = normalizeCardCode(rawCode)
+    const card = lookup(code)
+    if (!card || card.type_code === 'investigator' || isBonded(card)) continue
+    if (signatures.has(code) || card.subtype_code) continue
+    const faction = card.faction_code ?? 'neutral'
+    perFaction[faction] = (perFaction[faction] ?? 0) + count
+    for (let i = 0; i < grants.length; i += 1) {
+      if (claimOption(card, grants[i])) {
+        perGrant[i] += count
+        break
+      }
+    }
+  }
+  return { perGrant, perFaction }
+}
+
+/* Room left in the grant this card would claim (Infinity when unconstrained). */
+export function claimRoom(
+  slots: Record<string, number>,
+  card: ArkhamDBCard,
+  investigator: ArkhamDBCard | null,
+  lookup: CardLookup,
+  selections?: DeckSelections | null,
+): number {
+  const { grants } = effectiveOptions(investigator, selections)
+  const { perGrant } = claimTally(slots, investigator, lookup, selections)
+  for (let i = 0; i < grants.length; i += 1) {
+    if (!claimOption(card, grants[i])) continue
+    const limit = grants[i].limit
+    if (limit === undefined) return Infinity
+    return Math.max(0, limit - perGrant[i])
+  }
+  return Infinity
+}
 function isBasicWeaknessRequirement(entry: unknown): boolean {
   if (typeof entry !== 'object' || entry === null) return false
   const { target, value } = entry as { target?: unknown; value?: unknown }
@@ -138,10 +339,13 @@ function requiredRandomWeaknesses(investigator: ArkhamDBCard | null): number {
  * each required signature at its default version, plus one `c01000`
  * placeholder per required random basic weakness. The engine draws the real
  * weaknesses at game start; the placeholder keeps the count honest until then. */
-export function startingSlots(investigator: ArkhamDBCard | null): Record<string, number> {
+export function startingSlots(
+  investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
+): Record<string, number> {
   const slots: Record<string, number> = {}
-  for (const { required } of signatureRequirements(investigator)) {
-    slots[required] = (slots[required] ?? 0) + 1
+  for (const { required, count } of signatureRequirements(investigator, selections)) {
+    slots[required] = (slots[required] ?? 0) + count
   }
   const random = requiredRandomWeaknesses(investigator)
   if (random > 0) slots['c01000'] = random
@@ -201,12 +405,13 @@ export function canManuallyAdd(
   card: ArkhamDBCard | null,
   investigator: ArkhamDBCard | null,
   lookup?: CardLookup,
+  selections?: DeckSelections | null,
 ): boolean {
   if (!card) return false
   if (isBonded(card) || card.subtype_code) return false
   if (isDeckOnlyLocked(card, investigator)) return false
   if (isSignatureCard(card, investigator, lookup)) return false
-  return isCardAccessible(card, investigator)
+  return isCardAccessible(card, investigator, selections)
 }
 
 /* WP8-D: how many more copies of `code` fit, counting every printed version of
@@ -247,13 +452,15 @@ export function isLockedCard(
 export function generalDeckLegality(
   deckList: SelectableDeckList,
   lookup: CardLookup,
+  selections?: DeckSelections | null,
 ): LegalityReport {
   const errors: LegalityError[] = []
   const investigatorCode = deckInvestigatorCode(deckList)
   const investigator = lookup(investigatorCode)
   const signatures = signatureCodes(investigator)
-  const requirements = signatureRequirements(investigator)
-  const target = investigator?.deck_requirements?.size ?? 30
+  const requirements = signatureRequirements(investigator, selections)
+  const { grants, sizeOverride, sizeBonus } = effectiveOptions(investigator, selections)
+  const target = (sizeOverride ?? investigator?.deck_requirements?.size ?? 30) + sizeBonus
   const requiredRandom = requiredRandomWeaknesses(investigator)
 
   let current = 0
@@ -280,7 +487,7 @@ export function generalDeckLegality(
       })
     }
 
-    if (!isSignature && !isWeakness && !isCardAccessible(card, investigator)) {
+    if (!isSignature && !isWeakness && !isCardAccessible(card, investigator, selections)) {
       errors.push({
         code,
         messageKey: 'deckBuilder.legality.cardNotAccessible',
@@ -318,19 +525,46 @@ export function generalDeckLegality(
     })
   }
 
-  for (const { required, alternates } of requirements) {
+  for (const { required, alternates, count } of requirements) {
     const accepted = new Set([required, ...alternates])
-    const present = Object.entries(deckList.slots).some(
-      ([rawCode, count]) => count > 0 && accepted.has(normalizeCardCode(rawCode)),
+    const present = Object.entries(deckList.slots).reduce(
+      (sum, [rawCode, n]) => (n > 0 && accepted.has(normalizeCardCode(rawCode)) ? sum + n : sum),
+      0,
     )
-    if (!present) {
+    if (present < count) {
       errors.push({
         code: required,
         messageKey: 'deckBuilder.legality.missingSignature',
-        params: { name: lookup(required)?.name ?? required, code: required },
+        params: { name: lookup(required)?.name ?? required, code: required, count, present },
       })
     }
   }
+
+  /* WP9: per-option limit allowances and atleast faction quotas (r11 S2/S4). */
+  const { perGrant, perFaction } = claimTally(deckList.slots, investigator, lookup, selections)
+  grants.forEach((option, i) => {
+    if (option.limit !== undefined && perGrant[i] > option.limit) {
+      errors.push({
+        messageKey: 'deckBuilder.legality.optionLimit',
+        params: { count: perGrant[i], max: option.limit, note: option.error ?? '' },
+      })
+    }
+    if (option.atleast) {
+      const factions = (option.faction ?? []).filter(
+        (f) => (perFaction[f] ?? 0) >= option.atleast!.min,
+      )
+      if (factions.length < option.atleast.factions) {
+        errors.push({
+          messageKey: 'deckBuilder.legality.atleastFactions',
+          params: {
+            min: option.atleast.min,
+            factions: option.atleast.factions,
+            have: factions.length,
+          },
+        })
+      }
+    }
+  })
 
   if (actualRandom < requiredRandom) {
     errors.push({
@@ -369,8 +603,9 @@ export function deckLegality(
   deckList: SelectableDeckList,
   lookup: CardLookup,
   scenario?: ScenarioRestrictionContext,
+  selections?: DeckSelections | null,
 ): LegalityReport {
-  const report = generalDeckLegality(deckList, lookup)
+  const report = generalDeckLegality(deckList, lookup, selections)
   if (!scenario) return report
 
   const scenarioError = deckRestrictionError(

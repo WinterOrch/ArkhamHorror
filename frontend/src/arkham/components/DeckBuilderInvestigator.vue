@@ -10,19 +10,22 @@ import { localizedInvestigatorName } from '@/arkham/investigatorName'
 import FactionBadge from '@/arkham/components/FactionBadge.vue'
 import StatPip from '@/arkham/components/StatPip.vue'
 import type { ArkhamDBCard } from '@/stores/dbCards'
-import { accessOptions, availableClasses, type CatalogFilters } from '@/arkham/deckBuilderCatalog'
+import { accessSummary, availableClasses, type CatalogFilters } from '@/arkham/deckBuilderCatalog'
+import type { DeckSelections } from '@/arkham/deckBuilderRules'
 
 const props = defineProps<{
   investigator: ArkhamDBCard | null
   filters: CatalogFilters
+  selections: DeckSelections
 }>()
 
 const emit = defineEmits<{
   'change-investigator': []
   'update:filters': [filters: CatalogFilters]
+  'update:selections': [selections: DeckSelections]
 }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 
 const name = computed(() =>
   props.investigator
@@ -30,9 +33,56 @@ const name = computed(() =>
     : '',
 )
 const portrait = computed(() => (props.investigator ? portraitImage(props.investigator.code) : ''))
-const classes = computed(() => availableClasses(props.investigator))
-const access = computed(() => accessOptions(props.investigator))
-const deckSize = computed(() => props.investigator?.deck_requirements?.size ?? 30)
+const classes = computed(() => availableClasses(props.investigator, props.selections))
+const summary = computed(() => accessSummary(props.investigator, props.selections))
+const access = computed(() => summary.value.rows)
+const edges = computed(() => summary.value.edges)
+const selects = computed(() => summary.value.selects)
+const dataMissing = computed(() => summary.value.dataMissing)
+const deckSize = computed(() => summary.value.size)
+
+function traitLabel(trait: string): string {
+  const cap = trait.charAt(0).toUpperCase() + trait.slice(1)
+  return te(`traitNames.${cap}`) ? t(`traitNames.${cap}`) : cap
+}
+
+function edgeText(edge: (typeof edges.value)[number]): string {
+  const range = t('deckBuilder.investigator.levelRange', { min: edge.min, max: edge.max })
+  if (edge.kind === 'trait') {
+    return t('deckBuilder.investigator.traitEdge', {
+      traits: (edge.traits ?? []).map(traitLabel).join(' / '),
+      range,
+    })
+  }
+  if (edge.kind === 'splash') {
+    return t('deckBuilder.investigator.splashEdge', { range, limit: edge.limit ?? 0 })
+  }
+  return t('deckBuilder.investigator.limitEdge', { range, limit: edge.limit ?? 0 })
+}
+
+function selectLabel(kind: 'size' | 'faction' | 'option', fallback: string): string {
+  const key = `deckBuilder.investigator.select.${kind}`
+  return te(key) ? t(key) : fallback
+}
+
+function setSelection(part: Partial<DeckSelections>) {
+  emit('update:selections', { ...props.selections, ...part })
+}
+
+function setFactionChoice(index: number, value: string) {
+  const next = [...(props.selections.factionChoices ?? [])]
+  while (next.length <= index) next.push(null)
+  next[index] = value
+  setSelection({ factionChoices: next })
+}
+
+function factionChoice(index: number, options: string[]): string {
+  return props.selections.factionChoices?.[index] ?? options[0]
+}
+
+function optionChoice(key: string, options: { id: string }[]): string {
+  return props.selections.optionChoices?.[key] ?? options[0]?.id
+}
 
 type SkillKey = 'willpower' | 'intellect' | 'combat' | 'agility'
 
@@ -63,7 +113,10 @@ const accessByFaction = computed(() => new Map(access.value.map((a) => [a.factio
 
 function rangeText(faction: string): string {
   const a = accessByFaction.value.get(faction)
-  return a ? t('deckBuilder.investigator.levelRange', { min: a.min, max: a.max }) : ''
+  if (a) return t('deckBuilder.investigator.levelRange', { min: a.min, max: a.max })
+  /* WP10-adjacent fallback (r10 §4.1): missing deck_options never leaves the
+   * range column blank -- an em dash plus the data-missing note below. */
+  return dataMissing.value ? '—' : ''
 }
 </script>
 
@@ -125,6 +178,59 @@ function rangeText(faction: string): string {
           <span>{{ t(`classNames.${cls}`) }}</span>
           <span class="row-range">{{ rangeText(cls) }}</span>
         </button>
+      </div>
+
+      <div v-if="edges.length > 0" class="access-edges">
+        <p v-for="(edge, i) in edges" :key="i" class="edge-line">{{ edgeText(edge) }}</p>
+      </div>
+
+      <p v-if="dataMissing" class="data-missing">{{ t('deckBuilder.investigator.dataMissing') }}</p>
+
+      <div v-if="selects.length > 0" class="select-rows">
+        <label
+          v-for="sel in selects"
+          :key="
+            sel.kind + (sel.kind === 'faction' ? sel.index : sel.kind === 'option' ? sel.key : '')
+          "
+          class="select-row"
+        >
+          <span class="select-name">{{ selectLabel(sel.kind, sel.name) }}</span>
+          <select
+            v-if="sel.kind === 'size'"
+            class="brass-select"
+            :value="selections.deckSize ?? sel.sizes[0]"
+            @change="
+              setSelection({ deckSize: parseInt(($event.target as HTMLSelectElement).value, 10) })
+            "
+          >
+            <option v-for="size in sel.sizes" :key="size" :value="size">{{ size }}</option>
+          </select>
+          <select
+            v-else-if="sel.kind === 'faction'"
+            class="brass-select"
+            :value="factionChoice(sel.index, sel.options)"
+            @change="setFactionChoice(sel.index, ($event.target as HTMLSelectElement).value)"
+          >
+            <option v-for="faction in sel.options" :key="faction" :value="faction">
+              {{ t(`classNames.${faction}`) }}
+            </option>
+          </select>
+          <select
+            v-else
+            class="brass-select"
+            :value="optionChoice(sel.key, sel.options)"
+            @change="
+              setSelection({
+                optionChoices: {
+                  ...selections.optionChoices,
+                  [sel.key]: ($event.target as HTMLSelectElement).value,
+                },
+              })
+            "
+          >
+            <option v-for="opt in sel.options" :key="opt.id" :value="opt.id">{{ opt.name }}</option>
+          </select>
+        </label>
       </div>
 
       <label class="buildable-row">
@@ -265,13 +371,47 @@ function rangeText(faction: string): string {
     background-color 120ms ease-out,
     color 120ms ease-out;
 }
+.access-edges {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface-deep) 55%, transparent);
+}
+.edge-line {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--parchment-dim);
+}
+.data-missing {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--parchment-dim);
+}
+.select-rows {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.select-name {
+  font-size: 12.5px;
+  color: var(--parchment-dim);
+}
 .row-range {
-  color: var(--warm-muted);
-  font-size: 12px;
+  /* WP9/r10: level ranges are data, not decoration -- meta tier, brighter ink. */
+  color: var(--parchment-dim);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .class-row[aria-checked='true'] .row-range {
-  color: var(--parchment-dim);
+  color: var(--brass-step);
 }
 .class-row:hover {
   color: var(--parchment);

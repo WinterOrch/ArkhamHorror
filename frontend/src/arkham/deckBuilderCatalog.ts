@@ -23,6 +23,7 @@ import { cardCost } from '@/arkham/cardDetails'
 import { filterCardChoices, type CardChoiceCandidate } from '@/arkham/cardChoiceFilter'
 import {
   canManuallyAdd,
+  effectiveOptions,
   isBonded,
   isCardAccessible,
   isDeckOnlyLocked,
@@ -31,6 +32,7 @@ import {
   signatureCodes,
   sizeCost,
   type CardLookup,
+  type DeckSelections,
 } from '@/arkham/deckBuilderRules'
 
 export const CLASS_ORDER = ['guardian', 'seeker', 'rogue', 'mystic', 'survivor', 'neutral'] as const
@@ -100,12 +102,14 @@ const setByArt = (art: string) => {
 /* The factions the investigator may build from: the union of the deck_options
  * faction lists plus neutral. With no deck_options data the filter degrades to
  * every class (access itself is not enforced either -- deckBuilderRules). */
-export function availableClasses(investigator: ArkhamDBCard | null): string[] {
+export function availableClasses(
+  investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
+): string[] {
   const options = investigator?.deck_options
   if (!options || options.length === 0) return [...CLASS_ORDER]
   const factions = new Set<string>(['neutral'])
-  for (const option of options) {
-    if (option.not) continue
+  for (const option of effectiveOptions(investigator, selections).grants) {
     for (const faction of option.faction ?? []) factions.add(faction)
   }
   return CLASS_ORDER.filter((faction) => factions.has(faction))
@@ -114,15 +118,24 @@ export function availableClasses(investigator: ArkhamDBCard | null): string[] {
 /* The left panel's access text, expanded per faction (Roland: guardian 0-5,
  * neutral 0-5, seeker 0-2). Only the mainstream faction+level entries; the
  * deferred edge variants grant nothing here, matching deckBuilderRules. */
+/* WP9/r10: aggregate the union of every grant's range per faction (first-entry
+ * wins used to hide wider splashes), and surface the faction-less allowance /
+ * trait grants as summary edges so the splash rule is visible, not card-back
+ * only. Display only -- authorization stays in deckBuilderRules. */
 export function accessOptions(
   investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
 ): { faction: string; min: number; max: number }[] {
   const byFaction = new Map<string, { min: number; max: number }>()
-  for (const option of investigator?.deck_options ?? []) {
-    if (option.not || !option.faction || !option.level) continue
+  for (const option of effectiveOptions(investigator, selections).grants) {
+    if (!option.faction || !option.level) continue
     for (const faction of option.faction) {
-      if (!byFaction.has(faction))
-        byFaction.set(faction, { min: option.level.min, max: option.level.max })
+      const cur = byFaction.get(faction)
+      if (!cur) byFaction.set(faction, { min: option.level.min, max: option.level.max })
+      else {
+        cur.min = Math.min(cur.min, option.level.min)
+        cur.max = Math.max(cur.max, option.level.max)
+      }
     }
   }
   return CLASS_ORDER.filter((faction) => byFaction.has(faction)).map((faction) => ({
@@ -131,10 +144,107 @@ export function accessOptions(
   }))
 }
 
+export type AccessEdge = {
+  kind: 'splash' | 'trait' | 'limit'
+  min: number
+  max: number
+  limit?: number
+  traits?: string[]
+  factions?: string[]
+}
+
+/* The faction-less / trait grants the faction rows cannot express (Zoey's
+ * "<=5 other-class level 0", parallel Zoey's Blessed/Charm 0-4). */
+export function accessEdges(
+  investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
+): AccessEdge[] {
+  const edges: AccessEdge[] = []
+  for (const option of effectiveOptions(investigator, selections).grants) {
+    if (option.faction && option.faction.length > 0) continue
+    if (!option.level) continue
+    const kind: AccessEdge['kind'] = option.trait
+      ? 'trait'
+      : option.limit !== undefined
+        ? 'splash'
+        : 'limit'
+    edges.push({
+      kind,
+      min: option.level.min,
+      max: option.level.max,
+      limit: option.limit,
+      traits: option.trait,
+      factions: option.faction,
+    })
+  }
+  return edges
+}
+
+/* Select families the left panel must surface (WP9 S5). Keys match the store's
+ * DeckSelections shape: faction selects by occurrence index, option selects by
+ * id/name. */
+export type SelectDescriptor =
+  | { kind: 'size'; name: string; sizes: number[] }
+  | { kind: 'faction'; index: number; name: string; options: string[] }
+  | { kind: 'option'; key: string; name: string; options: { id: string; name: string }[] }
+
+export function selectDescriptors(investigator: ArkhamDBCard | null): SelectDescriptor[] {
+  const out: SelectDescriptor[] = []
+  let factionIndex = 0
+  for (const option of investigator?.deck_options ?? []) {
+    if (option.deck_size_select) {
+      out.push({
+        kind: 'size',
+        name: option.name ?? 'Deck Size',
+        sizes: option.deck_size_select.map((s) => parseInt(s, 10)),
+      })
+    } else if (option.faction_select) {
+      out.push({
+        kind: 'faction',
+        index: factionIndex,
+        name: option.name ?? 'Class Choice',
+        options: option.faction_select,
+      })
+      factionIndex += 1
+    } else if (option.option_select) {
+      out.push({
+        kind: 'option',
+        key: option.id ?? option.name ?? 'option',
+        name: option.name ?? 'Choice',
+        options: option.option_select.map((o) => ({ id: o.id, name: o.name })),
+      })
+    }
+  }
+  return out
+}
+
+/* One renderable summary for the left panel and (WP10) the investigator
+ * details: faction ranges + splash/trait edges + target size + selects. */
+export function accessSummary(
+  investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
+): {
+  rows: { faction: string; min: number; max: number }[]
+  edges: AccessEdge[]
+  size: number
+  selects: SelectDescriptor[]
+  dataMissing: boolean
+} {
+  const { sizeOverride, sizeBonus } = effectiveOptions(investigator, selections)
+  return {
+    rows: accessOptions(investigator, selections),
+    edges: accessEdges(investigator, selections),
+    size: (sizeOverride ?? investigator?.deck_requirements?.size ?? 30) + sizeBonus,
+    selects: selectDescriptors(investigator),
+    dataMissing: !investigator?.deck_options || investigator.deck_options.length === 0,
+  }
+}
+
 export function buildCatalog(
   cards: CardDef[],
   investigator: ArkhamDBCard | null,
   lookup: CardLookup,
+  selections?: DeckSelections | null,
 ): CatalogCard[] {
   // WP8-C fail-closed: an unresolvable investigator cannot prove ownership or
   // access, so the pool is empty (the page shows an explicit empty state) --
@@ -162,7 +272,7 @@ export function buildCatalog(
     const deckOnly = db ? isDeckOnlyLocked(db, investigator) : false
     const bonded = db ? isBonded(db) : false
     const signature = db ? isSignatureCard(db, investigator, lookup) : false
-    const accessible = db ? isCardAccessible(db, investigator) : false
+    const accessible = db ? isCardAccessible(db, investigator, selections) : false
 
     entries.push({
       index: entries.length,
@@ -190,7 +300,7 @@ export function buildCatalog(
       signature,
       deckOnly,
       accessible,
-      buildable: db ? canManuallyAdd(db, investigator, lookup) : false,
+      buildable: db ? canManuallyAdd(db, investigator, lookup, selections) : false,
       maxCopies: db ? maxCopies(db) : 0,
       sizeCost: db ? sizeCost(db) : 1,
     })
@@ -200,6 +310,7 @@ export function buildCatalog(
 }
 
 export type CatalogSort = 'code' | 'name' | 'level' | 'cost'
+export type SortDir = 'asc' | 'desc'
 
 export interface CatalogFilters {
   query: string
@@ -208,10 +319,14 @@ export interface CatalogFilters {
   /* 'all', a SlotToken, or 'none' (assets that occupy no slot). Only meaningful
    * while type === 'asset'; the page resets it otherwise. */
   slot: string
-  /* 'all' (the investigator's available classes) or one faction (+ neutral). */
+  /* 'all' (the investigator's available classes) or ONE faction, exactly:
+   * neutral cards belong to the neutral tab / 'all' only (WP9 semantics). */
   classFilter: string
+  /* WP9/r10: 'all' or one printed level, conjunctive with buildableOnly. */
+  level: 'all' | number
   buildableOnly: boolean
   sort: CatalogSort
+  sortDir: SortDir
 }
 
 export const defaultCatalogFilters = (): CatalogFilters => ({
@@ -220,26 +335,31 @@ export const defaultCatalogFilters = (): CatalogFilters => ({
   type: 'all',
   slot: 'all',
   classFilter: 'all',
+  level: 'all',
   buildableOnly: true,
   sort: 'code',
+  sortDir: 'asc',
 })
 
 const byCode = (a: CatalogCard, b: CatalogCard) =>
   parseInt(a.art, 10) - parseInt(b.art, 10) || a.art.localeCompare(b.art)
 
-function sortCatalog(cards: CatalogCard[], sort: CatalogSort): CatalogCard[] {
+function sortCatalog(cards: CatalogCard[], sort: CatalogSort, dir: SortDir = 'asc'): CatalogCard[] {
   const sorted = [...cards]
+  const sign = dir === 'desc' ? -1 : 1
+  const tie = (a: CatalogCard, b: CatalogCard) => sign * byCode(a, b)
   switch (sort) {
     case 'name':
-      return sorted.sort((a, b) => a.name.localeCompare(b.name) || byCode(a, b))
+      return sorted.sort((a, b) => sign * a.name.localeCompare(b.name) || tie(a, b))
     case 'level':
-      return sorted.sort((a, b) => (a.level ?? 0) - (b.level ?? 0) || byCode(a, b))
+      return sorted.sort((a, b) => sign * ((a.level ?? 0) - (b.level ?? 0)) || tie(a, b))
     case 'cost':
       return sorted.sort(
-        (a, b) => (cardCost(a.def) ?? Infinity) - (cardCost(b.def) ?? Infinity) || byCode(a, b),
+        (a, b) =>
+          sign * ((cardCost(a.def) ?? Infinity) - (cardCost(b.def) ?? Infinity)) || tie(a, b),
       )
     default:
-      return sorted.sort(byCode)
+      return sorted.sort(tie)
   }
 }
 
@@ -250,8 +370,9 @@ export function filterCatalog(
   cards: CatalogCard[],
   filters: CatalogFilters,
   investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
 ): CatalogCard[] {
-  const classes = availableClasses(investigator)
+  const classes = availableClasses(investigator, selections)
   const structural = cards.filter((card) => {
     if (filters.cycle !== null && card.cycle !== filters.cycle) return false
     if (filters.type !== 'all' && card.type !== filters.type) return false
@@ -264,14 +385,16 @@ export function filterCatalog(
     }
     if (filters.classFilter === 'all') {
       if (!card.classes.some((cls) => classes.includes(cls))) return false
-    } else if (!card.classes.includes(filters.classFilter) && !card.classes.includes('neutral')) {
+    } else if (!card.classes.includes(filters.classFilter)) {
+      /* WP9: a concrete class tab is exact -- neutral no longer leaks in. */
       return false
     }
+    if (filters.level !== 'all' && (card.level ?? 0) !== filters.level) return false
     if (filters.buildableOnly && !card.buildable) return false
     return true
   })
 
-  return filterCardChoices(sortCatalog(structural, filters.sort), {
+  return filterCardChoices(sortCatalog(structural, filters.sort, filters.sortDir), {
     query: filters.query,
     className: '',
     type: '',

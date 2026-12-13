@@ -17,6 +17,8 @@ const lookup = (code) => byCode.get(code) ?? byCode.get(`${code}a`) ?? null
 
 let server
 let rules
+let special
+let catalog
 before(async () => {
   server = await createServer({
     root,
@@ -25,6 +27,8 @@ before(async () => {
     logLevel: 'silent',
   })
   rules = await server.ssrLoadModule('/src/arkham/deckBuilderRules.ts')
+  special = await server.ssrLoadModule('/src/arkham/deckSpecialRules.ts')
+  catalog = await server.ssrLoadModule('/src/arkham/deckBuilderCatalog.ts')
 })
 after(async () => {
   await server?.close()
@@ -183,12 +187,20 @@ test('bonded cards are neither counted nor flagged (D6)', () => {
   assert.equal(report.ok, true)
 })
 
-test('Pete matches survivor/neutral; the faction-less limit entry grants no faction access', () => {
-  // Documents the deferred edge case: Pete's off-class level-0 allowance lives in
-  // a faction-less `limit` entry, which the mainstream faction+level matcher does
-  // not enforce (technical-feasibility §6).
-  const report = rules.generalDeckLegality(deckWith('02005', { '06020': 1 }), lookup) // guardian
-  assert.ok(hasError(report, 'deckBuilder.legality.cardNotAccessible', '06020'))
+test('WP9 Pete splash: the faction-less limit entry grants level-0 access and caps at 5', () => {
+  // r7 P5 anchor flips: the splash allowance is now claimed (was: hidden/over-strict).
+  assert.equal(rules.isCardAccessible(lookup('06020'), lookup('02005')), true)
+  const offClass = ['01016', '01017', '01018', '01020', '01022', '01023']
+  const five = rules.generalDeckLegality(
+    deckWith('02005', Object.fromEntries(offClass.slice(0, 5).map((c) => [c, 1]))),
+    lookup,
+  )
+  assert.ok(!hasError(five, 'deckBuilder.legality.optionLimit'))
+  const six = rules.generalDeckLegality(
+    deckWith('02005', Object.fromEntries(offClass.map((c) => [c, 1]))),
+    lookup,
+  )
+  assert.ok(hasError(six, 'deckBuilder.legality.optionLimit'))
 })
 
 test('deckLegality composes the scenario/campaign layer without duplicating it', () => {
@@ -267,4 +279,133 @@ test('WP8-D isSignatureCard recognizes printed versions of an own signature', ()
   assert.equal(rules.isSignatureCard(lookup('01506'), lookup('01001'), lookup), true)
   assert.equal(rules.isSignatureCard(lookup('01506'), lookup('02001'), lookup), false)
   assert.equal(rules.isLockedCard(lookup('01506'), lookup('01001'), lookup), true)
+})
+
+/* --- WP9 claim model / selects / special rules (r10/r11 anchors) --- */
+
+test('WP9 Zoey splash is claimable and capped: 5 off-class level-0 ok, 6th over', () => {
+  const zoey = lookup('02001')
+  assert.equal(rules.isCardAccessible(lookup('02006'), zoey), true)
+  const off = ['01033', '01076', '01080', '01066', '01077']
+  const five = rules.generalDeckLegality(
+    deckWith('02001', Object.fromEntries(off.map((c) => [c, 1]))),
+    lookup,
+  )
+  assert.ok(!hasError(five, 'deckBuilder.legality.optionLimit'))
+  const six = rules.generalDeckLegality(
+    deckWith('02001', Object.fromEntries([...off, '01030'].map((c) => [c, 1]))),
+    lookup,
+  )
+  assert.ok(hasError(six, 'deckBuilder.legality.optionLimit'))
+})
+
+test('WP9 Rex: Fortune is excluded by `not` even though seeker 0-5 claims it', () => {
+  const rex = lookup('02002')
+  const fortune = cards.find(
+    (c) => c.faction_code === 'seeker' && (c.real_traits ?? '').includes('Fortune.'),
+  )
+  assert.ok(fortune, 'fixture needs a seeker Fortune card')
+  assert.equal(rules.isCardAccessible(fortune, rex), false)
+  assert.ok(
+    hasError(
+      rules.generalDeckLegality(deckWith('02002', { [fortune.code]: 1 }), lookup),
+      'deckBuilder.legality.cardNotAccessible',
+    ),
+  )
+})
+
+test('WP9 Mark Harrigan: Backstab (tactic) is claimed by the tactic grant', () => {
+  assert.equal(rules.isCardAccessible(lookup('01016'), lookup('03001')), true)
+})
+
+test('WP9 Akachi: uses(charges) cards are claimed via the derived uses bridge', () => {
+  const akachi = lookup('03004')
+  const charges = lookup('03014')
+  assert.ok(charges, 'fixture needs a uses(charges) card')
+  assert.deepEqual(rules.derivedUses(charges).length > 0, true)
+  assert.equal(rules.isCardAccessible(charges, akachi), true)
+})
+
+test('WP9 Lola: atleast {factions:3,min:7} fails on an all-neutral deck', () => {
+  const lola = lookup('03006')
+  const neutralDeck = {
+    '01088': 2,
+    '01089': 2,
+    '01090': 2,
+    '01091': 2,
+    '01092': 2,
+    '01093': 2,
+    '01094': 2,
+    '01095': 2,
+    '01096': 2,
+    '01097': 2,
+    '01098': 2,
+    '01099': 2,
+    '01100': 2,
+    '01101': 2,
+    '01102': 1,
+  }
+  const report = rules.generalDeckLegality(deckWith('03006', neutralDeck), lookup)
+  assert.ok(hasError(report, 'deckBuilder.legality.atleastFactions'))
+})
+
+test('WP9 Mandy: size select instantiates 30/40/50 and the signature count follows', () => {
+  const mandy = lookup('06002')
+  for (const size of [30, 40, 50]) {
+    const sel = { ...rules.emptySelections(), deckSize: size }
+    assert.equal(rules.startingSlots(mandy, sel)['06008'], size === 30 ? 1 : size === 40 ? 2 : 3)
+    const { sizeOverride } = rules.effectiveOptions(mandy, sel)
+    assert.equal(sizeOverride, size)
+  }
+  // secondary class select instantiates only the chosen faction
+  const sel = { ...rules.emptySelections(), factionChoices: ['mystic'] }
+  const { grants } = rules.effectiveOptions(mandy, sel)
+  const splash = grants.find((g) => g.limit === 10)
+  assert.deepEqual(splash.faction, ['mystic'])
+  assert.equal(rules.isCardAccessible(lookup('01088'), mandy, sel), true) // neutral event/skill 0-1
+})
+
+test('WP9 parallel Wendy: trait option_select gates Blessed/Cursed and both adds +5', () => {
+  const wendy = lookup('90037')
+  const key = catalog.selectDescriptors(wendy).find((d) => d.kind === 'option').key
+  const blessed = { ...rules.emptySelections(), optionChoices: { [key]: 'blessed' } }
+  const both = { ...rules.emptySelections(), optionChoices: { [key]: 'both' } }
+  const blessCard = lookup('04031') /* mystic Blessed: outside the base survivor/neutral grant */
+  assert.ok(blessCard)
+  assert.equal(rules.isCardAccessible(blessCard, wendy, blessed), true)
+  /* default = first option (blessed); choosing cursed removes Blessed access */
+  assert.equal(rules.isCardAccessible(blessCard, wendy, rules.emptySelections()), true)
+  assert.equal(
+    rules.isCardAccessible(blessCard, wendy, {
+      ...rules.emptySelections(),
+      optionChoices: { [key]: 'cursed' },
+    }),
+    false,
+  )
+  const { sizeBonus } = rules.effectiveOptions(wendy, both)
+  assert.equal(sizeBonus, 5)
+})
+
+test('WP9 parallel Lola: two faction selects instantiate exactly two classes', () => {
+  const lola = lookup('90087')
+  const sel = { ...rules.emptySelections(), factionChoices: ['guardian', 'seeker'] }
+  const { grants } = rules.effectiveOptions(lola, sel)
+  const classGrants = grants.filter((g) => g.faction_select)
+  assert.equal(classGrants.length, 2)
+  assert.deepEqual(classGrants.map((g) => g.faction[0]).sort(), ['guardian', 'seeker'])
+  /* the ignore_match entry keeps the 5-faction x6 quota: two classes cannot meet it */
+  const report = rules.generalDeckLegality(
+    deckWith('90087', { '01016': 7, '01039': 7, '01006': 6 }),
+    lookup,
+    sel,
+  )
+  assert.ok(hasError(report, 'deckBuilder.legality.atleastFactions'))
+})
+
+test('WP9 special-rules cross-check: fixed signature counts equal printed deck_limit', () => {
+  assert.equal(
+    special.signatureCount('06002', '06008', { ...rules.emptySelections(), deckSize: 50 }),
+    3,
+  )
+  assert.equal(lookup('06008').deck_limit, 3)
 })
