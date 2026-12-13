@@ -121,16 +121,17 @@ ENV BOOTSTRAP_HASKELL_NONINTERACTIVE=1
 RUN set -eux; \
     arch="$(uname -m)"; \
     mirror="https://mirrors.ustc.edu.cn/ghcup"; \
-    curl -fsSL "$mirror/downloads.haskell.org/~ghc/${GHC}/ghc-${GHC}-${arch}-deb10-linux.tar.xz" -o /tmp/ghc.tar.xz; \
+    ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"; \
+    curl -fsSL -A "$ua" -e "$mirror/" "$mirror/downloads.haskell.org/~ghc/${GHC}/ghc-${GHC}-${arch}-deb10-linux.tar.xz" -o /tmp/ghc.tar.xz; \
     mkdir -p /tmp/ghc; \
     tar -xf /tmp/ghc.tar.xz -C /tmp/ghc --strip-components=1; \
     cd /tmp/ghc; \
     ./configure --prefix=/usr/local; \
     make install; \
     cd /; \
-    curl -fsSL "$mirror/downloads.haskell.org/~cabal/cabal-install-${CABAL}/cabal-install-${CABAL}-${arch}-linux-deb10.tar.xz" -o /tmp/cabal.tar.xz; \
+    curl -fsSL -A "$ua" -e "$mirror/" "$mirror/downloads.haskell.org/~cabal/cabal-install-${CABAL}/cabal-install-${CABAL}-${arch}-linux-deb10.tar.xz" -o /tmp/cabal.tar.xz; \
     tar -xf /tmp/cabal.tar.xz -C /usr/local/bin; \
-    curl -fsSL "$mirror/github.com/commercialhaskell/stack/releases/download/v${STACK}/stack-${STACK}-linux-${arch}.tar.gz" -o /tmp/stack.tar.gz; \
+    curl -fsSL -A "$ua" -e "$mirror/" "$mirror/github.com/commercialhaskell/stack/releases/download/v${STACK}/stack-${STACK}-linux-${arch}.tar.gz" -o /tmp/stack.tar.gz; \
     tar -xf /tmp/stack.tar.gz -C /tmp; \
     install -m755 "/tmp/stack-${STACK}-linux-${arch}/stack" /usr/local/bin/stack; \
     rm -rf /tmp/ghc /tmp/ghc.tar.xz /tmp/cabal.tar.xz /tmp/stack.tar.gz "/tmp/stack-${STACK}-linux-${arch}"; \
