@@ -11,6 +11,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
     <link rel="alternate icon" href="/favicon.ico">
+    <!-- WP11 (r9 §3.3 P0-A): card faces still come from the public CDN; pay the
+         TLS handshake once, before the first card image asks for it. Picker
+         portraits are same-origin thumbs and need no preconnect. -->
+    <link rel="preconnect" href="https://assets.arkhamhorror.app" crossorigin>
+    <link rel="dns-prefetch" href="https://assets.arkhamhorror.app">
     <title>Arkham Horror</title>
   </head>
   <body>

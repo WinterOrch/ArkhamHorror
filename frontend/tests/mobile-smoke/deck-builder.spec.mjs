@@ -1595,3 +1595,185 @@ test('WP10 phone summary: six official pips, no undefined', async ({ page }, tes
   const text = await page.locator('.summary-stats').innerText()
   expect(text).not.toContain('undefined')
 })
+
+/* --- WP11: picker version identity, filters, thumbs, exclusion, a11y --- */
+
+const WP11_CODES = [
+  '01001',
+  '01002',
+  '01501',
+  '98004',
+  '90024',
+  '90037',
+  '60101',
+  '60151',
+  '12001',
+  '99001',
+  '89001',
+  '11007',
+  '11008',
+  '02001',
+  '10015',
+  /* unbuildable / gap records must never reach the grid */
+  '10016a',
+  '10016b',
+  '11068b',
+  '04244',
+  '05046',
+]
+
+async function openPickerWithVersions(page) {
+  await page.route('**/api/v1/arkham/investigators', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(WP11_CODES),
+    }),
+  )
+  /* Drop the beforeEach query first (hash-only goto does not remount), then
+   * reload so the builder boots with no investigator and opens the picker. */
+  await page.goto('/#/deck-builder')
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.picker-grid .picker-card').first().waitFor({ timeout: 30_000 })
+}
+
+test('WP11 picker: version badges, subname, faction shield, tooltip, exclusion', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'picker probe on desktop')
+  await openPickerWithVersions(page)
+  const tile = (code) => page.locator(`.picker-card[data-code="${code}"]`)
+  await expect(tile('90024').locator('.picker-version')).toHaveText(/平行|Parallel/)
+  await expect(tile('98004').locator('.picker-version')).toHaveText(/异画|Alt art/)
+  await expect(tile('01501').locator('.picker-version')).toHaveText(/修订核心|Revised core/)
+  await expect(tile('60101').locator('.picker-version')).toHaveText(/起始|Starter/)
+  await expect(tile('12001').locator('.picker-version')).toHaveText(/核心2026|Core 2026/)
+  await expect(tile('99001').locator('.picker-version')).toHaveText(/促销|Promo/)
+  await expect(tile('89001').locator('.picker-version')).toHaveText(/支线|Side story/)
+  /* the original printing stays clean */
+  await expect(tile('01001').locator('.picker-version')).toHaveCount(0)
+  /* subname + faction shield are ever-present, incl. Agatha's two classes */
+  for (const code of ['01001', '11007', '11008']) {
+    await expect(tile(code).locator('.picker-subname')).not.toHaveText('')
+    expect(await tile(code).locator('.picker-faction svg').count()).toBeGreaterThan(0)
+  }
+  const agathaFactions = await page.evaluate(() =>
+    ['11007', '11008'].map(
+      (c) =>
+        document
+          .querySelector(`.picker-card[data-code="${c}"] .picker-faction svg path`)
+          ?.getAttribute('fill') ?? '',
+    ),
+  )
+  expect(agathaFactions[0]).not.toBe('')
+  expect(agathaFactions[0]).not.toBe(agathaFactions[1])
+  /* tooltip carries pack + code */
+  expect(await tile('90024').getAttribute('title')).toContain('90024')
+  /* unbuildable records never appear */
+  for (const code of ['10016a', '10016b', '11068b', '04244', '05046']) {
+    await expect(tile(code)).toHaveCount(0)
+  }
+})
+
+test('WP11 picker: committed thumbs with srcset, parallel tiles use face art', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'network probe on desktop')
+  await openPickerWithVersions(page)
+  const img = page.locator('.picker-card[data-code="01001"] .picker-portrait')
+  await expect(img).toHaveAttribute('src', /\/img\/arkham\/portraits\/thumbs\/01001-240\.avif\?v=/)
+  const srcset = await img.getAttribute('srcset')
+  expect(srcset).toContain('240w')
+  expect(srcset).toContain('480w')
+  await expect
+    .poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0), { timeout: 15_000 })
+    .toBe(true)
+  /* parallel portrait masters are byte-identical to the original: the thumb
+   * pipeline crops the version's own card face instead (manifest = face). */
+  const parallelSrc = await page
+    .locator('.picker-card[data-code="90024"] .picker-portrait')
+    .getAttribute('src')
+  expect(parallelSrc).toContain('90024-240.avif')
+})
+
+test('WP11 picker: faction + cycle + search compose with AND, clear restores', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'picker probe on desktop')
+  await openPickerWithVersions(page)
+  const count = () => page.locator('.picker-grid .picker-card').count()
+  const all = await count()
+  expect(all).toBe(WP11_CODES.length - 5)
+  /* faction chip: survivor keeps Wendy(90037 parallel survivor)+Hank(10015) */
+  await page.locator('.faction-chip', { hasText: /求生者|Survivor/ }).click()
+  const survivorCodes = await page
+    .locator('.picker-grid .picker-card')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-code')))
+  expect(survivorCodes).toContain('10015')
+  expect(survivorCodes).not.toContain('01001')
+  /* search narrows within the faction filter (AND), matching the subname */
+  await page.locator('.picker-search').fill('Farmhand')
+  await expect(page.locator('.picker-grid .picker-card')).toHaveCount(1)
+  await expect(page.locator('.picker-card[data-code="10015"]')).toHaveCount(1)
+  /* clear restores everything */
+  await page.locator('.picker-clear').click()
+  expect(await count()).toBe(all)
+  /* cycle select: parallel cycle keeps only 900xx */
+  await page.locator('.cycle-select').selectOption('90')
+  const cycleCodes = await page
+    .locator('.picker-grid .picker-card')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-code')))
+  expect(cycleCodes.every((c) => c.startsWith('900'))).toBe(true)
+  expect(cycleCodes.length).toBeGreaterThan(0)
+})
+
+test('WP11 picker: skeleton holds the grid geometry (CLS 0), keyboard + Esc', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'picker probe on desktop')
+  /* delay the code list so the skeleton is observable */
+  await page.route('**/api/v1/arkham/investigators', async (route) => {
+    await new Promise((r) => setTimeout(r, 1500))
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(WP11_CODES),
+    })
+  })
+  await page.goto('/#/deck-builder')
+  await page.reload({ waitUntil: 'load' })
+  const skeleton = page.locator('.picker-skeleton').first()
+  await skeleton.waitFor({ timeout: 15_000 })
+  const before = await skeleton.boundingBox()
+  await page.locator('.picker-grid .picker-card').first().waitFor({ timeout: 30_000 })
+  const after = await page.locator('.picker-card').first().boundingBox()
+  expect(Math.abs(before.x - after.x)).toBeLessThanOrEqual(1)
+  expect(Math.abs(before.y - after.y)).toBeLessThanOrEqual(1)
+  expect(Math.abs(before.width - after.width)).toBeLessThanOrEqual(1)
+  /* focus lands in search; arrows walk the grid; Esc closes the dialog */
+  expect(await page.evaluate(() => document.activeElement?.className)).toContain('picker-search')
+  await page.keyboard.press('ArrowDown')
+  expect(await page.evaluate(() => document.activeElement?.className)).toContain('picker-card')
+  await page.keyboard.press('ArrowRight')
+  const focused = await page.evaluate(() => document.activeElement?.getAttribute('data-code'))
+  expect(focused).toBeTruthy()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.picker')).toHaveCount(0)
+})
+
+test('WP11 picker mobile: two columns, scrolling chips, stacked selects', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'mobile layout probe')
+  await openPickerWithVersions(page)
+  const cols = await page
+    .locator('.picker-grid')
+    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)
+  expect(cols).toBe(2)
+  const chips = page.locator('.faction-chips')
+  const scrollable = await chips.evaluate((el) => el.scrollWidth > el.clientWidth)
+  expect(scrollable).toBe(true)
+  const selectsBox = await page.locator('.picker-selects').boundingBox()
+  const labelBox = await page.locator('.picker-select-label').boundingBox()
+  expect(Math.abs(selectsBox.width - labelBox.width)).toBeLessThanOrEqual(2)
+})

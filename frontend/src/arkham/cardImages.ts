@@ -1,5 +1,6 @@
 import { cardImg, imgsrc } from '@/arkham/helpers'
 import { portraitAlias } from '@/arkham/deckDataSupplements'
+import thumbManifest from '@/arkham/data/portraitThumbs.json'
 import {
   cardArtReference,
   customCardArt,
@@ -102,6 +103,25 @@ export function portraitImage(cardCode: string, suffix: string = ''): string {
    * their own; the supplement layer pins the owner whose portrait they borrow. */
   const alias = portraitAlias(cardCode)
   return imgsrc(`portraits/${cardArt(alias ?? cardCode, suffix)}.jpg`)
+}
+
+/* WP11 (r9 §3.3 P0-B, adapted): committed same-origin thumbnails. The upstream
+ * CDN bucket is not ours to upload to, so the derived 240w/480w avif tree is
+ * committed under public/img/arkham/portraits/thumbs and served by nginx/dev
+ * (LAN TTFB <10ms). The manifest is the availability gate: a code without a
+ * generated pair falls back to the CDN master, never to a missing file. The
+ * build stamp rides as a query so the immutable cache cannot serve a stale
+ * regeneration. */
+export function portraitThumb(code: string): { src: string; srcSet: string; sizes: string } | null {
+  const bare = code.replace(/^c/, '')
+  if (!Object.prototype.hasOwnProperty.call(thumbManifest, bare)) return null
+  const stamp = typeof __CARDS_VERSION__ === 'string' ? __CARDS_VERSION__ : 'dev'
+  const base = `/img/arkham/portraits/thumbs/${bare}`
+  return {
+    src: `${base}-240.avif?v=${stamp}`,
+    srcSet: `${base}-240.avif?v=${stamp} 240w, ${base}-480.avif?v=${stamp} 480w`,
+    sizes: '(max-width: 800px) 152px, 137px',
+  }
 }
 
 // YithianForm, HomunculusForm, and ShatteredForm portraits use the

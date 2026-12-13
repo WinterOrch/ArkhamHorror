@@ -33,6 +33,7 @@ import DeckBuilderCollection from '@/arkham/components/DeckBuilderCollection.vue
 import DeckBuilderDeck from '@/arkham/components/DeckBuilderDeck.vue'
 import DeckBuilderLibrary from '@/arkham/components/DeckBuilderLibrary.vue'
 import InvestigatorPicker from '@/arkham/components/InvestigatorPicker.vue'
+import { prewarmInvestigatorPicker } from '@/arkham/investigatorPickerCache'
 import CardDetailsModal from '@/arkham/components/CardDetailsModal.vue'
 import CardOverlay from '@/arkham/components/CardOverlay.vue'
 import FactionBadge from '@/arkham/components/FactionBadge.vue'
@@ -360,7 +361,30 @@ onMounted(async () => {
     pickerOpen.value = true
   }
   ready.value = true
+  /* WP11 (r9 §3.3 P1): warm the picker's code list + first-screen thumbs while
+   * the user reads the page, so opening it finds everything already in cache. */
+  const idle: (cb: () => void) => void =
+    typeof window.requestIdleCallback === 'function'
+      ? (cb) => window.requestIdleCallback(cb, { timeout: 2000 })
+      : (cb) => window.setTimeout(cb, 200)
+  idle(() => void prewarmInvestigatorPicker(12))
 })
+
+/* Hover/focus on the change button is explicit intent (r9 §3.3 P1): warm before
+ * the click lands. Delegated so both desktop and mobile mounts share it. */
+let prewarmed = false
+function onPrewarmIntent(event: Event) {
+  if (prewarmed) return
+  const target = event.target as HTMLElement | null
+  if (!target?.closest('.change-btn, .no-investigator .brass-primary')) return
+  prewarmed = true
+  void prewarmInvestigatorPicker(18)
+}
+
+function openPicker() {
+  void prewarmInvestigatorPicker(18)
+  pickerOpen.value = true
+}
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
@@ -376,7 +400,12 @@ watch(
 </script>
 
 <template>
-  <div class="deckbuilder" :class="{ 'deckbuilder--mobile': isMobile }">
+  <div
+    class="deckbuilder"
+    :class="{ 'deckbuilder--mobile': isMobile }"
+    @pointerover="onPrewarmIntent"
+    @focusin="onPrewarmIntent"
+  >
     <p v-if="dbFailed" class="db-notice" role="status">
       {{ t('deckBuilder.states.dbFailed') }}
       <button type="button" class="brass-secondary db-notice-retry" @click="retryDb">
@@ -448,7 +477,7 @@ watch(
         :investigator="investigator"
         :filters="filters"
         :selections="builder.selections"
-        @change-investigator="pickerOpen = true"
+        @change-investigator="openPicker"
         @update:filters="filters = $event"
         @update:selections="builder.applySelections($event)"
         @details="openInvestigatorDetails"
@@ -554,7 +583,7 @@ watch(
             @update:selections="builder.applySelections($event)"
             @details="openInvestigatorDetails"
             :filters="filters"
-            @change-investigator="pickerOpen = true"
+            @change-investigator="openPicker"
             @update:filters="filters = $event"
           />
         </div>
