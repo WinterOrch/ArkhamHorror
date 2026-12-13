@@ -1,4 +1,5 @@
 import { cardImg, imgsrc } from '@/arkham/helpers'
+import { portraitAlias } from '@/arkham/deckDataSupplements'
 import {
   cardArtReference,
   customCardArt,
@@ -40,23 +41,24 @@ export function resolvedSideArt(art: string): string {
 
 export function cardHasDistinctBack(card: CardDef): boolean {
   return !!(
-    card.doubleSided
-    || card.otherSide
-    || ['ActType', 'AgendaType', 'ScenarioType', 'InvestigatorType'].includes(card.cardType)
+    card.doubleSided ||
+    card.otherSide ||
+    ['ActType', 'AgendaType', 'ScenarioType', 'InvestigatorType'].includes(card.cardType)
   )
 }
 
 export function cardFaceImages(card: CardDef): { front: string; back: string | null } {
   const backPrimary = !!(
-    card.doubleSided
-    && card.otherSide
-    && /b$/.test(card.art)
-    && card.otherSide.replace(/^c/, '') === card.art.replace(/b$/, '')
+    card.doubleSided &&
+    card.otherSide &&
+    /b$/.test(card.art) &&
+    card.otherSide.replace(/^c/, '') === card.art.replace(/b$/, '')
   )
 
-  const front = card.cardType === 'LocationType' && card.doubleSided
-    ? cardImg(`${card.art}b`)
-    : cardImg(backPrimary ? card.otherSide!.replace(/^c/, '') : card.art)
+  const front =
+    card.cardType === 'LocationType' && card.doubleSided
+      ? cardImg(`${card.art}b`)
+      : cardImg(backPrimary ? card.otherSide!.replace(/^c/, '') : card.art)
 
   let back: string | null = null
   if (backPrimary) back = cardImg(card.art)
@@ -96,7 +98,10 @@ export function portraitImage(cardCode: string, suffix: string = ''): string {
     return cardImg(cardArt(cardCode, suffix))
   }
 
-  return imgsrc(`portraits/${cardArt(cardCode, suffix)}.jpg`)
+  /* WP10: bonded investigator faces (Hank 10016a/b) have no CDN portrait of
+   * their own; the supplement layer pins the owner whose portrait they borrow. */
+  const alias = portraitAlias(cardCode)
+  return imgsrc(`portraits/${cardArt(alias ?? cardCode, suffix)}.jpg`)
 }
 
 // YithianForm, HomunculusForm, and ShatteredForm portraits use the
@@ -105,12 +110,15 @@ export function portraitImage(cardCode: string, suffix: string = ''): string {
 export function investigatorPortrait(
   game: Game,
   investigatorId: string,
-  suffix: string = ''
+  suffix: string = '',
 ): string {
   const player = game.investigators?.[investigatorId]
-  const code = (player?.form.tag === 'YithianForm' || player?.form.tag === 'HomunculusForm' || player?.form.tag === 'ShatteredForm')
-    ? investigatorId
-    : (player?.cardCode ?? investigatorId)
+  const code =
+    player?.form.tag === 'YithianForm' ||
+    player?.form.tag === 'HomunculusForm' ||
+    player?.form.tag === 'ShatteredForm'
+      ? investigatorId
+      : (player?.cardCode ?? investigatorId)
   return portraitImage(code, suffix)
 }
 

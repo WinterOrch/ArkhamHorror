@@ -1418,3 +1418,180 @@ test('WP9 Mandy selects: size 50 links the signature to x3 and the target to 50'
   )
   await expect(page.locator('.counter-target')).toContainText('50')
 })
+
+/* --- WP10: freshness, honest gap state, undefined defense, official icons,
+ *     investigator hover/details --- */
+
+test('WP10 card data is requested with a build-stamped version query', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'network probe on desktop')
+  const urls = []
+  page.on('request', (r) => {
+    if (r.url().includes('/cards/cards_')) urls.push(r.url())
+  })
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  /* beforeEach already loaded the store; a hash-only goto would not refetch. */
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.stat-pip').first().waitFor({ timeout: 30_000 })
+  expect(urls.length).toBeGreaterThan(0)
+  expect(urls.every((u) => /[?&]v=/.test(u))).toBe(true)
+})
+
+test('WP10 Hank bonded face: honest gap state, em-dash deck size, owner portrait', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'panel probe on desktop')
+  await page.goto('/#/deck-builder?investigator=10016a', { waitUntil: 'load' })
+  await page.locator('.stat-pip').first().waitFor({ timeout: 30_000 })
+  const panel = page.locator('.investigator')
+  await expect(panel.locator('.access-head .brass-badge')).toHaveText('—')
+  await expect(panel.locator('.data-missing')).toContainText(/附属面|Bonded face/)
+  const portraitSrc = await panel.locator('.portrait').getAttribute('src')
+  expect(portraitSrc).toContain('10015')
+  /* stats still render (they exist upstream); no undefined anywhere */
+  expect(await panel.locator('.stat-pip').count()).toBe(6)
+  expect(await panel.innerText()).not.toContain('undefined')
+})
+
+test('WP10 official stat symbols: six pips use the game icon channel', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'panel probe on desktop')
+  await page.goto('/#/deck-builder?investigator=02001', { waitUntil: 'load' })
+  await page.locator('.stat-pip').first().waitFor({ timeout: 30_000 })
+  const pips = page.locator('.investigator .stat-pip')
+  expect(await pips.count()).toBe(6)
+  for (const kind of ['willpower', 'intellect', 'combat', 'agility']) {
+    await expect(
+      page.locator(`.investigator .stat-pip.${kind} .pip-glyph--font.${kind}-icon`),
+    ).toHaveCount(1)
+  }
+  for (const kind of ['health', 'sanity']) {
+    const mask = page.locator(`.investigator .stat-pip.${kind} .pip-glyph--mask`)
+    await expect(mask).toHaveCount(1)
+    const style = await mask.getAttribute('style')
+    expect(style).toContain('icons/')
+    expect(style).toContain('mask-image')
+  }
+  /* no self-drawn svg glyph remains in the pip */
+  expect(await page.locator('.investigator .stat-pip svg').count()).toBe(0)
+  /* Zoey 9/6 + four skills, ranges present */
+  await expect(page.locator('.investigator .stat-pip.health .pip-value')).toHaveText('9')
+  await expect(page.locator('.investigator .stat-pip.sanity .pip-value')).toHaveText('6')
+})
+
+test('WP10 investigator portrait: hover previews, click opens read-only details', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'hover probe on desktop')
+  /* The overlay turns itself off for an image known to 404; dev has no local
+   * card scans, so answer face URLs with a committed scan (WP6 pattern). */
+  const scanStub = readFileSync(
+    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+  )
+  await page.route('**/img/arkham/cards/*.avif', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
+  )
+  /* The details modal renders an engine CardDef; join Zoey's investigator def
+   * onto the shared stub (prod's /arkham/cards carries all 103). */
+  stubEngineCards = [
+    ...STUB_CARDS,
+    {
+      art: '02001',
+      cardCode: 'c02001',
+      cardType: 'InvestigatorType',
+      classSymbols: ['Guardian'],
+      slots: [],
+      name: { title: 'Zoey Samaras', subtitle: 'The Chef' },
+      level: 0,
+      stage: null,
+      doubleSided: false,
+      cardTraits: [],
+      skills: [],
+    },
+  ]
+  await page.goto('/#/deck-builder?investigator=02001', { waitUntil: 'load' })
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.stat-pip').first().waitFor({ timeout: 30_000 })
+  const portrait = page.locator('.investigator .portrait')
+  expect(await portrait.getAttribute('data-image-id')).toBe('c02001')
+  const box = await portrait.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.waitForTimeout(600)
+  const overlay = page.locator('.card-overlay')
+  if (
+    !(await overlay
+      .locator('.card-svg')
+      .isVisible()
+      .catch(() => false))
+  ) {
+    await page.mouse.move(5, 5)
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.waitForTimeout(600)
+  }
+  await expect(overlay.locator('.card-svg')).toBeVisible()
+  /* Let the interactive popup close before clicking: while it is up it owns
+   * pointer events near the portrait and would swallow the click. */
+  await page.mouse.move(5, 5)
+  await expect(overlay.locator('.card-svg')).toBeHidden({ timeout: 8_000 })
+  await portrait.click()
+  const modal = page.locator('.details[role="dialog"]')
+  await expect(modal).toBeVisible()
+  await expect(modal).toContainText(/佐伊|Zoey/)
+  await page.locator('.details .close').click()
+  await expect(modal).toHaveCount(0)
+})
+
+test('WP10 undefined scan: every investigator panel renders without "undefined"', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'full scan on desktop')
+  test.setTimeout(240_000)
+  const enCards = JSON.parse(
+    readFileSync(new URL('../../public/cards/cards_en.json', import.meta.url), 'utf8'),
+  )
+  const codes = (enCards.cards ?? enCards)
+    .filter((c) => c.type_code === 'investigator')
+    .map((c) => c.code)
+  await page.route('**/api/v1/arkham/investigators', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(codes) }),
+  )
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.locator('.stat-pip').first().waitFor({ timeout: 30_000 })
+  const bad = []
+  for (const code of codes) {
+    await page.evaluate((c) => {
+      location.hash = `#/deck-builder?investigator=${c}`
+    }, code)
+    await page.waitForFunction(
+      (c) => document.querySelector('.investigator')?.getAttribute('data-investigator-code') === c,
+      code,
+      { timeout: 15_000 },
+    )
+    const report = await page.evaluate(() => {
+      const panel = document.querySelector('.investigator')
+      const texts = [panel.innerText]
+      for (const el of panel.querySelectorAll('*')) {
+        for (const attr of ['title', 'aria-label', 'alt']) {
+          const v = el.getAttribute(attr)
+          if (v) texts.push(v)
+        }
+      }
+      return texts.filter((t) => t.includes('undefined'))
+    })
+    if (report.length > 0) bad.push({ code, report })
+  }
+  expect(bad).toEqual([])
+})
+
+test('WP10 phone summary: six official pips, no undefined', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'phone summary probe')
+  await page.goto('/#/deck-builder?investigator=10016a', { waitUntil: 'load' })
+  await page.locator('.summary-stats .stat-pip').first().waitFor({ timeout: 30_000 })
+  expect(await page.locator('.summary-stats .stat-pip').count()).toBe(6)
+  expect(await page.locator('.summary-stats .pip-glyph--font').count()).toBe(4)
+  expect(await page.locator('.summary-stats .pip-glyph--mask').count()).toBe(2)
+  const text = await page.locator('.summary-stats').innerText()
+  expect(text).not.toContain('undefined')
+})

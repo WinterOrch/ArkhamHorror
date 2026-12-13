@@ -149,6 +149,18 @@ function openDetails(card: CatalogCard | CardDef) {
   selectedCard.value = 'def' in card ? card.def : card
 }
 
+/* WP10 item 4: the investigator's own engine def (read-only details, back-face
+ * deckbuilding rules included). Bonded faces without an engine def fall back
+ * to nothing rather than inventing a card. */
+const investigatorDef = computed(() => {
+  const code = investigator.value?.code.replace(/^c/, '')
+  if (!code) return null
+  return cards.cards.find((c) => c.art === code && c.cardType === 'InvestigatorType') ?? null
+})
+function openInvestigatorDetails() {
+  if (investigatorDef.value) openDetails(investigatorDef.value)
+}
+
 const detailsIndex = computed(() =>
   selectedCard.value
     ? filteredCards.value.findIndex((c) => c.def.art === selectedCard.value!.art)
@@ -385,6 +397,12 @@ watch(
         class="summary-portrait"
         :src="portraitImage(investigator.code)"
         :alt="investigatorName"
+        :data-image-id="`c${investigator.code.replace(/^c/, '')}`"
+        role="button"
+        tabindex="0"
+        :aria-label="t('deckBuilder.investigator.openDetails')"
+        @click="openInvestigatorDetails"
+        @keydown.enter="openInvestigatorDetails"
       />
       <div class="summary-main">
         <span class="summary-name-row">
@@ -433,6 +451,7 @@ watch(
         @change-investigator="pickerOpen = true"
         @update:filters="filters = $event"
         @update:selections="builder.applySelections($event)"
+        @details="openInvestigatorDetails"
       />
 
       <DeckBuilderCollection
@@ -533,6 +552,7 @@ watch(
             :investigator="investigator"
             :selections="builder.selections"
             @update:selections="builder.applySelections($event)"
+            @details="openInvestigatorDetails"
             :filters="filters"
             @change-investigator="pickerOpen = true"
             @update:filters="filters = $event"

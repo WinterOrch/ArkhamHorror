@@ -74,7 +74,55 @@ function slimCards(cards) {
   })
 }
 
-module.exports = { KEEP_FIELDS, slimCards }
+/* WP10 factory gate (r8 §5.2 C1): bad data cannot ship. Every investigator
+ * record must carry the six stats; the set lacking deck_options must equal the
+ * declared upstream-gap table EXACTLY (shared with src/arkham/deckDataSupplements.ts
+ * via data/deckDataGaps.json) -- an undeclared gap or a stale entry fails the
+ * prebuild, which fails the Docker build. No options are invented here (C2). */
+const DECK_DATA_GAPS = require('../src/arkham/data/deckDataGaps.json')
+const STAT_FIELDS = [
+  'skill_willpower',
+  'skill_intellect',
+  'skill_combat',
+  'skill_agility',
+  'health',
+  'sanity',
+]
+
+function assertCoverage(slim, label) {
+  const investigators = slim.filter((c) => c.type_code === 'investigator')
+  const missingStats = investigators.filter((c) =>
+    STAT_FIELDS.some((k) => typeof c[k] !== 'number' || !Number.isFinite(c[k])),
+  )
+  if (missingStats.length > 0) {
+    throw new Error(
+      `${label}: ${missingStats.length} investigator(s) missing stats: ` +
+        missingStats.map((c) => c.code).join(', '),
+    )
+  }
+  const missingOptions = investigators.filter((c) => !c.deck_options).map((c) => c.code)
+  const undeclared = missingOptions.filter((code) => !DECK_DATA_GAPS[code])
+  if (undeclared.length > 0) {
+    throw new Error(
+      `${label}: undeclared upstream deck_options gap(s): ${undeclared.join(', ')} ` +
+        '(declare them in src/arkham/data/deckDataGaps.json with evidence)',
+    )
+  }
+  const stale = Object.keys(DECK_DATA_GAPS).filter((code) => !missingOptions.includes(code))
+  if (stale.length > 0) {
+    throw new Error(
+      `${label}: stale gap declaration(s) now covered upstream: ${stale.join(', ')}`,
+    )
+  }
+  for (const field of ['deck_options', 'deck_requirements', 'restrictions', ...STAT_FIELDS]) {
+    if (!KEEP_FIELDS.includes(field)) {
+      throw new Error(`${label}: KEEP_FIELDS dropped ${field}`)
+    }
+  }
+  return { investigators: investigators.length, gaps: missingOptions.length }
+}
+
+module.exports = { KEEP_FIELDS, slimCards, assertCoverage, STAT_FIELDS }
 
 if (require.main !== module) return
 
@@ -104,7 +152,13 @@ for (const file of sources) {
     console.log(`${file}: empty source, skipping`)
     continue
   }
-  const json = JSON.stringify(slimCards(JSON.parse(raw)))
+  const slim = slimCards(JSON.parse(raw))
+  const coverage = assertCoverage(slim, file)
+  console.log(
+    `${file}: coverage OK (${coverage.investigators} investigators, ` +
+      `${coverage.gaps} declared upstream gaps)`,
+  )
+  const json = JSON.stringify(slim)
   const dst = path.join(outDir, file)
   fs.writeFileSync(dst, json)
   const gz = zlib.gzipSync(json, { level: 9 })

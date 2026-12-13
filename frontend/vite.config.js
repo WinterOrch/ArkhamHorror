@@ -21,9 +21,18 @@ const homebrewImages = () => ({
       if (!match) return next()
       const homebrewDir = fileURLToPath(new URL('./homebrew', import.meta.url))
       const campaign = match[1]
-      const file = path.join(homebrewDir, campaign, 'img', decodeURIComponent(match[2]).split('?')[0])
-      if (!file.startsWith(path.join(homebrewDir, campaign, 'img')) || !fs.existsSync(file)) return next()
-      res.setHeader('Content-Type', file.endsWith('.avif') ? 'image/avif' : file.endsWith('.jpg') ? 'image/jpeg' : 'image/png')
+      const file = path.join(
+        homebrewDir,
+        campaign,
+        'img',
+        decodeURIComponent(match[2]).split('?')[0],
+      )
+      if (!file.startsWith(path.join(homebrewDir, campaign, 'img')) || !fs.existsSync(file))
+        return next()
+      res.setHeader(
+        'Content-Type',
+        file.endsWith('.avif') ? 'image/avif' : file.endsWith('.jpg') ? 'image/jpeg' : 'image/png',
+      )
       fs.createReadStream(file).pipe(res)
     })
   },
@@ -89,9 +98,7 @@ const preloadBodyFont = () => ({
   enforce: 'post',
   transformIndexHtml(html, ctx) {
     // vite joins the hash with a dash: assets/NotoSans-400-DNZua9B2.woff2
-    const name = Object.keys(ctx.bundle ?? {}).find((f) =>
-      /\/NotoSans-400-[^/]+\.woff2$/.test(f),
-    )
+    const name = Object.keys(ctx.bundle ?? {}).find((f) => /\/NotoSans-400-[^/]+\.woff2$/.test(f))
     if (!name) return html
     const base = process.env.VITE_ASSET_BASE || '/'
     return {
@@ -131,6 +138,12 @@ export default defineConfig({
    * index.html. prod.nginxconf's @cdn_assets fallback stays as it is -- it
    * still covers a tab that was loaded before a deploy. */
   base: process.env.VITE_ASSET_BASE || '/',
+  /* WP10 freshness: the slim card JSON is not content-hashed, so every build
+   * stamps a version the client appends to /cards/*.json. A new deploy can
+   * never be served a stale artifact from a heuristic cache entry. */
+  define: {
+    __CARDS_VERSION__: JSON.stringify(process.env.CARDS_VERSION || String(Date.now())),
+  },
   plugins: [
     preloadBodyFont(),
     vue({
@@ -149,24 +162,24 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@homebrew': fileURLToPath(new URL('./homebrew', import.meta.url))
-    }
+      '@homebrew': fileURLToPath(new URL('./homebrew', import.meta.url)),
+    },
   },
   server: {
     port: 8080,
     proxy: {
-      "^/api": {
-        target: "http://127.0.0.1:3002",
+      '^/api': {
+        target: 'http://127.0.0.1:3002',
         changeOrigin: true,
         secure: false,
-        ws: true
+        ws: true,
       },
-      "^/health": {
-        target: "http://127.0.0.1:3002",
+      '^/health': {
+        target: 'http://127.0.0.1:3002',
         changeOrigin: true,
         secure: false,
-        ws: false
-      }
-    }
-  }
+        ws: false,
+      },
+    },
+  },
 })

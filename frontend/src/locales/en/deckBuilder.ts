@@ -16,6 +16,16 @@ export default {
     splashEdge: 'Other classes {range}: at most {limit} cards',
     traitEdge: '{traits} {range}',
     limitEdge: '{range}: at most {limit} cards',
+    deckSizeMissing: 'Deck size unavailable: this record carries no deckbuilding data upstream.',
+    openDetails: 'Open investigator details',
+    gap: {
+      'bonded-face':
+        'Bonded face: no deck of its own. Deckbuilding data is absent upstream; the owner investigator carries the deck.',
+      unbuildable:
+        'Cannot be built around: the printed text forbids choosing it as a starting investigator or changing its deck.',
+      'options-missing':
+        'No deckbuilding options in the upstream data; ranges and deck size are unavailable.',
+    },
     dataMissing:
       'Deckbuilding data missing for this investigator; see the card back for its rules.',
     select: { size: 'Deck size', faction: 'Secondary class', option: 'Choice' },

@@ -345,7 +345,8 @@ test('WP9 accessSummary surfaces splash edges, selects and the data-missing flag
   assert.ok(rows.includes('rogue') && !rows.includes('mystic'))
   const missing = catalog.accessSummary({ code: 'x' })
   assert.equal(missing.dataMissing, true)
-  assert.equal(missing.size, 30)
+  /* WP10 (r8 B2): no upstream deck size -> null, the panel shows an em dash. */
+  assert.equal(missing.size, null)
 })
 
 /* --- G-WP9-SORT8: eight comparators, direction, null-last XP, stable ties --- */

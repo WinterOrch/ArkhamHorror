@@ -12,6 +12,7 @@ import StatPip from '@/arkham/components/StatPip.vue'
 import type { ArkhamDBCard } from '@/stores/dbCards'
 import { accessSummary, availableClasses, type CatalogFilters } from '@/arkham/deckBuilderCatalog'
 import type { DeckSelections } from '@/arkham/deckBuilderRules'
+import { deckDataGap } from '@/arkham/deckDataSupplements'
 
 const props = defineProps<{
   investigator: ArkhamDBCard | null
@@ -23,6 +24,9 @@ const emit = defineEmits<{
   'change-investigator': []
   'update:filters': [filters: CatalogFilters]
   'update:selections': [selections: DeckSelections]
+  /* WP10 item 4: clicking the portrait/nameplate opens the read-only details
+   * modal for the investigator itself (back-face deckbuilding rules included). */
+  details: []
 }>()
 
 const { t, te } = useI18n()
@@ -40,6 +44,18 @@ const edges = computed(() => summary.value.edges)
 const selects = computed(() => summary.value.selects)
 const dataMissing = computed(() => summary.value.dataMissing)
 const deckSize = computed(() => summary.value.size)
+const deckSizeText = computed(() => (deckSize.value === null ? '—' : String(deckSize.value)))
+const gap = computed(() => (props.investigator ? deckDataGap(props.investigator.code) : null))
+const gapNote = computed(() => {
+  if (!gap.value) return ''
+  return t(`deckBuilder.investigator.gap.${gap.value.kind}`)
+})
+/* The overlay delegates hover through [data-image-id] (CardOverlay's global
+ * CARD_SELECTOR), so the portrait/nameplate only need the target attribute --
+ * no shared-component change, WP6's four-prop contract untouched. */
+const imageTarget = computed(() =>
+  props.investigator ? `c${props.investigator.code.replace(/^c/, '')}` : null,
+)
 
 function traitLabel(trait: string): string {
   const cap = trait.charAt(0).toUpperCase() + trait.slice(1)
@@ -121,10 +137,34 @@ function rangeText(faction: string): string {
 </script>
 
 <template>
-  <section class="investigator brass-panel" :aria-label="t('deckBuilder.a11y.investigatorRegion')">
+  <section
+    class="investigator brass-panel"
+    :aria-label="t('deckBuilder.a11y.investigatorRegion')"
+    :data-investigator-code="investigator?.code ?? null"
+  >
     <template v-if="investigator">
-      <img class="portrait" :src="portrait" :alt="name" loading="eager" decoding="async" />
-      <div class="nameplate">
+      <img
+        class="portrait"
+        :src="portrait"
+        :alt="name"
+        loading="eager"
+        decoding="async"
+        :data-image-id="imageTarget"
+        role="button"
+        tabindex="0"
+        :aria-label="t('deckBuilder.investigator.openDetails')"
+        @click="emit('details')"
+        @keydown.enter="emit('details')"
+      />
+      <div
+        class="nameplate"
+        :data-image-id="imageTarget"
+        role="button"
+        tabindex="0"
+        :aria-label="t('deckBuilder.investigator.openDetails')"
+        @click="emit('details')"
+        @keydown.enter="emit('details')"
+      >
         <FactionBadge class="plate-badge" :faction="plateFaction" size="lg" />
         <h2 class="inv-name">{{ name }}</h2>
         <p v-if="investigator.subname" class="inv-subtitle">{{ investigator.subname }}</p>
@@ -146,9 +186,13 @@ function rangeText(faction: string): string {
           <h3 class="field-label">{{ t('deckBuilder.investigator.access') }}</h3>
           <span
             class="brass-badge"
-            :aria-label="`${t('deckBuilder.investigator.deckSize')} ${deckSize}`"
-            :title="t('deckBuilder.investigator.deckSize')"
-            >{{ deckSize }}</span
+            :aria-label="`${t('deckBuilder.investigator.deckSize')} ${deckSizeText}`"
+            :title="
+              deckSize === null
+                ? t('deckBuilder.investigator.deckSizeMissing')
+                : t('deckBuilder.investigator.deckSize')
+            "
+            >{{ deckSizeText }}</span
           >
         </div>
       </div>
@@ -184,7 +228,9 @@ function rangeText(faction: string): string {
         <p v-for="(edge, i) in edges" :key="i" class="edge-line">{{ edgeText(edge) }}</p>
       </div>
 
-      <p v-if="dataMissing" class="data-missing">{{ t('deckBuilder.investigator.dataMissing') }}</p>
+      <p v-if="dataMissing" class="data-missing">
+        {{ gapNote || t('deckBuilder.investigator.dataMissing') }}
+      </p>
 
       <div v-if="selects.length > 0" class="select-rows">
         <label
@@ -269,6 +315,10 @@ function rangeText(faction: string): string {
   scrollbar-color: var(--brass-scroll) transparent;
 }
 
+.portrait,
+.nameplate {
+  cursor: pointer;
+}
 .portrait {
   width: 100%;
   aspect-ratio: 3 / 4;

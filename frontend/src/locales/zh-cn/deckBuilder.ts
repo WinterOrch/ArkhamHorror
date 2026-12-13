@@ -15,6 +15,13 @@ export default {
     splashEdge: '其他职阶 {range}：最多 {limit} 张',
     traitEdge: '{traits} {range}',
     limitEdge: '{range}：最多 {limit} 张',
+    deckSizeMissing: '牌组张数不可用：该记录上游缺组牌数据。',
+    openDetails: '查看调查员详情',
+    gap: {
+      'bonded-face': '附属面：本身无牌组。上游缺组牌数据，牌组由其本体调查员承载。',
+      unbuildable: '不可围绕其构筑：印刷文本禁止选为起始调查员或改动其牌组。',
+      'options-missing': '上游数据缺组牌选项，等级区间与牌组张数不可用。',
+    },
     dataMissing: '该调查员缺组牌数据，规则见卡背。',
     select: { size: '牌组尺寸', faction: '副职阶', option: '选择' },
     levelRange: '{min}–{max} 级',

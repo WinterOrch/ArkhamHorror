@@ -57,8 +57,18 @@ test('unsuffixed runtime codes resolve split-card front translations', async (t)
 })
 
 test('a record filed under a "b" code wins its own key whatever the file order', async (t) => {
-  const front = { code: '52023', name: 'Dianne Devine', real_name: 'Dianne Devine', double_sided: false }
-  const back = { code: '52023b', name: 'Sickening Reality', real_name: 'Sickening Reality', double_sided: false }
+  const front = {
+    code: '52023',
+    name: 'Dianne Devine',
+    real_name: 'Dianne Devine',
+    double_sided: false,
+  }
+  const back = {
+    code: '52023b',
+    name: 'Sickening Reality',
+    real_name: 'Sickening Reality',
+    double_sided: false,
+  }
 
   // The alias used to overwrite the real record, so which one answered came down
   // to where the two cards happened to sit in the file.
@@ -68,8 +78,13 @@ test('a record filed under a "b" code wins its own key whatever the file order',
   assert.equal(store.getDbCard('52023')?.real_name, 'Dianne Devine')
 })
 
-test('the alias still describes a double-sided card\'s back', async (t) => {
-  const scenario = { code: '51020', name: 'Return to The Miskatonic Museum', real_name: 'Return to The Miskatonic Museum', double_sided: true }
+test("the alias still describes a double-sided card's back", async (t) => {
+  const scenario = {
+    code: '51020',
+    name: 'Return to The Miskatonic Museum',
+    real_name: 'Return to The Miskatonic Museum',
+    double_sided: true,
+  }
 
   const store = await withStore(t, [scenario])
 
@@ -107,4 +122,41 @@ test('a name more than one card answers to resolves to nothing', async (t) => {
   const store = await withStore(t, shippedCards('en'))
 
   assert.equal(store.getDbCardByRealName('Legs of Atlach-Nacha'), null)
+})
+
+/* WP10 item 1 (r8 T3): the card-data request is versioned so a heuristic cache
+ * entry from a previous deploy can never answer it; the path itself is intact. */
+test('fetchDbCards appends the build-stamped version query', async (t) => {
+  const server = await createServer({
+    root: fileURLToPath(new URL('..', import.meta.url)),
+    appType: 'custom',
+    logLevel: 'silent',
+    server: { middlewareMode: true, hmr: false },
+  })
+  t.after(() => server.close())
+  const { useDbCardStore } = await server.ssrLoadModule('/src/stores/dbCards.ts')
+
+  const urls = []
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async (url) => {
+    urls.push(String(url))
+    return {
+      ok: true,
+      status: 200,
+      statusText: 'OK',
+      headers: { get: () => 'application/json' },
+      json: async () => [],
+    }
+  }
+  t.after(() => {
+    globalThis.fetch = originalFetch
+  })
+
+  setActivePinia(createPinia())
+  const store = useDbCardStore()
+  await store.fetchDbCards('zh-cn')
+  assert.equal(urls.length, 1)
+  assert.match(urls[0], /^cards\/cards_zh-cn\.json\?v=/)
+  const version = new URL(urls[0], 'http://x/').searchParams.get('v')
+  assert.ok(version && version.length > 0, 'version stamp present')
 })

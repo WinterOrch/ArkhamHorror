@@ -214,10 +214,13 @@ export const useDbCardStore = defineStore('dbCards', {
       // against the app's own directory and keeps working when the offline
       // package serves it from a subdirectory.
       const path = `/cards/cards_${lang}.json`.replace(/^\//, '')
-      const response = await fetch(path)
+      /* WP10: versioned query defeats heuristic caching across deploys (the
+       * JSON is not content-hashed); nginx also answers it no-cache. */
+      const url = `${path}?v=${__CARDS_VERSION__}`
+      const response = await fetch(url)
 
       if (!response.ok) {
-        throw new Error(`${path}: ${response.status} ${response.statusText}`)
+        throw new Error(`${url}: ${response.status} ${response.statusText}`)
       }
 
       // The dev server and the SPA fallback answer a missing file with
@@ -225,7 +228,7 @@ export const useDbCardStore = defineStore('dbCards', {
       // actually wrong instead.
       const contentType = response.headers.get('content-type') ?? ''
       if (!contentType.includes('json')) {
-        throw new Error(`${path}: expected JSON, got ${contentType || 'no content type'}`)
+        throw new Error(`${url}: expected JSON, got ${contentType || 'no content type'}`)
       }
 
       const data = (await response.json()) as ArkhamDBCard[]

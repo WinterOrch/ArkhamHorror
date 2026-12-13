@@ -4,15 +4,25 @@
  * pills (willpower/sanity white-on-base was 4.28:1); every glyph now sits
  * >=3:1 on parchment and the numeral >=4.5:1. The `dark` variant is for
  * skill kinds only (light tokens exist for those); vitals always render on
- * parchment because no health/sanity light tokens exist. */
+ * parchment because no health/sanity light tokens exist.
+ *
+ * WP10 item 5 (user adjudication): the symbol layer is the OFFICIAL game
+ * channel, never a self-drawn path. Skills reuse the same `${kind}-icon`
+ * classes the game surface uses (SkillTest.vue / Investigator.vue ->
+ * styles/icons.css, font "Arkham" = assets/fonts/arkham.woff2); health/sanity
+ * have no font glyph, so they reuse the official png icons the game uses
+ * (Question.vue traumaIcon -> imgsrc('icons/health-icon.png' / 'horror-icon.png'))
+ * as a mask, keeping the shape byte-identical while the ink stays parchment.
+ * The WP2 carrier (plate geometry, numeral face, tokens) is unchanged.
+ * WP10 item 3: a missing value renders an em dash, never "undefined". */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { BRAIN_PATH, GLYPH_PATHS, HEART_PATH } from '@/arkham/glyphPaths'
+import { imgsrc } from '@/arkham/helpers'
 
 const props = withDefaults(
   defineProps<{
     kind: 'willpower' | 'intellect' | 'combat' | 'agility' | 'health' | 'sanity'
-    value: number
+    value?: number | null
     compact?: boolean
     variant?: 'parchment' | 'dark'
   }>(),
@@ -28,49 +38,51 @@ const label = computed(() =>
     ? t(`deckBuilder.investigator.${props.kind}`)
     : t(`deckBuilder.investigator.skillNames.${props.kind}`),
 )
-const glyph = computed(() =>
-  props.kind === 'health'
-    ? HEART_PATH
-    : props.kind === 'sanity'
-      ? BRAIN_PATH
-      : GLYPH_PATHS[`skill-${props.kind}`],
-)
 const glyphSize = computed(() =>
   vital.value ? (props.compact ? 14 : 18) : props.compact ? 12 : 13,
 )
 const glyphColor = computed(() =>
   dark.value ? `var(--${props.kind}-light)` : `var(--${props.kind})`,
 )
+/* Official vital icon (same asset the game's trauma rows use). */
+const vitalIcon = computed(() =>
+  imgsrc(props.kind === 'health' ? 'icons/health-icon.png' : 'icons/horror-icon.png'),
+)
+const display = computed(() =>
+  typeof props.value === 'number' && Number.isFinite(props.value) ? String(props.value) : '—',
+)
+const missing = computed(() => display.value === '—')
 </script>
 
 <template>
   <span
     class="stat-pip"
-    :class="[kind, { compact, dark }]"
+    :class="[kind, { compact, dark, missing }]"
     role="img"
-    :aria-label="`${label} ${value}`"
-    :title="`${label} ${value}`"
+    :aria-label="`${label} ${display}`"
+    :title="`${label} ${display}`"
   >
-    <svg
-      class="pip-glyph"
-      :width="glyphSize"
-      :height="glyphSize"
-      viewBox="0 0 24 24"
+    <!-- Official skill glyph: the game's own icon class (font "Arkham"). -->
+    <span
+      v-if="!vital"
+      :class="['pip-glyph', 'pip-glyph--font', `${kind}-icon`]"
+      :style="{ fontSize: `${glyphSize}px`, color: glyphColor }"
       aria-hidden="true"
-      focusable="false"
-      :style="{ color: glyphColor }"
-    >
-      <path
-        v-if="vital"
-        :d="glyph"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-      />
-      <path v-else :d="glyph" fill="currentColor" />
-    </svg>
-    <span class="pip-value">{{ value }}</span>
+    ></span>
+    <!-- Official vital icon: png mask, shape identical to the game surface. -->
+    <span
+      v-else
+      class="pip-glyph pip-glyph--mask"
+      :style="{
+        width: `${glyphSize}px`,
+        height: `${glyphSize}px`,
+        backgroundColor: glyphColor,
+        maskImage: `url(${vitalIcon})`,
+        WebkitMaskImage: `url(${vitalIcon})`,
+      }"
+      aria-hidden="true"
+    ></span>
+    <span class="pip-value">{{ display }}</span>
   </span>
 </template>
 
@@ -104,6 +116,23 @@ const glyphColor = computed(() =>
 .pip-glyph {
   display: block;
   flex: none;
+}
+.pip-glyph--font {
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+}
+.pip-glyph--mask {
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+}
+.stat-pip.missing .pip-value {
+  color: var(--warm-muted);
 }
 .pip-value {
   /* Display numeral: bundled latin serif face (D11), tabular so plates

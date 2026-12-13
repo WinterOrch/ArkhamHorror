@@ -129,8 +129,11 @@ http {
     }
 
     # The slimmed card database, ~6 MB of JSON per locale and the single
-    # biggest thing a cold client downloads. Not content-hashed, so it
-    # revalidates via ETag rather than caching immutably.
+    # biggest thing a cold client downloads. Not content-hashed: WP10 forces
+    # revalidation on EVERY load (no-cache) so a heuristic cache entry can
+    # never serve a pre-G3 artifact across a deploy (r8 §3.3). The client also
+    # appends a build-stamped ?v= (dbCards.fetchDbCards). ETag/Last-Modified
+    # still make the revalidation a cheap 304 when nothing changed.
     location ~* ^/cards/.+\.json$ {
       default_type application/json;
       gzip off;
@@ -139,13 +142,13 @@ http {
       if ($accepts_br) { set $br "y"; }
       if (-f "$request_filename.br") { set $br "${br}f"; }
       if ($br = "yf") {
-        add_header Cache-Control $cache_control always;
+        add_header Cache-Control "no-cache" always;
         add_header Vary "Accept-Encoding" always;
         add_header Content-Encoding "br" always;
         rewrite ^(.*)$ $1.br break;
       }
 
-      add_header Cache-Control $cache_control always;
+      add_header Cache-Control "no-cache" always;
     }
 
     # Everything else the build emits under /assets/ -- fonts, and any image

@@ -226,15 +226,24 @@ export function accessSummary(
 ): {
   rows: { faction: string; min: number; max: number }[]
   edges: AccessEdge[]
-  size: number
+  /* WP10 (r8 B2): null when the record carries no deck size upstream -- the
+   * panel shows an em dash instead of silently claiming 30. The store keeps a
+   * numeric fallback for legality arithmetic only. */
+  size: number | null
   selects: SelectDescriptor[]
   dataMissing: boolean
 } {
   const { sizeOverride, sizeBonus } = effectiveOptions(investigator, selections)
+  const printed = investigator?.deck_requirements?.size
   return {
     rows: accessOptions(investigator, selections),
     edges: accessEdges(investigator, selections),
-    size: (sizeOverride ?? investigator?.deck_requirements?.size ?? 30) + sizeBonus,
+    size:
+      sizeOverride !== null
+        ? sizeOverride + sizeBonus
+        : printed !== undefined
+          ? printed + sizeBonus
+          : null,
     selects: selectDescriptors(investigator),
     dataMissing: !investigator?.deck_options || investigator.deck_options.length === 0,
   }

@@ -1,0 +1,49 @@
+{
+  "10661": {
+    "kind": "options-missing",
+    "source": "Shattered Self: deck_options absent upstream (r8 §4.2)",
+    "buildable": false
+  },
+  "10016a": {
+    "kind": "bonded-face",
+    "source": "text: \"Bonded (Hank Samson).\"; back_text empty in the upstream export",
+    "buildable": false,
+    "portraitAlias": "10015"
+  },
+  "10016b": {
+    "kind": "bonded-face",
+    "source": "text: \"Bonded (Hank Samson).\"; back_text empty in the upstream export",
+    "buildable": false,
+    "portraitAlias": "10015"
+  },
+  "11068b": {
+    "kind": "unbuildable",
+    "source": "text: \"Cannot be chosen as a starting investigator. You cannot add, remove, or upgrade cards from your deck.\"",
+    "buildable": false
+  },
+  "04244": {
+    "kind": "options-missing",
+    "source": "Body of a Yithian: deck_options absent in the upstream export (r8 §4.2)",
+    "buildable": false
+  },
+  "05046": {
+    "kind": "options-missing",
+    "source": "Gavriella Mizrah (TCU): deck_options absent upstream (r8 §4.2)",
+    "buildable": false
+  },
+  "05047": {
+    "kind": "options-missing",
+    "source": "Jerome Davids (TCU): deck_options absent upstream (r8 §4.2)",
+    "buildable": false
+  },
+  "05048": {
+    "kind": "options-missing",
+    "source": "Valentino Rivas (TCU): deck_options absent upstream (r8 §4.2)",
+    "buildable": false
+  },
+  "05049": {
+    "kind": "options-missing",
+    "source": "Penny White (TCU): deck_options absent upstream (r8 §4.2)",
+    "buildable": false
+  }
+}
