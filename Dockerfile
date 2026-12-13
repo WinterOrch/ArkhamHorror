@@ -210,7 +210,7 @@ ENV LC_ALL=C.UTF-8
 # mid-sync serves an index of the wrong size, failing the whole build; a retry
 # generally lands on a different IP that has finished.
 RUN apt-get -o Acquire::Retries=3 update && \
-  apt-get -o Acquire::Retries=3 install -y --assume-yes --no-install-recommends libpq-dev ca-certificates nginx curl python3 && \
+  apt-get -o Acquire::Retries=3 install -y --assume-yes --no-install-recommends libpq-dev ca-certificates nginx curl python3 libpcre3 libgmp10 libnuma1 libtinfo6 zlib1g && \
   rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p \
