@@ -98,8 +98,12 @@ onMounted(() => {
       sort?: CatalogSort
       sortDir?: SortDir
     } | null
-    if (saved?.sort && saved.sort !== props.filters.sort) patch({ sort: saved.sort })
-    if (saved?.sortDir && saved.sortDir !== props.filters.sortDir) patch({ sortDir: saved.sortDir })
+    /* One patch: two sequential emits would race the parent's props update and
+     * the second would carry the stale first field back (sort reset to code). */
+    const next: Partial<CatalogFilters> = {}
+    if (saved?.sort && saved.sort !== props.filters.sort) next.sort = saved.sort
+    if (saved?.sortDir && saved.sortDir !== props.filters.sortDir) next.sortDir = saved.sortDir
+    if (Object.keys(next).length > 0) patch(next)
   } catch {
     /* unreadable storage: keep defaults */
   }
