@@ -67,12 +67,10 @@ extra-deps:
 # Vendored codeload tarball of brendanhay/amazonka @ b562aa3 (github.com is
 # unreachable from the build container). b562aa3 migrates amazonka-core from
 # `memory` to `ram`, required by the crypton-1.1.x nightly-2026-08-09 ships.
-- archive: vendor/amazonka.tar.gz
-  subdirs:
-    - lib/amazonka
-    - lib/amazonka-core
-    - lib/services/amazonka-sso
-    - lib/services/amazonka-sts
-    - lib/services/amazonka-s3
+- vendor/amazonka-src/lib/amazonka
+- vendor/amazonka-src/lib/amazonka-core
+- vendor/amazonka-src/lib/services/amazonka-sso
+- vendor/amazonka-src/lib/services/amazonka-sts
+- vendor/amazonka-src/lib/services/amazonka-s3
 - yesod-test-1.6.19@sha256:faac869ab6fa86113cde99d28928e196373a04879c03204071956954ed7ba2a3,3003
 - mailtrap-0.1.2.2@sha256:06c8f2711d639ddee59ec914e6963dca7402ea6afd39c75487bbd205b044281a,847
