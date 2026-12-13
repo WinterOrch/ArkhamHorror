@@ -100,7 +100,7 @@ function onBackdrop(event: MouseEvent) {
 
         <div v-else class="picker-grid">
           <button
-            v-for="card in filtered"
+            v-for="(card, i) in filtered"
             :key="card.code"
             type="button"
             class="picker-card"
@@ -110,7 +110,7 @@ function onBackdrop(event: MouseEvent) {
               class="picker-portrait"
               :src="portraitImage(card.code)"
               :alt="card.name"
-              loading="lazy"
+              :loading="i < 12 ? 'eager' : 'lazy'"
             />
             <span class="picker-name">{{
               localizedInvestigatorName(card.real_name ?? card.name)

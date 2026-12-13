@@ -156,9 +156,18 @@ http {
     # try_files would answer with index.html: a font or an image arriving as 200
     # OK with a page of HTML in it fails in ways that look nothing like the 404
     # it actually is.
+    # =404, never a fallback: a lazy chunk answered with HTML (index or a CDN
+    # error page) imports as a syntax error and silently drops a locale scope.
     location /assets/ {
       add_header Cache-Control $cache_control always;
-      try_files $uri @cdn_assets;
+      try_files $uri =404;
+    }
+
+    # The entry document must never be heuristic-cached: a stale index names
+    # hashed bundles this image no longer contains.
+    location = /index.html {
+      add_header Cache-Control "no-store" always;
+      try_files /index.html =404;
     }
 
     # An /assets/ file this pod's image does not contain.

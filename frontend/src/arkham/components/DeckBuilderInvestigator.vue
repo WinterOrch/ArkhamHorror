@@ -70,7 +70,7 @@ function rangeText(faction: string): string {
 <template>
   <section class="investigator brass-panel" :aria-label="t('deckBuilder.a11y.investigatorRegion')">
     <template v-if="investigator">
-      <img class="portrait" :src="portrait" :alt="name" />
+      <img class="portrait" :src="portrait" :alt="name" loading="eager" decoding="async" />
       <div class="nameplate">
         <FactionBadge class="plate-badge" :faction="plateFaction" size="lg" />
         <h2 class="inv-name">{{ name }}</h2>
