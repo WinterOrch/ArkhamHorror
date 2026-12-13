@@ -84,17 +84,26 @@ onMounted(async () => {
   searchEl.value?.focus()
 })
 
-/* eager set = columns x rows visible in the scroll area (r9 §3.3 P0-A). */
+/* eager set = columns x rows visible in the scroll area (r9 §3.3 P0-A).
+ * Coalesced into one rAF and free of forced per-tile layout: row height is
+ * derived from the column width (3:4 art + two text rows), not measured. */
+let measureHandle = 0
 function measureEager() {
-  const grid = gridEl.value
-  if (!grid) return
-  const cs = getComputedStyle(grid)
-  const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length || 6
-  const tile = grid.querySelector('.picker-card') as HTMLElement | null
-  const rowH = tile ? tile.getBoundingClientRect().height + 12 : 200
-  const rows = Math.max(1, Math.ceil(grid.clientHeight / rowH))
-  eagerCount.value = Math.min(codes.value.length, cols * rows)
+  cancelAnimationFrame(measureHandle)
+  measureHandle = requestAnimationFrame(() => {
+    const grid = gridEl.value
+    if (!grid) return
+    const cs = getComputedStyle(grid)
+    const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length || 6
+    const gap = 12
+    const tileW = (grid.clientWidth - gap * (cols - 1) - 8) / cols
+    const rowH = (tileW * 4) / 3 + 52
+    const rows = Math.max(1, Math.ceil(grid.clientHeight / rowH))
+    const next = Math.min(codes.value.length, cols * rows)
+    if (next !== eagerCount.value) eagerCount.value = next
+  })
 }
+onUnmounted(() => cancelAnimationFrame(measureHandle))
 
 let resizeObserver: ResizeObserver | null = null
 watch(gridEl, (el) => {
