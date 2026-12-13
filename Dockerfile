@@ -106,24 +106,6 @@ RUN \
 
 ARG TARGETARCH
 
-# install ghcup
-RUN \
-    if [ "$TARGETARCH" = "arm64" ]; then \
-    curl https://downloads.haskell.org/~ghcup/aarch64-linux-ghcup > /usr/bin/ghcup; \
-    else \
-    curl https://downloads.haskell.org/~ghcup/x86_64-linux-ghcup > /usr/bin/ghcup; \
-    fi;
-# Don't combine
-RUN chmod +x /usr/bin/ghcup && \
-    ghcup config set gpg-setting GPGNone
-
-# Vendored ghcup metadata: raw.githubusercontent.com SSL-times-out from the
-# build container; the bindist URLs inside this yaml point at
-# downloads.haskell.org, which the container reaches fine.
-COPY ./infra/ghcup/ghcup-0.1.0.yaml /opt/ghcup/ghcup-0.1.0.yaml
-ARG GHCUP_METADATA_URL=file:///opt/ghcup/ghcup-0.1.0.yaml
-ENV GHCUP_METADATA_URL=${GHCUP_METADATA_URL}
-
 ARG GHC=9.14.1
 ARG CABAL=3.16.0.0
 ARG STACK=3.7.1
@@ -131,11 +113,30 @@ ARG CACHE_ID="${TARGETARCH}-${GHC}-${CABAL}-${STACK}"
 ENV CACHE_ID=${CACHE_ID}
 ENV BOOTSTRAP_HASKELL_NONINTERACTIVE=1
 
-# install GHC and cabal
-RUN \
-    ghcup -v install ghc --isolate /usr/local --force ${GHC} && \
-    ghcup -v install cabal --isolate /usr/local/bin --force ${CABAL} && \
-    ghcup -v install stack --isolate /usr/local/bin --force ${STACK}
+# Install GHC / cabal / stack straight from the USTC bindist mirrors.
+# ghcup is unusable from this network: its binary host trickle-throttles
+# (~500 B/s from the build container) and its metadata host
+# (raw.githubusercontent.com) SSL-times-out. These are the same versions and
+# the same bindists ghcup would install; deb10 bindists run on jammy.
+RUN set -eux; \
+    arch="$(uname -m)"; \
+    mirror="https://mirrors.ustc.edu.cn/ghcup"; \
+    curl -fsSL "$mirror/downloads.haskell.org/~ghc/${GHC}/ghc-${GHC}-${arch}-deb10-linux.tar.xz" -o /tmp/ghc.tar.xz; \
+    mkdir -p /tmp/ghc; \
+    tar -xf /tmp/ghc.tar.xz -C /tmp/ghc --strip-components=1; \
+    cd /tmp/ghc; \
+    ./configure --prefix=/usr/local; \
+    make install; \
+    cd /; \
+    curl -fsSL "$mirror/downloads.haskell.org/~cabal/cabal-install-${CABAL}/cabal-install-${CABAL}-${arch}-linux-deb10.tar.xz" -o /tmp/cabal.tar.xz; \
+    tar -xf /tmp/cabal.tar.xz -C /usr/local/bin; \
+    curl -fsSL "$mirror/github.com/commercialhaskell/stack/releases/download/v${STACK}/stack-${STACK}-linux-${arch}.tar.gz" -o /tmp/stack.tar.gz; \
+    tar -xf /tmp/stack.tar.gz -C /tmp; \
+    install -m755 "/tmp/stack-${STACK}-linux-${arch}/stack" /usr/local/bin/stack; \
+    rm -rf /tmp/ghc /tmp/ghc.tar.xz /tmp/cabal.tar.xz /tmp/stack.tar.gz "/tmp/stack-${STACK}-linux-${arch}"; \
+    ghc --version; \
+    cabal --version; \
+    stack --version
 
 FROM base AS dependencies
 
