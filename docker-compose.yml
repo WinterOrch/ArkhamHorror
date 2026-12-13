@@ -74,6 +74,9 @@ services:
       - "3000:3000"
       # third edition frontend
       - "3001:3001"
+      # Local-only alias of the web port: the deckbuilder dev vite (8082/8089)
+      # proxies /api and /health to 127.0.0.1:3002, the release binary's port.
+      - "127.0.0.1:3002:3000"
     depends_on:
       db:
         condition: service_started

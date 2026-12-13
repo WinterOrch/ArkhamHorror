@@ -5,6 +5,8 @@ module Api.Handler.Arkham.Decks (
   postApiV1ArkhamDecksFetchR,
   postApiV1ArkhamDecksValidateR,
   deleteApiV1ArkhamDeckR,
+  putApiV1ArkhamDeckR,
+  UpdateDeckPost (..),
   putApiV1ArkhamGameDecksR,
   postApiV1ArkhamSyncDeckR,
   putApiV1ArkhamDeckOverlayR,
@@ -112,6 +114,15 @@ newtype UpdateDeckUrlPost = UpdateDeckUrlPost
   deriving stock (Show, Generic)
 
 instance FromJSON UpdateDeckUrlPost where
+  parseJSON = genericParseJSON $ aesonOptions $ Just "updateDeck"
+
+data UpdateDeckPost = UpdateDeckPost
+  { updateDeckName :: Text
+  , updateDeckList :: ArkhamDBDecklist
+  }
+  deriving stock (Show, Generic)
+
+instance FromJSON UpdateDeckPost where
   parseJSON = genericParseJSON $ aesonOptions $ Just "updateDeck"
 
 data UpgradeDeckPost = UpgradeDeckPost
@@ -584,6 +595,38 @@ deleteApiV1ArkhamDeckR deckId = do
     decks <- from $ table @ArkhamDeck
     where_ $ decks.id ==. val deckId
     where_ $ decks.userId ==. val userId
+
+{- | Edit a saved deck's name and list in place.
+
+D1 (docs/deckbuilder-design/README.md): a manual edit detaches the deck from
+its source, so the url is cleared with the same write. Sync already refuses a
+url-less deck, and a campaign upgrade no longer matches this row to write
+back to -- both intended. The overlay and lastUsedAt are left alone.
+-}
+putApiV1ArkhamDeckR :: ArkhamDeckId -> Handler (Entity ArkhamDeck)
+putApiV1ArkhamDeckR deckId = do
+  deck <- ownedDeck deckId
+  UpdateDeckPost {..} <- requireCheckJsonBody
+  -- The list may name cards only this user has, so the library has to be
+  -- resolvable before the list is checked or stored (as in POST/overlay).
+  registerUserCustomCards (arkhamDeckUserId deck)
+  let updated =
+        deck
+          { arkhamDeckName = updateDeckName
+          , arkhamDeckList = updateDeckList
+          , arkhamDeckInvestigatorName = tshow (investigator_name updateDeckList)
+          , arkhamDeckUrl = Nothing
+          }
+  case toDeckErrors (arkhamDeckPlayList updated) of
+    [] -> do
+      runDB $ P.update deckId
+        [ ArkhamDeckName P.=. updateDeckName
+        , ArkhamDeckList P.=. updateDeckList
+        , ArkhamDeckInvestigatorName P.=. tshow (investigator_name updateDeckList)
+        , ArkhamDeckUrl P.=. Nothing
+        ]
+      pure $ Entity deckId updated
+    err -> sendStatusJSON status400 err
 
 newtype JSONError = JSONError {errorMsg :: Text}
   deriving stock (Show, Eq, Generic)

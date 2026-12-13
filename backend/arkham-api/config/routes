@@ -85,7 +85,7 @@
         !/fetch ApiV1ArkhamDecksFetchR POST
         !/validate ApiV1ArkhamDecksValidateR POST
         /#ArkhamDeckId ApiV1ArkhamDeckP:
-          / ApiV1ArkhamDeckR GET DELETE
+          / ApiV1ArkhamDeckR GET PUT DELETE
           /sync ApiV1ArkhamSyncDeckR POST
           /url ApiV1ArkhamDeckUrlR PUT
           /overlay ApiV1ArkhamDeckOverlayR PUT DELETE
