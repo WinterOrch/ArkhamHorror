@@ -25,7 +25,10 @@ export interface SiteSettings {
 }
 
 const cdnUrl = "https://assets.arkhamhorror.app"
-export const baseUrl = import.meta.env.VITE_ASSET_HOST !== undefined ? import.meta.env.VITE_ASSET_HOST : cdnUrl
+/* An empty VITE_ASSET_HOST (the docker build default) means "not configured",
+ * not "same origin": the production nginx has no /img route, so relative art
+ * URLs 404 there. Only a non-empty override wins over the CDN. */
+export const baseUrl = import.meta.env.VITE_ASSET_HOST || cdnUrl
 
 export const useSiteSettingsStore = defineStore("site_settings", {
   state: () => ({
