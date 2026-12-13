@@ -148,10 +148,97 @@ export function startingSlots(investigator: ArkhamDBCard | null): Record<string,
   return slots
 }
 
+/* WP8-B: the "deck only" ownership lock, single source (r7 §4.1). A card whose
+ * restrictions.investigator is non-empty belongs to the keyed investigators
+ * ONLY -- but a variant investigator (revised core / parallel / alt-art) owns
+ * its own signatures through deck_requirements alternates, so those are exempt
+ * (upstream keys restrictions by the original code only; that convention is
+ * consumed here, never patched into the data).
+ * WP8-C: an unresolvable investigator cannot prove ownership -> fail-CLOSED.
+ * This is the only place restrictions.investigator is read (grep gate). */
+export function isDeckOnlyLocked(card: ArkhamDBCard, investigator: ArkhamDBCard | null): boolean {
+  const owners = card.restrictions?.investigator
+  if (!owners || Object.keys(owners).length === 0) return false
+  if (!investigator) return true
+  const code = normalizeCardCode(investigator.code)
+  if (code in owners) return false
+  return !signatureCodes(investigator).has(normalizeCardCode(card.code))
+}
+
+/* The title key copies are counted by (WP8-D): ArkhamDB clamps deck_limit per
+ * card NAME, so 01006 + 01506 (same real_name, deck_limit 1) cannot coexist.
+ * Empty real_name falls back to the code (never merges unrelated cards). */
+export function titleKey(card: ArkhamDBCard): string {
+  return card.real_name?.trim() || normalizeCardCode(card.code)
+}
+
+/* WP8-D: a printed version of one of the investigator's own signatures (the
+ * revised-core 01506 is absent from deck_requirements alternates upstream, but
+ * shares the signature's real_name). Recognized by title so the catalog flags
+ * it signature/locked instead of buildable. */
+export function isSignatureCard(
+  card: ArkhamDBCard,
+  investigator: ArkhamDBCard | null,
+  lookup?: CardLookup,
+): boolean {
+  const code = normalizeCardCode(card.code)
+  const signatures = signatureCodes(investigator)
+  if (signatures.has(code)) return true
+  if (!lookup) return false
+  const key = titleKey(card)
+  for (const signature of signatures) {
+    const record = lookup(signature)
+    if (record && titleKey(record) === key) return true
+  }
+  return false
+}
+
+/* WP8-A: the single manual-add gate. Every mutation path (store add/setCount,
+ * and any future UI entry) goes through this; presentation guards are display
+ * only. Weaknesses and own signatures are locked content, bonded is D6, and
+ * ownership/access come from the same predicates the catalog and legality use. */
+export function canManuallyAdd(
+  card: ArkhamDBCard | null,
+  investigator: ArkhamDBCard | null,
+  lookup?: CardLookup,
+): boolean {
+  if (!card) return false
+  if (isBonded(card) || card.subtype_code) return false
+  if (isDeckOnlyLocked(card, investigator)) return false
+  if (isSignatureCard(card, investigator, lookup)) return false
+  return isCardAccessible(card, investigator)
+}
+
+/* WP8-D: how many more copies of `code` fit, counting every printed version of
+ * the same title already in the deck. The store clamps with this so a second
+ * version can never slip past the per-name ceiling. */
+export function titleCopyRoom(
+  slots: Record<string, number>,
+  code: string,
+  card: ArkhamDBCard,
+  lookup: CardLookup,
+): number {
+  const key = titleKey(card)
+  let elsewhere = 0
+  for (const [rawCode, count] of Object.entries(slots)) {
+    if (count <= 0) continue
+    const bare = normalizeCardCode(rawCode)
+    if (bare === code) continue
+    const other = lookup(bare)
+    if (other && titleKey(other) === key) elsewhere += count
+  }
+  return Math.max(0, maxCopies(card) - elsewhere)
+}
+
 /* Signatures and weaknesses are required content: auto-added, locked against
- * manual add/remove, and exempt from the deck size (the locked group). */
-export function isLockedCard(card: ArkhamDBCard, investigator: ArkhamDBCard | null): boolean {
-  return !!card.subtype_code || signatureCodes(investigator).has(normalizeCardCode(card.code))
+ * manual add/remove, and exempt from the deck size (the locked group). With a
+ * lookup, printed versions of an own signature lock too (WP8-D). */
+export function isLockedCard(
+  card: ArkhamDBCard,
+  investigator: ArkhamDBCard | null,
+  lookup?: CardLookup,
+): boolean {
+  return !!card.subtype_code || isSignatureCard(card, investigator, lookup)
 }
 
 /* The general legality verdict for a deck list. Signatures and weaknesses are
@@ -171,6 +258,7 @@ export function generalDeckLegality(
 
   let current = 0
   let actualRandom = 0
+  const copyTotals = new Map<string, { count: number; max: number; name: string; code: string }>()
 
   for (const [rawCode, count] of Object.entries(deckList.slots)) {
     if (count <= 0) continue
@@ -184,8 +272,7 @@ export function generalDeckLegality(
     if (card.subtype_code === 'basicweakness') actualRandom += count
     if (!isSignature && !isWeakness) current += sizeCost(card) * count
 
-    const deckOnly = card.restrictions?.investigator
-    if (deckOnly && Object.keys(deckOnly).length > 0 && !(investigatorCode in deckOnly)) {
+    if (isDeckOnlyLocked(card, investigator)) {
       errors.push({
         code,
         messageKey: 'deckBuilder.legality.deckOnlyCard',
@@ -201,12 +288,20 @@ export function generalDeckLegality(
       })
     }
 
-    const max = maxCopies(card)
+    // WP8-D: copies accumulate per title, not per printed code.
+    const key = titleKey(card)
+    const bucket = copyTotals.get(key) ?? { count: 0, max: maxCopies(card), name: card.name, code }
+    bucket.count += count
+    bucket.max = Math.min(bucket.max, maxCopies(card))
+    copyTotals.set(key, bucket)
+  }
+
+  for (const { count, max, name, code } of copyTotals.values()) {
     if (count > max) {
       errors.push({
         code,
         messageKey: 'deckBuilder.legality.tooManyCopies',
-        params: { name: card.name, count, max, code },
+        params: { name, count, max, code },
       })
     }
   }

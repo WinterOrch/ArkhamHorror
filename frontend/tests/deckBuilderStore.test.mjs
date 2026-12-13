@@ -134,3 +134,42 @@ test('counts exclude signatures/weaknesses and weigh exceptional cards double', 
   assert.equal(builder.counts.total, 4, '2 copies + exceptional weighs 2')
   assert.equal(builder.counts.xp, 4, 'exceptional XP is level x 1 copy here')
 })
+
+// ── WP8-A/D: the store is the enforcement point, not the presentation ──
+
+test('WP8-A addCard/setCount refuse other-investigator signatures and weaknesses', () => {
+  const builder = freshStore()
+  builder.startBuild('02001') // Zoey
+  builder.addCard('01006')
+  assert.equal(builder.slots['01006'], undefined)
+  builder.setCount('01008', 1)
+  assert.equal(builder.slots['01008'], undefined)
+  builder.addCard('01007') // Cover Up, a weakness
+  assert.equal(builder.slots['01007'], undefined)
+  builder.addCard('02006') // her own signature is locked content
+  assert.equal(builder.slots['02006'], 1, 'auto-added signature stays at 1')
+})
+
+test('WP8-A removeCard/setCount(0) cannot delete locked signatures or weaknesses', () => {
+  const builder = freshStore()
+  builder.startBuild('02001')
+  builder.removeCard('02006')
+  assert.equal(builder.slots['02006'], 1)
+  builder.setCount('02007', 0)
+  assert.equal(builder.slots['02007'], 1)
+  builder.removeCard('c01000')
+  assert.equal(builder.slots['c01000'], 1)
+})
+
+test('WP8-D the copy ceiling aggregates printed versions of one title', () => {
+  const builder = freshStore()
+  builder.startBuild('01001') // auto 01006 x1 (deck_limit 1)
+  builder.addCard('01506')
+  assert.equal(builder.slots['01506'], undefined)
+  builder.setCount('01506', 1)
+  assert.equal(builder.slots['01506'], undefined)
+  const err = builder.legality.errors.find(
+    (e) => e.messageKey === 'deckBuilder.legality.tooManyCopies',
+  )
+  assert.equal(err, undefined, 'nothing over the ceiling could enter')
+})

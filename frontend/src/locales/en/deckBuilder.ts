@@ -52,6 +52,11 @@ export default {
     emptyBody: 'Try relaxing the filters or clearing the search.',
     clearFilters: 'Clear filters',
   },
+  collection: {
+    unresolvedTitle: 'Investigator data unavailable',
+    unresolvedBody:
+      'This investigator could not be resolved in the card data, so the collection is empty rather than guessing ownership. Pick another investigator or refresh the card data.',
+  },
   card: {
     added: 'Added {n}/{m}',
     add: 'Add to deck',

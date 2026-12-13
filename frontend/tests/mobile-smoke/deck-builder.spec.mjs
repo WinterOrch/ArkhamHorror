@@ -73,6 +73,9 @@ const STUB_CARDS = [
 
 /* The POST /arkham/decks body captured by the save test. */
 let createdDeckBody = null
+/* The engine catalog the cards route serves; a test may extend it (routes are
+ * first-match-wins, so an override route registered later would not fire). */
+let stubEngineCards = STUB_CARDS
 
 test.beforeEach(async ({ page }, testInfo) => {
   test.skip(
@@ -80,10 +83,17 @@ test.beforeEach(async ({ page }, testInfo) => {
     'deckbuilder flow runs on the desktop and one phone project',
   )
   createdDeckBody = null
+  stubEngineCards = STUB_CARDS
   await page.addInitScript(() => {
     localStorage.setItem('arkham-token', 'smoke-token')
     localStorage.setItem('language', 'en')
   })
+  /* The dev proxy now reaches a LIVE backend on 3002: any unstubbed authed
+   * endpoint answers 401 and the global interceptor signs the smoke session
+   * out. Stub the personal collections the shell polls. */
+  await page.route('**/api/v1/**/mine', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+  )
   await page.route('**/health', (route) => route.fulfill({ status: 200, body: 'ok' }))
   await page.route('**/api/v1/whoami', (route) =>
     route.fulfill({
@@ -108,7 +118,7 @@ test.beforeEach(async ({ page }, testInfo) => {
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(STUB_CARDS),
+      body: JSON.stringify(stubEngineCards),
     }),
   )
   await page.route('**/api/v1/arkham/investigators', (route) =>
@@ -1246,4 +1256,47 @@ test('WP7 phone: error keeps the back; tap retry recovers without adding', async
     return img && img.complete && img.naturalWidth > 0
   })
   await expect(page.locator('.deck-fab .fab-count')).toHaveText('0/30')
+})
+
+/* WP8 (r7 A/C): the store/catalog single source, observed through the UI. */
+test('WP8 Zoey pool hides other signatures; all-cards shows them disabled', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
+  /* Local override (later route wins): the ownership targets join the pool
+   * without reordering the shared stub's first tile for the other tests. */
+  const ownershipDefs = ['01006', '01506'].map((art) => ({
+    art,
+    cardCode: `c${art}`,
+    cardType: 'AssetType',
+    classSymbols: ['Neutral'],
+    slots: ['HandSlot'],
+    name: { title: "Roland's .38 Special", subtitle: null },
+    level: 0,
+    stage: null,
+    doubleSided: false,
+    cardTraits: [],
+    skills: [],
+  }))
+  stubEngineCards = [...STUB_CARDS, ...ownershipDefs]
+  await page.goto('/#/deck-builder?investigator=02001')
+  /* beforeEach already navigated (and the cards store caches), so reload to
+   * pick up the extended engine stub. */
+  await page.reload({ waitUntil: 'networkidle' })
+  await expect(page.locator('.card-grid .tile-cell').first()).toBeVisible()
+  await expect(page.locator('.tile-face [data-image-id="c01006"]')).toHaveCount(0)
+  await expect(page.locator('.tile-face [data-image-id="c01506"]')).toHaveCount(0)
+  /* The pool toggle lives in the left panel (shared filters object). */
+  await page.locator('.buildable-row input').uncheck()
+  const other = page.locator('.tile-cell', { has: page.locator('[data-image-id="c01006"]') })
+  await expect(other).toHaveCount(1)
+  await expect(other.locator('.tile-face')).toHaveAttribute('aria-disabled', 'true')
+})
+
+test('WP8 parallel Zoey starts without deckOnly false positives', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
+  await page.goto('/#/deck-builder?investigator=90059')
+  await expect(page.locator('.card-grid .tile-cell').first()).toBeVisible()
+  await expect(page.locator('.locked-group .locked-row')).toHaveCount(3)
+  const right = await page.locator('.col-right').innerText()
+  expect(right).not.toContain('restricted to another investigator')
+  expect(right).toContain('more cards needed')
 })

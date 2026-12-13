@@ -22,6 +22,10 @@ const props = defineProps<{
   loading: boolean
   /* In-deck counts keyed by bare art code. */
   counts: Record<string, number>
+  /* WP8-C: an investigator code that the card data cannot resolve. The pool is
+   * fail-closed empty; this drives the explicit empty state instead of the
+   * generic "no matches" one. */
+  unresolved?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -243,6 +247,11 @@ function clearFilters() {
 
     <div v-if="loading" class="skeleton-grid" aria-hidden="true">
       <div v-for="n in 12" :key="n" class="skeleton-tile"></div>
+    </div>
+
+    <div v-else-if="unresolved" class="empty-state">
+      <p class="empty-title">{{ t('deckBuilder.collection.unresolvedTitle') }}</p>
+      <p class="empty-body">{{ t('deckBuilder.collection.unresolvedBody') }}</p>
     </div>
 
     <div v-else-if="cards.length === 0" class="empty-state">

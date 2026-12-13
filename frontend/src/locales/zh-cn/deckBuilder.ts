@@ -51,6 +51,11 @@ export default {
     emptyBody: '试试放宽筛选或清除搜索。',
     clearFilters: '清除筛选',
   },
+  collection: {
+    unresolvedTitle: '调查员数据不可用',
+    unresolvedBody:
+      '卡牌数据中无法解析该调查员，收藏池按失败关闭置空（不猜测归属）。请更换调查员或刷新卡牌数据。',
+  },
   card: {
     added: '已加入 {n}/{m}',
     add: '加入牌组',

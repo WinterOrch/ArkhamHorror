@@ -52,7 +52,11 @@ function rolandSlots(extra = {}) {
   slots['c01000'] = 1 // random basic weakness placeholder
   return { ...slots, ...extra }
 }
-const rolandDeck = (extra = {}) => ({ investigator_code: '01001', slots: rolandSlots(extra), meta: '{}' })
+const rolandDeck = (extra = {}) => ({
+  investigator_code: '01001',
+  slots: rolandSlots(extra),
+  meta: '{}',
+})
 const deckWith = (investigator_code, slots) => ({ investigator_code, slots, meta: '{}' })
 const hasError = (report, key, code) =>
   report.errors.some((e) => e.messageKey === key && (code === undefined || e.code === code))
@@ -128,7 +132,9 @@ test('a missing random basic weakness is reported', () => {
   const slots = rolandSlots()
   delete slots['c01000']
   const report = rules.generalDeckLegality(deckWith('01001', slots), lookup)
-  const err = report.errors.find((e) => e.messageKey === 'deckBuilder.legality.missingRandomWeakness')
+  const err = report.errors.find(
+    (e) => e.messageKey === 'deckBuilder.legality.missingRandomWeakness',
+  )
   assert.ok(err)
   assert.equal(err.params.required, 1)
   assert.equal(err.params.count, 0)
@@ -172,7 +178,7 @@ test('deck-only restrictions.investigator locks a card to its investigator', () 
 })
 
 test('bonded cards are neither counted nor flagged (D6)', () => {
-  const report = rules.generalDeckLegality(rolandDeck({ '10036': 1 }), lookup)
+  const report = rules.generalDeckLegality(rolandDeck({ 10036: 1 }), lookup)
   assert.deepEqual(report.errors, [])
   assert.equal(report.ok, true)
 })
@@ -191,7 +197,9 @@ test('deckLegality composes the scenario/campaign layer without duplicating it',
   assert.ok(!hasError(general, 'deckBuilder.legality.scenarioRestriction'))
 
   const composed = rules.deckLegality(deck, lookup, { campaignId: '09' })
-  const err = composed.errors.find((e) => e.messageKey === 'deckBuilder.legality.scenarioRestriction')
+  const err = composed.errors.find(
+    (e) => e.messageKey === 'deckBuilder.legality.scenarioRestriction',
+  )
   assert.ok(err, 'expected the composed scenario restriction')
   assert.equal(composed.ok, false)
   assert.match(err.params.message, /Red-Gloved Man/)
@@ -200,4 +208,63 @@ test('deckLegality composes the scenario/campaign layer without duplicating it',
 test('deckLegality without scenario context equals the general report', () => {
   const deck = rolandDeck()
   assert.deepEqual(rules.deckLegality(deck, lookup), rules.generalDeckLegality(deck, lookup))
+})
+
+// ── WP8 (r7 A/B/C/D): single-source ownership / fail-closed / title copies ──
+
+test('WP8-B variant investigators own their signatures (no deckOnlyCard false positive)', () => {
+  for (const code of ['01501', '90024', '98004']) {
+    const report = rules.generalDeckLegality(deckWith(code, { '01006': 1, '01007': 1 }), lookup)
+    assert.ok(!hasError(report, 'deckBuilder.legality.deckOnlyCard', '01006'), code)
+    assert.ok(!hasError(report, 'deckBuilder.legality.deckOnlyCard', '01007'), code)
+  }
+  const parallelZoey = rules.generalDeckLegality(
+    deckWith('90059', { '02006': 1, '02007': 1 }),
+    lookup,
+  )
+  assert.ok(!hasError(parallelZoey, 'deckBuilder.legality.deckOnlyCard', '02006'))
+  assert.ok(!hasError(parallelZoey, 'deckBuilder.legality.deckOnlyCard', '02007'))
+})
+
+test('WP8-B ownership still locks for everyone else (Zoey + Roland signature)', () => {
+  const report = rules.generalDeckLegality(deckWith('02001', { '01006': 1 }), lookup)
+  assert.ok(hasError(report, 'deckBuilder.legality.deckOnlyCard', '01006'))
+})
+
+test('WP8-C unresolvable investigator fail-closes the ownership lock', () => {
+  const card = lookup('01006')
+  assert.equal(rules.isDeckOnlyLocked(card, null), true)
+  assert.equal(rules.isDeckOnlyLocked(card, lookup('01001')), false)
+  assert.equal(rules.isDeckOnlyLocked(card, lookup('02001')), true)
+  // Non-ownership cards keep the registered graceful degradation.
+  assert.equal(rules.isDeckOnlyLocked(lookup('01016'), null), false)
+})
+
+test('WP8-A canManuallyAdd is the single gate (ownership/weakness/signature/bonded/access)', () => {
+  const zoey = lookup('02001')
+  assert.equal(rules.canManuallyAdd(lookup('01006'), zoey, lookup), false) // other's signature
+  assert.equal(rules.canManuallyAdd(lookup('01007'), zoey, lookup), false) // weakness
+  assert.equal(rules.canManuallyAdd(lookup('02006'), zoey, lookup), false) // own signature
+  assert.equal(rules.canManuallyAdd(lookup('05317'), zoey, lookup), false) // bonded
+  assert.equal(rules.canManuallyAdd(lookup('02305'), zoey, lookup), false) // off-class
+  assert.equal(rules.canManuallyAdd(lookup('01016'), lookup('01001'), lookup), true)
+  assert.equal(rules.canManuallyAdd(lookup('01506'), lookup('01001'), lookup), false) // WP8-D title
+  assert.equal(rules.canManuallyAdd(null, zoey, lookup), false)
+})
+
+test('WP8-D copies clamp per title: Roland 01006 + 01506 reports tooManyCopies', () => {
+  const report = rules.generalDeckLegality(rolandDeck({ '01506': 1 }), lookup)
+  const err = report.errors.find((e) => e.messageKey === 'deckBuilder.legality.tooManyCopies')
+  assert.ok(err, 'expected a title-level copy error')
+  assert.equal(err.params.count, 2)
+  assert.equal(err.params.max, 1)
+  // Same-title room: with 01006 already in, 01506 has zero room.
+  assert.equal(rules.titleCopyRoom({ '01006': 1 }, '01506', lookup('01506'), lookup), 0)
+  assert.equal(rules.titleCopyRoom({}, '01506', lookup('01506'), lookup), 1)
+})
+
+test('WP8-D isSignatureCard recognizes printed versions of an own signature', () => {
+  assert.equal(rules.isSignatureCard(lookup('01506'), lookup('01001'), lookup), true)
+  assert.equal(rules.isSignatureCard(lookup('01506'), lookup('02001'), lookup), false)
+  assert.equal(rules.isLockedCard(lookup('01506'), lookup('01001'), lookup), true)
 })

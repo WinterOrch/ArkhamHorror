@@ -425,6 +425,7 @@ watch(
         :filters="filters"
         :loading="cardsLoading || !ready"
         :counts="countByArt"
+        :unresolved="!!builder.investigatorCode && !investigator"
         @add="onCollectionAdd"
         @remove="onCollectionRemove"
         @add-max="addMax"

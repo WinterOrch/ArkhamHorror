@@ -11,14 +11,15 @@ import { defineStore } from 'pinia'
 import * as Api from '@/arkham/api'
 import { normalizeCardCode, deckInvestigatorCode } from '@/arkham/deckRestrictions'
 import {
+  canManuallyAdd,
   generalDeckLegality,
   isBonded,
-  isCardAccessible,
   isLockedCard,
   maxCopies,
   signatureCodes,
   sizeCost,
   startingSlots,
+  titleCopyRoom,
   type CardLookup,
   type LegalityReport,
 } from '@/arkham/deckBuilderRules'
@@ -137,16 +138,17 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
       return useDbCardStore().getDbCard(normalizeCardCode(code))
     },
 
-    /* Manual add (interaction-analysis §3.3): only buildable, non-bonded cards,
-     * capped at the copy ceiling. Size overflow is allowed (legality flags it). */
+    /* Manual add (interaction-analysis §3.3): the WP8-A single-source gate
+     * (ownership / weakness / locked / bonded / access) plus the per-title copy
+     * ceiling (WP8-D). Size overflow is allowed (legality flags it, D2). */
     addCard(code: string, count = 1) {
       const bare = normalizeCardCode(code)
       const card = this.lookupCard(bare)
-      if (!card || isBonded(card)) return
       const investigator = this.investigatorCode ? this.lookupCard(this.investigatorCode) : null
-      if (!isCardAccessible(card, investigator)) return
+      if (!canManuallyAdd(card, investigator, this.lookupCard)) return
       const current = this.slots[bare] ?? 0
-      const next = Math.min(current + count, maxCopies(card))
+      const room = titleCopyRoom(this.slots, bare, card!, this.lookupCard)
+      const next = Math.min(current + count, current + room, maxCopies(card!))
       if (next <= current) return
       this.slots[bare] = next
       this.dirty = true
@@ -156,6 +158,10 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
       const bare = normalizeCardCode(code)
       const current = this.slots[bare] ?? 0
       if (current <= 0) return
+      // WP8-A: locked signatures / weaknesses cannot be manually removed.
+      const card = this.lookupCard(bare)
+      const investigator = this.investigatorCode ? this.lookupCard(this.investigatorCode) : null
+      if (card && isLockedCard(card, investigator, this.lookupCard)) return
       const next = Math.max(current - count, 0)
       if (next === 0) delete this.slots[bare]
       else this.slots[bare] = next
@@ -164,16 +170,22 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
 
     setCount(code: string, count: number) {
       const bare = normalizeCardCode(code)
+      const card = this.lookupCard(bare)
+      const investigator = this.investigatorCode ? this.lookupCard(this.investigatorCode) : null
       if (count <= 0) {
+        if (card && isLockedCard(card, investigator, this.lookupCard)) return
         if (this.slots[bare] !== undefined) {
           delete this.slots[bare]
           this.dirty = true
         }
         return
       }
-      const card = this.lookupCard(bare)
-      if (!card || isBonded(card)) return
-      this.slots[bare] = Math.min(count, maxCopies(card))
+      if (!canManuallyAdd(card, investigator, this.lookupCard)) return
+      const current = this.slots[bare] ?? 0
+      const room = titleCopyRoom(this.slots, bare, card!, this.lookupCard)
+      const next = Math.min(count, current + room, maxCopies(card!))
+      if (next <= 0) return
+      this.slots[bare] = next
       this.dirty = true
     },
 

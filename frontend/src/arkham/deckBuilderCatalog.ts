@@ -22,8 +22,11 @@ import { normalizeCardCode } from '@/arkham/deckRestrictions'
 import { cardCost } from '@/arkham/cardDetails'
 import { filterCardChoices, type CardChoiceCandidate } from '@/arkham/cardChoiceFilter'
 import {
+  canManuallyAdd,
   isBonded,
   isCardAccessible,
+  isDeckOnlyLocked,
+  isSignatureCard,
   maxCopies,
   signatureCodes,
   sizeCost,
@@ -133,8 +136,10 @@ export function buildCatalog(
   investigator: ArkhamDBCard | null,
   lookup: CardLookup,
 ): CatalogCard[] {
-  const signatures = signatureCodes(investigator)
-  const investigatorCode = investigator ? normalizeCardCode(investigator.code) : null
+  // WP8-C fail-closed: an unresolvable investigator cannot prove ownership or
+  // access, so the pool is empty (the page shows an explicit empty state) --
+  // never the full 1655-card fail-open pool.
+  if (!investigator) return []
   const entries: CatalogCard[] = []
 
   for (const def of cards) {
@@ -152,14 +157,11 @@ export function buildCatalog(
     const set = setByArt(art)
     const title = db?.name ?? def.name.title
     const subtitle = db?.subname ?? def.name.subtitle ?? ''
-    const deckOnly = db?.restrictions?.investigator
-    const lockedToOther =
-      !!deckOnly &&
-      Object.keys(deckOnly).length > 0 &&
-      !!investigatorCode &&
-      !(investigatorCode in deckOnly)
+    // WP8 single source: ownership / signature / buildable all come from the
+    // rules predicates (no inline restrictions reading here).
+    const deckOnly = db ? isDeckOnlyLocked(db, investigator) : false
     const bonded = db ? isBonded(db) : false
-    const signature = signatures.has(normalizeCardCode(art))
+    const signature = db ? isSignatureCard(db, investigator, lookup) : false
     const accessible = db ? isCardAccessible(db, investigator) : false
 
     entries.push({
@@ -186,9 +188,9 @@ export function buildCatalog(
       cycle: set?.cycle ?? null,
       bonded,
       signature,
-      deckOnly: lockedToOther,
+      deckOnly,
       accessible,
-      buildable: !!db && !bonded && !lockedToOther && accessible && !signature,
+      buildable: db ? canManuallyAdd(db, investigator, lookup) : false,
       maxCopies: db ? maxCopies(db) : 0,
       sizeCost: db ? sizeCost(db) : 1,
     })
@@ -337,7 +339,7 @@ export function groupDeckSlots(
     if (db?.type_code === 'investigator' || (db && isBonded(db))) continue
     const def = defByCode.get(code) ?? null
     const name = db?.name ?? def?.name.title ?? code
-    const isSignature = signatures.has(code)
+    const isSignature = db ? isSignatureCard(db, investigator, lookup) : signatures.has(code)
     const isWeakness = !!db?.subtype_code
     const row: DeckRowEntry = { code, count, name, def, db, locked: isSignature || isWeakness }
 
