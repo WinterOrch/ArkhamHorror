@@ -221,6 +221,15 @@ http {
       proxy_read_timeout 10s;
     }
 
+    # WP11: same-origin portrait thumbs live under /img/. A name this image
+    # does not carry must 404, never fall through to the SPA document (the
+    # second server block already spells this rule; the 3000 default block
+    # needs it too now that thumbs are served from here).
+    location ^~ /img/ {
+      try_files $uri =404;
+      add_header Cache-Control $cache_control always;
+    }
+
     location / {
       try_files $uri $uri/ /index.html;
       add_header Cache-Control $cache_control always;
