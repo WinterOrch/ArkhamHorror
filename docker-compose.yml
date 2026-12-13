@@ -71,9 +71,10 @@ services:
     secrets:
       - postgres_password
     ports:
-      - "3000:3000"
+      # host 3000/3001 belong to the existing arkham-offline container
+      - "3010:3000"
       # third edition frontend
-      - "3001:3001"
+      - "3011:3001"
       # Local-only alias of the web port: the deckbuilder dev vite (8082/8089)
       # proxies /api and /health to 127.0.0.1:3002, the release binary's port.
       - "127.0.0.1:3002:3000"
