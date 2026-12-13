@@ -71,7 +71,12 @@ COPY --from=frontend /opt/arkham/src/frontend/dist/favicon.ico \
      /opt/arkham/src/frontend/dist/robots.txt \
      /frontend/
 
-FROM ubuntu:22.04 AS base
+# Toolchain preinstalled: GHC 9.14.1 / cabal 3.16.1 / stack 3.11.1. Every
+# bindist route is unusable from this network (haskell.org trickle-throttles,
+# USTC serves a JS challenge to non-browsers, ghcup metadata host SSL-times-out),
+# so the official haskell image (pulled via the dockerproxy mirror) is the base.
+# bookworm glibc matches the app stage below.
+FROM haskell:9.14.1 AS base
 
 ARG DEBIAN_FRONTEND=noninteractive
 ENV LC_ALL=C.UTF-8
@@ -118,26 +123,7 @@ ENV BOOTSTRAP_HASKELL_NONINTERACTIVE=1
 # (~500 B/s from the build container) and its metadata host
 # (raw.githubusercontent.com) SSL-times-out. These are the same versions and
 # the same bindists ghcup would install; deb10 bindists run on jammy.
-RUN set -eux; \
-    arch="$(uname -m)"; \
-    mirror="https://mirrors.ustc.edu.cn/ghcup"; \
-    ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"; \
-    curl -fsSL -A "$ua" -e "$mirror/" "$mirror/downloads.haskell.org/~ghc/${GHC}/ghc-${GHC}-${arch}-deb10-linux.tar.xz" -o /tmp/ghc.tar.xz; \
-    mkdir -p /tmp/ghc; \
-    tar -xf /tmp/ghc.tar.xz -C /tmp/ghc --strip-components=1; \
-    cd /tmp/ghc; \
-    ./configure --prefix=/usr/local; \
-    make install; \
-    cd /; \
-    curl -fsSL -A "$ua" -e "$mirror/" "$mirror/downloads.haskell.org/~cabal/cabal-install-${CABAL}/cabal-install-${CABAL}-${arch}-linux-deb10.tar.xz" -o /tmp/cabal.tar.xz; \
-    tar -xf /tmp/cabal.tar.xz -C /usr/local/bin; \
-    curl -fsSL -A "$ua" -e "$mirror/" "$mirror/github.com/commercialhaskell/stack/releases/download/v${STACK}/stack-${STACK}-linux-${arch}.tar.gz" -o /tmp/stack.tar.gz; \
-    tar -xf /tmp/stack.tar.gz -C /tmp; \
-    install -m755 "/tmp/stack-${STACK}-linux-${arch}/stack" /usr/local/bin/stack; \
-    rm -rf /tmp/ghc /tmp/ghc.tar.xz /tmp/cabal.tar.xz /tmp/stack.tar.gz "/tmp/stack-${STACK}-linux-${arch}"; \
-    ghc --version; \
-    cabal --version; \
-    stack --version
+RUN ghc --version && cabal --version && stack --version
 
 FROM base AS dependencies
 
@@ -212,7 +198,7 @@ RUN ARKHAM_SOURCE_DIR=/src/library/Arkham \
       python3 /opt/arkham/mcp/arkham-cards/extract_dsl.py && \
       test -s /opt/arkham/mcp/arkham-cards/dsl.json
 
-FROM ubuntu:22.04 AS app
+FROM debian:bookworm-slim AS app
 
 # App
 
