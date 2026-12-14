@@ -73,6 +73,12 @@ export default {
     loadFailed: '调查员加载失败。',
     retry: '重试',
   },
+  aging: {
+    label: '做旧',
+    subtle: '轻',
+    medium: '中',
+    heavy: '重',
+  },
   filters: {
     searchPlaceholder: '搜索名称 / 副标题 / 编号 / 文本 / 特性…',
     searchLabel: '搜索卡牌',
@@ -90,6 +96,7 @@ export default {
     levelAll: '全部等级',
     sortDirToggle: '切换排序方向',
     sortLabel: '排序',
+    sortPersist: '已存于本账号',
     sort: {
       code: '编号',
       name: '名称',

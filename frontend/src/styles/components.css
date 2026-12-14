@@ -689,3 +689,23 @@ h2.title {
     transition-duration: 0.01s;
   }
 }
+
+/* ── WP15 / r14 §2: direction-A aging control family (language register) ─────
+   --aging is a dimensionless strength multiplier, NOT a color: subtle .32 /
+   medium .6 (default) / heavy 1, per-user preference (deckBuilder.aging.<uid>),
+   clamped to .2 under prefers-contrast: more. Every aging alpha in dossier.css
+   is color-mix(<derived> calc(var(--aging)*N%), transparent) so a level change
+   scales multipliers only -- layers, geometry and hue never move.
+   The four derived aging colors mix frozen families only (zero new hex);
+   --paper-bright points at the frozen parchment-bright for crease highlights. */
+.brass-paper {
+  --aging: 0.6;
+  --age-fox: color-mix(in srgb, var(--stamp-oxide) 45%, var(--ink));
+  --age-coffee: color-mix(in srgb, var(--stamp-oxide) 62%, var(--ink));
+  --age-edge: color-mix(in srgb, var(--paper-2) 55%, var(--ink));
+  --age-tape: color-mix(in srgb, var(--paper-2) 84%, var(--stamp-oxide));
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}

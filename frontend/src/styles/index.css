@@ -18,4 +18,9 @@
 @import './components.css' layer(components);
 @import './select.css' layer(components);
 @import './icons.css' layer(components);
+/* WP15 direction-A dossier theme: UNLAYERED on purpose -- it must outrank the
+   builder components' unlayered scoped styles (index.css layer contract), and
+   every rule is gated on html:has(.deckbuilder) so the blast radius is the
+   builder alone (WP13 precedent for teleported/shared surfaces). */
+@import './dossier.css';
 @import './utilities.css' layer(utilities);

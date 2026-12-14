@@ -164,7 +164,7 @@ test('three panels render with the investigator and a 0/30 counter', async ({ pa
   await expect(page.locator('.counter-current')).toHaveText('0')
   await expect(page.locator('.counter-target')).toHaveText('30')
   /* Lazy-scope labels resolve after the merge (not raw keys at setup). */
-  await expect(page.locator('.sort-select option').first()).toHaveText('Code')
+  await expect(page.locator('.sort-mode').first()).toHaveText('Code')
   /* Signatures + random basic weakness auto-add into the locked group (3 rows). */
   await expect(page.locator('.locked-group .locked-row')).toHaveCount(3)
 })
@@ -318,7 +318,8 @@ test('hover opens the document-level preview with zh-cn card text and the enlarg
     const cs = getComputedStyle(el)
     return { bg: cs.backgroundColor, radius: cs.borderTopLeftRadius, pe: cs.pointerEvents }
   })
-  expect(frame.bg).toBe('rgb(28, 27, 26)')
+  /* WP15 direction A: the builder reading panel is paper, not the dark brass box */
+  expect(frame.bg).toBe('rgb(240, 227, 201)')
   expect(frame.radius).toBe('2px')
   expect(frame.pe).toBe('auto')
   expect(await panel.locator('.brass-name').evaluate((el) => getComputedStyle(el).fontSize)).toBe(
@@ -460,7 +461,15 @@ test('WP6 desktop: anchored popup, gap grace, bridge, scroll re-anchor, hint and
   await page.waitForTimeout(150)
   await expect(svg).toBeVisible()
 
-  /* scroll re-anchor: programmatic inner scroll (no synthetic mouseover) */
+  /* scroll re-anchor: programmatic inner scroll (no synthetic mouseover).
+   * WP15: start part-scrolled and scroll UP so the popup stays clear of the
+   * bottom clamp in both samples -- scrolling down from the top row can cross
+   * the clamp boundary and move the popup by the clamp slack, which is correct
+   * clamp behaviour but not what re-anchoring means. */
+  await page.locator('.card-grid').evaluate((el) => {
+    el.scrollTop = 200
+  })
+  await page.waitForTimeout(200)
   const rel = async () => {
     const o = await overlay.boundingBox()
     const t = await firstTile.locator('img.card-front').boundingBox()
@@ -468,7 +477,7 @@ test('WP6 desktop: anchored popup, gap grace, bridge, scroll re-anchor, hint and
   }
   const before = await rel()
   await page.locator('.card-grid').evaluate((el) => {
-    el.scrollTop += 160
+    el.scrollTop -= 60
   })
   await page.waitForTimeout(200)
   await expect(svg).toBeVisible()
@@ -728,6 +737,9 @@ test('WP1 geometry desktop: footer in flow, closes square and optical, selects s
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'inline three-panel branch is >=1024')
+  /* real CDN faces: decode can exceed the default 30s under serial-context
+   * rate limiting (documented intermittent); geometry assertions unchanged */
+  test.setTimeout(60_000)
   const panel = await page.locator('.col-right').boundingBox()
   const footer = await page.locator('.deck-footer').evaluate((el) => {
     const cs = getComputedStyle(el)
@@ -753,7 +765,7 @@ test('WP1 geometry desktop: footer in flow, closes square and optical, selects s
   expect(start.height).toBe(36)
   expect(start.x + start.width).toBeLessThanOrEqual(panel.x + panel.width - 16 + 1)
 
-  for (const sel of ['.pool-select select', '.col-middle .sort-select']) {
+  for (const sel of ['.pool-select select', '.col-middle .level-select']) {
     const s = await selectRhythm(page, sel)
     expect(s.appearance).toBe('none')
     expect(s.caret).toBe(true)
@@ -834,7 +846,7 @@ test('WP1 geometry mobile: sheet footer in flow and close in head row', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-390x844', 'bottom-sheet branch is <=800')
-  const sortBefore = await selectRhythm(page, '.sort-select')
+  const sortBefore = await selectRhythm(page, '.pool-select select')
   expect(sortBefore.appearance).toBe('none')
   expect(sortBefore.h).toBe(36)
   await page.locator('.tile-cell').first().locator('.tile-face').click()
@@ -1057,7 +1069,8 @@ test('WP3 desktop: click adds, right-click and badge remove, menu fallback, reje
   await face.click()
   await expect(badge.locator('.badge-count')).toHaveText('2/2')
   /* full = the app-wide brass-badge spelling */
-  await expect(badge).toHaveCSS('background-color', 'rgb(200, 169, 110)')
+  /* WP15: the add-count badge is the oxidized red stamp, not brass */
+  await expect(badge).toHaveCSS('background-color', 'rgb(138, 51, 36)')
   /* maxed face click: no add, shake + live announcement */
   await face.click()
   await expect(page.locator('.counter-current')).toHaveText('2')
@@ -1345,19 +1358,19 @@ test('WP9 sort redesign: visible label + dir chip + level filter + persistence',
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'sort probe on desktop')
   await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
   await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
-  await expect(page.locator('.sort-label .control-name')).toBeVisible()
+  await expect(page.locator('.sort-index-label')).toBeVisible()
   await expect(page.locator('.sort-chip')).toContainText('↑')
   await page.locator('.sort-dir').click()
   await expect(page.locator('.sort-chip')).toContainText('↓')
   const stored = await page.evaluate(() => localStorage.getItem('deckbuilder-sort'))
   expect(JSON.parse(stored).sortDir).toBe('desc')
-  await page.locator('.sort-select').selectOption('xp')
+  await page.locator('[data-sort="xp"]').click()
   await page.reload({ waitUntil: 'load' })
   await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
   /* both fields survive the reload in one patch (no stale-props race) */
-  expect(await page.locator('.sort-select').inputValue()).toBe('xp')
+  expect(await page.locator('[data-sort="xp"]').getAttribute('aria-checked')).toBe('true')
   await expect(page.locator('.sort-chip')).toContainText('↓')
-  await page.locator('.sort-select').selectOption('code')
+  await page.locator('[data-sort="code"]').click()
   await page.locator('.sort-dir').click()
   await page.locator('.level-select').selectOption('0')
   const levels = await page.locator('.tile-level').allTextContents()
@@ -1376,7 +1389,7 @@ test('WP9 sort redesign: visible label + dir chip + level filter + persistence',
     ['slot', 'Slot'],
   ]
   for (const [value, label] of modes) {
-    await page.locator('.sort-select').selectOption(value)
+    await page.locator(`[data-sort="${value}"]`).click()
     await expect(page.locator('.sort-chip')).toContainText(label)
     expect(await page.locator('.tile-cell').count()).toBeGreaterThan(0)
   }
@@ -2051,4 +2064,89 @@ test('WP14 mobile: the menu carries the feedback link where the footer hides', a
   await expect(menuLink).toHaveAttribute('target', '_blank')
   await expect(menuLink).toHaveAttribute('rel', /noopener/)
   expect(await menuLink.locator('svg').count()).toBeGreaterThan(0)
+})
+
+/* --- WP15: direction A+ paper surfaces, typed index, aging preference --- */
+
+test('WP15 desktop: paper surfaces, typed index a11y and the aging preference', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'theme probe on desktop')
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  const paper = 'rgb(240, 227, 201)'
+  for (const sel of ['.investigator', '.collection', '.deck']) {
+    await expect(page.locator(sel)).toHaveCSS('background-color', paper)
+  }
+  /* typed index: radiogroup, eight modes, roving tabindex, arrow keys */
+  const index = page.locator('.sort-index')
+  await expect(index).toHaveAttribute('role', 'radiogroup')
+  expect(await page.locator('.sort-mode').count()).toBe(8)
+  await expect(page.locator('[data-sort="code"]')).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('[data-sort="code"]')).toHaveAttribute('tabindex', '0')
+  await expect(page.locator('[data-sort="name"]')).toHaveAttribute('tabindex', '-1')
+  await page.locator('[data-sort="code"]').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('[data-sort="name"]')).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('.sort-chip')).toContainText('Name')
+  await page.keyboard.press('End')
+  await expect(page.locator('[data-sort="slot"]')).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('.sort-persist')).toBeVisible()
+  /* the legacy green leak is gone: the active type segment is the red stamp */
+  await page.locator('.type-tabs label', { hasText: 'Assets' }).click()
+  await page.mouse.move(4, 4) /* leave hover: the hover fill is a derived mix */
+  expect(
+    await page
+      .locator('.type-tabs.segmented-toggle')
+      .evaluate((el) => getComputedStyle(el, '::before').backgroundColor),
+  ).toBe('rgb(138, 51, 36)')
+  /* aging: three levels, live multiplier, per-user persistence */
+  const root = page.locator('.deckbuilder')
+  await expect(root).toHaveAttribute('data-aging', 'medium')
+  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--aging').trim())).toBe('0.6')
+  await page.locator('[data-aging-level="heavy"]').click()
+  await expect(root).toHaveAttribute('data-aging', 'heavy')
+  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--aging').trim())).toBe('1')
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  await expect(page.locator('.deckbuilder')).toHaveAttribute('data-aging', 'heavy')
+  await page.locator('[data-aging-level="subtle"]').click()
+  expect(await page.locator('.deckbuilder').evaluate((el) => getComputedStyle(el).getPropertyValue('--aging').trim())).toBe('0.32')
+  await page.locator('[data-aging-level="medium"]').click()
+})
+
+test('WP15 mobile: eight sort modes reachable, aging row visible, tile degraded', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'mobile theme probe')
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  const modes = page.locator('.sort-mode')
+  expect(await modes.count()).toBe(8)
+  for (let i = 0; i < 8; i++) {
+    const box = await modes.nth(i).boundingBox()
+    expect(box.height).toBeGreaterThanOrEqual(36)
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+  }
+  await expect(page.locator('.aging-row')).toBeVisible()
+  /* mobile tile: single shadow segment, no curled corner */
+  const tile = page.locator('.tile').first()
+  const shadow = await tile.evaluate((el) => getComputedStyle(el).boxShadow)
+  expect(shadow.split('),').length).toBe(1)
+  expect(await tile.evaluate((el) => getComputedStyle(el, '::after').display)).toBe('none')
+})
+
+test('WP15 zh: aging and index marginalia are localized', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'zh probe on desktop')
+  await page.addInitScript(() => localStorage.setItem('language', 'zh-cn'))
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.sort-index').waitFor({ timeout: 30_000 })
+  await expect(page.locator('.sort-index-label')).toContainText('排序')
+  await expect(page.locator('.sort-persist')).toContainText('已存于本账号')
+  await expect(page.locator('.aging-label')).toContainText('做旧')
+  await expect(page.locator('[data-aging-level="subtle"]')).toHaveText('轻')
+  await expect(page.locator('[data-aging-level="medium"]')).toHaveText('中')
+  await expect(page.locator('[data-aging-level="heavy"]')).toHaveText('重')
 })

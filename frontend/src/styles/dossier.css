@@ -1,0 +1,935 @@
+/* =============================================================================
+ * WP15 · Direction A+ "Letterpress Dossier" + aging (r13 §3 A, r14 §1-§4)
+ * =============================================================================
+ * Builder-only: every rule is gated on html:has(.deckbuilder), the WP13
+ * precedent for reaching teleported/shared surfaces without touching their
+ * bodies. Unlayered on purpose (index.css contract): it must outrank the
+ * builder components' unlayered scoped styles.
+ *
+ * Material grammar: paper is the SURFACE, ink is the PRESS, the oxidized red
+ * stamp (--stamp-oxide, the single approved new hex) is the semantic accent.
+ * No metal whole-frames; grouping by paper blocks + whitespace.
+ *
+ * Aging clearance contract (r14 §1, HARD): foxing / coffee ring / fold /
+ * smudge geometry lands only in padding, gutters or outside stamp frames.
+ * Under text pixels only four low-alpha fields may exist: edge-yellowing tail
+ * (<=25% peak: 20px gradient vs 16px padding), inset tail (<=30%: 22px vs 16px),
+ * grain (<=.035*aging), crease line (<=.07).
+ * r14 §3.2 shows full-stack overlap under text breaks 4.5:1 at heavy -- the
+ * geometry below is what keeps the contrast math true.
+ *
+ * Layer budgets (r14 §4.2): sheet 10, cover 7, deck 6, tile 3 (mobile 1),
+ * read/picker/modal 3, mobile paper surfaces 3. All static: no animation, no
+ * will-change, no filters, no assets, no network. Blend only on the 34x12 tape.
+ * ========================================================================== */
+
+/* ── aging control family on the document (teleports inherit from html) ──── */
+html:has(.deckbuilder) {
+  --aging: 0.6;
+  --age-fox: color-mix(in srgb, var(--stamp-oxide) 45%, var(--ink));
+  --age-coffee: color-mix(in srgb, var(--stamp-oxide) 62%, var(--ink));
+  --age-edge: color-mix(in srgb, var(--paper-2) 55%, var(--ink));
+  --age-tape: color-mix(in srgb, var(--paper-2) 84%, var(--stamp-oxide));
+}
+html:has(.deckbuilder[data-aging='subtle']) {
+  --aging: 0.32;
+}
+html:has(.deckbuilder[data-aging='heavy']) {
+  --aging: 1;
+}
+/* accessibility clamp wins over the stored preference (r14 §4.1) */
+@media (prefers-contrast: more) {
+  html:has(.deckbuilder) {
+    --aging: 0.2 !important;
+  }
+}
+
+/* ── shared paper surface recipe (edge yellowing + inset grime + grain) ────
+   E = edge tail, I = inset tail. Text starts at 16px padding (the frozen brass-panel rhythm, so WP1/WP6
+   geometry is untouched); the 20px/22px gradients hand it <=25%/30% only. */
+html:has(.deckbuilder) .investigator.brass-panel,
+html:has(.deckbuilder) .collection.brass-panel,
+html:has(.deckbuilder) .deck.brass-panel,
+html:has(.deckbuilder) .cards-failed.brass-panel {
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  padding: 16px;
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--ink) 30%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--age-edge) calc(var(--aging) * 10%), transparent);
+}
+
+/* cover: fox3 + edge2 + fold1 + grain1 = 7 */
+html:has(.deckbuilder) .investigator.brass-panel {
+  background-image:
+    radial-gradient(
+      circle 4px at 2% 22%,
+      color-mix(in srgb, var(--age-fox) calc(var(--aging) * 20%), transparent) 0 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      circle 3px at 97% 58%,
+      color-mix(in srgb, var(--age-fox) calc(var(--aging) * 18%), transparent) 0 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      circle 5px at 2% 92%,
+      color-mix(in srgb, var(--age-fox) calc(var(--aging) * 16%), transparent) 0 45%,
+      transparent 75%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent),
+      transparent 20px,
+      transparent calc(100% - 20px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent),
+      transparent 22px,
+      transparent calc(100% - 22px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent)
+    ),
+    radial-gradient(
+      circle 30px at 100% 100%,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 16%), transparent) 0 40%,
+      color-mix(in srgb, var(--paper-bright) calc(var(--aging) * 60%), transparent) 42% 46%,
+      transparent 50%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) calc(var(--aging) * 3.5%), transparent) 0 1px,
+      transparent 1px 4px
+    );
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+
+/* sheet: fox4 + coffee1 + crease1 + edge2 + grain2 = 10.
+   The coffee ring lives in the bottom-right gutter; the opaque tile faces
+   cover most of it, the visible arc stays in padding. The horizontal crease
+   at 58% falls in a tile-row gutter for the same reason. */
+html:has(.deckbuilder) .collection.brass-panel {
+  background-image:
+    radial-gradient(
+      circle 5px at 1.5% 30%,
+      color-mix(in srgb, var(--age-fox) calc(var(--aging) * 20%), transparent) 0 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      circle 4px at 98.5% 22%,
+      color-mix(in srgb, var(--age-fox) calc(var(--aging) * 18%), transparent) 0 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      circle 3px at 2% 64%,
+      color-mix(in srgb, var(--age-fox) calc(var(--aging) * 16%), transparent) 0 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      circle 4px at 98% 81%,
+      color-mix(in srgb, var(--age-fox) calc(var(--aging) * 18%), transparent) 0 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      circle 46px at calc(100% - 30px) calc(100% - 26px),
+      transparent 0 40%,
+      color-mix(in srgb, var(--age-coffee) calc(var(--aging) * 6%), transparent) 45% 55%,
+      transparent 58%,
+      color-mix(in srgb, var(--age-coffee) calc(var(--aging) * 26%), transparent) 64% 72%,
+      color-mix(in srgb, var(--age-coffee) calc(var(--aging) * 10%), transparent) 76%,
+      transparent 80%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 0 calc(58% - 1px),
+      color-mix(in srgb, var(--ink) calc(var(--aging) * 7%), transparent) calc(58% - 1px) 58%,
+      color-mix(in srgb, var(--paper-bright) calc(var(--aging) * 55%), transparent) 58%
+        calc(58% + 1px),
+      transparent calc(58% + 1px)
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent),
+      transparent 20px,
+      transparent calc(100% - 20px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent),
+      transparent 22px,
+      transparent calc(100% - 22px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) calc(var(--aging) * 3.5%), transparent) 0 1px,
+      transparent 1px 4px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--ink) calc(var(--aging) * 2.5%), transparent) 0 1px,
+      transparent 1px 5px
+    );
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat,
+    repeat;
+}
+
+/* deck: fox2 + edge2 + crease1 + grain1 = 6. No coffee ring: dense rows,
+   readability first (r14 §1 row 7). Vertical crease at 30%, alpha <= .07. */
+html:has(.deckbuilder) .deck.brass-panel {
+  background-image:
+    radial-gradient(
+      circle 4px at 2% 18%,
+      color-mix(in srgb, var(--age-fox) calc(var(--aging) * 18%), transparent) 0 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      circle 3px at 97% 76%,
+      color-mix(in srgb, var(--age-fox) calc(var(--aging) * 16%), transparent) 0 45%,
+      transparent 75%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent),
+      transparent 20px,
+      transparent calc(100% - 20px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent),
+      transparent 22px,
+      transparent calc(100% - 22px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent)
+    ),
+    linear-gradient(
+      90deg,
+      transparent 0 calc(30% - 1px),
+      color-mix(in srgb, var(--ink) calc(var(--aging) * 7%), transparent) calc(30% - 1px) 30%,
+      color-mix(in srgb, var(--paper-bright) calc(var(--aging) * 55%), transparent) 30%
+        calc(30% + 1px),
+      transparent calc(30% + 1px)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) calc(var(--aging) * 3.5%), transparent) 0 1px,
+      transparent 1px 4px
+    );
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+
+/* ── ink on paper: type roles (font families/sizes/line-heights untouched) ── */
+html:has(.deckbuilder) .brass-panel-title,
+html:has(.deckbuilder) .inv-name,
+html:has(.deckbuilder) .deck-name,
+html:has(.deckbuilder) .group-title,
+html:has(.deckbuilder) .empty-title {
+  color: var(--ink);
+  /* letterpress bleed: same-ink halo thickens strokes, never lowers contrast */
+  text-shadow: 0 0 0.7px color-mix(in srgb, var(--ink) calc(var(--aging) * 45%), transparent);
+}
+html:has(.deckbuilder) .inv-subtitle,
+html:has(.deckbuilder) .field-label,
+html:has(.deckbuilder) .control-name,
+html:has(.deckbuilder) .class-row,
+html:has(.deckbuilder) .row-range,
+html:has(.deckbuilder) .access-head,
+html:has(.deckbuilder) .access-edges,
+html:has(.deckbuilder) .edge-line,
+html:has(.deckbuilder) .select-name,
+html:has(.deckbuilder) .deck-meta,
+html:has(.deckbuilder) .row-name,
+html:has(.deckbuilder) .empty-body,
+html:has(.deckbuilder) .result-count,
+html:has(.deckbuilder) .counter,
+html:has(.deckbuilder) .counter-sep,
+html:has(.deckbuilder) .bonded-hint,
+html:has(.deckbuilder) .locked-hint,
+html:has(.deckbuilder) .picker-name,
+html:has(.deckbuilder) .picker-subname,
+html:has(.deckbuilder) .picker-count,
+html:has(.deckbuilder) .picker-status,
+html:has(.deckbuilder) .picker-select-label,
+html:has(.deckbuilder) .spirit-info,
+html:has(.deckbuilder) .discipline-row,
+html:has(.deckbuilder) .data-missing {
+  color: var(--ink-2);
+}
+/* typewriter latin: numbers, counts, index labels (system mono, no asset) */
+html:has(.deckbuilder) .result-count,
+html:has(.deckbuilder) .counter,
+html:has(.deckbuilder) .row-count,
+html:has(.deckbuilder) .sort-chip,
+html:has(.deckbuilder) .sort-persist,
+html:has(.deckbuilder) .sort-index-label,
+html:has(.deckbuilder) .aging-label,
+html:has(.deckbuilder) .xp,
+html:has(.deckbuilder) .tile-level {
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+}
+html:has(.deckbuilder) .rule,
+html:has(.deckbuilder) .brass-rule {
+  background: var(--paper-rule);
+}
+
+/* nameplate keeps the WP2 geometry (left-top carrier, ink centred) */
+html:has(.deckbuilder) .nameplate {
+  background: var(--paper-bright);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+html:has(.deckbuilder) .plate-badge {
+  border-color: var(--ink);
+}
+/* portrait corner tape: normal blending on the dark scan (multiply would read
+   as black corners, r14 §1 row 4) */
+html:has(.deckbuilder) .portrait {
+  position: relative;
+}
+html:has(.deckbuilder) .portrait::before,
+html:has(.deckbuilder) .portrait::after {
+  content: '';
+  position: absolute;
+  width: 46px;
+  height: 14px;
+  background: color-mix(in srgb, var(--age-tape) 58%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  pointer-events: none;
+}
+html:has(.deckbuilder) .portrait::before {
+  top: -6px;
+  left: -10px;
+  transform: rotate(-45deg);
+}
+html:has(.deckbuilder) .portrait::after {
+  top: -6px;
+  right: -10px;
+  transform: rotate(45deg);
+}
+/* stat slips keep the frozen parchment carrier (WP2/D15); ink border on paper */
+html:has(.deckbuilder) .stat-row .stat-pip {
+  border-color: color-mix(in srgb, var(--ink) 55%, transparent);
+  color: var(--ink);
+}
+html:has(.deckbuilder) .class-filter .class-row[aria-checked='true'],
+html:has(.deckbuilder) .class-row.on {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--stamp-oxide);
+}
+html:has(.deckbuilder) .buildable-row,
+html:has(.deckbuilder) .discipline-option {
+  color: var(--ink-2);
+}
+html:has(.deckbuilder) .buildable-row input,
+html:has(.deckbuilder) .discipline-option input {
+  accent-color: var(--stamp-oxide);
+}
+html:has(.deckbuilder) .hunch-badge,
+html:has(.deckbuilder) .spirit-info {
+  background: var(--paper-2);
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  color: var(--ink-2);
+}
+html:has(.deckbuilder) .hunch-badge--ok {
+  border-color: var(--surface-toggle-on);
+  color: var(--ink);
+}
+
+/* ── collection head / search / filters: printed rules, not boxes ────────── */
+html:has(.deckbuilder) .search-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
+}
+html:has(.deckbuilder) .search-input::placeholder {
+  color: color-mix(in srgb, var(--ink-2) 70%, var(--paper));
+}
+html:has(.deckbuilder) .clear-search {
+  color: var(--ink-2);
+}
+html:has(.deckbuilder) .brass-select {
+  background-color: var(--paper-2);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+html:has(.deckbuilder) .brass-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--ink-2);
+}
+html:has(.deckbuilder) .brass-tab[aria-selected='true'] {
+  color: var(--stamp-oxide);
+  border-bottom-color: var(--stamp-oxide);
+  background: transparent;
+}
+html:has(.deckbuilder) .brass-tab:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper-2) 60%, transparent);
+}
+/* the legacy-green leak (r13 §1 cause 5): the shared segmented keeps its body,
+   the builder sets the accent and corrects its era-breaking chrome */
+html:has(.deckbuilder) .type-tabs {
+  --segmented-accent: var(--stamp-oxide);
+  --segmented-accent-highlight: color-mix(in srgb, var(--stamp-oxide) 80%, var(--paper));
+}
+html:has(.deckbuilder) .type-tabs.segmented-toggle {
+  background: var(--paper-2);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+html:has(.deckbuilder) .type-tabs.segmented-toggle::before {
+  border-radius: 2px;
+}
+html:has(.deckbuilder) .type-tabs label {
+  border-radius: 2px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+html:has(.deckbuilder) .type-tabs label:has(input:checked) {
+  color: var(--paper);
+}
+html:has(.deckbuilder) .type-tabs label:hover {
+  color: var(--ink);
+}
+html:has(.deckbuilder) .type-tabs label:has(input:focus-visible) {
+  outline-color: var(--stamp-oxide);
+}
+
+/* ── sort: the typed index line (first-class, r13 §3 A) ──────────────────── */
+html:has(.deckbuilder) .sort-index {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 0 2px;
+}
+html:has(.deckbuilder) .sort-index-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  margin-right: 4px;
+}
+html:has(.deckbuilder) .sort-mode {
+  min-height: var(--control-h);
+  padding: 0 10px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  cursor: pointer;
+}
+html:has(.deckbuilder) .sort-mode:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper-2) 60%, transparent);
+}
+html:has(.deckbuilder) .sort-mode[aria-checked='true'] {
+  color: var(--stamp-oxide);
+  border-bottom-color: var(--stamp-oxide);
+  font-weight: 700;
+}
+html:has(.deckbuilder) .sort-mode:focus-visible {
+  outline: 2px solid var(--stamp-oxide);
+  outline-offset: 2px;
+}
+html:has(.deckbuilder) .sort-dir {
+  min-width: var(--control-h);
+  min-height: var(--control-h);
+  background: var(--paper-2);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  color: var(--ink);
+  font-family: ui-monospace, 'Courier New', monospace;
+  box-shadow: 1px 1px 0 color-mix(in srgb, var(--ink) calc(var(--aging) * 30%), transparent);
+}
+html:has(.deckbuilder) .sort-chip {
+  position: relative;
+  background: color-mix(in srgb, var(--stamp-oxide) 6%, var(--paper-2));
+  border: 1px solid var(--stamp-oxide);
+  border-radius: 2px;
+  color: var(--stamp-oxide);
+  padding: 4px 8px;
+  font-size: 12.5px;
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--stamp-oxide) calc(var(--aging) * 14%), transparent);
+}
+/* smudge stays OUTSIDE the chip frame (clearance contract) */
+html:has(.deckbuilder) .sort-chip::after {
+  content: '';
+  position: absolute;
+  inset: -6px -8px -5px -4px;
+  background:
+    radial-gradient(
+      60% 40% at 82% 108%,
+      color-mix(in srgb, var(--stamp-oxide) calc(var(--aging) * 16%), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      30% 30% at 8% -8%,
+      color-mix(in srgb, var(--stamp-oxide) calc(var(--aging) * 12%), transparent),
+      transparent 70%
+    );
+  transform: rotate(0.8deg);
+  pointer-events: none;
+}
+html:has(.deckbuilder) .sort-persist {
+  font-size: 12px;
+  color: var(--ink-2);
+  opacity: 0.85;
+}
+
+/* ── tiles: pinned photographs on the sheet ─────────────────────────────── */
+html:has(.deckbuilder) .tile {
+  position: relative;
+  background: var(--parchment-card);
+  border: none;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 30%, transparent),
+    0 4px 10px color-mix(in srgb, var(--ink) calc(14% + var(--aging) * 14%), transparent);
+}
+/* tape across the top edge: multiply on the light paper only, 34x12 */
+html:has(.deckbuilder) .tile::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 34px;
+  height: 12px;
+  transform: translateX(-50%) rotate(-1deg);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) 12%, transparent),
+      transparent 18% 82%,
+      color-mix(in srgb, var(--ink) 12%, transparent)
+    ),
+    color-mix(in srgb, var(--age-tape) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  clip-path: polygon(2% 0, 98% 4%, 100% 96%, 0 100%);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 22%, transparent);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 2;
+}
+/* curled corner: dark seam + paper-bright edge, 16x16 */
+html:has(.deckbuilder) .tile::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(
+    315deg,
+    color-mix(in srgb, var(--ink) 18%, transparent) 0 3px,
+    color-mix(in srgb, var(--paper-bright) calc(var(--aging) * 70%), var(--paper-2)) 4px 8px,
+    transparent 9px
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+html:has(.deckbuilder) .tile-level {
+  background: var(--paper-bright);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+html:has(.deckbuilder) .tile-badge {
+  background: var(--stamp-oxide);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+html:has(.deckbuilder) .tile-hint {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+html:has(.deckbuilder) .tile-menu {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  color: var(--ink);
+}
+html:has(.deckbuilder) .tile-menu button {
+  color: var(--ink);
+}
+html:has(.deckbuilder) .tile-menu button:hover {
+  background: var(--paper-2);
+}
+html:has(.deckbuilder) .tile-icon {
+  color: var(--ink-2);
+}
+html:has(.deckbuilder) .skeleton-tile {
+  background: var(--paper-2);
+}
+
+/* ── deck list: archive paper ───────────────────────────────────────────── */
+html:has(.deckbuilder) .deck-row,
+html:has(.deckbuilder) .locked-row,
+html:has(.deckbuilder) .bonded-row {
+  border-color: var(--paper-rule);
+}
+html:has(.deckbuilder) .locked-row {
+  background: color-mix(in srgb, var(--stamp-oxide) 6%, var(--paper));
+}
+html:has(.deckbuilder) .row-thumb {
+  border-color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+html:has(.deckbuilder) .row-remove,
+html:has(.deckbuilder) .row-lock,
+html:has(.deckbuilder) .group-toggle,
+html:has(.deckbuilder) .legality-toggle,
+html:has(.deckbuilder) .toggle-glyph {
+  color: var(--ink-2);
+}
+html:has(.deckbuilder) .deck-name {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
+}
+html:has(.deckbuilder) .legality--bad {
+  background: color-mix(in srgb, var(--stamp-oxide) 10%, var(--paper));
+  border-color: var(--stamp-oxide);
+  color: var(--ink);
+}
+html:has(.deckbuilder) .legality--ok {
+  background: color-mix(in srgb, var(--surface-toggle-on) 12%, var(--paper));
+  border-color: var(--surface-toggle-on);
+  color: var(--ink);
+}
+html:has(.deckbuilder) .legality-glyph,
+html:has(.deckbuilder) .legality-label,
+html:has(.deckbuilder) .legality-first,
+html:has(.deckbuilder) .legality-list {
+  color: var(--ink);
+}
+html:has(.deckbuilder) .detached-badge,
+html:has(.deckbuilder) .dirty-badge,
+html:has(.deckbuilder) .sig-need {
+  background: var(--stamp-oxide);
+  color: var(--paper);
+}
+/* one primary per viewport: ink press on paper */
+html:has(.deckbuilder) .brass-primary {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+html:has(.deckbuilder) .brass-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 88%, var(--paper));
+  color: var(--paper);
+}
+html:has(.deckbuilder) .brass-primary:disabled {
+  background: color-mix(in srgb, var(--ink) 35%, var(--paper-2));
+  color: var(--paper);
+  border-color: transparent;
+}
+html:has(.deckbuilder) .brass-secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+html:has(.deckbuilder) .brass-secondary:hover:not(:disabled) {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+html:has(.deckbuilder) .brass-close {
+  color: var(--ink);
+}
+html:has(.deckbuilder) .deck-footer {
+  border-top-color: var(--paper-rule);
+}
+
+/* ── aging preference control (marginal stamp row) ──────────────────────── */
+html:has(.deckbuilder) .aging-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+html:has(.deckbuilder) .aging-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--warm-muted);
+}
+html:has(.deckbuilder) .aging-option {
+  min-height: 28px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  color: var(--warm-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+html:has(.deckbuilder) .aging-option[aria-checked='true'] {
+  background: var(--stamp-oxide);
+  border-color: var(--stamp-oxide);
+  color: var(--paper);
+}
+html:has(.deckbuilder) .aging-option:focus-visible {
+  outline: 2px solid var(--brass-step);
+  outline-offset: 2px;
+}
+
+/* ── picker modal: paper, edge-only aging (3 layers) ────────────────────── */
+html:has(.deckbuilder) .picker.brass-panel {
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background-image:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent),
+      transparent 20px,
+      transparent calc(100% - 20px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent),
+      transparent 22px,
+      transparent calc(100% - 22px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) calc(var(--aging) * 3.5%), transparent) 0 1px,
+      transparent 1px 4px
+    );
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+html:has(.deckbuilder) .picker-card {
+  background: var(--paper-2);
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  color: var(--ink);
+}
+html:has(.deckbuilder) .picker-card[aria-selected='true'],
+html:has(.deckbuilder) .picker-card.on {
+  border-color: var(--stamp-oxide);
+  box-shadow: inset 0 -2px 0 var(--stamp-oxide);
+}
+html:has(.deckbuilder) .picker-version {
+  background: var(--stamp-oxide);
+  color: var(--paper);
+}
+html:has(.deckbuilder) .picker-search {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
+}
+html:has(.deckbuilder) .picker-search::placeholder {
+  color: color-mix(in srgb, var(--ink-2) 70%, var(--paper));
+}
+html:has(.deckbuilder) .faction-chip {
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  color: var(--ink-2);
+  background: transparent;
+}
+html:has(.deckbuilder) .faction-chip[aria-checked='true'] {
+  border-color: var(--stamp-oxide);
+  color: var(--stamp-oxide);
+  box-shadow: inset 0 -2px 0 var(--stamp-oxide);
+}
+html:has(.deckbuilder) .picker-initial {
+  color: var(--ink-2);
+}
+
+/* ── teleported/shared surfaces: paper + edge-only aging, bodies untouched ── */
+html:has(.deckbuilder) .card-overlay--brass {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  background-image:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent),
+      transparent 20px,
+      transparent calc(100% - 20px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent),
+      transparent 22px,
+      transparent calc(100% - 22px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) calc(var(--aging) * 3.5%), transparent) 0 1px,
+      transparent 1px 4px
+    );
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+html:has(.deckbuilder) .card-overlay--brass .brass-name {
+  color: var(--ink);
+  text-shadow: 0 0 0.7px color-mix(in srgb, var(--ink) calc(var(--aging) * 45%), transparent);
+}
+html:has(.deckbuilder) .card-overlay--brass .brass-meta,
+html:has(.deckbuilder) .card-overlay--brass .brass-traits,
+html:has(.deckbuilder) .card-overlay--brass .brass-flavor {
+  color: var(--ink-2);
+}
+html:has(.deckbuilder) .card-overlay--brass .brass-text {
+  color: var(--ink);
+}
+html:has(.deckbuilder) .card-overlay--brass .brass-rule {
+  background: var(--paper-rule);
+}
+/* the faction word rides a data color inline; darken it toward ink on paper
+   (light faction hues fail 4.5:1 on cream). !important beats the inline style. */
+html:has(.deckbuilder) .card-overlay--brass .brass-faction {
+  color: color-mix(in srgb, currentColor 55%, var(--ink)) !important;
+}
+html:has(.deckbuilder) .mobile-card-sheet,
+html:has(.deckbuilder) .details {
+  background-color: var(--paper);
+  color: var(--ink);
+  background-image:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent),
+      transparent 20px,
+      transparent calc(100% - 20px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent),
+      transparent 22px,
+      transparent calc(100% - 22px),
+      color-mix(in srgb, var(--age-edge) calc(var(--aging) * 12%), transparent)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) calc(var(--aging) * 3.5%), transparent) 0 1px,
+      transparent 1px 4px
+    );
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+
+/* ── mobile degradation (800px frozen breakpoint): fewer layers, same hue ── */
+@media (max-width: 800px) {
+  html:has(.deckbuilder) .investigator.brass-panel,
+  html:has(.deckbuilder) .collection.brass-panel,
+  html:has(.deckbuilder) .deck.brass-panel {
+    background-image:
+      radial-gradient(
+        circle 4px at 2% 12%,
+        color-mix(in srgb, var(--age-fox) calc(var(--aging) * 18%), transparent) 0 45%,
+        transparent 75%
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent),
+        transparent 16px,
+        transparent calc(100% - 16px),
+        color-mix(in srgb, var(--age-edge) calc(var(--aging) * 14%), transparent)
+      ),
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink) calc(var(--aging) * 2.5%), transparent) 0 1px,
+        transparent 1px 4px
+      );
+    background-repeat: no-repeat, no-repeat, repeat;
+    padding: 14px;
+  }
+  html:has(.deckbuilder) .tile {
+    background-image: none;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 30%, transparent);
+  }
+  html:has(.deckbuilder) .tile::after {
+    display: none;
+  }
+  html:has(.deckbuilder) .sort-mode {
+    min-height: var(--control-h);
+  }
+}
+/* ── carrier corrections: scoped dark carriers inside the paper surfaces ───
+   Specificity: html:has(.deckbuilder) + class/attr outranks the components'
+   unlayered scoped rules, so no component body is touched. */
+html:has(.deckbuilder) .class-row[aria-checked='true'] {
+  background: color-mix(in srgb, var(--stamp-oxide) 8%, var(--paper));
+  color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--stamp-oxide);
+}
+html:has(.deckbuilder) .class-row[aria-checked='true'] .row-range {
+  color: var(--stamp-oxide);
+}
+html:has(.deckbuilder) .class-row:hover {
+  color: var(--ink);
+}
+html:has(.deckbuilder) .access-edges {
+  background: var(--paper-2);
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+html:has(.deckbuilder) .buildable-row {
+  background: var(--paper-2);
+}
+html:has(.deckbuilder) .tile-icon {
+  background: var(--paper-2);
+}
+html:has(.deckbuilder) .tile-icon:hover:not(:disabled) {
+  background: var(--paper-bright);
+}
+html:has(.deckbuilder) .tile-menu button:hover:not(:disabled) {
+  background: var(--paper-2);
+}
+html:has(.deckbuilder) .tile-menu button:disabled {
+  background: var(--paper-2);
+  color: color-mix(in srgb, var(--ink) 45%, var(--paper));
+}
+html:has(.deckbuilder) .tile-retry {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+html:has(.deckbuilder) .tile-flag {
+  background: var(--stamp-oxide);
+  color: var(--paper);
+}
+html:has(.deckbuilder) .tile-badge--full {
+  background: var(--ink);
+  color: var(--paper);
+}
+html:has(.deckbuilder) .tile--loading .tile-face::after {
+  background: var(--paper-rule);
+}
+html:has(.deckbuilder) .picker-skeleton {
+  background: var(--paper-2);
+}
+html:has(.deckbuilder) .picker-card:focus-visible {
+  background: var(--paper-bright);
+}
+html:has(.deckbuilder) .picker-art {
+  background: var(--paper-2);
+}
+html:has(.deckbuilder) .deck-row:hover {
+  background: color-mix(in srgb, var(--paper-2) 60%, transparent);
+}
+html:has(.deckbuilder) .row-remove:hover {
+  background: var(--paper-2);
+}
+html:has(.deckbuilder) .card-grid::-webkit-scrollbar-thumb,
+html:has(.deckbuilder) .slot-tabs::-webkit-scrollbar-thumb,
+html:has(.deckbuilder) .deck-body::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink) 35%, var(--paper-2));
+}

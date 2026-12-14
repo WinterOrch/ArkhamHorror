@@ -211,6 +211,20 @@
   --parchment-dim: #dfd5c1;
   --ink: #1d170f;
 
+  /* WP15 / r13 §4 + r14 §2 (user-approved delta, design-language §8 register):
+     the single oxidized-red stamp accent of direction A. The ONLY new hex in
+     the package; every other dossier color below is a color-mix derivation. */
+  --stamp-oxide: #8a3324;
+  /* Direction A paper roles: aliases of the frozen parchment family plus two
+     derivations (no new intermediate hex). --paper-2 sits between card and dim;
+     --ink-2 is r14 §2 option 2 (82% ink, darker = safer contrast); --paper-rule
+     is the printed dotted rule on paper. */
+  --paper: var(--parchment);
+  --paper-2: color-mix(in srgb, var(--parchment-card) 55%, var(--parchment-dim));
+  --paper-bright: var(--parchment-bright);
+  --ink-2: color-mix(in srgb, var(--ink) 82%, var(--paper-2));
+  --paper-rule: color-mix(in srgb, var(--ink) 28%, var(--paper-2));
+
   --warm-muted: #b6aa91;
   /* Decorative and disabled states ONLY: 3.33:1 on panel fails body text
      (§6.2); hints and footers read --warm-muted. */

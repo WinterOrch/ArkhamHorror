@@ -12,6 +12,7 @@ import { useI18n } from 'vue-i18n'
 import { useCardStore } from '@/stores/cards'
 import { useDbCardStore } from '@/stores/dbCards'
 import { useDeckBuilderStore } from '@/stores/deckBuilder'
+import { useUserStore } from '@/stores/user'
 import { loadCampaignMessages } from '@/locales/campaigns'
 import { fetchDeck } from '@/arkham/api'
 import { normalizeCardCode } from '@/arkham/deckRestrictions'
@@ -50,6 +51,30 @@ const toast = useToast()
 const cards = useCardStore()
 const db = useDbCardStore()
 const builder = useDeckBuilderStore()
+
+/* WP15 / r14 §4.1: aging strength is a per-user preference (subtle .32 /
+ * medium .6 default / heavy 1), stored beside the account like the language
+ * and sort keys. The CSS clamp under prefers-contrast: more wins over it. */
+const AGING_LEVELS = ['subtle', 'medium', 'heavy'] as const
+type AgingLevel = (typeof AGING_LEVELS)[number]
+const agingKey = () => `deckBuilder.aging.${useUserStore().currentUser?.username ?? 'anon'}`
+const aging = ref<AgingLevel>('medium')
+function setAging(level: AgingLevel) {
+  aging.value = level
+  try {
+    localStorage.setItem(agingKey(), level)
+  } catch {
+    /* storage unavailable: the level still applies for the session */
+  }
+}
+function hydrateAging() {
+  try {
+    const saved = localStorage.getItem(agingKey())
+    if (saved === 'subtle' || saved === 'medium' || saved === 'heavy') aging.value = saved
+  } catch {
+    /* keep the medium default */
+  }
+}
 const { isMobile } = IsMobile()
 
 const ready = ref(false)
@@ -339,6 +364,7 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 onMounted(async () => {
+  hydrateAging()
   window.addEventListener('keydown', onKeydown)
   await loadCampaignMessages('deckBuilder')
   await cards.fetchCards()
@@ -403,9 +429,26 @@ watch(
   <div
     class="deckbuilder"
     :class="{ 'deckbuilder--mobile': isMobile }"
+    :data-aging="aging"
     @pointerover="onPrewarmIntent"
     @focusin="onPrewarmIntent"
   >
+    <!-- WP15: the aging strength marginal row (per-user, r14 §4.1) -->
+    <div class="aging-row" role="radiogroup" :aria-label="t('deckBuilder.aging.label')">
+      <span class="aging-label" aria-hidden="true">{{ t('deckBuilder.aging.label') }} AGING</span>
+      <button
+        v-for="level in AGING_LEVELS"
+        :key="level"
+        type="button"
+        role="radio"
+        class="aging-option"
+        :data-aging-level="level"
+        :aria-checked="aging === level"
+        @click="setAging(level)"
+      >
+        {{ t(`deckBuilder.aging.${level}`) }}
+      </button>
+    </div>
     <p v-if="dbFailed" class="db-notice" role="status">
       {{ t('deckBuilder.states.dbFailed') }}
       <button type="button" class="brass-secondary db-notice-retry" @click="retryDb">

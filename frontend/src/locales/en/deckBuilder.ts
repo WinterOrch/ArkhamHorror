@@ -83,6 +83,12 @@ export default {
     loadFailed: 'Could not load investigators.',
     retry: 'Retry',
   },
+  aging: {
+    label: 'Aging',
+    subtle: 'Subtle',
+    medium: 'Medium',
+    heavy: 'Heavy',
+  },
   filters: {
     searchPlaceholder: 'Search name / subtitle / code / text / traits…',
     searchLabel: 'Search cards',
@@ -100,6 +106,7 @@ export default {
     levelAll: 'All levels',
     sortDirToggle: 'Toggle sort direction',
     sortLabel: 'Sort',
+    sortPersist: 'Saved to this account',
     sort: {
       code: 'Code',
       name: 'Name',

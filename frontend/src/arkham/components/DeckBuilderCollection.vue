@@ -92,6 +92,23 @@ const sortChip = computed(
 function toggleDir() {
   patch({ sortDir: (props.filters.sortDir === 'asc' ? 'desc' : 'asc') as SortDir })
 }
+/* WP15 typed index (r13 §5.1 a11y): roving tabindex + arrow/Home/End over the
+ * eight modes; the checked mode is the tab stop. */
+function onSortKey(e: KeyboardEvent, index: number) {
+  const n = sortOptions.value.length
+  let next = -1
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (index + 1) % n
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (index - 1 + n) % n
+  else if (e.key === 'Home') next = 0
+  else if (e.key === 'End') next = n - 1
+  else return
+  e.preventDefault()
+  patch({ sort: sortOptions.value[next].value })
+  const modes = (e.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLElement>(
+    '.sort-mode',
+  )
+  modes?.[next]?.focus()
+}
 onMounted(() => {
   try {
     const saved = JSON.parse(localStorage.getItem(SORT_STORE_KEY) ?? 'null') as {
@@ -251,28 +268,41 @@ function clearFilters() {
           </option>
         </select>
       </label>
-      <label class="sort-label">
-        <span class="control-name">{{ t('deckBuilder.filters.sortLabel') }}</span>
-        <select
-          class="brass-select sort-select"
-          :value="filters.sort"
-          @change="patch({ sort: ($event.target as HTMLSelectElement).value as CatalogSort })"
-        >
-          <option v-for="option in sortOptions" :key="option.value" :value="option.value">
-            {{ option.label }}
-          </option>
-        </select>
-      </label>
+    </div>
+
+    <!-- WP15 / r13 §3 A: the sort is a first-class typed index line, not a
+         hidden native select. Eight modes as a radiogroup, stamped direction,
+         red-ink status chip, persistence marginal note. -->
+    <div class="sort-index" role="radiogroup" :aria-label="t('deckBuilder.filters.sortLabel')">
+      <span class="sort-index-label" aria-hidden="true">
+        {{ t('deckBuilder.filters.sortLabel') }} SORT/INDEX
+      </span>
+      <button
+        v-for="(option, i) in sortOptions"
+        :key="option.value"
+        type="button"
+        role="radio"
+        class="sort-mode"
+        :data-sort="option.value"
+        :aria-checked="filters.sort === option.value"
+        :tabindex="filters.sort === option.value ? 0 : -1"
+        @click="patch({ sort: option.value })"
+        @keydown="onSortKey($event, i)"
+      >
+        {{ option.label }}
+      </button>
       <button
         type="button"
-        class="brass-secondary sort-dir"
+        class="sort-dir"
         :aria-label="t('deckBuilder.filters.sortDirToggle')"
         :title="t('deckBuilder.filters.sortDirToggle')"
+        :aria-pressed="filters.sortDir === 'desc'"
         @click="toggleDir"
       >
         {{ filters.sortDir === 'asc' ? '↑' : '↓' }}
       </button>
-      <span class="sort-chip" aria-live="polite">{{ sortChip }}</span>
+      <span class="sort-chip" role="status" aria-live="polite">{{ sortChip }}</span>
+      <span class="sort-persist">{{ t('deckBuilder.filters.sortPersist') }}</span>
     </div>
 
     <div class="brass-tabs cycle-tabs" role="tablist" :aria-label="t('deckBuilder.a11y.cycleTabs')">
