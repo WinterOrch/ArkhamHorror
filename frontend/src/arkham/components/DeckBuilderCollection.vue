@@ -941,6 +941,9 @@ function onSheetKey(e: KeyboardEvent) {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  /* ISSUE-4-DESKTOP-CRUSH: flex item of the .collection column; without
+     flex:none the fixed-height column shrinks it to a sub-pixel sliver */
+  flex: none;
   /* rendered only when non-empty (issue-4 supplement): zero default rows */
   margin: 0 0 8px;
 }
@@ -1103,6 +1106,9 @@ function onSheetKey(e: KeyboardEvent) {
      height for a full tile row (WP13 edge-hover geometry) */
   display: flex;
   flex-wrap: nowrap;
+  /* ISSUE-4-DESKTOP-CRUSH: never let the .collection flex column shrink the
+     facet bar to a sub-pixel sliver (was 0.6875px, groups unclickable) */
+  flex: none;
   gap: 10px 16px;
   overflow-x: auto;
   scroll-snap-type: x proximity;

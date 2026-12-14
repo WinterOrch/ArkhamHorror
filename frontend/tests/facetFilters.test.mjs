@@ -68,3 +68,13 @@ test('Issue-4: mobile toolbar <=56px, chips only when non-empty, sheet a11y', ()
   )
   assert.match(clear, /factions: \[\], slots: \[\], costs: \[\],/)
 })
+
+test('ISSUE-4-DESKTOP-CRUSH: facet bar and chip row are unshrinkable flex items', () => {
+  const vue = flat(read('../src/arkham/components/DeckBuilderCollection.vue'))
+  for (const sel of ['.facet-inline {', '.facet-chips {']) {
+    const rule = vue.slice(vue.indexOf(sel), vue.indexOf('}', vue.indexOf(sel)))
+    assert.match(rule, /flex: none;/, `${sel} must not shrink in the .collection column`)
+  }
+  /* the collection is a fixed-height flex column: the crush mechanism */
+  assert.match(vue, /\.collection \{ display: flex; flex-direction: column;/)
+})

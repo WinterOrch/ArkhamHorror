@@ -1960,7 +1960,15 @@ test('WP13 edge hovers never grow the document or shift the grid', async ({ page
   /* bottom-right, top-right and mid-right origin tiles */
   for (const kind of ['bottom', 'top', 'middle']) {
     await page.locator('.card-grid').evaluate((el, k) => {
-      el.scrollTop = k === 'bottom' ? el.scrollHeight : k === 'top' ? 0 : el.scrollHeight / 2
+      if (k === 'bottom') el.scrollTop = el.scrollHeight
+      else if (k === 'top') el.scrollTop = 0
+      else {
+        /* mid-right origin: align the MIDDLE row to the grid top so a full
+           row is always in view (a half-slack scroll can land between rows
+           once the facet bar takes its real 36px) */
+        const tops = [...new Set([...el.querySelectorAll('.tile-cell')].map((c) => c.offsetTop))]
+        el.scrollTop = tops[Math.floor(tops.length / 2)] ?? 0
+      }
     }, kind)
     await page.waitForTimeout(250)
     const idx = await page.locator('.card-grid').evaluate((el) => {
@@ -2500,6 +2508,13 @@ test('Issue-4 desktop: inline facet groups compose with chips and count', async 
   await page.locator('.pool-select select').selectOption('all')
   await expect(page.locator('.m-toolbar')).toBeHidden()
   await expect(page.locator('.facet-inline')).toBeVisible()
+  /* ISSUE-4-DESKTOP-CRUSH: the facet bar must keep a real, clickable height
+     inside the fixed-height .collection flex column (was 0.6875px) */
+  const barBox = await page.locator('.facet-inline').boundingBox()
+  expect(barBox.height).toBeGreaterThanOrEqual(25)
+  for (const g of ['factions', 'slots', 'costs']) {
+    await expect(page.locator(`.facet-inline [data-facet^="${g}-"]`).first()).toBeVisible()
+  }
   const base = facetCount(meta, { factions: [], slots: [], costs: [] })
   await waitCount(page, false, base)
   expect(await readCount(page, false)).toBe(base)
