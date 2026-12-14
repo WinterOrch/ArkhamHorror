@@ -1378,9 +1378,9 @@ test('WP9 sort redesign: visible label + dir chip + level filter + persistence',
   await page.locator('[data-sort="code"]').click()
   await page.locator('.sort-dir').click()
   await page.locator('.level-select').selectOption('0')
-  const levels = await page.locator('.tile-level').allTextContents()
+  const levels = await page.locator('.tile .sleeve-rom').allTextContents()
   expect(levels.length).toBeGreaterThan(0)
-  expect(levels.every((l) => l.trim() === '0')).toBe(true)
+  expect(levels.every((l) => l.trim() === 'N')).toBe(true)
   await page.locator('.level-select').selectOption('all')
   /* G-WP9-SORT8: all eight comparators are selectable and surface in the chip. */
   const modes = [
@@ -2178,13 +2178,15 @@ test('WP15 zh: aging and index marginalia are localized', async ({ page }, testI
 
 /* --- Issue-3: level chip must not cover the printed cost banner / skills /
        badge / menu. It now lives in a tile-external tab ABOVE the face. --- */
-test('Issue-3: level tab sits above the face, clear of cost/skills/badge/menu', async ({
+test('Issue-3/F1: level shown once (label roman), aria keeps arabic, cost clear', async ({
   page,
 }, testInfo) => {
   await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
   await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
   await page.waitForTimeout(600)
   const tile = page.locator('.tile').first()
+  /* F1: the duplicate arabic tab is gone on every viewport */
+  expect(await tile.locator('.tile-level').count()).toBe(0)
   const g = await tile.evaluate((el) => {
     const r = (sel) => {
       const n = el.querySelector(sel)
@@ -2193,27 +2195,36 @@ test('Issue-3: level tab sits above the face, clear of cost/skills/badge/menu', 
       return { top: b.top, bottom: b.bottom, left: b.left, right: b.right }
     }
     return {
-      chip: r('.tile-level'),
+      lab: r('.sleeve-lab'),
       face: r('.tile-face'),
       badge: r('.tile-badge'),
       menu: r('.tile-menu-wrap'),
-      hint: r('.tile-hint'),
+      aria: el.getAttribute('aria-label'),
+      roman: el.querySelector('.sleeve-rom')?.textContent,
     }
   })
-  expect(g.chip).toBeTruthy()
+  expect(g.lab).toBeTruthy()
   expect(g.face).toBeTruthy()
-  /* the tab is entirely above the printed face: zero overlap with the cost
-     banner (face top-left), the left skill column, or any face overlay */
-  expect(g.chip.bottom).toBeLessThanOrEqual(g.face.top + 0.5)
-  expect(g.chip.left).toBeGreaterThanOrEqual(g.face.left - 1)
-  /* overlays stay inside the face, away from the tab */
+  /* the pen label never touches the printed cost banner (face top-left) */
+  const cost = {
+    left: g.face.left,
+    right: g.face.left + (g.face.right - g.face.left) * 0.15,
+    top: g.face.top,
+    bottom: g.face.top + (g.face.bottom - g.face.top) * 0.12,
+  }
+  const hit =
+    g.lab.left < cost.right &&
+    cost.left < g.lab.right &&
+    g.lab.top < cost.bottom &&
+    cost.top < g.lab.bottom
+  expect(hit).toBe(false)
+  /* overlays stay inside the face */
   for (const k of ['badge', 'menu']) {
     if (g[k]) expect(g[k].top).toBeGreaterThanOrEqual(g.face.top - 0.5)
   }
-  /* WP9 semantics: 0 shown, >0 highlighted, and the tab is present while the
-     face is still loading (reserved aspect => no CLS) */
-  const txt = await tile.locator('.tile-level').innerText()
-  expect(txt.trim()).toMatch(/^\d+$/)
+  /* WP9 semantics via the single carrier: roman N for level 0, arabic in aria */
+  expect(g.roman).toBe('N')
+  expect(g.aria).toMatch(/– 0$/)
   await page.screenshot({ path: testInfo.outputPath('issue3-tab.png') })
 })
 
@@ -2591,6 +2602,8 @@ test('WP16 desktop: sleeve bag, pen label clearance, seeded stability, deck roma
         tapePct: (tapeEl.offsetWidth / sleeve.width) * 100,
         labZ: getComputedStyle(el.querySelector('.sleeve-lab')).zIndex,
         badgeZ: getComputedStyle(el.querySelector('.tile-badge')).zIndex,
+        tabs: el.querySelectorAll('.tile-level').length,
+        aria: el.getAttribute('aria-label'),
       }
     })
   expect(g.costClear).toBe(true)
@@ -2600,6 +2613,8 @@ test('WP16 desktop: sleeve bag, pen label clearance, seeded stability, deck roma
   expect(g.tapePct).toBeLessThanOrEqual(70)
   expect(g.labZ).toBe('3')
   expect(g.badgeZ).toBe('4')
+  expect(g.tabs).toBe(0)
+  expect(g.aria).toMatch(/– 0$/)
   /* seed stability across reload */
   const styleBefore = await page.locator('.tile .sleeve-tape').first().getAttribute('style')
   const labBefore = await lab.getAttribute('style')
@@ -2632,6 +2647,8 @@ test('WP16 mobile: 15px two-line label, toolbar/flow/rows/picker not regressed',
     return {
       font: cs.fontSize,
       clamp: getComputedStyle(lab.querySelector('.sleeve-lab-text')).maxHeight,
+      title: lab.getAttribute('title'),
+      tabs: document.querySelectorAll('.tile-level').length,
       labH: lab.getBoundingClientRect().height,
       toolbarH: document.querySelector('.m-toolbar').getBoundingClientRect().height,
       docSH: document.documentElement.scrollHeight,
@@ -2640,10 +2657,12 @@ test('WP16 mobile: 15px two-line label, toolbar/flow/rows/picker not regressed',
       hOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     }
   })
-  expect(parseFloat(m.font)).toBeGreaterThanOrEqual(12)
+  expect(parseFloat(m.font)).toBeGreaterThanOrEqual(14)
   expect(parseFloat(m.font)).toBeLessThanOrEqual(15)
   expect(parseFloat(m.clamp)).toBeCloseTo(parseFloat(m.font) * 1.3 * 3, 0)
-  expect(m.labH).toBeLessThanOrEqual(62)
+  expect(m.title).toMatch(/– N$/)
+  expect(m.tabs).toBe(0)
+  expect(m.labH).toBeLessThanOrEqual(70)
   expect(m.toolbarH).toBe(48)
   expect(m.docSH).toBeGreaterThan(m.docCH)
   expect(m.rows).toBeGreaterThanOrEqual(2)

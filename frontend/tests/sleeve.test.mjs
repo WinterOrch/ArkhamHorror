@@ -159,7 +159,7 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
   assert.ok(!/text-overflow: ellipsis/.test(css))
   assert.match(
     css,
-    /font-size: clamp\(12px, calc\(\(200cqw - 204px\) \/ var\(--units\)\), 15px\);[\s\S]*?max-width: calc\(100% - 78px\);/,
+    /font-size: clamp\(14px, calc\(\(200cqw - 204px\) \/ var\(--units\)\), 15px\);[\s\S]*?max-width: calc\(100% - 78px\);/,
   )
   /* hand stack keeps the frozen serif fallback (DEVIATION-SLEEVE-HAND) */
   assert.match(
@@ -179,8 +179,6 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
     /grid-template-columns: repeat\(auto-fill, minmax\(min\(190px, 100%\), 1fr\)\); gap: 12px; /,
   )
   assert.match(coll, /overflow-y: scroll;/)
-  /* issue-3 tab aligns with the face left edge inside the bag padding */
-  assert.match(css, /\.tile-level \{[\s\S]*?margin-left: 7px;/)
   /* dossier photo surface replaced, geometry-neutral tile box */
   assert.match(css, /\.tile \{ background: none; box-shadow: none; border-radius: 0;/)
   assert.match(
@@ -195,10 +193,10 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
 test('WP16: tile/deck wiring keeps a11y arabic + absolute seeded layers', () => {
   const tile = flat(read('../src/arkham/components/DeckBuilderCardTile.vue'))
   assert.match(tile, /<div class="sleeve">/)
-  assert.match(tile, /class="sleeve-lab" aria-hidden="true"/)
+  assert.match(tile, /class="sleeve-lab"[\s\S]*?aria-hidden="true"/)
   assert.match(tile, /<span class="sleeve-lab-text">/)
-  assert.match(tile, /class="tile-level"[\s\S]*?aria-hidden="true"/)
-  assert.match(tile, /\{\{ card\.level \?\? 0 \}\}/)
+  assert.ok(!tile.includes('class="tile-level"'), 'F1: duplicate arabic tab removed')
+  assert.match(tile, /role="group"/)
   assert.match(tile, /sleeveParams\(props\.card\.art, props\.card\.name\)/)
   assert.match(tile, /romanLevel\(props\.card\.level \?\? 0\)/)
   const deck = flat(read('../src/arkham/components/DeckBuilderDeck.vue'))

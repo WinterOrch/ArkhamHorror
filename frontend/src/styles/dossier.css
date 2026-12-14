@@ -268,8 +268,7 @@ html:has(.deckbuilder) .sort-chip,
 html:has(.deckbuilder) .sort-persist,
 html:has(.deckbuilder) .sort-index-label,
 html:has(.deckbuilder) .aging-label,
-html:has(.deckbuilder) .xp,
-html:has(.deckbuilder) .tile-level {
+html:has(.deckbuilder) .xp {
   font-family: ui-monospace, 'Courier New', monospace;
   font-variant-numeric: tabular-nums;
 }
@@ -541,11 +540,6 @@ html:has(.deckbuilder) .tile::after {
   );
   pointer-events: none;
   z-index: 2;
-}
-html:has(.deckbuilder) .tile-level {
-  background: var(--paper-bright);
-  color: var(--ink);
-  border: 1px solid var(--ink);
 }
 html:has(.deckbuilder) .tile-badge {
   background: var(--stamp-oxide);

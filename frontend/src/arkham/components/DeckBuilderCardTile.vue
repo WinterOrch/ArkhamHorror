@@ -64,6 +64,18 @@ const backUrl = computed(() => cardBackImage(props.card.def))
 const sleeve = computed(() => sleeveParams(props.card.art, props.card.name))
 const handChars = computed(() => [...props.card.name])
 const roman = computed(() => romanLevel(props.card.level ?? 0))
+
+/* WP16 F2: when the pen clamp bites (>3 lines) show an ellipsis marker; the
+   full name stays available via the label title. Measured, not seeded. */
+const labEl = ref<HTMLElement | null>(null)
+const labClamped = ref(false)
+function syncLabClamp() {
+  const t = labEl.value?.querySelector('.sleeve-lab-text')
+  labClamped.value = !!t && t.scrollHeight > t.clientHeight + 3
+}
+function onLabResize() {
+  syncLabClamp()
+}
 /* CDN scans are uniform: portrait 423x600, landscape 600x423. Reserving the
  * matching box keeps the grid from jumping when the face lands (no CLS). */
 const landscape = computed(() => /Investigator|Act|Agenda|Location/.test(props.card.def.cardType))
@@ -104,11 +116,15 @@ onMounted(() => {
   root.value?.addEventListener('load', onFaceLoad, true)
   root.value?.addEventListener('error', onFaceError, true)
   syncFace()
+  nextTick(syncLabClamp)
+  window.addEventListener('resize', onLabResize)
 })
 onBeforeUnmount(() => {
   root.value?.removeEventListener('load', onFaceLoad, true)
   root.value?.removeEventListener('error', onFaceError, true)
+  window.removeEventListener('resize', onLabResize)
 })
+watch([() => props.card.name, () => props.card.level], () => nextTick(syncLabClamp))
 watch(
   () => props.card.def.cardCode,
   () => {
@@ -225,6 +241,8 @@ function toggleMenu() {
   <div
     ref="root"
     class="tile"
+    role="group"
+    :aria-label="`${card.name} – ${card.level ?? 0}`"
     :class="{
       added,
       maxed,
@@ -234,18 +252,6 @@ function toggleMenu() {
     }"
     :title="disabledReason ?? undefined"
   >
-    <!-- Issue-3: the printed level lives in a tile-external index tab ABOVE the
-         face, never on it. The old top-left absolute chip sat on the official
-         card's printed resource-cost banner. A static tab above the face cannot
-         overlap the cost banner, the left skill-icon column, the top-right
-         badge/flip seat or the bottom-right menu. Rendered in loading/error
-         states too, so the reserved face box never shifts (no CLS). -->
-    <span
-      class="tile-level"
-      :class="{ 'tile-level--xp': (card.level ?? 0) > 0 }"
-      aria-hidden="true"
-      >{{ card.level ?? 0 }}</span
-    >
     <!-- WP16 sleeve VC: the bag wraps the face; decorative layers are
          absolute + code-seeded so they never shift the reserved face box. -->
     <div class="sleeve">
@@ -388,8 +394,11 @@ function toggleMenu() {
         }"
       ></span>
       <span
+        ref="labEl"
         class="sleeve-lab"
+        :class="{ 'sleeve-lab--clamped': labClamped }"
         aria-hidden="true"
+        :title="`${card.name} – ${roman}`"
         :style="{
           '--lr': sleeve.lr,
           '--lo': sleeve.lo,
@@ -407,6 +416,7 @@ function toggleMenu() {
           <span class="sleeve-sep">–</span>
           <b class="sleeve-rom" :class="{ xp: (card.level ?? 0) > 0 }">{{ roman }}</b>
         </span>
+        <span v-if="labClamped" class="sleeve-ellipsis" aria-hidden="true">…</span>
       </span>
     </div>
   </div>
@@ -459,28 +469,6 @@ function toggleMenu() {
   left: 34px;
   right: auto;
 }
-.tile-level {
-  /* Issue-3: static index tab above the face (was absolute top-left ON the
-     printed cost banner). align-self keeps it a left tab, not a full row. */
-  position: static;
-  align-self: flex-start;
-  margin: 0 0 4px;
-  min-width: 20px;
-  padding: 1px 4px;
-  text-align: center;
-  font-size: 12.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--warm-muted);
-  background: color-mix(in srgb, var(--surface-deep) 78%, transparent);
-  border: 1px solid var(--brass-border);
-  border-radius: 2px;
-  pointer-events: none;
-}
-.tile-level--xp {
-  color: var(--brass-step);
-}
-
 /* WP7: tile-level face placeholder. Until the scan decodes (or once it has
    failed for good) the face shows the card back at the reserved scan aspect,
    so the grid never jumps and a broken icon never leaks. Shared CardImage is

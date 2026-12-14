@@ -1,38 +1,38 @@
-/* Issue-3 source pins: the printed-level tab lives OUTSIDE the face so it can
- * never cover the printed resource-cost banner, the left skill-icon column,
- * the top-right badge/flip seat or the bottom-right menu. */
+/* WP16 F1 (ego acceptance): the duplicate arabic index tab is GONE from the
+ * sleeve tile -- the level is carried once, as the roman signature inside the
+ * pen label; assistive tech still gets the arabic digit via the tile group's
+ * aria-label. Supersedes the issue-3 tab pins (the tab itself was the defect
+ * ego flagged: level shown twice on desktop and mobile). */
 /* global URL */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const src = readFileSync(
-  fileURLToPath(new URL('../src/arkham/components/DeckBuilderCardTile.vue', import.meta.url)),
-  'utf8',
-)
-const flat = src.replace(/\s+/g, ' ')
+const read = (p) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8')
+const flat = (s) => s.replace(/\s+/g, ' ')
 
-test('Issue-3: level tab is a sibling ABOVE the face, not an absolute overlay', () => {
-  const chipAt = src.indexOf('class="tile-level"')
-  const faceAt = src.indexOf('class="tile-face"')
-  assert.ok(chipAt >= 0 && faceAt >= 0)
-  assert.ok(chipAt < faceAt, 'level tab must precede the face in the template')
-  /* the .tile-level rule is static (in flow), not absolute on the face */
-  const rule = flat.slice(
-    flat.indexOf('.tile-level {'),
-    flat.indexOf('}', flat.indexOf('.tile-level {')),
-  )
-  assert.match(rule, /position: static;/)
-  assert.match(rule, /align-self: flex-start;/)
-  assert.ok(!/position: absolute;/.test(rule))
-  assert.ok(!/top: 5px;/.test(rule))
+test('F1: no arabic tab renders; aria-label keeps the digit; roman carries the level', () => {
+  const tile = flat(read('../src/arkham/components/DeckBuilderCardTile.vue'))
+  assert.ok(!tile.includes('class="tile-level"'), 'tab element removed')
+  assert.ok(!tile.includes('.tile-level {'), 'dead scoped rule removed')
+  assert.match(tile, /role="group" :aria-label="`\$\{card\.name\} – \$\{card\.level \?\? 0\}`"/)
+  assert.match(tile, /class="sleeve-rom" :class="\{ xp: \(card\.level \?\? 0\) > 0 \}"/)
+  /* the label renders in loading/error too (no CLS), roman included */
+  assert.match(tile, /\{\{ roman \}\}/)
+  const sleeve = flat(read('../src/styles/sleeve.css'))
+  assert.ok(!sleeve.includes('.tile-level'), 'sleeve tab styling removed')
+  const dossier = flat(read('../src/styles/dossier.css'))
+  assert.ok(!dossier.includes('.tile-level'), 'dossier tab styling removed')
 })
 
-test('Issue-3: WP9 semantics and the flip seat survive', () => {
-  /* 0 shown + >0 highlight class still bound */
-  assert.match(src, /'tile-level--xp': \(card\.level \?\? 0\) > 0/)
-  assert.match(src, /\{\{ card\.level \?\? 0 \}\}/)
-  /* flip stays one chip-width right so it never lands on the cost banner */
-  assert.match(flat, /\.tile-face :deep\(\.card-container \.front button\)[\s\S]*?left: 34px;/)
+test('F2: mobile pen floor 14px, three-line clamp, ellipsis + title beyond', () => {
+  const css = flat(read('../src/styles/sleeve.css'))
+  assert.match(css, /font-size: clamp\(14px, calc\(\(200cqw - 204px\) \/ var\(--units\)\), 15px\);/)
+  assert.match(css, /\.sleeve-lab-text \{ max-height: 3\.9em;/)
+  assert.match(css, /\.sleeve-ellipsis \{ position: absolute;/)
+  const tile = flat(read('../src/arkham/components/DeckBuilderCardTile.vue'))
+  assert.match(tile, /:title="`\$\{card\.name\} – \$\{roman\}`"/)
+  assert.match(tile, /v-if="labClamped" class="sleeve-ellipsis"/)
+  assert.match(tile, /t\.scrollHeight > t\.clientHeight \+ 3/)
 })
