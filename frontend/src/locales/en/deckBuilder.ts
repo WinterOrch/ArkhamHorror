@@ -18,6 +18,9 @@ export default {
     limitEdge: '{range}: at most {limit} cards',
     deckSizeMissing: 'Deck size unavailable: this record carries no deckbuilding data upstream.',
     openDetails: 'Open investigator details',
+    hunchBadge: 'Hunch deck needs {need} Insight events (currently {have})',
+    spiritInfo:
+      'Spirit deck (built at setup): {size} cards — {allies} different Ally assets level {min}–{max} plus {fixed}',
     gap: {
       'bonded-face':
         'Bonded face: no deck of its own. Deckbuilding data is absent upstream; the owner investigator carries the deck.',
@@ -28,7 +31,12 @@ export default {
     },
     dataMissing:
       'Deckbuilding data missing for this investigator; see the card back for its rules.',
-    select: { size: 'Deck size', faction: 'Secondary class', option: 'Choice' },
+    select: {
+      size: 'Deck size',
+      faction: 'Secondary class',
+      option: 'Choice',
+      discipline: 'Discipline',
+    },
     levelRange: 'levels {min}–{max}',
     skills: 'Skills',
     skillNames: {
@@ -149,6 +157,7 @@ export default {
     empty: 'The deck is empty. Add cards from the collection, or load a recommended deck.',
     lockedGroup: 'Signatures & weaknesses',
     lockedHint: 'Auto-added; cannot be edited',
+    needCount: 'Needs ×{n}',
     bondedGroup: 'Bonded cards (auto-generated)',
     bondedHint: 'Brought in by {source}; no manual add needed',
     clear: 'Clear deck',
@@ -190,6 +199,9 @@ export default {
     tooManyCopies: '{name}: at most {max} copies, found {count}',
     cardNotAccessible: "{name} is outside this investigator's access",
     missingSignature: 'Missing signature card {name} ({present}/{count})',
+    secondaryPrerequisite:
+      'Hunch prerequisite: at least {need} Insight events required (currently {have})',
+    disciplineRequired: 'Choose at least one Discipline asset',
     optionLimit: 'Allowance exceeded: {count} cards, at most {max}',
     atleastFactions: 'Need at least {min} cards from each of {factions} classes ({have} met)',
     missingRandomWeakness: 'Missing {missing} random basic weaknesses',

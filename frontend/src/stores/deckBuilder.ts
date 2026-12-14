@@ -131,7 +131,7 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
     } {
       const db = useDbCardStore()
       const investigator = state.investigatorCode ? db.getDbCard(state.investigatorCode) : null
-      const signatures = signatureCodes(investigator)
+      const signatures = signatureCodes(investigator, state.selections)
       let total = 0
       let xp = 0
       const byClass: Record<string, number> = {}
@@ -184,7 +184,7 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
       // WP8-A: locked signatures / weaknesses cannot be manually removed.
       const card = this.lookupCard(bare)
       const investigator = this.investigatorCode ? this.lookupCard(this.investigatorCode) : null
-      if (card && isLockedCard(card, investigator, this.lookupCard)) return
+      if (card && isLockedCard(card, investigator, this.lookupCard, this.selections)) return
       const next = Math.max(current - count, 0)
       if (next === 0) delete this.slots[bare]
       else this.slots[bare] = next
@@ -196,7 +196,7 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
       const card = this.lookupCard(bare)
       const investigator = this.investigatorCode ? this.lookupCard(this.investigatorCode) : null
       if (count <= 0) {
-        if (card && isLockedCard(card, investigator, this.lookupCard)) return
+        if (card && isLockedCard(card, investigator, this.lookupCard, this.selections)) return
         if (this.slots[bare] !== undefined) {
           delete this.slots[bare]
           this.dirty = true
@@ -236,9 +236,17 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
     /* WP9 S5: change a select choice and re-instantiate the locked signature
      * counts (Mandy size -> Occult Evidence x1/x2/x3). Main-deck cards stay. */
     applySelections(next: DeckSelections) {
-      this.selections = { ...emptySelections(), ...next }
       const investigator = this.investigatorCode ? this.lookupCard(this.investigatorCode) : null
+      /* WP12: a deselected Discipline (or a smaller Mandy size) leaves locked
+       * rows behind; drop exactly the codes the OLD selections locked and the
+       * new ones no longer require. */
+      const oldLocked = startingSlots(investigator, this.selections)
+      this.selections = { ...emptySelections(), ...next }
       const locked = startingSlots(investigator, this.selections)
+      for (const code of Object.keys(oldLocked)) {
+        if (code === 'c01000' || locked[code] !== undefined) continue
+        delete this.slots[code]
+      }
       for (const [code, count] of Object.entries(locked)) {
         if (code === 'c01000') continue
         this.slots[code] = count
@@ -253,7 +261,7 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
       let changed = false
       for (const rawCode of Object.keys(this.slots)) {
         const card = this.lookupCard(rawCode)
-        if (card && isLockedCard(card, investigator)) continue
+        if (card && isLockedCard(card, investigator, this.lookupCard, this.selections)) continue
         delete this.slots[rawCode]
         changed = true
       }

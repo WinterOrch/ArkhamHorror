@@ -60,7 +60,7 @@ const target = computed(() => props.target ?? props.investigator?.deck_requireme
 const counts = computed(() => store.counts)
 const legality = computed(() => store.legality)
 const grouping = computed(() =>
-  groupDeckSlots(store.slots, props.investigator, props.lookup, props.defByCode),
+  groupDeckSlots(store.slots, props.investigator, props.lookup, props.defByCode, store.selections),
 )
 const errorTexts = computed(() => legality.value.errors.map((e) => t(e.messageKey, e.params)))
 const firstReason = computed(() => errorTexts.value[0] ?? '')
@@ -398,6 +398,13 @@ const sectionTitle = (type: string, slot: string | null): string => {
                 @click="openRowDetails(row)"
               />
               <span class="row-name" @click="openRowDetails(row)">{{ row.name }}</span>
+              <span
+                v-if="row.need"
+                class="brass-badge sig-need"
+                :title="t('deckBuilder.deck.needCount', { n: row.need })"
+              >
+                {{ t('deckBuilder.deck.needCount', { n: row.need }) }}
+              </span>
               <span class="row-count">×{{ row.count }}</span>
               <span class="row-lock" aria-hidden="true">🔒</span>
             </div>

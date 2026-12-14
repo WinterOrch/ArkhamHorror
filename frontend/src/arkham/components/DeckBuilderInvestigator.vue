@@ -10,6 +10,7 @@ import { localizedInvestigatorName } from '@/arkham/investigatorName'
 import FactionBadge from '@/arkham/components/FactionBadge.vue'
 import StatPip from '@/arkham/components/StatPip.vue'
 import type { ArkhamDBCard } from '@/stores/dbCards'
+import { useDbCardStore } from '@/stores/dbCards'
 import { accessSummary, availableClasses, type CatalogFilters } from '@/arkham/deckBuilderCatalog'
 import type { DeckSelections } from '@/arkham/deckBuilderRules'
 import { deckDataGap } from '@/arkham/deckDataSupplements'
@@ -18,6 +19,8 @@ const props = defineProps<{
   investigator: ArkhamDBCard | null
   filters: CatalogFilters
   selections: DeckSelections
+  /* WP12: current deck slots so the hunch prerequisite badge can count. */
+  deckSlots?: Record<string, number>
 }>()
 
 const emit = defineEmits<{
@@ -30,6 +33,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, te } = useI18n()
+const db = useDbCardStore()
 
 const name = computed(() =>
   props.investigator
@@ -38,7 +42,9 @@ const name = computed(() =>
 )
 const portrait = computed(() => (props.investigator ? portraitImage(props.investigator.code) : ''))
 const classes = computed(() => availableClasses(props.investigator, props.selections))
-const summary = computed(() => accessSummary(props.investigator, props.selections))
+const summary = computed(() =>
+  accessSummary(props.investigator, props.selections, db.getDbCard, props.deckSlots),
+)
 const access = computed(() => summary.value.rows)
 const edges = computed(() => summary.value.edges)
 const selects = computed(() => summary.value.selects)
@@ -76,7 +82,7 @@ function edgeText(edge: (typeof edges.value)[number]): string {
   return t('deckBuilder.investigator.limitEdge', { range, limit: edge.limit ?? 0 })
 }
 
-function selectLabel(kind: 'size' | 'faction' | 'option', fallback: string): string {
+function selectLabel(kind: 'size' | 'faction' | 'option' | 'discipline', fallback: string): string {
   const key = `deckBuilder.investigator.select.${kind}`
   return te(key) ? t(key) : fallback
 }
@@ -99,6 +105,27 @@ function factionChoice(index: number, options: string[]): string {
 function optionChoice(key: string, options: { id: string }[]): string {
   return props.selections.optionChoices?.[key] ?? options[0]?.id
 }
+
+/* WP12 (r11 S8): Lily's Discipline multi-choice. Each chosen Discipline is a
+ * signature (locked, size-exempt) and adds one Burden of Destiny. */
+function disciplineChosen(code: string): boolean {
+  return (props.selections.disciplineChoices ?? []).includes(code)
+}
+function toggleDiscipline(code: string) {
+  const current = props.selections.disciplineChoices ?? []
+  const next = current.includes(code) ? current.filter((c) => c !== code) : [...current, code]
+  setSelection({ disciplineChoices: next })
+}
+function disciplineName(code: string): string {
+  const card = db.getDbCard(code)
+  if (!card) return code
+  return card.subname ? `${card.name} · ${card.subname}` : card.name
+}
+const secondary = computed(() => summary.value.secondary)
+const spirit = computed(() => summary.value.spirit)
+const spiritFixedNames = computed(() =>
+  (spirit.value?.fixed ?? []).map((code) => db.getDbCard(code)?.name ?? code).join(' / '),
+)
 
 type SkillKey = 'willpower' | 'intellect' | 'combat' | 'agility'
 
@@ -233,51 +260,89 @@ function rangeText(faction: string): string {
       </p>
 
       <div v-if="selects.length > 0" class="select-rows">
-        <label
+        <template
           v-for="sel in selects"
           :key="
             sel.kind + (sel.kind === 'faction' ? sel.index : sel.kind === 'option' ? sel.key : '')
           "
-          class="select-row"
         >
-          <span class="select-name">{{ selectLabel(sel.kind, sel.name) }}</span>
-          <select
-            v-if="sel.kind === 'size'"
-            class="brass-select"
-            :value="selections.deckSize ?? sel.sizes[0]"
-            @change="
-              setSelection({ deckSize: parseInt(($event.target as HTMLSelectElement).value, 10) })
-            "
-          >
-            <option v-for="size in sel.sizes" :key="size" :value="size">{{ size }}</option>
-          </select>
-          <select
-            v-else-if="sel.kind === 'faction'"
-            class="brass-select"
-            :value="factionChoice(sel.index, sel.options)"
-            @change="setFactionChoice(sel.index, ($event.target as HTMLSelectElement).value)"
-          >
-            <option v-for="faction in sel.options" :key="faction" :value="faction">
-              {{ t(`classNames.${faction}`) }}
-            </option>
-          </select>
-          <select
-            v-else
-            class="brass-select"
-            :value="optionChoice(sel.key, sel.options)"
-            @change="
-              setSelection({
-                optionChoices: {
-                  ...selections.optionChoices,
-                  [sel.key]: ($event.target as HTMLSelectElement).value,
-                },
-              })
-            "
-          >
-            <option v-for="opt in sel.options" :key="opt.id" :value="opt.id">{{ opt.name }}</option>
-          </select>
-        </label>
+          <div v-if="sel.kind === 'discipline'" class="select-row discipline-row">
+            <span class="select-name">{{ selectLabel(sel.kind, sel.name) }}</span>
+            <span class="discipline-options">
+              <label v-for="code in sel.options" :key="code" class="discipline-option">
+                <input
+                  type="checkbox"
+                  :checked="disciplineChosen(code)"
+                  @change="toggleDiscipline(code)"
+                />
+                <span>{{ disciplineName(code) }}</span>
+              </label>
+            </span>
+          </div>
+          <label v-else class="select-row">
+            <span class="select-name">{{ selectLabel(sel.kind, sel.name) }}</span>
+            <select
+              v-if="sel.kind === 'size'"
+              class="brass-select"
+              :value="selections.deckSize ?? sel.sizes[0]"
+              @change="
+                setSelection({ deckSize: parseInt(($event.target as HTMLSelectElement).value, 10) })
+              "
+            >
+              <option v-for="size in sel.sizes" :key="size" :value="size">{{ size }}</option>
+            </select>
+            <select
+              v-else-if="sel.kind === 'faction'"
+              class="brass-select"
+              :value="factionChoice(sel.index, sel.options)"
+              @change="setFactionChoice(sel.index, ($event.target as HTMLSelectElement).value)"
+            >
+              <option v-for="faction in sel.options" :key="faction" :value="faction">
+                {{ t(`classNames.${faction}`) }}
+              </option>
+            </select>
+            <select
+              v-else
+              class="brass-select"
+              :value="optionChoice(sel.key, sel.options)"
+              @change="
+                setSelection({
+                  optionChoices: {
+                    ...selections.optionChoices,
+                    [sel.key]: ($event.target as HTMLSelectElement).value,
+                  },
+                })
+              "
+            >
+              <option v-for="opt in sel.options" :key="opt.id" :value="opt.id">
+                {{ opt.name }}
+              </option>
+            </select>
+          </label>
+        </template>
       </div>
+
+      <p
+        v-if="secondary"
+        class="hunch-badge"
+        :class="{ 'hunch-badge--ok': secondary.have >= secondary.need }"
+        aria-live="polite"
+      >
+        {{
+          t('deckBuilder.investigator.hunchBadge', { need: secondary.need, have: secondary.have })
+        }}
+      </p>
+      <p v-if="spirit" class="spirit-info">
+        {{
+          t('deckBuilder.investigator.spiritInfo', {
+            size: spirit.size,
+            allies: spirit.allyCount,
+            min: spirit.allyLevel[0],
+            max: spirit.allyLevel[1],
+            fixed: spiritFixedNames,
+          })
+        }}
+      </p>
 
       <label class="buildable-row">
         <input
@@ -443,6 +508,40 @@ function rangeText(faction: string): string {
   display: grid;
   gap: 6px;
   margin: 8px 0 0;
+}
+.discipline-row {
+  align-items: flex-start;
+}
+.discipline-options {
+  display: grid;
+  gap: 3px;
+}
+.discipline-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--parchment-dim);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.hunch-badge {
+  margin: 8px 0 0;
+  padding: 3px 8px;
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  background: var(--surface-tab);
+  color: var(--warm-muted);
+  font-size: 12px;
+}
+.hunch-badge--ok {
+  border-color: var(--brass-step);
+  color: var(--parchment);
+}
+.spirit-info {
+  margin: 6px 0 0;
+  color: var(--warm-muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 .select-row {
   display: flex;

@@ -29,11 +29,13 @@ import {
   isDeckOnlyLocked,
   isSignatureCard,
   maxCopies,
+  satisfiesSecondaryPrerequisite,
   signatureCodes,
   sizeCost,
   type CardLookup,
   type DeckSelections,
 } from '@/arkham/deckBuilderRules'
+import { disciplineChoice, signatureCount, spiritDeckInfo } from '@/arkham/deckSpecialRules'
 
 export const CLASS_ORDER = ['guardian', 'seeker', 'rogue', 'mystic', 'survivor', 'neutral'] as const
 
@@ -187,6 +189,8 @@ export type SelectDescriptor =
   | { kind: 'size'; name: string; sizes: number[] }
   | { kind: 'faction'; index: number; name: string; options: string[] }
   | { kind: 'option'; key: string; name: string; options: { id: string; name: string }[] }
+  /* WP12 (r11 S8): Lily's Discipline multi-choice; names resolve via lookup. */
+  | { kind: 'discipline'; name: string; options: string[] }
 
 export function selectDescriptors(investigator: ArkhamDBCard | null): SelectDescriptor[] {
   const out: SelectDescriptor[] = []
@@ -215,6 +219,14 @@ export function selectDescriptors(investigator: ArkhamDBCard | null): SelectDesc
       })
     }
   }
+  /* WP12 (r11 S8): the Discipline choice is prose-only, so its descriptor comes
+   * from the supplement layer, not deck_options. */
+  const discipline = investigator
+    ? disciplineChoice[normalizeCardCode(investigator.code)]
+    : undefined
+  if (discipline) {
+    out.push({ kind: 'discipline', name: 'Discipline Choice', options: discipline.options })
+  }
   return out
 }
 
@@ -223,6 +235,8 @@ export function selectDescriptors(investigator: ArkhamDBCard | null): SelectDesc
 export function accessSummary(
   investigator: ArkhamDBCard | null,
   selections?: DeckSelections | null,
+  lookup?: CardLookup,
+  slots?: Record<string, number>,
 ): {
   rows: { faction: string; min: number; max: number }[]
   edges: AccessEdge[]
@@ -232,9 +246,13 @@ export function accessSummary(
   size: number | null
   selects: SelectDescriptor[]
   dataMissing: boolean
+  /* WP12 (r11 S7): hunch progress badge + parallel Jim spirit-deck info. */
+  secondary: { need: number; have: number } | null
+  spirit: { size: number; allyCount: number; allyLevel: [number, number]; fixed: string[] } | null
 } {
   const { sizeOverride, sizeBonus } = effectiveOptions(investigator, selections)
   const printed = investigator?.deck_requirements?.size
+  const code = investigator ? normalizeCardCode(investigator.code) : ''
   return {
     rows: accessOptions(investigator, selections),
     edges: accessEdges(investigator, selections),
@@ -246,6 +264,8 @@ export function accessSummary(
           : null,
     selects: selectDescriptors(investigator),
     dataMissing: !investigator?.deck_options || investigator.deck_options.length === 0,
+    secondary: lookup && slots ? satisfiesSecondaryPrerequisite(slots, investigator, lookup) : null,
+    spirit: spiritDeckInfo[code] ?? null,
   }
 }
 
@@ -280,7 +300,7 @@ export function buildCatalog(
     // rules predicates (no inline restrictions reading here).
     const deckOnly = db ? isDeckOnlyLocked(db, investigator) : false
     const bonded = db ? isBonded(db) : false
-    const signature = db ? isSignatureCard(db, investigator, lookup) : false
+    const signature = db ? isSignatureCard(db, investigator, lookup, selections) : false
     const accessible = db ? isCardAccessible(db, investigator, selections) : false
 
     entries.push({
@@ -459,6 +479,8 @@ export interface DeckRowEntry {
   def: CardDef | null
   db: ArkhamDBCard | null
   locked: boolean
+  /* WP12 (r11 S6): required copies when the row is a multi-copy signature. */
+  need?: number
 }
 
 export interface DeckSection {
@@ -495,8 +517,10 @@ export function groupDeckSlots(
   investigator: ArkhamDBCard | null,
   lookup: CardLookup,
   defByCode: Map<string, CardDef>,
+  selections?: DeckSelections | null,
 ): DeckGrouping {
-  const signatures = signatureCodes(investigator)
+  const signatures = signatureCodes(investigator, selections)
+  const investigatorCode = investigator ? normalizeCardCode(investigator.code) : ''
   const sections = new Map<string, DeckSection>()
   const locked: DeckRowEntry[] = []
   const bonded = new Map<string, BondedInfo>()
@@ -508,9 +532,20 @@ export function groupDeckSlots(
     if (db?.type_code === 'investigator' || (db && isBonded(db))) continue
     const def = defByCode.get(code) ?? null
     const name = db?.name ?? def?.name.title ?? code
-    const isSignature = db ? isSignatureCard(db, investigator, lookup) : signatures.has(code)
+    const isSignature = db
+      ? isSignatureCard(db, investigator, lookup, selections)
+      : signatures.has(code)
     const isWeakness = !!db?.subtype_code
-    const row: DeckRowEntry = { code, count, name, def, db, locked: isSignature || isWeakness }
+    const need = isSignature ? signatureCount(investigatorCode, code, selections) : undefined
+    const row: DeckRowEntry = {
+      code,
+      count,
+      name,
+      def,
+      db,
+      locked: isSignature || isWeakness,
+      need: need !== undefined && need > 1 ? need : undefined,
+    }
 
     if (row.locked) {
       locked.push(row)

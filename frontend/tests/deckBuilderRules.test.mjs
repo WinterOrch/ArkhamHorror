@@ -19,6 +19,7 @@ let server
 let rules
 let special
 let catalog
+let supplements
 before(async () => {
   server = await createServer({
     root,
@@ -29,6 +30,7 @@ before(async () => {
   rules = await server.ssrLoadModule('/src/arkham/deckBuilderRules.ts')
   special = await server.ssrLoadModule('/src/arkham/deckSpecialRules.ts')
   catalog = await server.ssrLoadModule('/src/arkham/deckBuilderCatalog.ts')
+  supplements = await server.ssrLoadModule('/src/arkham/deckDataSupplements.ts')
 })
 after(async () => {
   await server?.close()
@@ -345,7 +347,7 @@ test('WP9 Lola: atleast {factions:3,min:7} fails on an all-neutral deck', () => 
     '01101': 2,
     '01102': 1,
   }
-  const report = rules.generalDeckLegality(deckWith('03006', neutralDeck), lookup)
+  const report = rules.generalDeckLegality(deckWith(lola.code, neutralDeck), lookup)
   assert.ok(hasError(report, 'deckBuilder.legality.atleastFactions'))
 })
 
@@ -413,4 +415,245 @@ test('WP9 special-rules cross-check: fixed signature counts equal printed deck_l
 test('WP9 fix: isCardAccessible is fail-closed on a null investigator', () => {
   assert.equal(rules.isCardAccessible(lookup('01016'), null), false)
   assert.equal(rules.canManuallyAdd(lookup('01016'), null, lookup), false)
+})
+
+/* ── WP12 (r11 S6/S7/S8): multi-copy signatures, hunch prerequisite, Lily ── */
+
+const invBy = (name) => cards.find((c) => c.type_code === 'investigator' && c.real_name === name)
+const slotsOf = (pairs) => Object.fromEntries(pairs)
+const listFor = (investigator, slots) => ({
+  investigator_code: investigator.code,
+  slots,
+})
+const keysOf = (report) => report.errors.map((e) => e.messageKey)
+
+test('WP12 S6: fixed multi-copy signatures auto-add at their required count', () => {
+  for (const [name, sig, count] of [
+    ['Sefina Rousseau', '03012', 3],
+    ['Tony Morgan', '06011', 2],
+    ['Lola Hayes', '03018', 2],
+    ['Lola Hayes', '03019', 2],
+    ['Subject 5U-21', '89003', 3],
+    ['Subject 5U-21', '89004', 3],
+  ]) {
+    const inv = invBy(name)
+    const slots = rules.startingSlots(inv, rules.emptySelections())
+    assert.equal(slots[sig], count, `${name} ${sig}`)
+  }
+})
+
+test('WP12 S6 cross-check gate: every fixed count equals the printed deck_limit', () => {
+  for (const [invCode, row] of Object.entries(special.fixedSignatureCounts)) {
+    for (const [sig, count] of Object.entries(row)) {
+      assert.equal(lookup(sig).deck_limit, count, `${invCode}/${sig}`)
+    }
+  }
+})
+
+test('WP12 S6: dropping a copy below the requirement reports missingSignature with counts', () => {
+  const inv = invBy('Sefina Rousseau')
+  const slots = rules.startingSlots(inv, rules.emptySelections())
+  slots['03012'] = 2
+  const report = rules.generalDeckLegality(listFor(inv, slots), lookup, rules.emptySelections())
+  const err = report.errors.find((e) => e.messageKey === 'deckBuilder.legality.missingSignature')
+  assert.ok(err, 'missingSignature present')
+  assert.equal(err.params.count, 3)
+  assert.equal(err.params.present, 2)
+  assert.equal(report.ok, false)
+})
+
+test('WP12 S6: Mandy signature count follows the chosen deck size', () => {
+  const inv = invBy('Mandy Thompson')
+  for (const [size, count] of [
+    [30, 1],
+    [40, 2],
+    [50, 3],
+  ]) {
+    const sel = { ...rules.emptySelections(), deckSize: size }
+    assert.equal(rules.startingSlots(inv, sel)['06008'], count, `size ${size}`)
+  }
+})
+
+test('WP12 S7: Joe hunch prerequisite counts Insight events and gates legality', () => {
+  const inv = invBy('Joe Diamond')
+  const insightEvents = cards.filter(
+    (c) =>
+      c.type_code === 'event' &&
+      (c.traits ?? '').includes('Insight') &&
+      ['seeker', 'neutral'].includes(c.faction_code) &&
+      c.code !== '05010',
+  )
+  assert.ok(insightEvents.length >= 6, 'enough Insight events in the export')
+  const one = slotsOf([[insightEvents[0].code, 1]])
+  const progress = rules.satisfiesSecondaryPrerequisite(one, inv, lookup)
+  assert.deepEqual(progress, { need: 11, have: 1 })
+  const bad = rules.generalDeckLegality(listFor(inv, one), lookup, rules.emptySelections())
+  assert.ok(keysOf(bad).includes('deckBuilder.legality.secondaryPrerequisite'))
+  /* 10 copies of five events + Unsolved Case = 11, signature included */
+  const good = {}
+  insightEvents.slice(0, 5).forEach((c) => (good[c.code] = 2))
+  good['05010'] = 1
+  const progress2 = rules.satisfiesSecondaryPrerequisite(good, inv, lookup)
+  assert.equal(progress2.have, 11)
+  const okReport = rules.generalDeckLegality(listFor(inv, good), lookup, rules.emptySelections())
+  assert.ok(!keysOf(okReport).includes('deckBuilder.legality.secondaryPrerequisite'))
+  /* other investigators carry no hunch rule */
+  assert.equal(rules.satisfiesSecondaryPrerequisite(one, invBy('Roland Banks'), lookup), null)
+})
+
+test('WP12 S7: parallel Jim surfaces spirit-deck info, others do not', () => {
+  const jim = lookup('90049')
+  const summary = catalog.accessSummary(jim, rules.emptySelections(), lookup, {})
+  assert.deepEqual(summary.spirit, { size: 10, allyCount: 9, allyLevel: [0, 2], fixed: ['90053'] })
+  const roland = catalog.accessSummary(invBy('Roland Banks'), rules.emptySelections(), lookup, {})
+  assert.equal(roland.spirit, null)
+})
+
+test('WP12 S8: Lily Discipline choice drives Burden count and signature semantics', () => {
+  const inv = invBy('Lily Chen')
+  const none = rules.emptySelections()
+  assert.equal(rules.startingSlots(inv, none)['08015'], 0)
+  const noChoice = rules.generalDeckLegality(listFor(inv, {}), lookup, none)
+  assert.ok(keysOf(noChoice).includes('deckBuilder.legality.disciplineRequired'))
+  const one = { ...none, disciplineChoices: ['08011a'] }
+  const slots1 = rules.startingSlots(inv, one)
+  assert.equal(slots1['08011a'], 1)
+  assert.equal(slots1['08015'], 1)
+  assert.ok(rules.signatureCodes(inv, one).has('08011a'))
+  assert.ok(rules.isLockedCard(lookup('08011a'), inv, lookup, one))
+  assert.ok(!rules.canManuallyAdd(lookup('08011a'), inv, lookup, one))
+  const two = { ...none, disciplineChoices: ['08011a', '08012a'] }
+  assert.equal(rules.startingSlots(inv, two)['08015'], 2)
+  const report = rules.generalDeckLegality(listFor(inv, rules.startingSlots(inv, two)), lookup, two)
+  assert.ok(!keysOf(report).includes('deckBuilder.legality.disciplineRequired'))
+  /* the Discipline descriptor reaches the panel through the catalog */
+  const summary = catalog.accessSummary(inv, two, lookup, {})
+  const disc = summary.selects.find((s) => s.kind === 'discipline')
+  assert.deepEqual(disc.options, ['08011a', '08012a', '08013a', '08014a'])
+})
+
+test('WP12 S8: Lily still excludes Firearms (not exclusion, r11 S3 regression)', () => {
+  const inv = invBy('Lily Chen')
+  const firearm = cards.find((c) => (c.traits ?? '').includes('Firearm') && c.type_code === 'asset')
+  assert.ok(firearm)
+  assert.equal(rules.isCardAccessible(firearm, inv, rules.emptySelections()), false)
+})
+
+/* ── WP12 regression anchors for S1-S5 / S9 / S10 (source-named) ── */
+
+test('WP12 regression S1: trait/tag/uses grants still authorize their cards', () => {
+  const cases = [
+    ['Mark Harrigan', 'Tactic'],
+    ['Ursula Downs', 'Relic'],
+    ['Calvin Wright', 'Spirit'],
+    ['Father Mateo', 'Blessed'],
+    ['Rita Young', 'Trick'],
+    ['Amanda Sharpe', 'Practiced'],
+    ['Silas Marsh', 'Innate'],
+    ['Finn Edwards', 'Illicit'],
+    ['Marie Lambeau', 'Spell'],
+  ]
+  for (const [name, trait] of cases) {
+    const inv = invBy(name)
+    assert.ok(inv, name)
+    const card = cards.find(
+      (c) =>
+        (c.traits ?? '').includes(trait) &&
+        c.type_code !== 'investigator' &&
+        !c.faction_code?.includes(inv.faction_code) &&
+        (c.xp ?? 0) <= 5,
+    )
+    if (!card) continue
+    assert.equal(
+      rules.isCardAccessible(card, inv, rules.emptySelections()),
+      true,
+      `${name}/${trait}`,
+    )
+  }
+  /* Akachi's uses( charges ) grant */
+  const akachi = invBy('Akachi Onyele')
+  const chargeCard = lookup('03014')
+  assert.equal(rules.isCardAccessible(chargeCard, akachi, rules.emptySelections()), true)
+})
+
+test('WP12 regression S2: splash allowances authorize up to limit and no further', () => {
+  const zoey = invBy('Zoey Samaras')
+  const splash = cards.filter(
+    (c) => c.faction_code === 'survivor' && (c.xp ?? 0) === 0 && c.type_code !== 'investigator',
+  )
+  const five = {}
+  splash.slice(0, 5).forEach((c) => (five[c.code] = 1))
+  const okReport = rules.generalDeckLegality(listFor(zoey, five), lookup, rules.emptySelections())
+  assert.ok(!keysOf(okReport).includes('deckBuilder.legality.optionLimit'))
+  const six = { ...five, [splash[5].code]: 1 }
+  const badReport = rules.generalDeckLegality(listFor(zoey, six), lookup, rules.emptySelections())
+  assert.ok(keysOf(badReport).includes('deckBuilder.legality.optionLimit'))
+})
+
+test('WP12 regression S3: not-exclusions stay closed (Rex, Carolyn, Preston)', () => {
+  const rex = invBy('Rex Murphy')
+  const fortune = cards.find((c) => (c.traits ?? '').includes('Fortune') && c.type_code === 'event')
+  assert.equal(rules.isCardAccessible(fortune, rex, rules.emptySelections()), false)
+  const carolyn = invBy('Carolyn Fern')
+  const weapon = cards.find(
+    (c) => (c.traits ?? '').includes('Weapon') && (c.xp ?? 0) >= 1 && c.type_code === 'asset',
+  )
+  assert.equal(rules.isCardAccessible(weapon, carolyn, rules.emptySelections()), false)
+  const preston = invBy('Preston Fairmont')
+  const illicit = cards.find((c) => (c.traits ?? '').includes('Illicit') && c.type_code === 'asset')
+  assert.equal(rules.isCardAccessible(illicit, preston, rules.emptySelections()), false)
+})
+
+test('WP12 regression S4: atleast faction quotas still reported (Lola, Subject)', () => {
+  const lola = invBy('Lola Hayes')
+  const neutralOnly = {}
+  cards
+    .filter((c) => c.faction_code === 'neutral' && (c.xp ?? 0) <= 3)
+    .slice(0, 10)
+    .forEach((c) => (neutralOnly[c.code] = 2))
+  const report = rules.generalDeckLegality(
+    listFor(lola, neutralOnly),
+    lookup,
+    rules.emptySelections(),
+  )
+  assert.ok(keysOf(report).includes('deckBuilder.legality.atleastFactions'))
+  const subject = lookup('89001')
+  const report2 = rules.generalDeckLegality(
+    listFor(subject, neutralOnly),
+    lookup,
+    rules.emptySelections(),
+  )
+  assert.ok(keysOf(report2).includes('deckBuilder.legality.atleastFactions'))
+})
+
+test('WP12 regression S5: selects still instantiate size/faction/option', () => {
+  const mandy = invBy('Mandy Thompson')
+  const sel = { ...rules.emptySelections(), deckSize: 50 }
+  assert.equal(catalog.accessSummary(mandy, sel, lookup, {}).size, 50)
+  const wendy = lookup('90037')
+  const both = { ...rules.emptySelections(), optionChoices: { 'Trait Choice': 'both' } }
+  const base = catalog.accessSummary(wendy, rules.emptySelections(), lookup, {}).size
+  const boosted = catalog.accessSummary(wendy, both, lookup, {}).size
+  assert.equal(boosted, base + 5)
+})
+
+test('WP12 regression S9: unbuildable investigators stay excluded', () => {
+  for (const code of ['04244', '05046', '05047', '05048', '05049', '11068b', '10016a', '10016b']) {
+    assert.equal(supplements.isBuildableInvestigator(code), false, code)
+  }
+})
+
+test('WP12 regression S10: Subject base_level/permanent/2 weaknesses variants hold', () => {
+  const subject = lookup('89001')
+  assert.equal(rules.startingSlots(subject, rules.emptySelections())['c01000'], 2)
+  const permanent = cards.find(
+    (c) => c.permanent && c.type_code === 'asset' && !c.code.startsWith('89'),
+  )
+  assert.ok(permanent)
+  assert.equal(rules.isCardAccessible(permanent, subject, rules.emptySelections()), false)
+  const lvl1 = cards.find(
+    (c) => c.faction_code === 'guardian' && (c.xp ?? 0) === 1 && c.type_code === 'event',
+  )
+  assert.ok(lvl1)
+  assert.equal(rules.isCardAccessible(lvl1, subject, rules.emptySelections()), false)
 })

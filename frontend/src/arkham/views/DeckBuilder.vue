@@ -477,6 +477,7 @@ watch(
         :investigator="investigator"
         :filters="filters"
         :selections="builder.selections"
+        :deck-slots="builder.slots"
         @change-investigator="openPicker"
         @update:filters="filters = $event"
         @update:selections="builder.applySelections($event)"
@@ -580,6 +581,7 @@ watch(
           <DeckBuilderInvestigator
             :investigator="investigator"
             :selections="builder.selections"
+            :deck-slots="builder.slots"
             @update:selections="builder.applySelections($event)"
             @details="openInvestigatorDetails"
             :filters="filters"

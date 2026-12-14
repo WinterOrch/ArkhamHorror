@@ -1780,3 +1780,108 @@ test('WP11 picker mobile: two columns, scrolling chips, stacked selects', async 
   const labelBox = await page.locator('.picker-select-label').boundingBox()
   expect(Math.abs(selectsBox.width - labelBox.width)).toBeLessThanOrEqual(2)
 })
+
+/* --- WP12: multi-copy signatures, hunch prerequisite, Lily Discipline --- */
+
+test('WP12 Sefina: three Painted World auto-add with the needs-x3 badge', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'panel probe on desktop')
+  await page.goto('/#/deck-builder?investigator=03003', { waitUntil: 'load' })
+  await page.locator('.locked-row').first().waitFor({ timeout: 30_000 })
+  const row = page.locator('.locked-row', { hasText: /The Painted World|画中世界/ })
+  await expect(row.locator('.row-count')).toHaveText('×3')
+  await expect(row.locator('.sig-need')).toHaveText(/需 ×3|Needs ×3/)
+})
+
+test('WP12 Joe: hunch badge counts Insight and the prerequisite gates legality', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'panel probe on desktop')
+  /* the collection joins engine defs: stub the five Insight events we add */
+  stubEngineCards = [
+    ...STUB_CARDS,
+    ...[
+      ['01038', 'Barricade'],
+      ['01036', 'Mind over Matter'],
+      ['01037', 'Working a Hunch'],
+      ['01043', 'Cryptic Research'],
+      ['02023', 'Seeking Answers'],
+    ].map(([art, name]) => ({
+      art,
+      cardCode: `c${art}`,
+      cardType: 'EventType',
+      classSymbols: ['Seeker'],
+      slots: [],
+      name: { title: name, subtitle: null },
+      level: 0,
+      stage: null,
+      doubleSided: false,
+      cardTraits: [],
+      skills: [],
+    })),
+  ]
+  await page.goto('/#/deck-builder?investigator=05002', { waitUntil: 'load' })
+  /* hash-only goto keeps the beforeEach engine-card cache; reload refetches */
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.hunch-badge').waitFor({ timeout: 30_000 })
+  await expect(page.locator('.hunch-badge')).toContainText(/当前 1|currently 1/)
+  await expect(page.locator('.legality--bad')).toBeVisible()
+  await page.locator('.legality-toggle').click()
+  await expect(page.locator('.legality-list')).toContainText(/Insight/)
+  /* ten more Insight events (5 titles x2) + Unsolved Case = 11 */
+  for (const title of [
+    'Barricade',
+    'Mind over Matter',
+    'Working a Hunch',
+    'Cryptic Research',
+    'Seeking Answers',
+  ]) {
+    await page.locator('.search-input').fill(title)
+    const face = page.locator('.tile-cell .tile-face').first()
+    await face.waitFor({ timeout: 30_000 })
+    await face.click()
+    await face.click()
+  }
+  await expect(page.locator('.hunch-badge')).toContainText(/当前 11|currently 11/)
+  await expect(page.locator('.hunch-badge--ok')).toBeVisible()
+  await expect(page.locator('.legality-list')).not.toContainText(/hunch 前置|Hunch prerequisite/)
+})
+
+test('WP12 Lily: Discipline choice locks the asset and drives the Burden count', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'panel probe on desktop')
+  await page.goto('/#/deck-builder?investigator=08010', { waitUntil: 'load' })
+  await page.locator('.discipline-option input').first().waitFor({ timeout: 30_000 })
+  expect(await page.locator('.discipline-option').count()).toBe(4)
+  await page.locator('.legality-toggle').click()
+  await expect(page.locator('.legality-list')).toContainText(/演武|Discipline/)
+  await page.locator('.discipline-option input').nth(0).check()
+  await expect(page.locator('.locked-row', { hasText: /Discipline|演武/ })).toHaveCount(1)
+  await expect(
+    page.locator('.locked-row', { hasText: /命运重担|Burden of Destiny/ }).locator('.row-count'),
+  ).toHaveText('×1')
+  await page.locator('.discipline-option input').nth(1).check()
+  await expect(
+    page.locator('.locked-row', { hasText: /命运重担|Burden of Destiny/ }).locator('.row-count'),
+  ).toHaveText('×2')
+  /* deselecting removes the locked Discipline and shrinks the Burden again */
+  await page.locator('.discipline-option input').nth(0).uncheck()
+  /* the second Discipline stays locked; only the first one left */
+  await expect(page.locator('.locked-row', { hasText: /Discipline|演武/ })).toHaveCount(1)
+  await expect(
+    page.locator('.locked-row', { hasText: /命运重担|Burden of Destiny/ }).locator('.row-count'),
+  ).toHaveText('×1')
+})
+
+test('WP12 parallel Jim: spirit deck info is surfaced, not enforced', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'panel probe on desktop')
+  await page.goto('/#/deck-builder?investigator=90049', { waitUntil: 'load' })
+  await page.locator('.spirit-info').waitFor({ timeout: 30_000 })
+  await expect(page.locator('.spirit-info')).toContainText(/灵魂牌组|Spirit deck/)
+  await expect(page.locator('.spirit-info')).toContainText('10')
+  await expect(page.locator('.spirit-info')).toContainText('9')
+})

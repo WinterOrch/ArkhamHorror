@@ -23,7 +23,7 @@ import {
   type SelectableDeckList,
 } from '@/arkham/deckRestrictions'
 import type { ArkhamDBCard, ArkhamDBDeckOption } from '@/stores/dbCards'
-import { signatureCount } from '@/arkham/deckSpecialRules'
+import { signatureCount, disciplineChoice, hunchPrerequisite } from '@/arkham/deckSpecialRules'
 
 /* A structured, UI-reusable verdict. `messageKey` is an i18n key under
  * deckBuilder.legality.* (the en/zh-cn translations land with the builder UI in
@@ -74,18 +74,33 @@ function signatureRequirements(
 ): SignatureRequirement[] {
   const required = investigator?.deck_requirements?.card ?? {}
   const investigatorCode = investigator ? normalizeCardCode(investigator.code) : ''
-  return Object.entries(required).map(([code, alternates]) => ({
+  const rows = Object.entries(required).map(([code, alternates]) => ({
     required: normalizeCardCode(code),
     alternates: Object.keys(alternates ?? {}).map(normalizeCardCode),
     count: signatureCount(investigatorCode, normalizeCardCode(code), selections),
   }))
+  /* WP12 (r11 S8): a chosen Discipline "is considered part of your Deckbuilding
+   * Requirements" -- it joins the signature set (locked, size-exempt). */
+  const discipline = disciplineChoice[investigatorCode]
+  if (discipline) {
+    for (const chosen of selections?.disciplineChoices ?? []) {
+      const code = normalizeCardCode(chosen)
+      if (discipline.options.includes(code)) {
+        rows.push({ required: code, alternates: [], count: 1 })
+      }
+    }
+  }
+  return rows
 }
 
 /* Every signature code (defaults + alternates), used to exempt them from the
  * deck size and from class/level access. */
-export function signatureCodes(investigator: ArkhamDBCard | null): Set<string> {
+export function signatureCodes(
+  investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
+): Set<string> {
   const codes = new Set<string>()
-  for (const { required, alternates } of signatureRequirements(investigator)) {
+  for (const { required, alternates } of signatureRequirements(investigator, selections)) {
     codes.add(required)
     for (const alternate of alternates) codes.add(alternate)
   }
@@ -123,12 +138,16 @@ export type DeckSelections = {
   factionChoices?: (string | null)[]
   /* option_select keyed by option id (or name when id absent): Wendy trait */
   optionChoices?: Record<string, string>
+  /* WP12 (r11 S8): Lily's chosen Discipline assets; each is a signature and
+   * adds one Burden of Destiny. */
+  disciplineChoices?: string[]
 }
 
 export const emptySelections = (): DeckSelections => ({
   deckSize: null,
   factionChoices: [],
   optionChoices: {},
+  disciplineChoices: [],
 })
 
 function cardTraits(card: ArkhamDBCard): string[] {
@@ -172,7 +191,11 @@ function inRange(xp: number, range?: { min: number; max: number }): boolean {
  * allowance at that level (Zoey's "<=5 other-class level 0"). */
 export function claimOption(card: ArkhamDBCard, option: ArkhamDBDeckOption): boolean {
   if (option.not || option.ignore_match) return false
-  if (!inRange(card.xp ?? 0, option.level ?? option.base_level)) return false
+  /* WP12 (r11 S10): base_level is a SECOND range, not a fallback -- Subject's
+   * "any class level 0" grant carries level 0-5 plus base_level 0-0, and only
+   * the intersection is legal. */
+  if (!inRange(card.xp ?? 0, option.level)) return false
+  if (!inRange(card.xp ?? 0, option.base_level)) return false
   if (option.faction && option.faction.length > 0) {
     if (!cardFactions(card).some((f) => option.faction!.includes(f))) return false
   }
@@ -291,7 +314,7 @@ export function claimTally(
   const { grants } = effectiveOptions(investigator, selections)
   const perGrant = grants.map(() => 0)
   const perFaction: Record<string, number> = {}
-  const signatures = signatureCodes(investigator)
+  const signatures = signatureCodes(investigator, selections)
   for (const [rawCode, count] of Object.entries(slots)) {
     if (count <= 0) continue
     const code = normalizeCardCode(rawCode)
@@ -388,9 +411,10 @@ export function isSignatureCard(
   card: ArkhamDBCard,
   investigator: ArkhamDBCard | null,
   lookup?: CardLookup,
+  selections?: DeckSelections | null,
 ): boolean {
   const code = normalizeCardCode(card.code)
-  const signatures = signatureCodes(investigator)
+  const signatures = signatureCodes(investigator, selections)
   if (signatures.has(code)) return true
   if (!lookup) return false
   const key = titleKey(card)
@@ -414,7 +438,7 @@ export function canManuallyAdd(
   if (!card) return false
   if (isBonded(card) || card.subtype_code) return false
   if (isDeckOnlyLocked(card, investigator)) return false
-  if (isSignatureCard(card, investigator, lookup)) return false
+  if (isSignatureCard(card, investigator, lookup, selections)) return false
   return isCardAccessible(card, investigator, selections)
 }
 
@@ -446,8 +470,37 @@ export function isLockedCard(
   card: ArkhamDBCard,
   investigator: ArkhamDBCard | null,
   lookup?: CardLookup,
+  selections?: DeckSelections | null,
 ): boolean {
-  return !!card.subtype_code || isSignatureCard(card, investigator, lookup)
+  return !!card.subtype_code || isSignatureCard(card, investigator, lookup, selections)
+}
+
+/* WP12 (r11 S7): the hunch-deck prerequisite, single source. Joe's 40-card deck
+ * must carry >= 11 Insight events (Unsolved Case included); the hunch deck itself
+ * is a setup subset, so the builder only counts and reports. null = no rule. */
+export function satisfiesSecondaryPrerequisite(
+  slots: Record<string, number>,
+  investigator: ArkhamDBCard | null,
+  lookup: CardLookup,
+): { need: number; have: number } | null {
+  const rule = investigator ? hunchPrerequisite[normalizeCardCode(investigator.code)] : undefined
+  if (!rule) return null
+  let have = 0
+  for (const [rawCode, count] of Object.entries(slots)) {
+    if (count <= 0) continue
+    const code = normalizeCardCode(rawCode)
+    const card = lookup(code)
+    if (!card) continue
+    const traits = (card.real_traits ?? card.traits ?? '').toLowerCase()
+    const isInsightEvent =
+      card.type_code === rule.type &&
+      traits
+        .split('.')
+        .map((s) => s.trim())
+        .includes(rule.trait)
+    if (isInsightEvent || code === normalizeCardCode(rule.includeSignature)) have += count
+  }
+  return { need: rule.min, have }
 }
 
 /* The general legality verdict for a deck list. Signatures and weaknesses are
@@ -461,7 +514,7 @@ export function generalDeckLegality(
   const errors: LegalityError[] = []
   const investigatorCode = deckInvestigatorCode(deckList)
   const investigator = lookup(investigatorCode)
-  const signatures = signatureCodes(investigator)
+  const signatures = signatureCodes(investigator, selections)
   const requirements = signatureRequirements(investigator, selections)
   const { grants, sizeOverride, sizeBonus } = effectiveOptions(investigator, selections)
   const target = (sizeOverride ?? investigator?.deck_requirements?.size ?? 30) + sizeBonus
@@ -542,6 +595,23 @@ export function generalDeckLegality(
         params: { name: lookup(required)?.name ?? required, code: required, count, present },
       })
     }
+  }
+
+  /* WP12 (r11 S7/S8): the hunch prerequisite and Lily's mandatory Discipline
+   * choice. Both are prose-only rules; the predicates live above / in the
+   * supplement layer, this is the only place they become verdicts. */
+  const secondary = satisfiesSecondaryPrerequisite(deckList.slots, investigator, lookup)
+  if (secondary && secondary.have < secondary.need) {
+    errors.push({
+      messageKey: 'deckBuilder.legality.secondaryPrerequisite',
+      params: { need: secondary.need, have: secondary.have },
+    })
+  }
+  const disciplineRule = investigator
+    ? disciplineChoice[normalizeCardCode(investigator.code)]
+    : undefined
+  if (disciplineRule && (selections?.disciplineChoices ?? []).length === 0) {
+    errors.push({ messageKey: 'deckBuilder.legality.disciplineRequired', params: {} })
   }
 
   /* WP9: per-option limit allowances and atleast faction quotas (r11 S2/S4). */
