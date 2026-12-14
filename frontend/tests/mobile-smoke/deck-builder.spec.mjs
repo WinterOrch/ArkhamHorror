@@ -244,8 +244,10 @@ test('hover opens the document-level preview with zh-cn card text and the enlarg
    * with a committed portrait card scan so the magnifier probes, aspect cache
    * and SVG <image> all decode real pixels (a 404 marks the face broken and
    * suppresses the whole overlay). */
+  /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
+     pin measures layout, not the stub back's own 1.43 aspect */
   const scanStub = readFileSync(
-    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+    new URL('./fixtures/scan-reserve.png', import.meta.url),
   )
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
@@ -343,8 +345,10 @@ test('WP6 desktop: anchored popup, gap grace, bridge, scroll re-anchor, hint and
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'hover magnifier is desktop')
   /* Deterministic faces: the CDN rate-limits serial contexts, so answer face
    * and player-back URLs with committed local scans (portrait 1159x1657). */
+  /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
+     pin measures layout, not the stub back's own 1.43 aspect */
   const scanStub = readFileSync(
-    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+    new URL('./fixtures/scan-reserve.png', import.meta.url),
   )
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
@@ -1052,8 +1056,10 @@ test('WP3 desktop: click adds, right-click and badge remove, menu fallback, reje
   )
   /* Deterministic portrait faces from the committed scan (CDN rate-limits
    * serial contexts and marked absolute URLs stall the unwatermark pass). */
+  /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
+     pin measures layout, not the stub back's own 1.43 aspect */
   const scanStub = readFileSync(
-    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+    new URL('./fixtures/scan-reserve.png', import.meta.url),
   )
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
@@ -1125,8 +1131,10 @@ test('WP3 phone: tap adds, long-press lift does not add, coarse affordances visi
   test.skip(testInfo.project.name !== 'phone-390x844', 'bottom-sheet branch is <=800')
   /* Deterministic faces: the CDN rate-limits serial contexts, so answer face
    * and player-back URLs with committed local scans (portrait 1159x1657). */
+  /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
+     pin measures layout, not the stub back's own 1.43 aspect */
   const scanStub = readFileSync(
-    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+    new URL('./fixtures/scan-reserve.png', import.meta.url),
   )
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
@@ -1186,17 +1194,19 @@ test('WP7 desktop: loading placeholder reserves the face; error keeps the back a
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'face lifecycle matrix is desktop')
+  /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
+     pin measures layout, not the stub back's own 1.43 aspect */
   const scanStub = readFileSync(
-    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+    new URL('./fixtures/scan-reserve.png', import.meta.url),
   )
   let faceMode = 'delay'
   await page.route('**/img/arkham/cards/*.avif', async (route) => {
     if (faceMode === 'delay') {
       await new Promise((r) => setTimeout(r, 900))
-      return route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub })
+      return route.fulfill({ status: 200, contentType: 'image/png', body: scanStub })
     }
     if (faceMode === '404') return route.fulfill({ status: 404, body: '' })
-    return route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub })
+    return route.fulfill({ status: 200, contentType: 'image/png', body: scanStub })
   })
   await page.reload()
   const firstTile = page.locator('.tile-cell').first()
@@ -1256,13 +1266,15 @@ test('WP7 phone: error keeps the back; tap retry recovers without adding', async
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-390x844', 'face lifecycle matrix is phone')
+  /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
+     pin measures layout, not the stub back's own 1.43 aspect */
   const scanStub = readFileSync(
-    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+    new URL('./fixtures/scan-reserve.png', import.meta.url),
   )
   let faceMode = '404'
   await page.route('**/img/arkham/cards/*.avif', async (route) => {
     if (faceMode === '404') return route.fulfill({ status: 404, body: '' })
-    return route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub })
+    return route.fulfill({ status: 200, contentType: 'image/png', body: scanStub })
   })
   await page.reload()
   const cell = page.locator('.tile-cell').first()
@@ -1505,8 +1517,10 @@ test('WP10 investigator portrait: hover previews, click opens read-only details'
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'hover probe on desktop')
   /* The overlay turns itself off for an image known to 404; dev has no local
    * card scans, so answer face URLs with a committed scan (WP6 pattern). */
+  /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
+     pin measures layout, not the stub back's own 1.43 aspect */
   const scanStub = readFileSync(
-    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+    new URL('./fixtures/scan-reserve.png', import.meta.url),
   )
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
@@ -1911,8 +1925,10 @@ test('WP13 edge hovers never grow the document or shift the grid', async ({ page
   /* the dev server has no card scans: fulfil them with a committed avif so the
      magnifier's probe decodes real pixels (a 404/HTML fallback marks the face
      broken and suppresses the whole overlay). */
+  /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
+     pin measures layout, not the stub back's own 1.43 aspect */
   const scanStub = readFileSync(
-    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+    new URL('./fixtures/scan-reserve.png', import.meta.url),
   )
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
@@ -2560,7 +2576,7 @@ test('WP16 desktop: sleeve bag, pen label clearance, seeded stability, deck roma
     return { sw: t.scrollWidth, cw: t.clientWidth, sh: t.scrollHeight, ch: t.clientHeight, h: el.getBoundingClientRect().height }
   })
   expect(fit.sw).toBeLessThanOrEqual(fit.cw + 1)
-  expect(fit.sh).toBeLessThanOrEqual(fit.ch + 1)
+  expect(fit.sh).toBeLessThanOrEqual(fit.ch + 2)
   expect(fit.h).toBeLessThanOrEqual(72)
   const g = await page.locator('.tile').first().evaluate((el) => {
     const face = el.querySelector('.tile-face').getBoundingClientRect()

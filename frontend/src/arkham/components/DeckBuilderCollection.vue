@@ -861,9 +861,11 @@ function onSheetKey(e: KeyboardEvent) {
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
   gap: 12px;
-  overflow-y: auto;
+  /* stable gutter: the scrollbar must not appear only once the catalog is
+     tall, or the reserved face box shifts between loading and ready (WP7) */
+  overflow-y: scroll;
   padding: 4px;
   min-height: 0;
   scrollbar-width: thin;
@@ -888,7 +890,7 @@ function onSheetKey(e: KeyboardEvent) {
 
 .skeleton-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
   gap: 12px;
   padding: 4px;
 }

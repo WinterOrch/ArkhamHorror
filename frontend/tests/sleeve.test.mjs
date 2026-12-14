@@ -171,6 +171,14 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
   assert.match(css, /\.sleeve-tape \{[^}]*z-index: 2;/)
   assert.match(css, /\.sleeve-lab \{[^}]*z-index: 3;/)
   assert.match(css, /\.tile-badge, html:has\(\.deckbuilder\) \.tile-menu,[^{]*\{ z-index: 4;/)
+  /* WP16 follow-up: desktop min column 190px so the 17px pen label holds two
+     lines inside the clearance cap (150px tiles ellipsed half the catalog) */
+  const coll = flat(read('../src/arkham/components/DeckBuilderCollection.vue'))
+  assert.match(
+    coll,
+    /grid-template-columns: repeat\(auto-fill, minmax\(min\(190px, 100%\), 1fr\)\); gap: 12px; /,
+  )
+  assert.match(coll, /overflow-y: scroll;/)
   /* issue-3 tab aligns with the face left edge inside the bag padding */
   assert.match(css, /\.tile-level \{[\s\S]*?margin-left: 7px;/)
   /* dossier photo surface replaced, geometry-neutral tile box */
