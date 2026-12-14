@@ -524,6 +524,11 @@ watch(
 .picker-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  /* Row tracks must size to content, not share the dialog's leftover free
+   * space: with `auto` rows the maximize-tracks step spreads the definite
+   * grid height over every row, collapsing 51 rows to their min-content
+   * floor (~32px) and shrinking the flex-column tiles to slivers on phones. */
+  grid-auto-rows: max-content;
   gap: 12px;
   flex: 1;
   min-height: 0;
