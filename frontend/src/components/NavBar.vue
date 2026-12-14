@@ -8,6 +8,7 @@ import { storeToRefs } from 'pinia'
 import { useSettings } from '@/stores/settings'
 import { useSiteSettingsStore } from '@/stores/site_settings'
 import { useReportsStore } from '@/stores/reports'
+import { FEEDBACK_URL } from '@/feedbackLink'
 
 const expanded = ref(false);
 const mobileOpen = ref(false);
@@ -92,6 +93,12 @@ async function logout() {
         {{$t('nav.reports')}}
         <span v-if="reportNews" class="news" :title="$t('reports.news')">{{ reportNews }}</span>
       </router-link>
+      <!-- WP14: external fork tracker, beside (not replacing) the internal
+           reports page. Visible signed-out too: feedback needs no account. -->
+      <a :href="FEEDBACK_URL" target="_blank" rel="noopener noreferrer" class="nav-link nav-feedback">
+        {{$t('nav.feedback')}}
+        <font-awesome-icon icon="external-link" class="external-icon" />
+      </a>
       <router-link v-if="currentUser" to="/about" class="nav-link">{{$t('nav.about')}}</router-link>
       <router-link v-if="currentUser" to="/about?support" class="nav-link">{{$t('nav.support')}}</router-link>
       <router-link v-if="currentUser && currentUser.admin" to="/admin" class="nav-link">{{$t('nav.admin')}}</router-link>
@@ -125,6 +132,10 @@ async function logout() {
         {{$t('nav.reports')}}
         <span v-if="reportNews" class="news">{{ reportNews }}</span>
       </router-link>
+      <a :href="FEEDBACK_URL" target="_blank" rel="noopener noreferrer" class="nav-feedback">
+        {{$t('nav.feedback')}}
+        <font-awesome-icon icon="external-link" class="external-icon" />
+      </a>
       <router-link to="/about">{{$t('nav.about')}}</router-link>
       <router-link to="/about?support">{{$t('nav.support')}}</router-link>
       <router-link v-if="currentUser && currentUser.admin" to="/admin">{{$t('nav.admin')}}</router-link>
@@ -244,6 +255,13 @@ async function logout() {
       border-radius: 2px 2px 0 0;
     }
   }
+}
+
+/* WP14: the external-tracker glyph rides the label, quieter than the text. */
+.nav-feedback .external-icon {
+  margin-left: 5px;
+  font-size: 0.8em;
+  opacity: 0.75;
 }
 
 .home-link {

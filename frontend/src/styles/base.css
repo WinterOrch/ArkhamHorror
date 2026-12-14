@@ -158,6 +158,18 @@ footer {
   }
 }
 
+/* WP14: external feedback link in the site footer (the mobile menu carries the
+   same entry where the portrait footer is hidden). */
+footer .footer-feedback {
+  margin-left: 10px;
+  white-space: nowrap;
+}
+footer .footer-feedback .external-icon {
+  margin-left: 4px;
+  font-size: 0.9em;
+  opacity: 0.75;
+}
+
 :nth-child(1) {
   --index: 1;
 }

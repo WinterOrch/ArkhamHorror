@@ -55,6 +55,16 @@
       ></i18n-t
     >
     <router-link to="/about">{{ $t('nav.about') }}.</router-link>
+    <!-- WP14: the fork's issue tracker, beside the internal reports page. -->
+    <a
+      class="footer-feedback"
+      :href="FEEDBACK_URL"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {{ $t('nav.feedback') }}
+      <font-awesome-icon icon="external-link" class="external-icon" />
+    </a>
   </footer>
 </template>
 
@@ -71,6 +81,7 @@ import NavBar from '@/components/NavBar.vue'
 import Toasts from '@/components/Toasts.vue'
 import { currentLocale } from '@/locales/i18n'
 import { useDbCardStore } from '@/stores/dbCards'
+import { FEEDBACK_URL } from '@/feedbackLink'
 
 const settingsStore = useSiteSettingsStore()
 

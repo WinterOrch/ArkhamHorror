@@ -1986,3 +1986,69 @@ test('WP13 edge hovers never grow the document or shift the grid', async ({ page
     expect(closed.grid, `${kind} closed grid delta`).toBe(base.grid)
   }
 })
+
+/* --- WP14: external feedback link (nav + mobile menu + footer) --- */
+
+const FEEDBACK_URL = 'https://github.com/WinterOrch/ArkhamHorror/issues'
+
+test('WP14 desktop: nav and footer link to the fork tracker in a new tab', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'nav probe on desktop')
+  await page.goto('/#/decks', { waitUntil: 'load' })
+  const navLink = page.locator('.main-links .nav-feedback')
+  await navLink.waitFor({ timeout: 30_000 })
+  await expect(navLink).toHaveAttribute('href', FEEDBACK_URL)
+  await expect(navLink).toHaveAttribute('target', '_blank')
+  await expect(navLink).toHaveAttribute('rel', /noopener/)
+  expect(await navLink.locator('svg').count()).toBeGreaterThan(0)
+  await expect(navLink).toContainText('Feedback')
+  /* the internal reports page coexists */
+  await expect(page.locator('.main-links .nav-link', { hasText: 'Reports' })).toHaveCount(1)
+  const footLink = page.locator('footer .footer-feedback')
+  await expect(footLink).toHaveAttribute('href', FEEDBACK_URL)
+  await expect(footLink).toHaveAttribute('target', '_blank')
+  await expect(footLink).toHaveAttribute('rel', /noopener/)
+  expect(await footLink.locator('svg').count()).toBeGreaterThan(0)
+  /* clicking really opens the tracker in a new tab. The destination is stubbed
+     at context level so the assertion is about the link, not about github's
+     reachability from the test host (443 egress is firewalled here). */
+  await page.context().route(FEEDBACK_URL, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<html><body>tracker</body></html>',
+    }),
+  )
+  const [popup] = await Promise.all([
+    page.context().waitForEvent('page', { timeout: 15_000 }),
+    navLink.click(),
+  ])
+  expect(popup.url()).toBe(FEEDBACK_URL)
+  await popup.waitForLoadState('domcontentloaded')
+  await expect(popup.locator('body')).toContainText('tracker')
+  await popup.close()
+  /* zh label */
+  await page.addInitScript(() => localStorage.setItem('language', 'zh-cn'))
+  await page.reload({ waitUntil: 'load' })
+  await expect(page.locator('.main-links .nav-feedback')).toContainText('反馈')
+  await expect(page.locator('footer .footer-feedback')).toContainText('反馈')
+  await expect(page.locator('.main-links .nav-link', { hasText: '问题报告' })).toHaveCount(1)
+})
+
+test('WP14 mobile: the menu carries the feedback link where the footer hides', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'mobile menu probe')
+  await page.goto('/#/decks', { waitUntil: 'load' })
+  await page.locator('.mobile-menu-btn').waitFor({ timeout: 30_000 })
+  /* the portrait footer is hidden by the frozen shell rule */
+  await expect(page.locator('footer')).toBeHidden()
+  await page.locator('.mobile-menu-btn').click()
+  const menuLink = page.locator('.mobile-menu .nav-feedback')
+  await expect(menuLink).toBeVisible()
+  await expect(menuLink).toHaveAttribute('href', FEEDBACK_URL)
+  await expect(menuLink).toHaveAttribute('target', '_blank')
+  await expect(menuLink).toHaveAttribute('rel', /noopener/)
+  expect(await menuLink.locator('svg').count()).toBeGreaterThan(0)
+})
