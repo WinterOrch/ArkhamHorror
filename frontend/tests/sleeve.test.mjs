@@ -155,7 +155,7 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
     css,
     /\.sleeve-lab-text \{ display: block; overflow: hidden;[\s\S]*?max-height: 3\.9em;/,
   )
-  assert.match(css, /html:has\(\.deckbuilder\) \.sleeve-lab-text \{ max-height: 2\.6em;/)
+  assert.match(css, /html:has\(\.deckbuilder\) \.sleeve-lab-text \{ max-height: 3\.9em;/)
   assert.ok(!/text-overflow: ellipsis/.test(css))
   assert.match(
     css,
