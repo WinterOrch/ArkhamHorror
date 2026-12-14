@@ -1,0 +1,48 @@
+/* =============================================================================
+ * Mobile builder height relief (user report 2026-12: the collection's card-face
+ * scroll panel collapsed to ~1 row on phones).
+ * =============================================================================
+ * Root cause: #app is a 100vh overflow:hidden flex column, so .deckbuilder
+ * (flex:1) is capped to the viewport; .columns (flex:1) then hands the leftover
+ * to .col-middle, whose head chrome (search/filter/sort/cycle/type rows) eats
+ * nearly all of it and .card-grid (flex:0 1 auto, min-height:0) shrinks to the
+ * remainder -- measured 8px at 360x640 and 201px at 390x844 against ~100k px of
+ * scrollHeight.
+ *
+ * Fix (phones only): let the builder document scroll and release the nested
+ * fixed heights, so the card faces browse in normal document flow at full
+ * viewport width instead of inside an 8px crumb. The grid keeps a dvh floor so
+ * an empty pool still reads as a browsing surface. Desktop arithmetic is
+ * untouched (every rule is inside the frozen 800px breakpoint AND gated on the
+ * builder).
+ *
+ * Unlayered on purpose, imported after styles/index.css from main.ts: it must
+ * outrank the view's unlayered scoped styles. Kept in its own entry (not in
+ * dossier.css / index.css) so this fix commits independently of WP15.
+ * ========================================================================== */
+@media (max-width: 800px) {
+  html:has(.deckbuilder) #app {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+  html:has(.deckbuilder) .deckbuilder {
+    flex: none;
+    height: auto;
+  }
+  html:has(.deckbuilder) .columns {
+    flex: none;
+    height: auto;
+  }
+  html:has(.deckbuilder) .col-middle,
+  html:has(.deckbuilder) .collection {
+    min-height: 0;
+  }
+  html:has(.deckbuilder) .card-grid {
+    flex: none;
+    height: auto;
+    min-height: 60vh;
+    min-height: 60dvh;
+    overflow-y: visible;
+  }
+}

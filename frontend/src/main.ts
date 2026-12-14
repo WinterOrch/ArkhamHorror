@@ -1,4 +1,7 @@
 import './styles/index.css'
+/* Mobile-only builder height relief; own entry so it commits independently of
+ * the WP15 theme (see the file header for the root cause). */
+import './styles/mobile-builder.css'
 import { createApp, watchEffect } from 'vue'
 import { createPinia } from 'pinia'
 import FloatingVue from 'floating-vue'
