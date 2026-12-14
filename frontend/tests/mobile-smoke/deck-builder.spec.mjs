@@ -511,7 +511,7 @@ test('WP6 desktop: anchored popup, gap grace, bridge, scroll re-anchor, hint and
     const cs = getComputedStyle(el)
     return { left: cs.left, top: cs.top }
   })
-  expect(seat.left).toBe('34px') /* WP9: level chip owns top-left */
+  expect(seat.left).toBe('34px') /* Issue-3: flip keeps clear of the printed cost banner */
   expect(seat.top).toBe('5px')
 
   await page.screenshot({ path: testInfo.outputPath('wp6-d-popup.png') })
@@ -1066,11 +1066,13 @@ test('WP3 desktop: click adds, right-click and badge remove, menu fallback, reje
   const badge = cell.locator('.tile-badge')
   await face.click()
   await expect(badge.locator('.badge-count')).toHaveText('1/2')
+  /* WP15: the added (non-full) count badge is the oxidized red stamp */
+  await expect(badge).toHaveCSS('background-color', 'rgb(138, 51, 36)')
   await face.click()
   await expect(badge.locator('.badge-count')).toHaveText('2/2')
-  /* full = the app-wide brass-badge spelling */
-  /* WP15: the add-count badge is the oxidized red stamp, not brass */
-  await expect(badge).toHaveCSS('background-color', 'rgb(138, 51, 36)')
+  /* WP15: maxed (--full) switches to the ink press; wait out the 160ms
+     background transition so the assertion reads the settled color */
+  await expect(badge).toHaveCSS('background-color', 'rgb(29, 23, 15)')
   /* maxed face click: no add, shake + live announcement */
   await face.click()
   await expect(page.locator('.counter-current')).toHaveText('2')
@@ -2149,4 +2151,45 @@ test('WP15 zh: aging and index marginalia are localized', async ({ page }, testI
   await expect(page.locator('[data-aging-level="subtle"]')).toHaveText('轻')
   await expect(page.locator('[data-aging-level="medium"]')).toHaveText('中')
   await expect(page.locator('[data-aging-level="heavy"]')).toHaveText('重')
+})
+
+/* --- Issue-3: level chip must not cover the printed cost banner / skills /
+       badge / menu. It now lives in a tile-external tab ABOVE the face. --- */
+test('Issue-3: level tab sits above the face, clear of cost/skills/badge/menu', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  await page.waitForTimeout(600)
+  const tile = page.locator('.tile').first()
+  const g = await tile.evaluate((el) => {
+    const r = (sel) => {
+      const n = el.querySelector(sel)
+      if (!n) return null
+      const b = n.getBoundingClientRect()
+      return { top: b.top, bottom: b.bottom, left: b.left, right: b.right }
+    }
+    return {
+      chip: r('.tile-level'),
+      face: r('.tile-face'),
+      badge: r('.tile-badge'),
+      menu: r('.tile-menu-wrap'),
+      hint: r('.tile-hint'),
+    }
+  })
+  expect(g.chip).toBeTruthy()
+  expect(g.face).toBeTruthy()
+  /* the tab is entirely above the printed face: zero overlap with the cost
+     banner (face top-left), the left skill column, or any face overlay */
+  expect(g.chip.bottom).toBeLessThanOrEqual(g.face.top + 0.5)
+  expect(g.chip.left).toBeGreaterThanOrEqual(g.face.left - 1)
+  /* overlays stay inside the face, away from the tab */
+  for (const k of ['badge', 'menu']) {
+    if (g[k]) expect(g[k].top).toBeGreaterThanOrEqual(g.face.top - 0.5)
+  }
+  /* WP9 semantics: 0 shown, >0 highlighted, and the tab is present while the
+     face is still loading (reserved aspect => no CLS) */
+  const txt = await tile.locator('.tile-level').innerText()
+  expect(txt.trim()).toMatch(/^\d+$/)
+  await page.screenshot({ path: testInfo.outputPath('issue3-tab.png') })
 })

@@ -227,6 +227,18 @@ function toggleMenu() {
     }"
     :title="disabledReason ?? undefined"
   >
+    <!-- Issue-3: the printed level lives in a tile-external index tab ABOVE the
+         face, never on it. The old top-left absolute chip sat on the official
+         card's printed resource-cost banner. A static tab above the face cannot
+         overlap the cost banner, the left skill-icon column, the top-right
+         badge/flip seat or the bottom-right menu. Rendered in loading/error
+         states too, so the reserved face box never shifts (no CLS). -->
+    <span
+      class="tile-level"
+      :class="{ 'tile-level--xp': (card.level ?? 0) > 0 }"
+      aria-hidden="true"
+      >{{ card.level ?? 0 }}</span
+    >
     <div
       class="tile-face"
       :style="{ '--tile-back': `url('${backUrl}')`, '--tile-aspect': faceAspect }"
@@ -242,14 +254,6 @@ function toggleMenu() {
         :data-image-id="card.def.cardCode"
         :alt="card.name"
       />
-      <!-- WP9/r10: printed level as a top-left chip (always, incl. 0 -- the
-           level is data). Renders in loading/error states too: no CLS. -->
-      <span
-        class="tile-level"
-        :class="{ 'tile-level--xp': (card.level ?? 0) > 0 }"
-        aria-hidden="true"
-        >{{ card.level ?? 0 }}</span
-      >
       <!-- WP6: the previewHint locale finally has a consumer -- a hover-only
            chip on the tile (fine pointers); touch reads the menu instead. -->
       <span class="tile-hint" aria-hidden="true">{{ t('deckBuilder.card.previewHint') }}</span>
@@ -398,16 +402,19 @@ function toggleMenu() {
 .tile-face :deep(.card-container .front button),
 .tile-face :deep(.card-container .back button) {
   top: 5px;
-  /* WP9: the level chip owns the top-left corner; the flip seat shifts one
-     chip-width right (tile-scoped, CardImage body untouched). */
+  /* Issue-3: the level chip left the face for a tab above it, but the flip
+     seat stays one chip-width right so it never lands on the printed
+     resource-cost banner at the face's top-left (tile-scoped, CardImage
+     body untouched). */
   left: 34px;
   right: auto;
 }
 .tile-level {
-  position: absolute;
-  top: 5px;
-  left: 5px;
-  z-index: 2;
+  /* Issue-3: static index tab above the face (was absolute top-left ON the
+     printed cost banner). align-self keeps it a left tab, not a full row. */
+  position: static;
+  align-self: flex-start;
+  margin: 0 0 4px;
   min-width: 20px;
   padding: 1px 4px;
   text-align: center;
