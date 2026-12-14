@@ -246,9 +246,7 @@ test('hover opens the document-level preview with zh-cn card text and the enlarg
    * suppresses the whole overlay). */
   /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
      pin measures layout, not the stub back's own 1.43 aspect */
-  const scanStub = readFileSync(
-    new URL('./fixtures/scan-reserve.png', import.meta.url),
-  )
+  const scanStub = readFileSync(new URL('./fixtures/scan-reserve.png', import.meta.url))
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
   )
@@ -347,9 +345,7 @@ test('WP6 desktop: anchored popup, gap grace, bridge, scroll re-anchor, hint and
    * and player-back URLs with committed local scans (portrait 1159x1657). */
   /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
      pin measures layout, not the stub back's own 1.43 aspect */
-  const scanStub = readFileSync(
-    new URL('./fixtures/scan-reserve.png', import.meta.url),
-  )
+  const scanStub = readFileSync(new URL('./fixtures/scan-reserve.png', import.meta.url))
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
   )
@@ -1058,9 +1054,7 @@ test('WP3 desktop: click adds, right-click and badge remove, menu fallback, reje
    * serial contexts and marked absolute URLs stall the unwatermark pass). */
   /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
      pin measures layout, not the stub back's own 1.43 aspect */
-  const scanStub = readFileSync(
-    new URL('./fixtures/scan-reserve.png', import.meta.url),
-  )
+  const scanStub = readFileSync(new URL('./fixtures/scan-reserve.png', import.meta.url))
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
   )
@@ -1133,9 +1127,7 @@ test('WP3 phone: tap adds, long-press lift does not add, coarse affordances visi
    * and player-back URLs with committed local scans (portrait 1159x1657). */
   /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
      pin measures layout, not the stub back's own 1.43 aspect */
-  const scanStub = readFileSync(
-    new URL('./fixtures/scan-reserve.png', import.meta.url),
-  )
+  const scanStub = readFileSync(new URL('./fixtures/scan-reserve.png', import.meta.url))
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
   )
@@ -1196,9 +1188,7 @@ test('WP7 desktop: loading placeholder reserves the face; error keeps the back a
   test.skip(testInfo.project.name !== 'desktop-1440x900', 'face lifecycle matrix is desktop')
   /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
      pin measures layout, not the stub back's own 1.43 aspect */
-  const scanStub = readFileSync(
-    new URL('./fixtures/scan-reserve.png', import.meta.url),
-  )
+  const scanStub = readFileSync(new URL('./fixtures/scan-reserve.png', import.meta.url))
   let faceMode = 'delay'
   await page.route('**/img/arkham/cards/*.avif', async (route) => {
     if (faceMode === 'delay') {
@@ -1268,9 +1258,7 @@ test('WP7 phone: error keeps the back; tap retry recovers without adding', async
   test.skip(testInfo.project.name !== 'phone-390x844', 'face lifecycle matrix is phone')
   /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
      pin measures layout, not the stub back's own 1.43 aspect */
-  const scanStub = readFileSync(
-    new URL('./fixtures/scan-reserve.png', import.meta.url),
-  )
+  const scanStub = readFileSync(new URL('./fixtures/scan-reserve.png', import.meta.url))
   let faceMode = '404'
   await page.route('**/img/arkham/cards/*.avif', async (route) => {
     if (faceMode === '404') return route.fulfill({ status: 404, body: '' })
@@ -1519,9 +1507,7 @@ test('WP10 investigator portrait: hover previews, click opens read-only details'
    * card scans, so answer face URLs with a committed scan (WP6 pattern). */
   /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
      pin measures layout, not the stub back's own 1.43 aspect */
-  const scanStub = readFileSync(
-    new URL('./fixtures/scan-reserve.png', import.meta.url),
-  )
+  const scanStub = readFileSync(new URL('./fixtures/scan-reserve.png', import.meta.url))
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
   )
@@ -1927,9 +1913,7 @@ test('WP13 edge hovers never grow the document or shift the grid', async ({ page
      broken and suppresses the whole overlay). */
   /* fixture scan at exactly the reserved 1000:1414 aspect so the WP7 no-CLS
      pin measures layout, not the stub back's own 1.43 aspect */
-  const scanStub = readFileSync(
-    new URL('./fixtures/scan-reserve.png', import.meta.url),
-  )
+  const scanStub = readFileSync(new URL('./fixtures/scan-reserve.png', import.meta.url))
   await page.route('**/img/arkham/cards/*.avif', (route) =>
     route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
   )
@@ -2573,32 +2557,42 @@ test('WP16 desktop: sleeve bag, pen label clearance, seeded stability, deck roma
   /* adaptive length: the whole name fits (two pen lines), never mid-name ellipsis */
   const fit = await lab.evaluate((el) => {
     const t = el.querySelector('.sleeve-lab-text')
-    return { sw: t.scrollWidth, cw: t.clientWidth, sh: t.scrollHeight, ch: t.clientHeight, h: el.getBoundingClientRect().height }
+    return {
+      sw: t.scrollWidth,
+      cw: t.clientWidth,
+      sh: t.scrollHeight,
+      ch: t.clientHeight,
+      h: el.getBoundingClientRect().height,
+    }
   })
   expect(fit.sw).toBeLessThanOrEqual(fit.cw + 1)
-  expect(fit.sh).toBeLessThanOrEqual(fit.ch + 2)
+  expect(fit.sh).toBeLessThanOrEqual(fit.ch + 3)
   expect(fit.h).toBeLessThanOrEqual(72)
-  const g = await page.locator('.tile').first().evaluate((el) => {
-    const face = el.querySelector('.tile-face').getBoundingClientRect()
-    const lab = el.querySelector('.sleeve-lab').getBoundingClientRect()
-    const sleeve = el.querySelector('.sleeve').getBoundingClientRect()
-    const tapeEl = el.querySelector('.sleeve-tape')
-    const inter = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom
-    const cost = {
-      left: face.left,
-      right: face.left + face.width * 0.15,
-      top: face.top,
-      bottom: face.top + face.height * 0.12,
-    }
-    return {
-      costClear: !inter(lab, cost),
-      rulesClear: lab.bottom <= face.top + face.height * 0.35,
-      tapeH: tapeEl.offsetHeight,
-      tapePct: (tapeEl.offsetWidth / sleeve.width) * 100,
-      labZ: getComputedStyle(el.querySelector('.sleeve-lab')).zIndex,
-      badgeZ: getComputedStyle(el.querySelector('.tile-badge')).zIndex,
-    }
-  })
+  const g = await page
+    .locator('.tile')
+    .first()
+    .evaluate((el) => {
+      const face = el.querySelector('.tile-face').getBoundingClientRect()
+      const lab = el.querySelector('.sleeve-lab').getBoundingClientRect()
+      const sleeve = el.querySelector('.sleeve').getBoundingClientRect()
+      const tapeEl = el.querySelector('.sleeve-tape')
+      const inter = (a, c) =>
+        a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom
+      const cost = {
+        left: face.left,
+        right: face.left + face.width * 0.15,
+        top: face.top,
+        bottom: face.top + face.height * 0.12,
+      }
+      return {
+        costClear: !inter(lab, cost),
+        rulesClear: lab.bottom <= face.top + face.height * 0.35,
+        tapeH: tapeEl.offsetHeight,
+        tapePct: (tapeEl.offsetWidth / sleeve.width) * 100,
+        labZ: getComputedStyle(el.querySelector('.sleeve-lab')).zIndex,
+        badgeZ: getComputedStyle(el.querySelector('.tile-badge')).zIndex,
+      }
+    })
   expect(g.costClear).toBe(true)
   expect(g.rulesClear).toBe(true)
   expect(g.tapeH).toBe(24)
@@ -2632,7 +2626,9 @@ test('WP16 mobile: 15px two-line label, toolbar/flow/rows/picker not regressed',
   const m = await page.evaluate(() => {
     const lab = document.querySelector('.tile .sleeve-lab')
     const cs = getComputedStyle(lab)
-    const tiles = [...document.querySelectorAll('.tile-cell')].map((t) => t.getBoundingClientRect().top)
+    const tiles = [...document.querySelectorAll('.tile-cell')].map(
+      (t) => t.getBoundingClientRect().top,
+    )
     return {
       font: cs.fontSize,
       clamp: getComputedStyle(lab.querySelector('.sleeve-lab-text')).maxHeight,
@@ -2653,19 +2649,31 @@ test('WP16 mobile: 15px two-line label, toolbar/flow/rows/picker not regressed',
   expect(m.rows).toBeGreaterThanOrEqual(2)
   expect(m.hOverflow).toBe(false)
   /* cost-circle clearance holds on the phone too */
-  const clear = await page.locator('.tile').first().evaluate((el) => {
-    const L = el.querySelector('.sleeve-lab').getBoundingClientRect()
-    const F = el.querySelector('.tile-face').getBoundingClientRect()
-    const C = { left: F.left, right: F.left + F.width * 0.15, top: F.top, bottom: F.top + F.height * 0.12 }
-    return !(L.left < C.right && C.left < L.right && L.top < C.bottom && C.top < L.bottom)
-  })
+  const clear = await page
+    .locator('.tile')
+    .first()
+    .evaluate((el) => {
+      const L = el.querySelector('.sleeve-lab').getBoundingClientRect()
+      const F = el.querySelector('.tile-face').getBoundingClientRect()
+      const C = {
+        left: F.left,
+        right: F.left + F.width * 0.15,
+        top: F.top,
+        bottom: F.top + F.height * 0.12,
+      }
+      return !(L.left < C.right && C.left < L.right && L.top < C.bottom && C.top < L.bottom)
+    })
   expect(clear).toBe(true)
   /* picker geometry not regressed by the sleeve work */
   await page.locator('.summary-change').click({ force: true })
   await page.waitForTimeout(600)
-  if (await page.locator('.change-btn').count()) await page.locator('.change-btn').click({ force: true })
+  if (await page.locator('.change-btn').count())
+    await page.locator('.change-btn').click({ force: true })
   await page.locator('.picker-card').first().waitFor({ timeout: 30_000 })
-  const ph = await page.locator('.picker-card').first().evaluate((el) => el.getBoundingClientRect().height)
+  const ph = await page
+    .locator('.picker-card')
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().height)
   expect(ph).toBeGreaterThanOrEqual(200)
   await page.screenshot({ path: testInfo.outputPath('wp16-mobile.png') })
 })

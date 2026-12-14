@@ -211,7 +211,7 @@ html:has(.deckbuilder) .sleeve-lab {
      percentage cap slides under it on narrow tiles. 46px each side keeps the
      pen backing clear of the cost circle (and its +-8px lo jitter) at every
      tile width. The count badge stays above the label (z4) and clickable. */
-  max-width: calc(100% - 92px);
+  max-width: calc(100% - 100px);
   z-index: 3;
   background: color-mix(in srgb, var(--paper-bright) 62%, var(--sleeve-tape));
   padding: 4px 12px 5px;
@@ -223,7 +223,7 @@ html:has(.deckbuilder) .sleeve-lab {
   /* adaptive pen size: two lines must hold the name inside the clearance cap;
      long names on narrow tiles step down to the 12px floor, short names keep
      the full 17px hand */
-  font-size: clamp(12px, calc((200cqw - 232px) / var(--units)), 17px);
+  font-size: clamp(12px, calc((200cqw - 248px) / var(--units)), 17px);
   font-family: var(--sleeve-hand);
   font-weight: 700;
   line-height: 1.35;

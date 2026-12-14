@@ -148,8 +148,8 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
   assert.match(css, /calc\(var\(--aging\) \* 2%\)/)
   /* label: centered, 17px desktop / 15px + 2-line clamp mobile, 74/80% cap */
   assert.match(css, /\.sleeve-lab \{ position: absolute; left: 50%; top: var\(--ly\);/)
-  assert.match(css, /width: max-content;[\s\S]*?max-width: calc\(100% - 92px\);/)
-  assert.match(css, /font-size: clamp\(12px, calc\(\(200cqw - 232px\) \/ var\(--units\)\), 17px\);/)
+  assert.match(css, /width: max-content;[\s\S]*?max-width: calc\(100% - 100px\);/)
+  assert.match(css, /font-size: clamp\(12px, calc\(\(200cqw - 248px\) \/ var\(--units\)\), 17px\);/)
   /* adaptive length: desktop backing also grows to two pen lines, no mid-name ellipsis */
   assert.match(
     css,
