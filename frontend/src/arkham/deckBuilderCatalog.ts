@@ -354,6 +354,12 @@ export interface CatalogFilters {
   /* WP9/r10: 'all' or one printed level, conjunctive with buildableOnly. */
   level: 'all' | number
   buildableOnly: boolean
+  /* Issue-4: multi-select facet filters, AND-combined with every other
+   * dimension. Empty array = no constraint. factions/slots are OR within the
+   * facet, AND across facets; costs are resource-cost buckets. */
+  factions: string[]
+  slots: string[]
+  costs: string[]
   sort: CatalogSort
   sortDir: SortDir
 }
@@ -366,9 +372,40 @@ export const defaultCatalogFilters = (): CatalogFilters => ({
   classFilter: 'all',
   level: 'all',
   buildableOnly: true,
+  factions: [],
+  slots: [],
+  costs: [],
   sort: 'code',
   sortDir: 'asc',
 })
+
+/* Issue-4: resource-cost buckets. A null cost (skills, some events) has no
+ * bucket and therefore never matches a cost filter. */
+export const COST_BUCKETS = ['0', '1', '2', '3', '4+'] as const
+export function costBucket(cost: number | null | undefined): string | null {
+  if (cost === null || cost === undefined) return null
+  return cost >= 4 ? '4+' : String(cost)
+}
+
+/* Issue-4: the facet predicate, pure so it can be unit-tested without an
+ * investigator. OR inside a facet, AND across facets and with the caller. */
+export function matchesFacets(
+  card: { classes: string[]; slots: SlotToken[]; cost: number | null },
+  f: { factions: string[]; slots: string[]; costs: string[] },
+): boolean {
+  if (f.factions.length > 0 && !card.classes.some((c) => f.factions.includes(c))) return false
+  if (f.slots.length > 0) {
+    const hit =
+      (f.slots.includes('none') && card.slots.length === 0) ||
+      card.slots.some((s) => f.slots.includes(s))
+    if (!hit) return false
+  }
+  if (f.costs.length > 0) {
+    const bucket = costBucket(card.cost)
+    if (bucket === null || !f.costs.includes(bucket)) return false
+  }
+  return true
+}
 
 const byCode = (a: CatalogCard, b: CatalogCard) =>
   parseInt(a.art, 10) - parseInt(b.art, 10) || a.art.localeCompare(b.art)
@@ -455,6 +492,13 @@ export function filterCatalog(
     }
     if (filters.level !== 'all' && (card.level ?? 0) !== filters.level) return false
     if (filters.buildableOnly && !card.buildable) return false
+    if (
+      !matchesFacets(
+        { classes: card.classes, slots: card.slots, cost: cardCost(card.def) ?? null },
+        filters,
+      )
+    )
+      return false
     return true
   })
 

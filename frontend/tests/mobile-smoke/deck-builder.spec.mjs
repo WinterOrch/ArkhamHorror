@@ -846,9 +846,12 @@ test('WP1 geometry mobile: sheet footer in flow and close in head row', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-390x844', 'bottom-sheet branch is <=800')
+  await page.locator('.m-filter-btn').click()
+  await page.locator('#facet-sheet').waitFor()
   const sortBefore = await selectRhythm(page, '.pool-select select')
   expect(sortBefore.appearance).toBe('none')
   expect(sortBefore.h).toBe(36)
+  await page.keyboard.press('Escape')
   await page.locator('.tile-cell').first().locator('.tile-face').click()
   await page.locator('.deck-fab').click()
   const sheet = page.locator('.deck-overlay--sheet')
@@ -2105,15 +2108,23 @@ test('WP15 desktop: paper surfaces, typed index a11y and the aging preference', 
   /* aging: three levels, live multiplier, per-user persistence */
   const root = page.locator('.deckbuilder')
   await expect(root).toHaveAttribute('data-aging', 'medium')
-  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--aging').trim())).toBe('0.6')
+  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--aging').trim())).toBe(
+    '0.6',
+  )
   await page.locator('[data-aging-level="heavy"]').click()
   await expect(root).toHaveAttribute('data-aging', 'heavy')
-  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--aging').trim())).toBe('1')
+  expect(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--aging').trim())).toBe(
+    '1',
+  )
   await page.reload({ waitUntil: 'load' })
   await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
   await expect(page.locator('.deckbuilder')).toHaveAttribute('data-aging', 'heavy')
   await page.locator('[data-aging-level="subtle"]').click()
-  expect(await page.locator('.deckbuilder').evaluate((el) => getComputedStyle(el).getPropertyValue('--aging').trim())).toBe('0.32')
+  expect(
+    await page
+      .locator('.deckbuilder')
+      .evaluate((el) => getComputedStyle(el).getPropertyValue('--aging').trim()),
+  ).toBe('0.32')
   await page.locator('[data-aging-level="medium"]').click()
 })
 
@@ -2123,7 +2134,10 @@ test('WP15 mobile: eight sort modes reachable, aging row visible, tile degraded'
   test.skip(testInfo.project.name !== 'phone-390x844', 'mobile theme probe')
   await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
   await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
-  const modes = page.locator('.sort-mode')
+  /* Issue-4 supplement: on mobile the typed index lives in the filter sheet */
+  await page.locator('.m-filter-btn').click()
+  await page.locator('#facet-sheet').waitFor({ timeout: 10_000 })
+  const modes = page.locator('.facet-sheet .sort-mode')
   expect(await modes.count()).toBe(8)
   for (let i = 0; i < 8; i++) {
     const box = await modes.nth(i).boundingBox()
@@ -2131,6 +2145,7 @@ test('WP15 mobile: eight sort modes reachable, aging row visible, tile degraded'
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(390)
   }
+  await page.keyboard.press('Escape')
   await expect(page.locator('.aging-row')).toBeVisible()
   /* mobile tile: single shadow segment, no curled corner */
   const tile = page.locator('.tile').first()
@@ -2192,4 +2207,317 @@ test('Issue-3: level tab sits above the face, clear of cost/skills/badge/menu', 
   const txt = await tile.locator('.tile-level').innerText()
   expect(txt.trim()).toMatch(/^\d+$/)
   await page.screenshot({ path: testInfo.outputPath('issue3-tab.png') })
+})
+
+/* --- Issue-4: faction / slot / cost facets, mobile sheet + chips + count --- */
+const SLOT_ENGINE = {
+  Hand: 'HandSlot',
+  Body: 'BodySlot',
+  Ally: 'AllySlot',
+  Arcane: 'ArcaneSlot',
+  Tarot: 'TarotSlot',
+  Accessory: 'AccessorySlot',
+  Head: 'HeadSlot',
+}
+function facetFixture() {
+  const en = JSON.parse(
+    readFileSync(new URL('../../public/cards/cards_en.json', import.meta.url), 'utf8'),
+  )
+  const all = en.cards ?? en
+  const picked = all
+    .filter(
+      (c) =>
+        ['asset', 'event', 'skill'].includes(c.type_code) &&
+        ['guardian', 'seeker', 'neutral'].includes(c.faction_code) &&
+        (c.level ?? 0) === 0 &&
+        !c.subtype_code,
+    )
+    .slice(0, 60)
+  const engine = picked.map((c) => ({
+    art: c.code,
+    cardCode: 'c' + c.code,
+    cardType:
+      c.type_code === 'asset' ? 'AssetType' : c.type_code === 'event' ? 'EventType' : 'SkillType',
+    classSymbols: [c.faction_code],
+    slots: (c.slot ?? '')
+      .split('.')
+      .map((s) => SLOT_ENGINE[s.trim()])
+      .filter(Boolean),
+    name: { title: c.name, subtitle: null },
+    level: 0,
+    stage: null,
+    doubleSided: !!c.double_sided,
+    cardTraits: [],
+    skills: [],
+    cost: c.cost == null ? null : { tag: 'StaticCost', contents: c.cost },
+  }))
+  const meta = picked.map((c) => ({
+    faction: c.faction_code,
+    slots: (c.slot ?? '')
+      .split('.')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+    cost: c.cost == null ? null : c.cost >= 4 ? '4+' : String(c.cost),
+  }))
+  return { engine, meta }
+}
+const facetCount = (meta, f) =>
+  meta.filter(
+    (m) =>
+      (!f.factions.length || f.factions.includes(m.faction)) &&
+      (!f.slots.length ||
+        (f.slots.includes('none') && m.slots.length === 0) ||
+        m.slots.some((s) => f.slots.includes(s))) &&
+      (!f.costs.length || (m.cost !== null && f.costs.includes(m.cost))),
+  ).length
+
+function stubFacetPage(page, engine) {
+  /* beforeEach registers the cards route first-match-wins; swap its payload */
+  stubEngineCards = engine
+}
+async function setPoolAll(page, mobile) {
+  if (mobile) {
+    await page.locator('.m-filter-btn').click()
+    await page.locator('#facet-sheet').waitFor()
+  }
+  await page.locator('.pool-select select').selectOption('all')
+  if (mobile) await page.keyboard.press('Escape')
+}
+async function waitCount(page, mobile, n) {
+  const sel = mobile ? '.m-count' : '.collection-head .result-count'
+  await page.waitForFunction(
+    ([s, want]) => {
+      const el = document.querySelector(s)
+      return el && parseInt(el.textContent.replace(/\D/g, ''), 10) === want
+    },
+    [sel, n],
+    { timeout: 10_000 },
+  )
+}
+async function readCount(page, mobile) {
+  const sel = mobile ? '.m-count' : '.collection-head .result-count'
+  const txt = await page.locator(sel).innerText()
+  return parseInt(txt.replace(/\D/g, ''), 10)
+}
+
+test('Issue-4 mobile: sheet facets compose, chips delete, count links, a11y, space', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'mobile facet probe')
+  test.setTimeout(60_000)
+  const { engine, meta } = facetFixture()
+  await stubFacetPage(page, engine)
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  await setPoolAll(page, true)
+
+  /* default control area = single-row toolbar <=56px, no chip row.
+     "before" = the same control stack when it sat inline above the grid:
+     measure it while visible in the sheet, then offset the tile tops. */
+  await page.locator('.m-filter-btn').click()
+  await page.locator('#facet-sheet').waitFor()
+  const stackH = await page.evaluate(() => {
+    const c = document.querySelector('.controls-host')
+    const h = document.querySelector('.collection-head')
+    const prev = h.style.display
+    h.style.display = 'flex'
+    const hh = h.getBoundingClientRect().height
+    h.style.display = prev
+    return c.offsetHeight + hh
+  })
+  await page.keyboard.press('Escape')
+  const space = await page.evaluate((beforeH) => {
+    const tb = document.querySelector('.m-toolbar').getBoundingClientRect()
+    const chips = document.querySelector('.facet-chips')
+    const tiles = [...document.querySelectorAll('.tile-cell')].map(
+      (t) => t.getBoundingClientRect().top,
+    )
+    const rows = (tops) =>
+      new Set(tops.filter((t) => t < innerHeight).map((t) => Math.round(t))).size
+    const after = rows(tiles)
+    const delta = beforeH - tb.height
+    const before = rows(tiles.map((t) => t + delta))
+    return {
+      toolbarH: tb.height,
+      chipsRendered: !!chips,
+      beforeControlH: beforeH,
+      rowsBefore: before,
+      rowsAfter: after,
+    }
+  }, stackH)
+  expect(space.toolbarH).toBeLessThanOrEqual(56)
+  expect(space.chipsRendered).toBe(false)
+  expect(space.rowsAfter).toBeGreaterThan(space.rowsBefore)
+  console.log('ISSUE4-SPACE-390', JSON.stringify(space))
+
+  /* single facet */
+  await page.locator('.m-filter-btn').click()
+  await page.locator('#facet-sheet').waitFor()
+  expect(await page.locator('.m-filter-btn').getAttribute('aria-expanded')).toBe('true')
+  await page.locator('[data-facet="factions-guardian"]').click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#facet-sheet')).toBeHidden()
+  expect(await page.locator('.m-filter-btn').getAttribute('aria-expanded')).toBe('false')
+  let f = { factions: ['guardian'], slots: [], costs: [] }
+  await waitCount(page, true, facetCount(meta, f))
+  expect(await readCount(page, true)).toBe(facetCount(meta, f))
+  expect(await page.locator('.tile-cell').count()).toBe(facetCount(meta, f))
+  expect(await page.locator('.facet-chip').count()).toBe(1)
+
+  /* multi-facet AND */
+  await page.locator('.m-filter-btn').click()
+  await page.locator('[data-facet="slots-hand"]').click()
+  await page.locator('[data-facet="costs-1"]').click()
+  await page.locator('.facet-sheet-foot .brass-primary').click()
+  f = { factions: ['guardian'], slots: ['hand'], costs: ['1'] }
+  await waitCount(page, true, facetCount(meta, f))
+  expect(await readCount(page, true)).toBe(facetCount(meta, f))
+  expect(await page.locator('.facet-chip').count()).toBe(3)
+  expect(await page.locator('.facet-count').innerText()).toBe('3')
+
+  /* chip single-delete (keyboard) */
+  const costChip = page.locator('[data-chip="cost-1"]')
+  await costChip.focus()
+  await page.keyboard.press('Enter')
+  f = { factions: ['guardian'], slots: ['hand'], costs: [] }
+  await waitCount(page, true, facetCount(meta, f))
+  expect(await readCount(page, true)).toBe(facetCount(meta, f))
+  expect(await page.locator('.facet-chip').count()).toBe(2)
+
+  /* clear-all from the chip row */
+  await page.locator('.facet-clear').click()
+  f = { factions: [], slots: [], costs: [] }
+  await waitCount(page, true, facetCount(meta, f))
+  expect(await readCount(page, true)).toBe(facetCount(meta, f))
+  expect(await page.locator('.facet-chip').count()).toBe(0)
+
+  /* empty state + CTA */
+  await page.locator('.m-filter-btn').click()
+  await page.locator('[data-facet="factions-guardian"]').click()
+  await page.locator('[data-facet="slots-tarot"]').click()
+  await page.locator('[data-facet="costs-4+"]').click()
+  await page.keyboard.press('Escape')
+  await waitCount(page, true, 0)
+  await expect(page.locator('.empty-state')).toBeVisible()
+  await page.locator('.empty-state .brass-secondary').click()
+  await waitCount(page, true, facetCount(meta, f))
+  expect(await readCount(page, true)).toBe(facetCount(meta, f))
+
+  /* sheet open/close must not shift the grid (overlay, CLS 0) */
+  const topBefore = await page
+    .locator('.tile-cell')
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().top)
+  await page.locator('.m-filter-btn').click()
+  await page.locator('#facet-sheet').waitFor()
+  const topOpen = await page
+    .locator('.tile-cell')
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().top)
+  /* focus trap: Tab from the last control wraps inside the dialog */
+  await page.locator('.facet-sheet-foot .brass-primary').focus()
+  await page.keyboard.press('Tab')
+  expect(
+    await page.evaluate(() =>
+      document.querySelector('#facet-sheet').contains(document.activeElement),
+    ),
+  ).toBe(true)
+  await page.keyboard.press('Escape')
+  const topClosed = await page
+    .locator('.tile-cell')
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().top)
+  expect(Math.abs(topOpen - topBefore)).toBeLessThanOrEqual(1)
+  expect(Math.abs(topClosed - topBefore)).toBeLessThanOrEqual(1)
+  expect(await page.evaluate(() => document.activeElement.classList.contains('m-filter-btn'))).toBe(
+    true,
+  )
+
+  /* scroll-aware sticky compression stays interactive */
+  await page.mouse.wheel(0, 600)
+  await page.mouse.wheel(0, 400)
+  await page
+    .waitForFunction(() => window.scrollY > 200, null, { timeout: 4000 })
+    .catch(() => page.evaluate(() => window.scrollTo(0, 900)))
+  await page.waitForFunction(
+    () => document.querySelector('.m-toolbar').classList.contains('m-toolbar--compressed'),
+    null,
+    { timeout: 4000 },
+  )
+  const comp = await page.evaluate(() => {
+    const tb = document.querySelector('.m-toolbar')
+    return {
+      compressed: tb.classList.contains('m-toolbar--compressed'),
+      h: tb.getBoundingClientRect().height,
+      top: tb.getBoundingClientRect().top,
+    }
+  })
+  expect(comp.compressed).toBe(true)
+  expect(comp.top).toBeLessThanOrEqual(1)
+  await page.locator('.m-filter-btn').click()
+  await expect(page.locator('#facet-sheet')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.mouse.wheel(0, -1500)
+  await page
+    .waitForFunction(() => window.scrollY < 40, null, { timeout: 4000 })
+    .catch(() => page.evaluate(() => window.scrollTo(0, 0)))
+  await page.waitForFunction(
+    () => !document.querySelector('.m-toolbar').classList.contains('m-toolbar--compressed'),
+    null,
+    { timeout: 4000 },
+  )
+
+  /* 360x640: same guarantees at the smaller viewport */
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.waitForTimeout(200)
+  const small = await page.evaluate(() => {
+    const tb = document.querySelector('.m-toolbar').getBoundingClientRect()
+    const tiles = [...document.querySelectorAll('.tile-cell')].map(
+      (t) => t.getBoundingClientRect().top,
+    )
+    return {
+      toolbarH: tb.height,
+      rows: new Set(tiles.filter((t) => t < innerHeight).map((t) => Math.round(t))).size,
+      overflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    }
+  })
+  expect(small.toolbarH).toBeLessThanOrEqual(56)
+  expect(small.overflow).toBe(true)
+  console.log('ISSUE4-SPACE-360', JSON.stringify(small))
+  await page.screenshot({ path: testInfo.outputPath('issue4-mobile.png') })
+})
+
+test('Issue-4 desktop: inline facet groups compose with chips and count', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'desktop facet probe')
+  const { engine, meta } = facetFixture()
+  await stubFacetPage(page, engine)
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  await page.locator('.pool-select select').selectOption('all')
+  await expect(page.locator('.m-toolbar')).toBeHidden()
+  await expect(page.locator('.facet-inline')).toBeVisible()
+  const base = facetCount(meta, { factions: [], slots: [], costs: [] })
+  await waitCount(page, false, base)
+  expect(await readCount(page, false)).toBe(base)
+  await page.locator('.facet-inline [data-facet="factions-seeker"]').click()
+  await page.locator('.facet-inline [data-facet="costs-2"]').click()
+  const f = { factions: ['seeker'], slots: [], costs: ['2'] }
+  await waitCount(page, false, facetCount(meta, f))
+  expect(await readCount(page, false)).toBe(facetCount(meta, f))
+  expect(await page.locator('.facet-chip').count()).toBe(2)
+  await page.locator('[data-chip="cost-2"]').click()
+  await waitCount(page, false, facetCount(meta, { ...f, costs: [] }))
+  await page.locator('.facet-clear').click()
+  await waitCount(page, false, base)
+  /* persistence: facets survive a reload in one patch */
+  await page.locator('.facet-inline [data-facet="factions-guardian"]').click()
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  expect(await page.locator('[data-chip="faction-guardian"]').count()).toBe(1)
+  await waitCount(page, false, facetCount(meta, { factions: ['guardian'], slots: [], costs: [] }))
+  await page.screenshot({ path: testInfo.outputPath('issue4-desktop.png') })
 })
