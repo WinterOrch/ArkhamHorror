@@ -861,3 +861,35 @@ watch(
   }
 }
 </style>
+
+<style>
+/* WP13 (r12 adjudication): the hover popup teleports to <body>, outside #app's
+   overflow:hidden, so an absolute popup near a grid edge grows the DOCUMENT
+   and pops page scrollbars -- clientWidth 1440->1430 reflows the grid (the
+   open/close "zoom" jump). A fixed box contributes no document overflow.
+   The overlay is NOT a DOM descendant of .deckbuilder (Teleport), so the
+   prescribed `.deckbuilder :deep(.card-overlay--brass)` cannot reach it;
+   DEVIATION-WP13-SELECTOR keeps the same builder-only blast radius via
+   html:has(). The desktop builder document never scrolls (#app is 100vh with
+   overflow:hidden), so the existing inline document coordinates already equal
+   viewport coordinates -- no JS coordinate change. Mobile keeps the absolute
+   popup: its document DOES scroll, and touch release hides the popup. */
+@media (min-width: 801px) {
+  html:has(.deckbuilder) .card-overlay--brass {
+    position: fixed;
+  }
+}
+/* Fallback gutter reservation, builder-only (never a global html rule): even
+   if some future popup grows the document, the gutter is already reserved so
+   clientWidth cannot jump between hover states. DEVIATION-WP13-GUTTER:
+   `scrollbar-gutter: stable` alone breaks the r12 identity on overlay/thin
+   scrollbar platforms (Chromium reports scrollWidth = clientWidth - gutter
+   while clientWidth stays full); `overflow-y: scroll` reserves the gutter as
+   a real scrollbar on classic-scrollbar platforms and is layout-neutral on
+   overlay ones, so scrollWidth == clientWidth and clientWidth is constant
+   across hover states in BOTH. The builder document never scrolls, so the
+   forced scrollbar is inert. */
+html:has(.deckbuilder) {
+  overflow-y: scroll;
+}
+</style>

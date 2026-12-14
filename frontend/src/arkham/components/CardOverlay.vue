@@ -72,6 +72,17 @@ const MODIFIER_PANEL_GAP = 4
    to the overlay's width; underneath, to its height. */
 const PANEL_STACKS_BELOW_CARD = '(max-width: 800px)'
 
+/* WP13 (DEVIATION-WP13-CLAMP, r12 adjudication): the brass reading panel is a
+   flex sibling of the card inside the overlay frame, so the popup's real
+   footprint is card + panel + frame. These mirror `.card-data--brass` (300px,
+   max-height calc(100vh - 40px)) and `.card-overlay--brass` (padding 8, gap 8,
+   border 1) in this file's styles; tests/overlayBrassClamp.test.mjs pins the
+   mirror. Only the brass gate reads them -- game placement is untouched. */
+const BRASS_PANEL_W = 300
+const BRASS_GAP = 8
+const BRASS_FRAME = 16 + 2 // padding 8*2 + border 1*2
+const BRASS_PANEL_VH_CAP = 40 // max-height: calc(100vh - 40px)
+
 /* How much of a modifier list the magnified card may show.
  *
  * The overlay is `pointer-events: none`, so the panel inside it cannot be
@@ -919,11 +930,14 @@ const cardHeight = computed(() => (sideways.value ? OVERLAY_W : Math.round(OVERL
 const getPosition = (el: HTMLElement): { top: number; left: number } => {
   const rect = el.getBoundingClientRect()
   const width = sideways.value ? OVERLAY_W / CARD_RATIO : OVERLAY_W
+  /* WP13: only the builder's brass popup carries the reading panel; every
+     other surface keeps the card-only footprint (game behaviour unchanged). */
+  const brass = props.readingPanel === 'brass'
   /* The CARD's height, not the overlay's. The magnified card is the thing
      being looked at, and it belongs beside the card it came from -- so a
      modifier panel too long to fit cuts itself off against this placement
      (`magnifierMaxRows`) rather than shifting the card up the screen. */
-  const height = cardHeight.value
+  const cardH = cardHeight.value
 
   const gap = 2
   const hasCust = !!customizationsCard.value
@@ -934,7 +948,26 @@ const getPosition = (el: HTMLElement): { top: number; left: number } => {
      width. */
   const panelWidth =
     modifierRows.value.length > 0 && !panelStacked.value ? MODIFIER_PANEL_W + MODIFIER_PANEL_GAP : 0
-  const totalWidth = (hasCust ? width * 2 + gap : width) + panelWidth
+  const totalWidth =
+    (hasCust ? width * 2 + gap : width) +
+    panelWidth +
+    (brass ? BRASS_PANEL_W + BRASS_GAP + BRASS_FRAME : 0)
+  /* The brass panel can be taller than the card (long rule text, capped at
+     100vh - 40px). Measure the rendered panel; before it mounts (or when no
+     reading panel renders at all) fall back to the card alone -- assuming the
+     cap would pin the popup to the top edge and break scroll re-anchoring.
+     The dbCardData watch re-places once the panel exists, so the tall-panel
+     clamp still applies the moment it can overflow. */
+  const brassPanelH = () => {
+    const cap = window.innerHeight - BRASS_PANEL_VH_CAP
+    const panel = cardOverlay.value?.querySelector<HTMLElement>('.card-data--brass')
+    return panel && panel.offsetHeight > 0 ? Math.min(panel.offsetHeight, cap) : 0
+  }
+  const height = brass ? Math.max(cardH, brassPanelH()) + BRASS_FRAME : cardH
+  /* WP13: the builder reserves a scrollbar gutter (html:has(.deckbuilder)),
+     so the fixed popup's containing block is clientWidth, not innerWidth.
+     Default surfaces keep innerWidth verbatim. */
+  const viewW = brass ? document.documentElement.clientWidth : window.innerWidth
 
   if (el.dataset.overlayPosition === 'cursor-right' && lastPointer.value) {
     const cursorGap = 18
@@ -943,7 +976,7 @@ const getPosition = (el: HTMLElement): { top: number; left: number } => {
     const maxTop = window.scrollY + window.innerHeight - height - viewportPad
     const top = Math.max(window.scrollY + viewportPad, Math.min(desiredTop, maxTop))
     const desiredLeft = lastPointer.value.clientX + window.scrollX + cursorGap
-    const maxLeft = window.scrollX + window.innerWidth - totalWidth - viewportPad
+    const maxLeft = window.scrollX + viewW - totalWidth - viewportPad
     const left = Math.max(window.scrollX + viewportPad, Math.min(desiredLeft, maxLeft))
     return { top, left }
   }
@@ -958,7 +991,7 @@ const getPosition = (el: HTMLElement): { top: number; left: number } => {
   const viewportPad = 10
   const rightSide = rect.left + window.scrollX + rect.width + 10
   const leftSide = rect.left - totalWidth - 10
-  const fitsRight = rightSide + totalWidth < window.innerWidth
+  const fitsRight = rightSide + totalWidth < viewW
   const fitsLeft = leftSide >= window.scrollX + viewportPad
   /* WP6 R3: side hysteresis -- a side that still fits is kept on re-anchor,
    * so scrolling near the edge cannot flip the popup left/right repeatedly. */
@@ -971,8 +1004,24 @@ const getPosition = (el: HTMLElement): { top: number; left: number } => {
           ? 'right'
           : 'left'
   anchoredSide = side
-  if (side === 'right') return { top: newTop, left: rightSide }
-  return { top: newTop, left: Math.max(window.scrollX + viewportPad, leftSide) }
+  /* WP13 brass clamp: with the panel counted, a side that "fits" the card can
+     still hang the frame over an edge, and the card-relative top can push a
+     tall panel past the bottom. Clamp into the viewport; when neither side
+     fits, shift instead of overflowing. Game keeps the legacy values. */
+  const clampLeft = (left: number) =>
+    Math.max(
+      window.scrollX + viewportPad,
+      Math.min(left, window.scrollX + viewW - totalWidth - viewportPad),
+    )
+  const clampTop = (t: number) =>
+    Math.max(
+      window.scrollY + viewportPad,
+      Math.min(t, window.scrollY + window.innerHeight - height - viewportPad),
+    )
+  const outTop = brass ? clampTop(newTop) : newTop
+  if (side === 'right') return { top: outTop, left: brass ? clampLeft(rightSide) : rightSide }
+  const left = Math.max(window.scrollX + viewportPad, leftSide)
+  return { top: outTop, left: brass ? clampLeft(left) : left }
 }
 
 let anchoredSide: 'right' | 'left' | null = null
@@ -1648,6 +1697,15 @@ const dbCardData = computed<boolean>(
       dbCardFlavor.value
     ),
 )
+
+/* WP13: the brass panel mounts asynchronously (the db fields commit after the
+   card data lands) and can be taller than the card. Re-run the gated placement
+   once it exists so the clamp measures its real height instead of the cap. */
+watch(dbCardData, (has) => {
+  if (has && props.readingPanel === 'brass' && hoveredElement.value) {
+    overlayPosition.value = getPosition(hoveredElement.value)
+  }
+})
 
 /* The field extraction itself is shared with MobileCardSheet (cardPreview.ts);
  * only the localization guard and the ref wiring are this component's own. */

@@ -1885,3 +1885,104 @@ test('WP12 parallel Jim: spirit deck info is surfaced, not enforced', async ({
   await expect(page.locator('.spirit-info')).toContainText('10')
   await expect(page.locator('.spirit-info')).toContainText('9')
 })
+
+/* --- WP13: hover layout stability (r12) --- */
+
+test('WP13 edge hovers never grow the document or shift the grid', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'panel probe on desktop')
+  /* the dev server has no card scans: fulfil them with a committed avif so the
+     magnifier's probe decodes real pixels (a 404/HTML fallback marks the face
+     broken and suppresses the whole overlay). */
+  const scanStub = readFileSync(
+    new URL('../../public/img/arkham/backs/children_of_blood.avif', import.meta.url),
+  )
+  await page.route('**/img/arkham/cards/*.avif', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/avif', body: scanStub }),
+  )
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+
+  const measure = () =>
+    page.evaluate(() => {
+      const d = document.documentElement
+      const grid = document.querySelector('.card-grid')
+      const cols = document.querySelector('.columns')
+      return {
+        sw: d.scrollWidth,
+        cw: d.clientWidth,
+        sh: d.scrollHeight,
+        ch: d.clientHeight,
+        grid: grid ? grid.clientWidth : -1,
+        cols: cols ? cols.clientWidth : -1,
+        scrollX: window.scrollX,
+        scrollY: window.scrollY,
+      }
+    })
+  const base = await measure()
+  expect(base.sw).toBe(base.cw)
+  expect(base.sh).toBe(base.ch)
+  /* the builder document never scrolls: fixed coords == document coords */
+  expect(base.scrollX).toBe(0)
+  expect(base.scrollY).toBe(0)
+
+  const overlayBox = () =>
+    page.locator('.card-overlay--brass').evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return {
+        pos: getComputedStyle(el).position,
+        left: r.left,
+        top: r.top,
+        right: r.right,
+        bottom: r.bottom,
+        vw: window.innerWidth,
+        vh: window.innerHeight,
+      }
+    })
+
+  /* bottom-right, top-right and mid-right origin tiles */
+  for (const kind of ['bottom', 'top', 'middle']) {
+    await page.locator('.card-grid').evaluate((el, k) => {
+      el.scrollTop = k === 'bottom' ? el.scrollHeight : k === 'top' ? 0 : el.scrollHeight / 2
+    }, kind)
+    await page.waitForTimeout(250)
+    const idx = await page.locator('.card-grid').evaluate((el) => {
+      const cells = [...el.querySelectorAll('.tile-cell')]
+      const gr = el.getBoundingClientRect()
+      let best = -1
+      let bestScore = -Infinity
+      cells.forEach((c, i) => {
+        const r = c.getBoundingClientRect()
+        if (r.top < gr.top || r.bottom > gr.bottom || r.width === 0) return
+        /* rightmost column, then closest to the vertical middle of the view */
+        const score = r.left * 10000 - Math.abs(r.top + r.height / 2 - (gr.top + gr.height / 2))
+        if (score > bestScore) {
+          bestScore = score
+          best = i
+        }
+      })
+      return best
+    })
+    expect(idx).toBeGreaterThanOrEqual(0)
+    await page.locator('.tile-cell').nth(idx).locator('.tile-face').hover()
+    await page.locator('.card-overlay--brass').waitFor({ state: 'visible', timeout: 15_000 })
+    await page.waitForTimeout(350) /* let the async brass panel mount + re-place */
+    const open = await measure()
+    expect(open.sw, `${kind} open scrollWidth`).toBe(open.cw)
+    expect(open.sh, `${kind} open scrollHeight`).toBe(open.ch)
+    expect(open.grid, `${kind} grid clientWidth delta`).toBe(base.grid)
+    expect(open.cols, `${kind} columns clientWidth delta`).toBe(base.cols)
+    const box = await overlayBox()
+    expect(box.pos, `${kind} overlay position`).toBe('fixed')
+    expect(box.left, `${kind} panel left edge`).toBeGreaterThanOrEqual(0)
+    expect(box.top, `${kind} panel top edge`).toBeGreaterThanOrEqual(0)
+    expect(box.right, `${kind} panel right edge`).toBeLessThanOrEqual(box.vw)
+    expect(box.bottom, `${kind} panel bottom edge`).toBeLessThanOrEqual(box.vh)
+    /* closed state: identities hold and the grid never moved */
+    await page.mouse.move(4, 4)
+    await page.locator('.card-overlay--brass').waitFor({ state: 'hidden', timeout: 15_000 })
+    const closed = await measure()
+    expect(closed.sw, `${kind} closed scrollWidth`).toBe(closed.cw)
+    expect(closed.sh, `${kind} closed scrollHeight`).toBe(closed.ch)
+    expect(closed.grid, `${kind} closed grid delta`).toBe(base.grid)
+  }
+})
