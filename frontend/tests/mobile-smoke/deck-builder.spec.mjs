@@ -2536,3 +2536,132 @@ test('Issue-4 desktop: inline facet groups compose with chips and count', async 
   await waitCount(page, false, facetCount(meta, { factions: ['guardian'], slots: [], costs: [] }))
   await page.screenshot({ path: testInfo.outputPath('issue4-desktop.png') })
 })
+
+/* --- WP16: sleeve VC bag on collection tiles + deck rows --- */
+test('WP16 desktop: sleeve bag, pen label clearance, seeded stability, deck roman', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'sleeve probe on desktop')
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  await page.waitForTimeout(600)
+  expect(await page.locator('.tile .sleeve').count()).toBe(await page.locator('.tile').count())
+  const lab = page.locator('.tile .sleeve-lab').first()
+  await expect(lab).toContainText('.45 Automatic')
+  await expect(lab).toContainText('N')
+  const fsD = parseFloat(await lab.evaluate((el) => getComputedStyle(el).fontSize))
+  expect(fsD).toBeGreaterThanOrEqual(12)
+  expect(fsD).toBeLessThanOrEqual(17)
+  expect(await lab.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Kaiti/)
+  /* adaptive length: the whole name fits (two pen lines), never mid-name ellipsis */
+  const fit = await lab.evaluate((el) => {
+    const t = el.querySelector('.sleeve-lab-text')
+    return { sw: t.scrollWidth, cw: t.clientWidth, sh: t.scrollHeight, ch: t.clientHeight, h: el.getBoundingClientRect().height }
+  })
+  expect(fit.sw).toBeLessThanOrEqual(fit.cw + 1)
+  expect(fit.sh).toBeLessThanOrEqual(fit.ch + 1)
+  expect(fit.h).toBeLessThanOrEqual(72)
+  const g = await page.locator('.tile').first().evaluate((el) => {
+    const face = el.querySelector('.tile-face').getBoundingClientRect()
+    const lab = el.querySelector('.sleeve-lab').getBoundingClientRect()
+    const sleeve = el.querySelector('.sleeve').getBoundingClientRect()
+    const tapeEl = el.querySelector('.sleeve-tape')
+    const inter = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom
+    const cost = {
+      left: face.left,
+      right: face.left + face.width * 0.15,
+      top: face.top,
+      bottom: face.top + face.height * 0.12,
+    }
+    return {
+      costClear: !inter(lab, cost),
+      rulesClear: lab.bottom <= face.top + face.height * 0.35,
+      tapeH: tapeEl.offsetHeight,
+      tapePct: (tapeEl.offsetWidth / sleeve.width) * 100,
+      labZ: getComputedStyle(el.querySelector('.sleeve-lab')).zIndex,
+      badgeZ: getComputedStyle(el.querySelector('.tile-badge')).zIndex,
+    }
+  })
+  expect(g.costClear).toBe(true)
+  expect(g.rulesClear).toBe(true)
+  expect(g.tapeH).toBe(24)
+  expect(g.tapePct).toBeGreaterThanOrEqual(45)
+  expect(g.tapePct).toBeLessThanOrEqual(70)
+  expect(g.labZ).toBe('3')
+  expect(g.badgeZ).toBe('4')
+  /* seed stability across reload */
+  const styleBefore = await page.locator('.tile .sleeve-tape').first().getAttribute('style')
+  const labBefore = await lab.getAttribute('style')
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  expect(await page.locator('.tile .sleeve-tape').first().getAttribute('style')).toBe(styleBefore)
+  expect(await page.locator('.tile .sleeve-lab').first().getAttribute('style')).toBe(labBefore)
+  /* deck row carries the same roman signature */
+  await page.locator('.tile-cell').first().locator('.tile-face').click()
+  await page.locator('.deck-row').first().waitFor({ timeout: 10_000 })
+  await expect(page.locator('.deck-row .sleeve-rom').first()).toHaveText('N')
+  expect(await page.locator('.deck-row .sleeve-mini').count()).toBeGreaterThan(0)
+  await page.screenshot({ path: testInfo.outputPath('wp16-desktop.png') })
+})
+
+test('WP16 mobile: 15px two-line label, toolbar/flow/rows/picker not regressed', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-390x844', 'sleeve probe on phone')
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  await page.waitForTimeout(600)
+  const m = await page.evaluate(() => {
+    const lab = document.querySelector('.tile .sleeve-lab')
+    const cs = getComputedStyle(lab)
+    const tiles = [...document.querySelectorAll('.tile-cell')].map((t) => t.getBoundingClientRect().top)
+    return {
+      font: cs.fontSize,
+      clamp: getComputedStyle(lab.querySelector('.sleeve-lab-text')).maxHeight,
+      labH: lab.getBoundingClientRect().height,
+      toolbarH: document.querySelector('.m-toolbar').getBoundingClientRect().height,
+      docSH: document.documentElement.scrollHeight,
+      docCH: document.documentElement.clientHeight,
+      rows: new Set(tiles.filter((t) => t < innerHeight).map((t) => Math.round(t))).size,
+      hOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    }
+  })
+  expect(parseFloat(m.font)).toBeGreaterThanOrEqual(12)
+  expect(parseFloat(m.font)).toBeLessThanOrEqual(15)
+  expect(parseFloat(m.clamp)).toBeCloseTo(parseFloat(m.font) * 1.3 * 2, 0)
+  expect(m.labH).toBeLessThanOrEqual(52)
+  expect(m.toolbarH).toBe(48)
+  expect(m.docSH).toBeGreaterThan(m.docCH)
+  expect(m.rows).toBeGreaterThanOrEqual(2)
+  expect(m.hOverflow).toBe(false)
+  /* cost-circle clearance holds on the phone too */
+  const clear = await page.locator('.tile').first().evaluate((el) => {
+    const L = el.querySelector('.sleeve-lab').getBoundingClientRect()
+    const F = el.querySelector('.tile-face').getBoundingClientRect()
+    const C = { left: F.left, right: F.left + F.width * 0.15, top: F.top, bottom: F.top + F.height * 0.12 }
+    return !(L.left < C.right && C.left < L.right && L.top < C.bottom && C.top < L.bottom)
+  })
+  expect(clear).toBe(true)
+  /* picker geometry not regressed by the sleeve work */
+  await page.locator('.summary-change').click({ force: true })
+  await page.waitForTimeout(600)
+  if (await page.locator('.change-btn').count()) await page.locator('.change-btn').click({ force: true })
+  await page.locator('.picker-card').first().waitFor({ timeout: 30_000 })
+  const ph = await page.locator('.picker-card').first().evaluate((el) => el.getBoundingClientRect().height)
+  expect(ph).toBeGreaterThanOrEqual(200)
+  await page.screenshot({ path: testInfo.outputPath('wp16-mobile.png') })
+})
+
+test('WP16 zh: label follows the current language, roman unchanged', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440x900', 'sleeve locale probe')
+  await page.addInitScript(() => localStorage.setItem('language', 'zh-cn'))
+  await page.goto('/#/deck-builder?investigator=01001', { waitUntil: 'load' })
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor({ timeout: 30_000 })
+  const lab = page.locator('.tile .sleeve-lab').first()
+  await expect(lab).toContainText('自动手枪')
+  await expect(lab).toContainText('N')
+  await page.screenshot({ path: testInfo.outputPath('wp16-zh.png') })
+})

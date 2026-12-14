@@ -21,6 +21,7 @@ import CardImage from '@/arkham/components/CardImage.vue'
 import { cardBackImage } from '@/arkham/cardArt'
 import { isTap } from '@/arkham/touchGestures'
 import type { CatalogCard } from '@/arkham/deckBuilderCatalog'
+import { sleeveParams, romanLevel } from '@/arkham/sleeve'
 
 const props = defineProps<{
   card: CatalogCard
@@ -57,6 +58,12 @@ const root = ref<HTMLElement | null>(null)
  * src stays put afterwards means the chain is exhausted. */
 const faceState = ref<'loading' | 'ready' | 'error'>('loading')
 const backUrl = computed(() => cardBackImage(props.card.def))
+
+/* WP16: code-seeded sleeve parameters + pen-hand characters + roman level.
+   Deterministic across refresh / hydration / re-render (no CLS). */
+const sleeve = computed(() => sleeveParams(props.card.art, props.card.name))
+const handChars = computed(() => [...props.card.name])
+const roman = computed(() => romanLevel(props.card.level ?? 0))
 /* CDN scans are uniform: portrait 423x600, landscape 600x423. Reserving the
  * matching box keeps the grid from jumping when the face lands (no CLS). */
 const landscape = computed(() => /Investigator|Act|Agenda|Location/.test(props.card.def.cardType))
@@ -239,124 +246,167 @@ function toggleMenu() {
       aria-hidden="true"
       >{{ card.level ?? 0 }}</span
     >
-    <div
-      class="tile-face"
-      :style="{ '--tile-back': `url('${backUrl}')`, '--tile-aspect': faceAspect }"
-      @click="onFaceClick"
-      @contextmenu="onFaceContext"
-      @pointerdown="onPointerDown"
-      @pointermove="onPointerMove"
-      @pointercancel="onPointerCancel"
-    >
-      <CardImage
-        :key="faceKey"
-        :card="card.def"
-        :data-image-id="card.def.cardCode"
-        :alt="card.name"
-      />
-      <!-- WP6: the previewHint locale finally has a consumer -- a hover-only
+    <!-- WP16 sleeve VC: the bag wraps the face; decorative layers are
+         absolute + code-seeded so they never shift the reserved face box. -->
+    <div class="sleeve">
+      <span class="sleeve-flap" :class="sleeve.flap" aria-hidden="true"></span>
+      <span class="sleeve-wear" aria-hidden="true"></span>
+      <div
+        class="tile-face"
+        :style="{ '--tile-back': `url('${backUrl}')`, '--tile-aspect': faceAspect }"
+        @click="onFaceClick"
+        @contextmenu="onFaceContext"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointercancel="onPointerCancel"
+      >
+        <CardImage
+          :key="faceKey"
+          :card="card.def"
+          :data-image-id="card.def.cardCode"
+          :alt="card.name"
+        />
+        <!-- WP6: the previewHint locale finally has a consumer -- a hover-only
            chip on the tile (fine pointers); touch reads the menu instead. -->
-      <span class="tile-hint" aria-hidden="true">{{ t('deckBuilder.card.previewHint') }}</span>
-      <!-- WP7: a dead face keeps the card back and offers a retry; the click
+        <span class="tile-hint" aria-hidden="true">{{ t('deckBuilder.card.previewHint') }}</span>
+        <!-- WP7: a dead face keeps the card back and offers a retry; the click
            never reaches the add affordance. -->
-      <button
-        v-if="faceState === 'error'"
-        type="button"
-        class="tile-retry"
-        :aria-label="t('deckBuilder.card.retry')"
-        :title="t('deckBuilder.card.loadFailed')"
-        @click.stop="retryFace"
-        @pointerdown.stop
-      >
-        <ArrowPathIcon aria-hidden="true" />
-        <span class="retry-text">{{ t('deckBuilder.card.retry') }}</span>
-      </button>
-      <span
-        v-if="disabled"
-        class="tile-flag"
-        :class="{ 'tile-flag--pulse': flagPulse }"
-        @animationend="flagPulse = false"
-        >{{ disabledReason }}</span
-      >
-
-      <!-- Count badge (R3 §4): top-right stadium, four states. Disabled cards
-           render none (the flag already explains why). -->
-      <button
-        v-if="!disabled"
-        type="button"
-        class="tile-badge"
-        :class="{
-          'tile-badge--zero': count === 0,
-          'tile-badge--full': maxed,
-          'tile-badge--bump': bump,
-          'tile-badge--shake': shake,
-        }"
-        :aria-label="badgeLabel"
-        :title="badgeLabel"
-        @click.stop="onBadgeClick"
-        @animationend="endBadgeAnim"
-      >
-        <span class="badge-plus" aria-hidden="true">+</span>
-        <span class="badge-count" aria-hidden="true">{{ count }}/{{ max }}</span>
-      </button>
-
-      <!-- "…" survives the footer as a face overlay; menu opens upward so it
-           never spills past the scrolling grid's bottom edge. -->
-      <span class="tile-menu-wrap">
         <button
+          v-if="faceState === 'error'"
           type="button"
-          class="tile-icon"
-          :aria-label="t('deckBuilder.card.more')"
-          :title="t('deckBuilder.card.more')"
-          :aria-expanded="menuOpen"
-          aria-haspopup="menu"
-          @click.stop="toggleMenu"
+          class="tile-retry"
+          :aria-label="t('deckBuilder.card.retry')"
+          :title="t('deckBuilder.card.loadFailed')"
+          @click.stop="retryFace"
+          @pointerdown.stop
         >
-          …
+          <ArrowPathIcon aria-hidden="true" />
+          <span class="retry-text">{{ t('deckBuilder.card.retry') }}</span>
         </button>
-        <div
-          v-if="menuOpen"
-          class="tile-menu"
-          :class="{ 'tile-menu--down': menuDown }"
-          role="menu"
-          @click.stop
+        <span
+          v-if="disabled"
+          class="tile-flag"
+          :class="{ 'tile-flag--pulse': flagPulse }"
+          @animationend="flagPulse = false"
+          >{{ disabledReason }}</span
         >
+
+        <!-- Count badge (R3 §4): top-right stadium, four states. Disabled cards
+           render none (the flag already explains why). -->
+        <button
+          v-if="!disabled"
+          type="button"
+          class="tile-badge"
+          :class="{
+            'tile-badge--zero': count === 0,
+            'tile-badge--full': maxed,
+            'tile-badge--bump': bump,
+            'tile-badge--shake': shake,
+          }"
+          :aria-label="badgeLabel"
+          :title="badgeLabel"
+          @click.stop="onBadgeClick"
+          @animationend="endBadgeAnim"
+        >
+          <span class="badge-plus" aria-hidden="true">+</span>
+          <span class="badge-count" aria-hidden="true">{{ count }}/{{ max }}</span>
+        </button>
+
+        <!-- "…" survives the footer as a face overlay; menu opens upward so it
+           never spills past the scrolling grid's bottom edge. -->
+        <span class="tile-menu-wrap">
           <button
             type="button"
-            role="menuitem"
-            :disabled="disabled || maxed"
-            @click="menuAction(() => emit('add', card.art))"
+            class="tile-icon"
+            :aria-label="t('deckBuilder.card.more')"
+            :title="t('deckBuilder.card.more')"
+            :aria-expanded="menuOpen"
+            aria-haspopup="menu"
+            @click.stop="toggleMenu"
           >
-            {{ t('deckBuilder.card.addOne', { name: card.name }) }}
+            …
           </button>
-          <button
-            type="button"
-            role="menuitem"
-            :disabled="disabled || maxed"
-            @click="menuAction(() => emit('addMax', card.art))"
+          <div
+            v-if="menuOpen"
+            class="tile-menu"
+            :class="{ 'tile-menu--down': menuDown }"
+            role="menu"
+            @click.stop
           >
-            {{ t('deckBuilder.card.addMax') }}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            :disabled="count === 0"
-            @click="menuAction(() => emit('remove', card.art))"
+            <button
+              type="button"
+              role="menuitem"
+              :disabled="disabled || maxed"
+              @click="menuAction(() => emit('add', card.art))"
+            >
+              {{ t('deckBuilder.card.addOne', { name: card.name }) }}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              :disabled="disabled || maxed"
+              @click="menuAction(() => emit('addMax', card.art))"
+            >
+              {{ t('deckBuilder.card.addMax') }}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              :disabled="count === 0"
+              @click="menuAction(() => emit('remove', card.art))"
+            >
+              {{ t('deckBuilder.card.removeOne', { name: card.name }) }}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              :disabled="count === 0"
+              @click="menuAction(() => emit('removeAll', card.art))"
+            >
+              {{ t('deckBuilder.card.removeAll') }}
+            </button>
+            <button type="button" role="menuitem" @click="menuAction(() => emit('details', card))">
+              {{ t('deckBuilder.card.viewDetails') }}
+            </button>
+          </div>
+        </span>
+      </div>
+      <span
+        class="sleeve-tape"
+        aria-hidden="true"
+        :style="{ '--ta': sleeve.ta, '--tx': sleeve.tx, '--ty': sleeve.ty, '--tw': sleeve.tw }"
+      ></span>
+      <span
+        v-if="sleeve.tape2"
+        class="sleeve-tape sleeve-tape--art"
+        aria-hidden="true"
+        :style="{
+          '--ta': sleeve.tape2.ta,
+          '--tx': sleeve.tape2.tx,
+          '--ty': sleeve.tape2.ty,
+          '--tw': sleeve.tape2.tw,
+        }"
+      ></span>
+      <span
+        class="sleeve-lab"
+        aria-hidden="true"
+        :style="{
+          '--lr': sleeve.lr,
+          '--lo': sleeve.lo,
+          '--ly': sleeve.ly,
+          '--units': sleeve.units,
+        }"
+      >
+        <span class="sleeve-lab-text">
+          <i
+            v-for="(ch, i) in handChars"
+            :key="i"
+            :style="{ '--cr': sleeve.chars[i].cr, '--cy': sleeve.chars[i].cy }"
+            >{{ ch }}</i
           >
-            {{ t('deckBuilder.card.removeOne', { name: card.name }) }}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            :disabled="count === 0"
-            @click="menuAction(() => emit('removeAll', card.art))"
-          >
-            {{ t('deckBuilder.card.removeAll') }}
-          </button>
-          <button type="button" role="menuitem" @click="menuAction(() => emit('details', card))">
-            {{ t('deckBuilder.card.viewDetails') }}
-          </button>
-        </div>
+          <span class="sleeve-sep">–</span>
+          <b class="sleeve-rom" :class="{ xp: (card.level ?? 0) > 0 }">{{ roman }}</b>
+        </span>
       </span>
     </div>
   </div>

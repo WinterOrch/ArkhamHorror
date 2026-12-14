@@ -18,6 +18,7 @@ import { cardImg } from '@/arkham/helpers'
 import { normalizeCardCode } from '@/arkham/deckRestrictions'
 import { deleteDeck, deckErrorMessage } from '@/arkham/api'
 import { groupDeckSlots, type DeckRowEntry } from '@/arkham/deckBuilderCatalog'
+import { romanLevel } from '@/arkham/sleeve'
 import type { CardDef } from '@/arkham/types/CardDef'
 import type { ArkhamDBCard } from '@/stores/dbCards'
 import type { ArkhamDbDecklist } from '@/arkham/types/Deck'
@@ -84,6 +85,11 @@ const nameModel = computed({
 
 function rowThumb(row: DeckRowEntry): string {
   return cardImg(row.def?.art ?? row.code)
+}
+
+/* WP16: roman level after the deck-row name (same language as the tile label) */
+function rowRoman(row: DeckRowEntry): string {
+  return romanLevel(row.def?.level ?? 0)
 }
 
 function removeRow(row: DeckRowEntry) {
@@ -329,15 +335,20 @@ const sectionTitle = (type: string, slot: string | null): string => {
             class="deck-row"
             @dblclick="removeRow(row)"
           >
-            <img
-              class="row-thumb"
-              :src="rowThumb(row)"
-              :alt="row.name"
-              :data-image-id="row.def?.cardCode"
-              loading="lazy"
-              @click="openRowDetails(row)"
-            />
+            <span class="sleeve-mini">
+              <img
+                class="row-thumb"
+                :src="rowThumb(row)"
+                :alt="row.name"
+                :data-image-id="row.def?.cardCode"
+                loading="lazy"
+                @click="openRowDetails(row)"
+              />
+            </span>
             <span class="row-name" @click="openRowDetails(row)">{{ row.name }}</span>
+            <b class="sleeve-rom" :class="{ xp: (row.def?.level ?? 0) > 0 }" aria-hidden="true">{{
+              rowRoman(row)
+            }}</b>
             <span class="row-count">×{{ row.count }}</span>
             <button
               type="button"
@@ -361,14 +372,17 @@ const sectionTitle = (type: string, slot: string | null): string => {
             }}
           </p>
           <div v-for="info in grouping.bonded" :key="info.code" class="deck-row bonded-row">
-            <img
-              class="row-thumb"
-              :src="cardImg(info.code)"
-              :alt="info.name"
-              :data-image-id="`c${info.code}`"
-              loading="lazy"
-            />
+            <span class="sleeve-mini">
+              <img
+                class="row-thumb"
+                :src="cardImg(info.code)"
+                :alt="info.name"
+                :data-image-id="`c${info.code}`"
+                loading="lazy"
+              />
+            </span>
             <span class="row-name">{{ info.name }}</span>
+            <b class="sleeve-rom" aria-hidden="true">N</b>
             <span class="row-count">×{{ info.count }}</span>
           </div>
         </section>
@@ -389,15 +403,20 @@ const sectionTitle = (type: string, slot: string | null): string => {
           <p class="locked-hint">{{ t('deckBuilder.deck.lockedHint') }}</p>
           <template v-if="lockedOpen">
             <div v-for="row in grouping.locked" :key="row.code" class="deck-row locked-row">
-              <img
-                class="row-thumb"
-                :src="rowThumb(row)"
-                :alt="row.name"
-                :data-image-id="row.def?.cardCode"
-                loading="lazy"
-                @click="openRowDetails(row)"
-              />
+              <span class="sleeve-mini">
+                <img
+                  class="row-thumb"
+                  :src="rowThumb(row)"
+                  :alt="row.name"
+                  :data-image-id="row.def?.cardCode"
+                  loading="lazy"
+                  @click="openRowDetails(row)"
+                />
+              </span>
               <span class="row-name" @click="openRowDetails(row)">{{ row.name }}</span>
+              <b class="sleeve-rom" :class="{ xp: (row.def?.level ?? 0) > 0 }" aria-hidden="true">{{
+                rowRoman(row)
+              }}</b>
               <span
                 v-if="row.need"
                 class="brass-badge sig-need"
