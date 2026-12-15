@@ -21,7 +21,14 @@ import { cardBackImage } from '@/arkham/cardArt'
 import { isTap } from '@/arkham/touchGestures'
 import type { CatalogCard } from '@/arkham/deckBuilderCatalog'
 import { sleeveParams, romanLevel } from '@/arkham/sleeve'
-import { registerLab, unregisterLab, scheduleLabFlush, registerDecor, unregisterDecor, type LabEntry } from '@/arkham/sleeveLayout'
+import {
+  registerLab,
+  unregisterLab,
+  scheduleLabFlush,
+  registerDecor,
+  unregisterDecor,
+  type LabEntry,
+} from '@/arkham/sleeveLayout'
 
 const props = defineProps<{
   card: CatalogCard
@@ -53,7 +60,6 @@ const emit = defineEmits<{
   details: [card: CatalogCard]
   atLimit: [code: string]
 }>()
-
 
 const max = computed(() => props.card.maxCopies)
 const maxed = computed(() => props.count >= max.value && max.value > 0)
@@ -153,7 +159,7 @@ onMounted(() => {
   root.value?.addEventListener('error', onFaceError, true)
   syncFace()
   nextTick(syncLabClamp)
-  if (sleeveEl.value) registerDecor(sleeveEl.value, () => (decorReady.value = true))
+  registerDecor(() => (decorReady.value = true))
 })
 onBeforeUnmount(() => {
   root.value?.removeEventListener('load', onFaceLoad, true)
@@ -402,7 +408,7 @@ function toggleMenu() {
               :disabled="count === 0"
               @click="menuAction(() => emit('remove', card.art))"
             >
-              {{ t('deckBuilder.card.removeOne', { name: card.name }) }}
+              {{ labels.removeOne(card.name) }}
             </button>
             <button
               type="button"

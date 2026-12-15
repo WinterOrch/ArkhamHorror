@@ -611,6 +611,22 @@ html.dk-scope .legality-first,
 html.dk-scope .legality-list {
   color: var(--ink);
 }
+/* WP18b F1: the scoped component rules (.row-count[data-v], .xp[data-v],
+   .legality--bad .legality-glyph[data-v]) out-specify the plain dk-scope
+   selectors above, leaving dark-surface inks on archive paper (×1 1.65,
+   经验 0 1.81, ✗ 1.87). Re-assert with .deck in the chain so the paper
+   surface gets ink-derived contrast; color-mix only, zero new hex. Same
+   component + same selectors on mobile, so both forms are covered. */
+html.dk-scope .deck .row-count,
+html.dk-scope .deck .xp {
+  color: color-mix(in srgb, var(--ink) 72%, var(--paper));
+}
+html.dk-scope .deck .legality--bad .legality-glyph {
+  color: color-mix(in srgb, var(--stamp-oxide) 80%, var(--ink));
+}
+html.dk-scope .deck .legality--ok .legality-glyph {
+  color: color-mix(in srgb, var(--surface-toggle-on) 72%, var(--ink));
+}
 html.dk-scope .detached-badge,
 html.dk-scope .dirty-badge,
 html.dk-scope .sig-need {

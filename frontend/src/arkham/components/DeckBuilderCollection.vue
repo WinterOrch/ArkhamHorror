@@ -271,7 +271,10 @@ const sheetRef = ref<HTMLElement | null>(null)
 /* WP17 ISSUE-6: progressive mount. 857 tiles in one patch blocked the main
    thread for ~9s; the first chunk lands immediately (<=60 tiles) and the
    rest follows in rAF chunks so no single task exceeds ~200ms. */
-const MOUNT_FIRST = 4
+/* WP18b F2: desktop confirm->first tile was 859ms (ego quiet machine); the
+   first chunk's patch is the tail of that window. Halve the first chunk so the
+   first bag lands sooner; later chunks keep the 8-tile cadence. */
+const MOUNT_FIRST = 2
 const MOUNT_CHUNK = 8
 const MOUNT_BUDGET_MS = 80
 const mountCount = ref(0)
@@ -285,7 +288,8 @@ function pumpMount() {
   const step = async () => {
     const t0 = performance.now()
     while (mountCount.value < props.cards.length) {
-      mountCount.value = Math.min(mountCount.value + MOUNT_CHUNK, props.cards.length)
+      const inc = mountCount.value === 0 ? MOUNT_FIRST : MOUNT_CHUNK
+      mountCount.value = Math.min(mountCount.value + inc, props.cards.length)
       /* let Vue flush THIS chunk so its patch cost counts against the budget */
       await nextTick()
       if (performance.now() - t0 >= MOUNT_BUDGET_MS) break
@@ -294,9 +298,18 @@ function pumpMount() {
   }
   mountHandle = requestAnimationFrame(step)
 }
+/* WP18b: adding copies rebuilds the catalog (selection-dependent access
+   flags), which yields a NEW cards array with the SAME art sequence. Resetting
+   the mount on every such change remounted the whole grid mid-interaction
+   (lost menus, wasted patches). Only a changed art sequence (investigator /
+   filter / sort / search) restarts the progressive mount. */
+let mountKey = ''
 watch(
   () => props.cards,
-  () => {
+  (v) => {
+    const key = v.map((c) => c.art).join(',')
+    if (key === mountKey) return
+    mountKey = key
     /* WP17: the first chunk lands one frame AFTER the confirm task, so the
        confirm patch never pays for tile mount + style in the same task. */
     mountCount.value = 0
@@ -768,7 +781,7 @@ function onSheetKey(e: KeyboardEvent) {
           @details="emit('details', $event)"
           @at-limit="emit('atLimit', $event)"
           :labels="tileLabels"
-      />
+        />
       </div>
     </div>
 
