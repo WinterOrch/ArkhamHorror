@@ -94,7 +94,7 @@ function onKey(e: KeyboardEvent) {
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-modal-overlay) + 10);
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(0 0 0 / 0.62);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -105,7 +105,7 @@ function onKey(e: KeyboardEvent) {
   max-height: 82vh;
   display: flex;
   flex-direction: column;
-  background: var(--surface-2);
+  background: var(--surface-panel);
   border-top: 2px solid var(--brass-border);
   border-radius: 10px 10px 0 0;
   outline: none;

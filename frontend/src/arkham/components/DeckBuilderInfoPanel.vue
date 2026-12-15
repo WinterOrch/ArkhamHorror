@@ -9,6 +9,7 @@ import { useDeckBuilderStore } from '@/stores/deckBuilder'
 import { useDbCardStore } from '@/stores/dbCards'
 import { cardImg } from '@/arkham/helpers'
 import { abilityTexts, ruleClauses, complianceBadge } from '@/arkham/deckBuilderInfo'
+import { cardTextHtml } from '@/arkham/cardPreview'
 
 const props = defineProps<{ code: string | null }>()
 const { t, locale } = useI18n()
@@ -17,6 +18,11 @@ const db = useDbCardStore()
 
 const card = computed(() => (props.code ? db.getDbCard(props.code) : null))
 const ability = computed(() => abilityTexts(card.value, locale.value))
+/* issue 7: db prose is rich text -- sanitize + expand [tokens] to icons */
+const abilityHtml = computed(() => ({
+  front: cardTextHtml(ability.value.front),
+  back: cardTextHtml(ability.value.back),
+}))
 const name = computed(() => card.value?.name ?? card.value?.real_name ?? '')
 const clauses = computed(() =>
   ruleClauses(card.value, store.selections, store.targetSize, (c) => {
@@ -51,10 +57,15 @@ const errors = computed(() => store.legality.errors)
       <p v-if="ability.needsReview" class="deck-info-review">
         {{ t('deckBuilder.info.needsReview') }}
       </p>
-      <p v-if="ability.front" class="deck-info-prose">{{ ability.front }}</p>
-      <p v-if="ability.back" class="deck-info-prose deck-info-prose--back">
-        <strong>{{ t('deckBuilder.info.abilityBack') }}</strong> {{ ability.back }}
-      </p>
+      <div
+        v-if="abilityHtml.front"
+        class="deck-info-prose brass-text"
+        v-html="abilityHtml.front"
+      ></div>
+      <div v-if="abilityHtml.back" class="deck-info-prose deck-info-prose--back brass-text">
+        <strong>{{ t('deckBuilder.info.abilityBack') }}</strong>
+        <span v-html="abilityHtml.back"></span>
+      </div>
       <p v-if="!ability.front && !ability.back" class="deck-info-prose">—</p>
     </section>
 
@@ -125,6 +136,11 @@ const errors = computed(() => store.legality.errors)
   font-size: 12.5px;
   line-height: 1.5;
   white-space: pre-line;
+  /* issue 7: opaque dossier surface -- the sheet/panel must never show the
+     page through the prose block */
+  background: var(--surface-panel);
+  padding: 6px 8px;
+  border-radius: 3px;
 }
 .deck-info-review {
   margin: 0 0 4px;
