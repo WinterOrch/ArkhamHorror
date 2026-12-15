@@ -1,0 +1,135 @@
+<script setup lang="ts">
+/* Issue 6: mobile bottom sheet shell for investigator info (picker preview +
+ * header expand). Fixed overlay => opening/closing cannot shift the page
+ * (CLS 0). Focus trap + Esc + focus restore, same contract as the facet
+ * sheet from issue 4. */
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const props = defineProps<{
+  open: boolean
+  title: string
+  confirmLabel?: string | null
+}>()
+const emit = defineEmits<{ close: []; confirm: [] }>()
+const { t } = useI18n()
+const sheetEl = ref<HTMLElement | null>(null)
+let lastFocus: HTMLElement | null = null
+
+watch(
+  () => props.open,
+  async (open) => {
+    if (open) {
+      lastFocus = document.activeElement as HTMLElement | null
+      await nextTick()
+      sheetEl.value?.focus()
+    } else {
+      lastFocus?.focus?.()
+    }
+  },
+)
+onBeforeUnmount(() => lastFocus?.focus?.())
+
+function onKey(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    e.stopPropagation()
+    emit('close')
+    return
+  }
+  if (e.key !== 'Tab' || !sheetEl.value) return
+  const items = Array.from(
+    sheetEl.value.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((el) => !el.hasAttribute('disabled'))
+  if (!items.length) return
+  const first = items[0]
+  const last = items[items.length - 1]
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault()
+    last.focus()
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault()
+    first.focus()
+  }
+}
+</script>
+
+<template>
+  <div v-if="open" class="info-backdrop" @click.self="emit('close')">
+    <div
+      ref="sheetEl"
+      class="info-sheet"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="title"
+      tabindex="-1"
+      @keydown="onKey"
+    >
+      <header class="info-sheet-head">
+        <h3 class="info-sheet-title">{{ title }}</h3>
+        <button
+          type="button"
+          class="brass-close"
+          :aria-label="t('deckBuilder.mobile.closeSheet')"
+          @click="emit('close')"
+        >
+          ×
+        </button>
+      </header>
+      <div class="info-sheet-body">
+        <slot />
+      </div>
+      <div v-if="confirmLabel" class="info-sheet-foot">
+        <button type="button" class="brass-primary info-confirm" @click="emit('confirm')">
+          {{ confirmLabel }}
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.info-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal-overlay) + 10);
+  background: rgb(0 0 0 / 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.info-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-2);
+  border-top: 2px solid var(--brass-border);
+  border-radius: 10px 10px 0 0;
+  outline: none;
+}
+.info-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--brass-border);
+}
+.info-sheet-title {
+  margin: 0;
+  font-size: 14px;
+}
+.info-sheet-body {
+  overflow-y: auto;
+  padding: 12px;
+}
+.info-sheet-foot {
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--brass-border);
+}
+.info-confirm {
+  width: 100%;
+}
+</style>

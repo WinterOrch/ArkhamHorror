@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import DeckBuilderInfoPanel from '@/arkham/components/DeckBuilderInfoPanel.vue'
 /* The deck column (interaction-analysis §3.5/§3.6, visual-analysis §4.3/§4.7):
  * the big n/target counter, the two-layer legality bar, the grouped main deck
  * (type then slot), the locked signature/weakness group, the D6 bonded info
@@ -239,6 +240,12 @@ const sectionTitle = (type: string, slot: string | null): string => {
       <span class="xp">{{ t('deckBuilder.deck.xp', { n: counts.xp }) }}</span>
     </div>
 
+    <!-- issue 6: persistent desktop dossier (ability + rules + live compliance);
+         hidden on mobile, where the same body lives in the bottom sheet -->
+    <div v-if="store.investigatorCode" class="deck-info-wrap">
+      <DeckBuilderInfoPanel :code="store.investigatorCode" />
+    </div>
+
     <div class="brass-tabs deck-tabs" role="tablist">
       <button
         type="button"
@@ -474,6 +481,17 @@ const sectionTitle = (type: string, slot: string | null): string => {
 </template>
 
 <style scoped>
+.deck-info-wrap {
+  max-height: 38%;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--brass-border);
+}
+@media (max-width: 800px) {
+  .deck-info-wrap {
+    display: none;
+  }
+}
 .deck {
   display: flex;
   flex-direction: column;

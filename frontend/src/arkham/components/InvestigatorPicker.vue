@@ -27,6 +27,8 @@ import {
 import { isBuildableInvestigator } from '@/arkham/deckDataSupplements'
 import { investigatorCodes } from '@/arkham/investigatorPickerCache'
 import FactionBadge from '@/arkham/components/FactionBadge.vue'
+import DeckBuilderInfoPanel from '@/arkham/components/DeckBuilderInfoPanel.vue'
+import DeckBuilderInfoSheet from '@/arkham/components/DeckBuilderInfoSheet.vue'
 import cycles from '@/arkham/data/cycles.json'
 import type { ArkhamDBCard } from '@/stores/dbCards'
 
@@ -52,6 +54,35 @@ const broken = ref<Record<string, number>>({})
  * whole grid per image load multiplied it. Tiles land in small rAF chunks; the
  * first screen is up within a few frames and the rest follows while idle. */
 const renderedCount = ref(0)
+/* issue 6: desktop hover/select side preview; mobile tap opens the dossier
+   sheet with a confirm step instead of selecting immediately */
+const previewCode = ref<string | null>(null)
+const previewOpen = ref(false)
+const isMobilePicker = ref(false)
+let pickerMql: MediaQueryList | null = null
+function onPickerMql() {
+  isMobilePicker.value = pickerMql?.matches ?? false
+}
+function onTileHover(card: ArkhamDBCard) {
+  if (!isMobilePicker.value) previewCode.value = card.code
+}
+function onTileClick(card: ArkhamDBCard) {
+  if (isMobilePicker.value) {
+    previewCode.value = card.code
+    previewOpen.value = true
+  } else {
+    emit('select', card.code)
+  }
+}
+function confirmPreview() {
+  if (previewCode.value) emit('select', previewCode.value)
+  previewOpen.value = false
+}
+const previewName = computed(() => {
+  const c = previewCode.value ? db.getDbCard(previewCode.value) : null
+  return localizedInvestigatorName(c?.name ?? c?.real_name ?? '')
+})
+onUnmounted(() => pickerMql?.removeEventListener('change', onPickerMql))
 let chunkHandle = 0
 function scheduleChunks(total: number) {
   cancelAnimationFrame(chunkHandle)
@@ -81,6 +112,9 @@ async function load() {
 }
 
 onMounted(async () => {
+  pickerMql = window.matchMedia('(max-width: 800px)')
+  onPickerMql()
+  pickerMql.addEventListener('change', onPickerMql)
   await load()
   await nextTick()
   measureEager()
@@ -367,55 +401,71 @@ watch(
           {{ t('deckBuilder.investigator.empty') }}
         </p>
 
-        <div v-else ref="gridEl" class="picker-grid" @keydown="onGridKey">
-          <button
-            v-for="(card, i) in filtered.slice(0, renderedCount)"
-            :key="card.code"
-            type="button"
-            class="picker-card"
-            :data-code="card.code"
-            :title="tooltip(card)"
-            :aria-label="`${localizedInvestigatorName(card.real_name ?? card.name)}${
-              hasBadge(kindOf(card))
-                ? ' · ' + t(`deckBuilder.investigator.version.${kindOf(card)}`)
-                : ''
-            }`"
-            @click="emit('select', card.code)"
-          >
-            <span class="picker-art">
-              <span
-                v-if="hasBadge(kindOf(card))"
-                class="picker-version"
-                :class="`picker-version--${kindOf(card)}`"
-              >
-                {{ t(`deckBuilder.investigator.version.${kindOf(card)}`) }}
+        <div v-else class="picker-body">
+          <aside v-if="previewCode && !isMobilePicker" class="picker-preview">
+            <DeckBuilderInfoPanel :code="previewCode" />
+          </aside>
+          <div ref="gridEl" class="picker-grid" @keydown="onGridKey">
+            <button
+              v-for="(card, i) in filtered.slice(0, renderedCount)"
+              :key="card.code"
+              type="button"
+              class="picker-card"
+              :data-code="card.code"
+              :title="tooltip(card)"
+              :aria-label="`${localizedInvestigatorName(card.real_name ?? card.name)}${
+                hasBadge(kindOf(card))
+                  ? ' · ' + t(`deckBuilder.investigator.version.${kindOf(card)}`)
+                  : ''
+              }`"
+              @click="onTileClick(card)"
+              @mouseenter="onTileHover(card)"
+              @focus="onTileHover(card)"
+            >
+              <span class="picker-art">
+                <span
+                  v-if="hasBadge(kindOf(card))"
+                  class="picker-version"
+                  :class="`picker-version--${kindOf(card)}`"
+                >
+                  {{ t(`deckBuilder.investigator.version.${kindOf(card)}`) }}
+                </span>
+                <img
+                  v-if="imgFor(card).src"
+                  class="picker-portrait"
+                  :src="imgFor(card).src"
+                  :srcset="imgFor(card).srcSet"
+                  :sizes="imgFor(card).sizes"
+                  :alt="localizedInvestigatorName(card.real_name ?? card.name)"
+                  :loading="i < eagerCount ? 'eager' : 'lazy'"
+                  :fetchpriority="i < 6 ? 'high' : undefined"
+                  decoding="async"
+                  @error="onImgError(card)"
+                />
+                <span v-else class="picker-initial" aria-hidden="true">
+                  {{ localizedInvestigatorName(card.real_name ?? card.name).slice(0, 1) }}
+                </span>
+                <span class="picker-faction">
+                  <FactionBadge :faction="card.faction_code" size="sm" decorative />
+                </span>
               </span>
-              <img
-                v-if="imgFor(card).src"
-                class="picker-portrait"
-                :src="imgFor(card).src"
-                :srcset="imgFor(card).srcSet"
-                :sizes="imgFor(card).sizes"
-                :alt="localizedInvestigatorName(card.real_name ?? card.name)"
-                :loading="i < eagerCount ? 'eager' : 'lazy'"
-                :fetchpriority="i < 6 ? 'high' : undefined"
-                decoding="async"
-                @error="onImgError(card)"
-              />
-              <span v-else class="picker-initial" aria-hidden="true">
-                {{ localizedInvestigatorName(card.real_name ?? card.name).slice(0, 1) }}
-              </span>
-              <span class="picker-faction">
-                <FactionBadge :faction="card.faction_code" size="sm" decorative />
-              </span>
-            </span>
-            <span class="picker-name">{{
-              localizedInvestigatorName(card.real_name ?? card.name)
-            }}</span>
-            <span class="picker-subname" :title="card.subname ?? ''">{{ card.subname }}</span>
-          </button>
+              <span class="picker-name">{{
+                localizedInvestigatorName(card.real_name ?? card.name)
+              }}</span>
+              <span class="picker-subname" :title="card.subname ?? ''">{{ card.subname }}</span>
+            </button>
+          </div>
         </div>
       </div>
+      <DeckBuilderInfoSheet
+        :open="isMobilePicker && previewOpen"
+        :title="previewName"
+        :confirm-label="t('deckBuilder.info.confirm')"
+        @close="previewOpen = false"
+        @confirm="confirmPreview"
+      >
+        <DeckBuilderInfoPanel :code="previewCode" />
+      </DeckBuilderInfoSheet>
     </div>
   </Teleport>
 </template>
@@ -521,6 +571,27 @@ watch(
   gap: 10px;
 }
 
+.picker-body {
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+  flex: 1;
+}
+.picker-preview {
+  width: 250px;
+  flex: none;
+  overflow-y: auto;
+  border-left: 1px solid var(--brass-border);
+  padding-left: 12px;
+}
+.picker:has(.picker-preview) {
+  width: min(1080px, 94vw);
+}
+@media (max-width: 800px) {
+  .picker-preview {
+    display: none;
+  }
+}
 .picker-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));

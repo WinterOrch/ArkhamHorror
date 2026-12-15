@@ -2753,3 +2753,81 @@ test('WP16 zh: label follows the current language, roman unchanged', async ({ pa
   await expect(lab).toContainText('N')
   await page.screenshot({ path: testInfo.outputPath('wp16-zh.png') })
 })
+
+/* ── issue 6: investigator dossier surfaces (desktop panel / picker preview,
+      mobile sheet + persistent compliance badge + illegalReason in menu) ── */
+test('issue 6 desktop: dossier panel persistent, picker hover preview, menu reason', async ({
+  page,
+}, testInfo) => {
+  testInfo.skip(testInfo.project.name !== 'desktop-1440x900', 'desktop project only')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const wrap = page.locator('.deck-info-wrap')
+  await expect(wrap).toBeVisible()
+  await expect(wrap.locator('.deck-info-prose').first()).not.toHaveText('')
+  expect(await wrap.locator('.deck-info-list li').count()).toBeGreaterThanOrEqual(3)
+  await expect(wrap.locator('.deck-info-sec').last()).toContainText(/./)
+  /* picker hover preview */
+  await page.locator('.change-btn').click()
+  await page.locator('.picker-card').first().waitFor()
+  await page.locator('.picker-card').first().hover()
+  await expect(page.locator('.picker-preview')).toBeVisible()
+  await expect(page.locator('.picker-preview .deck-info-name')).not.toHaveText('')
+  await page.keyboard.press('Escape')
+  /* illegalReason surfaced in the tile menu (bonded card, buildable-only off) */
+  await page.locator('.buildable-row input').setChecked(false)
+  await page.locator('.search-input').first().fill('05314')
+  const cell = page.locator('.tile-cell').first()
+  await cell.waitFor()
+  await cell.locator('.tile-menu-wrap .tile-icon').click({ force: true })
+  await expect(cell.locator('.tile-menu-reason')).toBeVisible()
+  await expect(cell.locator('.tile-menu-reason')).not.toHaveText('')
+})
+
+test('issue 6 mobile: badge live, header sheet, picker sheet confirm selects', async ({
+  page,
+}, testInfo) => {
+  testInfo.skip(testInfo.project.name !== 'phone-390x844', 'mobile project only')
+  await page.setViewportSize({ width: 390, height: 844 })
+  const badge = page.locator('.summary-compliance')
+  await expect(badge).toBeVisible()
+  const before = await badge.textContent()
+  expect(before).toMatch(/\d+\/\d+/)
+  /* add a card -> badge total increments live */
+  await page.locator('.tile-badge').first().click({ force: true })
+  await page.waitForTimeout(300)
+  const after = await badge.textContent()
+  expect(after).not.toEqual(before)
+  /* header expand -> dossier sheet with ability + rules; Esc closes, CLS 0 */
+  const gridBefore = await page.locator('.card-grid').boundingBox()
+  await page.locator('.summary-info').click()
+  const sheet = page.locator('.info-sheet')
+  await expect(sheet).toBeVisible()
+  await expect(sheet.locator('.deck-info-prose').first()).not.toHaveText('')
+  expect(await sheet.locator('.deck-info-list li').count()).toBeGreaterThanOrEqual(3)
+  const gridDuring = await page.locator('.card-grid').boundingBox()
+  expect(Math.abs(gridDuring.y - gridBefore.y)).toBeLessThanOrEqual(1)
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+  /* picker tap -> sheet with confirm; confirm selects the investigator */
+  await page.route('**/api/v1/arkham/investigators', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(['01001', '01002']),
+    }),
+  )
+  await page.reload({ waitUntil: 'load' })
+  await page.locator('.tile-cell').first().waitFor()
+  await page.locator('.summary-change').click({ force: true })
+  const drawerChange = page.locator('.change-btn')
+  if (await drawerChange.isVisible().catch(() => false)) await drawerChange.click({ force: true })
+  await page.locator('.picker-card').nth(1).waitFor()
+  const targetName = await page.locator('.picker-card').nth(1).locator('.picker-name').textContent()
+  await page.locator('.picker-card').nth(1).click()
+  const psheet = page.locator('.info-sheet')
+  await expect(psheet).toBeVisible()
+  await expect(psheet.locator('.deck-info-prose').first()).not.toHaveText('')
+  await psheet.locator('.info-confirm').click()
+  await expect(psheet).toHaveCount(0)
+  await expect(page.locator('.summary-name')).toHaveText(targetName.trim())
+})

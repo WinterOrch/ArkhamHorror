@@ -350,6 +350,9 @@ function toggleMenu() {
             role="menu"
             @click.stop
           >
+            <!-- issue 6: the add-block reason leads the mobile menu (desktop
+                 also carries it as the tile title/tooltip) -->
+            <p v-if="disabledReason" class="tile-menu-reason">{{ disabledReason }}</p>
             <button
               type="button"
               role="menuitem"
@@ -434,6 +437,13 @@ function toggleMenu() {
 </template>
 
 <style scoped>
+.tile-menu-reason {
+  margin: 0 0 4px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--stamp-oxide);
+}
 .tile {
   display: flex;
   flex-direction: column;

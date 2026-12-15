@@ -12,6 +12,9 @@ import { useI18n } from 'vue-i18n'
 import { useCardStore } from '@/stores/cards'
 import { useDbCardStore } from '@/stores/dbCards'
 import { useDeckBuilderStore } from '@/stores/deckBuilder'
+import DeckBuilderInfoPanel from '@/arkham/components/DeckBuilderInfoPanel.vue'
+import DeckBuilderInfoSheet from '@/arkham/components/DeckBuilderInfoSheet.vue'
+import { complianceBadge } from '@/arkham/deckBuilderInfo'
 import { useUserStore } from '@/stores/user'
 import { loadCampaignMessages } from '@/locales/campaigns'
 import { fetchDeck } from '@/arkham/api'
@@ -84,6 +87,11 @@ const filters = ref<CatalogFilters>(defaultCatalogFilters())
 const pickerOpen = ref(false)
 const libraryOpen = ref(false)
 const investigatorDrawerOpen = ref(false)
+/* issue 6: mobile persistent compliance badge + expandable dossier sheet */
+const infoSheetOpen = ref(false)
+const infoBadge = computed(() =>
+  complianceBadge(builder.counts, builder.targetSize, builder.legality, (k, p) => t(k, p)),
+)
 const deckDrawerOpen = ref(false)
 const mobileView = ref<'collection' | 'deck'>('collection')
 const selectedCard = ref<CardDef | null>(null)
@@ -481,7 +489,28 @@ watch(
           <FactionBadge :faction="investigator.faction_code ?? 'neutral'" size="sm" decorative />
           <span class="summary-name">{{ investigatorName }}</span>
         </span>
+        <span
+          class="summary-compliance"
+          :class="{ 'summary-compliance--bad': !infoBadge.ok }"
+          aria-live="polite"
+          :title="infoBadge.first ?? t('deckBuilder.info.allGood')"
+        >
+          {{ infoBadge.total }}/{{ infoBadge.target }}
+          <template v-if="!infoBadge.ok">
+            ·
+            {{ infoBadge.first ?? t('deckBuilder.info.issues', { n: infoBadge.issues }) }}</template
+          >
+        </span>
       </div>
+      <button
+        type="button"
+        class="brass-secondary summary-info"
+        :aria-label="t('deckBuilder.info.expand')"
+        :aria-expanded="infoSheetOpen"
+        @click="infoSheetOpen = true"
+      >
+        ⓘ
+      </button>
       <button
         type="button"
         class="brass-secondary summary-change"
@@ -501,6 +530,15 @@ watch(
         <StatPip kind="sanity" :value="investigator.sanity" compact />
       </span>
     </header>
+
+    <!-- issue 6: mobile dossier sheet (same body as the desktop panel) -->
+    <DeckBuilderInfoSheet
+      :open="isMobile && infoSheetOpen && !!investigator"
+      :title="t('deckBuilder.info.title')"
+      @close="infoSheetOpen = false"
+    >
+      <DeckBuilderInfoPanel :code="investigator?.code ?? null" />
+    </DeckBuilderInfoSheet>
 
     <SegmentedToggle
       v-if="isMobile"
@@ -732,6 +770,20 @@ watch(
   min-height: 0;
 }
 
+.summary-compliance {
+  display: block;
+  font-size: 12px;
+  color: var(--warm-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.summary-compliance--bad {
+  color: var(--stamp-oxide);
+}
+.summary-info {
+  padding: 4px 8px;
+}
 .summary-bar {
   display: flex;
   align-items: center;
