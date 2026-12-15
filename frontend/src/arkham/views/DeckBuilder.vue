@@ -559,12 +559,22 @@ watch(
       >
         ⓘ
       </button>
+      <!-- WP18d F3: the header change button opens the picker in ONE click.
+           The old two-step path (drawer -> its change button) raced the drawer
+           entrance transition: an immediate second tap landed on the overlay
+           and self-closed it, so the picker never appeared. The investigator
+           settings drawer keeps its own affordance beside the dossier button. -->
+      <button type="button" class="brass-secondary summary-change" @click="openPicker">
+        {{ t('deckBuilder.investigator.change') }}
+      </button>
       <button
         type="button"
-        class="brass-secondary summary-change"
+        class="summary-settings"
+        :aria-label="t('deckBuilder.investigator.title')"
+        :title="t('deckBuilder.investigator.title')"
         @click="investigatorDrawerOpen = true"
       >
-        {{ t('deckBuilder.investigator.change') }}
+        ⚙
       </button>
       <!-- R2 §5: all six plates on one full-width row under the name row,
            indented past the portrait; six pips cannot fit beside the
@@ -843,6 +853,16 @@ watch(
 }
 .summary-info {
   padding: 4px 8px;
+}
+/* WP18d F3: drawer affordance, same plate language as the dossier button */
+.summary-settings {
+  padding: 4px 8px;
+  color: var(--parchment);
+  background: var(--surface-tab-on);
+  border: 1px solid var(--brass-border);
+  border-radius: 2px;
+  font-size: 14px;
+  line-height: 1;
 }
 .summary-bar {
   display: flex;
