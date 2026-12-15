@@ -460,7 +460,7 @@ function onPrewarmIntent(event: Event) {
 
 function openPicker() {
   void prewarmInvestigatorPicker(18)
-pickerMounted.value = true
+  pickerMounted.value = true
   pickerOpen.value = true
 }
 
@@ -578,11 +578,11 @@ watch(
     <!-- issue 6: mobile dossier sheet (same body as the desktop panel) -->
     <DeckBuilderInfoSheet
       :open="isMobile && infoSheetOpen && !!investigator"
-      :title="t('deckBuilder.info.title')"
+      :title="investigator?.name ?? t('deckBuilder.info.title')"
       @close="infoSheetOpen = false"
-    
       :face="investigator ? cardImg(investigator.code) : null"
-      :face-alt="investigator?.name">
+      :face-alt="investigator?.name"
+    >
       <DeckBuilderInfoPanel :code="investigator?.code ?? null" compact-head />
     </DeckBuilderInfoSheet>
 
@@ -723,7 +723,10 @@ watch(
       v-if="pickerMounted"
       :hidden="!pickerOpen"
       @select="chooseInvestigator"
-      @close="pickerOpen = false; lingerPicker()"
+      @close="
+        pickerOpen = false
+        lingerPicker()
+      "
     />
 
     <DeckBuilderLibrary v-if="libraryOpen" @load="onLibraryLoad" @close="libraryOpen = false" />
