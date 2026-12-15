@@ -22,7 +22,7 @@ test('WP17 ISSUE-6: confirm -> first <=800ms, all <=2500ms, longtask <=200ms', a
   }, process.env.WP17_TOKEN || '')
   await page.goto(BASE + '/#/deck-builder')
   await page.locator('.picker-card').first().waitFor({ timeout: 30000 })
-  await page.locator('.picker-card').nth(1).click()
+  await page.locator('.picker-card').nth(0).click()
   await page.locator('.info-confirm').waitFor()
   await page.evaluate(() => {
     window.__lt = []

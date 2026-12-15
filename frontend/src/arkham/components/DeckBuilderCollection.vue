@@ -262,7 +262,7 @@ const sheetRef = ref<HTMLElement | null>(null)
 const MOUNT_FIRST = 8
 const MOUNT_CHUNK = 8
 const MOUNT_BUDGET_MS = 100
-const mountCount = ref(MOUNT_FIRST)
+const mountCount = ref(0)
 let mountHandle = 0
 function pumpMount() {
   cancelAnimationFrame(mountHandle)
@@ -285,7 +285,9 @@ function pumpMount() {
 watch(
   () => props.cards,
   () => {
-    mountCount.value = Math.min(MOUNT_FIRST, props.cards.length)
+    /* WP17: the first chunk lands one frame AFTER the confirm task, so the
+       confirm patch never pays for tile mount + style in the same task. */
+    mountCount.value = 0
     pumpMount()
   },
   { immediate: true },
