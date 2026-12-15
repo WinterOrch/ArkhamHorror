@@ -17,6 +17,10 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { cardImage, portraitImage, portraitThumb } from '@/arkham/cardImages'
 import { useDbCardStore } from '@/stores/dbCards'
+import { useCardStore } from '@/stores/cards'
+import { useDeckBuilderStore } from '@/stores/deckBuilder'
+import { buildCatalog, filterCatalog, defaultCatalogFilters } from '@/arkham/deckBuilderCatalog'
+import { normalizeCardCode } from '@/arkham/deckRestrictions'
 import { localizedInvestigatorName } from '@/arkham/investigatorName'
 import {
   hasBadge,
@@ -60,6 +64,42 @@ const renderedCount = ref(0)
 /* issue 6: desktop hover/select side preview; mobile tap opens the dossier
    sheet with a confirm step instead of selecting immediately */
 const previewCode = ref<string | null>(null)
+/* WP18 P0: warm the catalog memo while the dossier sheet is open so the
+   confirm click never rebuilds the 622-entry pool inside its own task. */
+const warmCards = useCardStore()
+const warmBuilder = useDeckBuilderStore()
+watch(previewCode, (code) => {
+  if (!code) return
+  const inv = db.getDbCard(normalizeCardCode(code))
+  const warm = buildCatalog(
+    warmCards.cards,
+    inv,
+    (c) => db.getDbCard(normalizeCardCode(c)),
+    warmBuilder.selections,
+  )
+  filterCatalog(warm, defaultCatalogFilters(), inv, warmBuilder.selections)
+  /* WP18 P0: pre-compile the summary/deck message formats while the sheet is
+     open so the confirm task never pays first-use i18n compilation. */
+  for (const k of [
+    'deckBuilder.summary.count',
+    'deckBuilder.summary.need',
+    'deckBuilder.summary.legal',
+    'deckBuilder.summary.illegal',
+    'deckBuilder.info.ability',
+    'deckBuilder.info.rules',
+    'deckBuilder.info.compliance',
+    'deckBuilder.info.ok',
+    'deckBuilder.info.allGood',
+    'deckBuilder.deck.title',
+    'deckBuilder.deck.empty',
+  ]) {
+    try {
+      t(k, { n: 0 })
+    } catch {
+      /* key absent in this locale: nothing to warm */
+    }
+  }
+})
 const previewOpen = ref(false)
 const isMobilePicker = ref(false)
 let pickerMql: MediaQueryList | null = null

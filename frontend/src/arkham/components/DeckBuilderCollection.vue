@@ -259,9 +259,9 @@ const sheetRef = ref<HTMLElement | null>(null)
 /* WP17 ISSUE-6: progressive mount. 857 tiles in one patch blocked the main
    thread for ~9s; the first chunk lands immediately (<=60 tiles) and the
    rest follows in rAF chunks so no single task exceeds ~200ms. */
-const MOUNT_FIRST = 8
+const MOUNT_FIRST = 4
 const MOUNT_CHUNK = 8
-const MOUNT_BUDGET_MS = 100
+const MOUNT_BUDGET_MS = 80
 const mountCount = ref(0)
 let mountHandle = 0
 function pumpMount() {

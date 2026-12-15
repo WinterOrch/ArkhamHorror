@@ -29,7 +29,7 @@ watch(
          next frame and never scroll: the grid is still mounting. */
       const target = lastFocus
       lastFocus = null
-      requestAnimationFrame(() => {
+      setTimeout(() => {
         if (target?.isConnected) target.focus({ preventScroll: true })
       })
     }

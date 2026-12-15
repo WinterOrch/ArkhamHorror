@@ -68,10 +68,14 @@ type SignatureRequirement = { required: string; alternates: string[]; count: num
 /* deck_requirements.card maps each required signature code to its alternate
  * versions (also keyed by code). Either the default or any alternate satisfies
  * the requirement. */
+const sigMemo = new Map<string, SignatureRequirement[]>()
 function signatureRequirements(
   investigator: ArkhamDBCard | null,
   selections?: DeckSelections | null,
 ): SignatureRequirement[] {
+  const sigKey = `${investigator?.code ?? ''}|${JSON.stringify(selections ?? null)}`
+  const sigHit = sigMemo.get(sigKey)
+  if (sigHit) return sigHit
   const required = investigator?.deck_requirements?.card ?? {}
   const investigatorCode = investigator ? normalizeCardCode(investigator.code) : ''
   const rows = Object.entries(required).map(([code, alternates]) => ({
@@ -90,6 +94,8 @@ function signatureRequirements(
       }
     }
   }
+  if (sigMemo.size > 16) sigMemo.delete(sigMemo.keys().next().value as string)
+  sigMemo.set(sigKey, rows)
   return rows
 }
 

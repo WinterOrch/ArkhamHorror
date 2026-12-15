@@ -204,7 +204,7 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
 
 test('WP16: tile/deck wiring keeps a11y arabic + absolute seeded layers', () => {
   const tile = flat(read('../src/arkham/components/DeckBuilderCardTile.vue'))
-  assert.match(tile, /<div class="sleeve" :class=/)
+  assert.match(tile, /<div ref="sleeveEl" class="sleeve" :class=/)
   assert.match(tile, /class="sleeve-lab"[\s\S]*?aria-hidden="true"/)
   assert.match(tile, /<span class="sleeve-lab-text">/)
   assert.ok(!tile.includes('class="tile-level"'), 'F1: duplicate arabic tab removed')

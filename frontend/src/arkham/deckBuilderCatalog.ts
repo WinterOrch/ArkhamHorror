@@ -269,12 +269,18 @@ export function accessSummary(
   }
 }
 
+/* WP17 ISSUE-6: memo so the confirm task never rebuilds the pool. The picker
+   preview warms the entry while the user reads the dossier sheet. */
+const catalogMemo = new Map<string, CatalogCard[]>()
 export function buildCatalog(
   cards: CardDef[],
   investigator: ArkhamDBCard | null,
   lookup: CardLookup,
   selections?: DeckSelections | null,
 ): CatalogCard[] {
+  const memoKey = `${investigator?.code ?? ''}|${cards.length}|${JSON.stringify(selections ?? null)}`
+  const hit = catalogMemo.get(memoKey)
+  if (hit) return hit
   performance.mark('wp17:catalog:start')
   // WP8-C fail-closed: an unresolvable investigator cannot prove ownership or
   // access, so the pool is empty (the page shows an explicit empty state) --
@@ -337,6 +343,8 @@ export function buildCatalog(
   }
 
   return entries
+  if (catalogMemo.size > 8) catalogMemo.delete(catalogMemo.keys().next().value as string)
+  catalogMemo.set(memoKey, entries)
   performance.mark('wp17:catalog:end')
   performance.measure('wp17:catalog', 'wp17:catalog:start', 'wp17:catalog:end')
 }
@@ -470,7 +478,30 @@ function sortCatalog(cards: CatalogCard[], sort: CatalogSort, dir: SortDir = 'as
 /* Conjunctive structural filters, then the shared query semantics. The sort is
  * applied before filterCardChoices with sort:'original' so the chosen order
  * survives the query pass. */
+/* WP18 P0: memo the filter+sort pass too -- the picker preview warms it while
+   the dossier sheet is open, so the confirm task never sorts 622 entries. */
+const filterMemo = new WeakMap<CatalogCard[], Map<string, CatalogCard[]>>()
 export function filterCatalog(
+  cards: CatalogCard[],
+  filters: CatalogFilters,
+  investigator: ArkhamDBCard | null,
+  selections?: DeckSelections | null,
+): CatalogCard[] {
+  const key = `${JSON.stringify(filters)}|${investigator?.code ?? ''}|${JSON.stringify(selections ?? null)}`
+  let per = filterMemo.get(cards)
+  if (!per) {
+    per = new Map()
+    filterMemo.set(cards, per)
+  }
+  const hit = per.get(key)
+  if (hit) return hit
+  const out = filterCatalogUncached(cards, filters, investigator, selections)
+  if (per.size > 12) per.delete(per.keys().next().value as string)
+  per.set(key, out)
+  return out
+}
+
+function filterCatalogUncached(
   cards: CatalogCard[],
   filters: CatalogFilters,
   investigator: ArkhamDBCard | null,

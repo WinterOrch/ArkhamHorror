@@ -153,6 +153,28 @@ const catalog = computed(() =>
 const filteredCards = computed(() =>
   filterCatalog(catalog.value, filters.value, investigator.value, builder.selections),
 )
+/* WP18 P0: the grid receives the pool one task later, so the confirm dispatch
+   never pays for facet counts + tile mount in the same longtask. */
+const gridCards = ref<CatalogCard[]>([])
+let gridCardsHandle = 0
+let gridInvestigator: string | null = null
+watch(
+  filteredCards,
+  (v) => {
+    const code = builder.investigatorCode
+    clearTimeout(gridCardsHandle)
+    if (code === gridInvestigator) {
+      /* filter/sort/search changes stay synchronous (WP9 persistence pins) */
+      gridCards.value = v
+      return
+    }
+    gridInvestigator = code
+    gridCardsHandle = setTimeout(() => {
+      gridCards.value = v
+    }, 0) as unknown as number
+  },
+  { immediate: true },
+)
 
 const countByArt = computed(() => {
   const counts: Record<string, number> = {}
@@ -224,9 +246,12 @@ function chooseInvestigator(code: string) {
     pendingSwitch.value = code
     return
   }
-  applyInvestigator(code)
-  performance.mark('wp17:choose:end')
-  performance.measure('wp17:choose', 'wp17:choose:start', 'wp17:choose:end')
+  /* WP18 P0: own task -- the click dispatch only closes the picker/sheet. */
+  setTimeout(() => {
+    applyInvestigator(code)
+    performance.mark('wp17:choose:end')
+    performance.measure('wp17:choose', 'wp17:choose:start', 'wp17:choose:end')
+  }, 0)
 }
 
 function applyInvestigator(code: string) {
@@ -587,7 +612,7 @@ watch(
       <DeckBuilderCollection
         ref="collectionRef"
         class="col-middle"
-        :cards="filteredCards"
+        :cards="gridCards"
         :filters="filters"
         :loading="cardsLoading || !ready"
         :counts="countByArt"

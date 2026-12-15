@@ -72,7 +72,8 @@ function flush() {
 export function scheduleLabFlush() {
   if (scheduled) return
   scheduled = true
-  requestAnimationFrame(flush)
+  /* WP18 P0: own task, never stacked into the mount frame's longtask */
+  setTimeout(flush, 0)
 }
 
 export function registerLab(entry: LabEntry) {
@@ -96,23 +97,50 @@ export function unregisterLab(entry: LabEntry) {
 export function labEntryCount() {
   return entries.size
 }
-/* WP17 ISSUE-6: progressive decoration. The bag's gradient/clip-path layers
-   are the expensive part of first paint; tiles mount plain and upgrade in
-   rAF batches so no single task pays for 857 decorated bags. */
+/* WP17/WP18 P0: progressive decoration, visibility-driven. Only bags that
+   actually enter the viewport pay for the gradient/clip-path paint, and they
+   upgrade in small rAF batches so no single task exceeds the 200ms anchor.
+   Offscreen bags stay plain until scrolled into view (content-visibility
+   already skips their layout). */
 const decorQueue: (() => void)[] = []
 let decorScheduled = false
+let decorIo: IntersectionObserver | null = null
+const decorPending = new Map<Element, () => void>()
 function flushDecor() {
   decorScheduled = false
-  const batch = decorQueue.splice(0, 32)
+  const batch = decorQueue.splice(0, 4)
   for (const cb of batch) cb()
   if (decorQueue.length) scheduleDecor()
 }
 export function scheduleDecor() {
   if (decorScheduled) return
   decorScheduled = true
-  requestAnimationFrame(flushDecor)
+  /* WP18 P0: own task, separate from the mount slice */
+  setTimeout(flushDecor, 0)
 }
-export function registerDecor(cb: () => void) {
-  decorQueue.push(cb)
-  scheduleDecor()
+function decorObserver() {
+  if (decorIo || typeof IntersectionObserver === 'undefined') return decorIo
+  decorIo = new IntersectionObserver(
+    (es) => {
+      for (const e of es) {
+        if (!e.isIntersecting) continue
+        const cb = decorPending.get(e.target)
+        if (!cb) continue
+        decorPending.delete(e.target)
+        decorIo?.unobserve(e.target)
+        decorQueue.push(cb)
+      }
+      scheduleDecor()
+    },
+    { rootMargin: '120px' },
+  )
+  return decorIo
+}
+export function registerDecor(el: Element, cb: () => void) {
+  decorPending.set(el, cb)
+  decorObserver()?.observe(el)
+}
+export function unregisterDecor(el: Element) {
+  decorPending.delete(el)
+  decorIo?.unobserve(el)
 }

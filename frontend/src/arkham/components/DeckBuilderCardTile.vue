@@ -22,7 +22,7 @@ import { cardBackImage } from '@/arkham/cardArt'
 import { isTap } from '@/arkham/touchGestures'
 import type { CatalogCard } from '@/arkham/deckBuilderCatalog'
 import { sleeveParams, romanLevel } from '@/arkham/sleeve'
-import { registerLab, unregisterLab, scheduleLabFlush, registerDecor, type LabEntry } from '@/arkham/sleeveLayout'
+import { registerLab, unregisterLab, scheduleLabFlush, registerDecor, unregisterDecor, type LabEntry } from '@/arkham/sleeveLayout'
 
 const props = defineProps<{
   card: CatalogCard
@@ -76,6 +76,7 @@ const roman = computed(() => romanLevel(props.card.level ?? 0))
 /* WP16 F2: when the pen clamp bites (>3 lines) show an ellipsis marker; the
    full name stays available via the label title. Measured, not seeded. */
 const labEl = ref<HTMLElement | null>(null)
+const sleeveEl = ref<HTMLElement | null>(null)
 /* WP17 ISSUE-6: plain bag first, decorated bag in rAF batches afterwards */
 const decorReady = ref(false)
 const labClamped = ref(false)
@@ -140,12 +141,13 @@ onMounted(() => {
   root.value?.addEventListener('error', onFaceError, true)
   syncFace()
   nextTick(syncLabClamp)
-  registerDecor(() => (decorReady.value = true))
+  if (sleeveEl.value) registerDecor(sleeveEl.value, () => (decorReady.value = true))
 })
 onBeforeUnmount(() => {
   root.value?.removeEventListener('load', onFaceLoad, true)
   root.value?.removeEventListener('error', onFaceError, true)
   if (labEntry) unregisterLab(labEntry)
+  if (sleeveEl.value) unregisterDecor(sleeveEl.value)
   labEntry = null
 })
 watch([() => props.card.name, () => props.card.level], () => nextTick(syncLabClamp))
@@ -278,7 +280,7 @@ function toggleMenu() {
   >
     <!-- WP16 sleeve VC: the bag wraps the face; decorative layers are
          absolute + code-seeded so they never shift the reserved face box. -->
-    <div class="sleeve" :class="{ 'sleeve--decor': decorReady }">
+    <div ref="sleeveEl" class="sleeve" :class="{ 'sleeve--decor': decorReady }">
       <span v-if="decorReady" class="sleeve-flap" :class="sleeve.flap" aria-hidden="true"></span>
       <span v-if="decorReady" class="sleeve-wear" aria-hidden="true"></span>
       <div
