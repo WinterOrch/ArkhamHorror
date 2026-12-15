@@ -42,6 +42,18 @@ const emit = defineEmits<{
 }>()
 
 const { t, te } = useI18n()
+/* WP18 P0: one i18n context for the whole grid; tiles receive plain strings. */
+const tileLabels = computed(() => ({
+  addOne: (name: string) => t('deckBuilder.card.addOne', { name }),
+  removeOne: (name: string) => t('deckBuilder.card.removeOne', { name }),
+  addMax: t('deckBuilder.card.addMax'),
+  removeAll: t('deckBuilder.card.removeAll'),
+  more: t('deckBuilder.card.more'),
+  retry: t('deckBuilder.card.retry'),
+  loadFailed: t('deckBuilder.card.loadFailed'),
+  previewHint: t('deckBuilder.card.previewHint'),
+  viewDetails: t('deckBuilder.card.viewDetails'),
+}))
 
 const cycleList = cycles as { name: string; cycle: number; code: string }[]
 const cycleLabel = (code: string, name: string) =>
@@ -755,7 +767,8 @@ function onSheetKey(e: KeyboardEvent) {
           @remove-all="emit('removeAll', $event)"
           @details="emit('details', $event)"
           @at-limit="emit('atLimit', $event)"
-        />
+          :labels="tileLabels"
+      />
       </div>
     </div>
 

@@ -70,6 +70,10 @@ const warmCards = useCardStore()
 const warmBuilder = useDeckBuilderStore()
 watch(previewCode, (code) => {
   if (!code) return
+  /* WP18 P0: own task -- the tap/hover dispatch never pays for the warm. */
+  setTimeout(() => warmPool(code), 0)
+})
+function warmPool(code: string) {
   const inv = db.getDbCard(normalizeCardCode(code))
   const warm = buildCatalog(
     warmCards.cards,
@@ -99,7 +103,7 @@ watch(previewCode, (code) => {
       /* key absent in this locale: nothing to warm */
     }
   }
-})
+}
 const previewOpen = ref(false)
 const isMobilePicker = ref(false)
 let pickerMql: MediaQueryList | null = null
@@ -154,7 +158,21 @@ async function load() {
   }
 }
 
+/* WP18 P0: idle-prewarm the first pools so hover/click hit warm memos. */
+async function idlePrewarm() {
+  const codes = (await investigatorCodes()).slice(0, 6)
+  let i = 0
+  const step = () => {
+    if (i >= codes.length) return
+    warmPool(codes[i++])
+    if (typeof requestIdleCallback !== 'undefined') requestIdleCallback(step, { timeout: 500 })
+    else setTimeout(step, 0)
+  }
+  if (typeof requestIdleCallback !== 'undefined') requestIdleCallback(step, { timeout: 500 })
+  else setTimeout(step, 0)
+}
 onMounted(async () => {
+  void idlePrewarm()
   pickerMql = window.matchMedia('(max-width: 800px)')
   onPickerMql()
   pickerMql.addEventListener('change', onPickerMql)

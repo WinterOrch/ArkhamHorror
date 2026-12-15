@@ -15,7 +15,6 @@
  * count in four states (R3 §4.2) and the flip button moves to the top-left
  * inside this tile's scope only (:deep, CardImage body untouched). */
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { ArrowPathIcon } from '@heroicons/vue/20/solid'
 import CardImage from '@/arkham/components/CardImage.vue'
 import { cardBackImage } from '@/arkham/cardArt'
@@ -30,6 +29,20 @@ const props = defineProps<{
   /* Why the card cannot be added, or null when it can. Drives the disabled
    * face treatment and the tooltip (interaction-analysis §3.2.5). */
   disabledReason: string | null
+  /* WP18 P0: translated strings hoisted to the collection (one i18n context
+     per grid, not one per tile) -- per-tile message compilation was a major
+     share of the mount slice cost. */
+  labels: {
+    addOne: (name: string) => string
+    removeOne: (name: string) => string
+    addMax: string
+    removeAll: string
+    more: string
+    retry: string
+    loadFailed: string
+    previewHint: string
+    viewDetails: string
+  }
 }>()
 
 const emit = defineEmits<{
@@ -41,7 +54,6 @@ const emit = defineEmits<{
   atLimit: [code: string]
 }>()
 
-const { t } = useI18n()
 
 const max = computed(() => props.card.maxCopies)
 const maxed = computed(() => props.count >= max.value && max.value > 0)
@@ -220,8 +232,8 @@ function onBadgeClick() {
 
 const badgeLabel = computed(() =>
   props.count > 0
-    ? `${t('deckBuilder.card.removeOne', { name: props.card.name })} ${props.count}/${max.value}`
-    : t('deckBuilder.card.addOne', { name: props.card.name }),
+    ? `${props.labels.removeOne(props.card.name)} ${props.count}/${max.value}`
+    : props.labels.addOne(props.card.name),
 )
 
 function closeMenu() {
@@ -300,20 +312,20 @@ function toggleMenu() {
         />
         <!-- WP6: the previewHint locale finally has a consumer -- a hover-only
            chip on the tile (fine pointers); touch reads the menu instead. -->
-        <span class="tile-hint" aria-hidden="true">{{ t('deckBuilder.card.previewHint') }}</span>
+        <span class="tile-hint" aria-hidden="true">{{ labels.previewHint }}</span>
         <!-- WP7: a dead face keeps the card back and offers a retry; the click
            never reaches the add affordance. -->
         <button
           v-if="faceState === 'error'"
           type="button"
           class="tile-retry"
-          :aria-label="t('deckBuilder.card.retry')"
-          :title="t('deckBuilder.card.loadFailed')"
+          :aria-label="labels.retry"
+          :title="labels.loadFailed"
           @click.stop="retryFace"
           @pointerdown.stop
         >
           <ArrowPathIcon aria-hidden="true" />
-          <span class="retry-text">{{ t('deckBuilder.card.retry') }}</span>
+          <span class="retry-text">{{ labels.retry }}</span>
         </button>
         <span
           v-if="disabled"
@@ -350,8 +362,8 @@ function toggleMenu() {
           <button
             type="button"
             class="tile-icon"
-            :aria-label="t('deckBuilder.card.more')"
-            :title="t('deckBuilder.card.more')"
+            :aria-label="labels.more"
+            :title="labels.more"
             :aria-expanded="menuOpen"
             aria-haspopup="menu"
             @click.stop="toggleMenu"
@@ -374,7 +386,7 @@ function toggleMenu() {
               :disabled="disabled || maxed"
               @click="menuAction(() => emit('add', card.art))"
             >
-              {{ t('deckBuilder.card.addOne', { name: card.name }) }}
+              {{ labels.addOne(card.name) }}
             </button>
             <button
               type="button"
@@ -382,7 +394,7 @@ function toggleMenu() {
               :disabled="disabled || maxed"
               @click="menuAction(() => emit('addMax', card.art))"
             >
-              {{ t('deckBuilder.card.addMax') }}
+              {{ labels.addMax }}
             </button>
             <button
               type="button"
@@ -398,10 +410,10 @@ function toggleMenu() {
               :disabled="count === 0"
               @click="menuAction(() => emit('removeAll', card.art))"
             >
-              {{ t('deckBuilder.card.removeAll') }}
+              {{ labels.removeAll }}
             </button>
             <button type="button" role="menuitem" @click="menuAction(() => emit('details', card))">
-              {{ t('deckBuilder.card.viewDetails') }}
+              {{ labels.viewDetails }}
             </button>
           </div>
         </span>
