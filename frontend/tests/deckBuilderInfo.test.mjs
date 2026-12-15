@@ -86,6 +86,62 @@ try {
     assert.match(deck, /class="deck-info-wrap"/)
     assert.match(deck, /@media \(max-width: 800px\)/)
   })
+
+  /* WP18 P3: monolingual clauses, deduped alternates, translation-gap queue */
+  test('WP18 P3: zh clauses monolingual; identical alternates drop; gaps queue', () => {
+    const labelOf = (kind, code) => {
+      const zh = {
+        guardian: '守护者',
+        seeker: '探求者',
+        rogue: '流浪者',
+        mystic: '潜修者',
+        survivor: '求生者',
+        neutral: '中立',
+      }
+      const cap = code ? code[0].toUpperCase() + code.slice(1) : code
+      const traits = { Firearm: '枪械', Spell: '法术', Cursed: '诅咒萦绕' }
+      if (kind === 'class') return zh[code] ?? null
+      if (kind === 'trait') return traits[cap] ?? null
+      return null
+    }
+    const inv = {
+      code: '02001',
+      deck_options: [
+        { faction: ['guardian', 'neutral'], level: { min: 0, max: 5 } },
+        {
+          level: { min: 0, max: 0 },
+          limit: 5,
+          error: 'You cannot have more than 5 cards that are not Guardian or Neutral',
+        },
+      ],
+      deck_requirements: { card: { '02006': { 90060: '90060', '02006': '02006' } } },
+    }
+    const names = { '02006': '佐伊的十字架', 90060: '佐伊的十字架' }
+    const clauses = info.ruleClauses(
+      inv,
+      null,
+      30,
+      (c) => names[c] ?? c,
+      labelOf,
+      'zh-cn',
+      () => "Zoey's Cross",
+    )
+    const grant = clauses.find((c) => c.id === 'grant-0')
+    assert.equal(grant.params.label, '守护者/中立 · 0-5')
+    assert.equal(
+      clauses.some((c) => c.id === 'grant-1'),
+      false,
+    )
+    const limit = clauses.find((c) => c.id === 'limit-1')
+    assert.equal(limit.params.limit, 5)
+    assert.equal(limit.review, true)
+    const req = clauses.find((c) => c.id === 'req-02006')
+    assert.equal(req.params.name, '佐伊的十字架')
+    assert.deepEqual(req.params.alternates, [])
+    assert.equal(info.zhTranslationGap('02001').kind, 'rule-error')
+    assert.equal(info.zhTranslationGap('08010').status, 'needs-review')
+    assert.match(info.zhTranslationGap('90049').source, /Survivor/)
+  })
 } finally {
   await server.close()
 }

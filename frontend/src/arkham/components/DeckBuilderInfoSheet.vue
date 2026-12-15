@@ -10,6 +10,10 @@ const props = defineProps<{
   open: boolean
   title: string
   confirmLabel?: string | null
+  /* WP18 P2: the avatar lives in the sheet header, baseline-aligned with the
+     name (56-64px), never duplicated in the body. */
+  face?: string | null
+  faceAlt?: string
 }>()
 const emit = defineEmits<{ close: []; confirm: [] }>()
 const { t } = useI18n()
@@ -76,6 +80,13 @@ function onKey(e: KeyboardEvent) {
       @keydown="onKey"
     >
       <header class="info-sheet-head">
+        <img
+          v-if="face"
+          class="info-sheet-face"
+          :src="face"
+          :alt="faceAlt ?? title"
+          loading="lazy"
+        />
         <h3 class="info-sheet-title">{{ title }}</h3>
         <button
           type="button"
@@ -127,9 +138,22 @@ function onKey(e: KeyboardEvent) {
 .info-sheet-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--brass-border);
+}
+/* WP18 P2: 60px portrait, paper edge, same baseline row as the title */
+.info-sheet-face {
+  width: 60px;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid var(--brass-border);
+  flex: none;
+}
+.info-sheet-title {
+  flex: 1;
+  min-width: 0;
 }
 .info-sheet-title {
   margin: 0;

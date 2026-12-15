@@ -29,6 +29,7 @@ import {
   versionKind,
 } from '@/arkham/investigatorVersion'
 import { isBuildableInvestigator } from '@/arkham/deckDataSupplements'
+import { cardImg } from '@/arkham/helpers'
 import { investigatorCodes } from '@/arkham/investigatorPickerCache'
 import FactionBadge from '@/arkham/components/FactionBadge.vue'
 import DeckBuilderInfoPanel from '@/arkham/components/DeckBuilderInfoPanel.vue'
@@ -368,7 +369,13 @@ watch(
 
 <template>
   <Teleport to="body">
-    <div v-show="!props.hidden" class="picker-backdrop" @click="onBackdrop" @keydown.esc="emit('close')" @keydown="onTrap">
+    <div
+      v-show="!props.hidden"
+      class="picker-backdrop"
+      @click="onBackdrop"
+      @keydown.esc="emit('close')"
+      @keydown="onTrap"
+    >
       <div
         class="picker brass-panel"
         role="dialog"
@@ -521,11 +528,13 @@ watch(
       <DeckBuilderInfoSheet
         :open="isMobilePicker && previewOpen"
         :title="previewName"
+        :face="previewCode ? cardImg(previewCode) : null"
+        :face-alt="previewName"
         :confirm-label="t('deckBuilder.info.confirm')"
         @close="previewOpen = false"
         @confirm="confirmPreview"
       >
-        <DeckBuilderInfoPanel :code="previewCode" />
+        <DeckBuilderInfoPanel :code="previewCode" compact-head />
       </DeckBuilderInfoSheet>
     </div>
   </Teleport>

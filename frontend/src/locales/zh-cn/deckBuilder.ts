@@ -203,6 +203,8 @@ export default {
   info: {
     title: '调查员档案',
     ability: '能力',
+    requirements: '组牌要求',
+    reviewTag: '待译',
     abilityBack: '反面',
     rules: '组牌规则',
     compliance: '合规状态',
@@ -210,6 +212,7 @@ export default {
     allGood: '全部规则满足。',
     issues: '{n} 项问题',
     needsReview: '中文翻译待校对（暂示英文）',
+    ruleLimit: '限制：最多 {limit} 张（{error}）',
     ruleSize: '牌组尺寸：{target} 张',
     ruleClass: '允许：{label}',
     ruleSlot: '槽位限制：{label}',

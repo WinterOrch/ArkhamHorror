@@ -213,6 +213,8 @@ export default {
   info: {
     title: 'Investigator dossier',
     ability: 'Ability',
+    requirements: 'Deck Requirements',
+    reviewTag: 'review',
     abilityBack: 'Back side',
     rules: 'Deckbuilding rules',
     compliance: 'Compliance',
@@ -220,6 +222,7 @@ export default {
     allGood: 'All rules satisfied.',
     issues: '{n} issue(s)',
     needsReview: 'zh translation pending review (English shown)',
+    ruleLimit: 'Limit: at most {limit} cards ({error})',
     ruleSize: 'Deck size: {target} cards',
     ruleClass: 'Allowed: {label}',
     ruleSlot: 'Slot limit: {label}',

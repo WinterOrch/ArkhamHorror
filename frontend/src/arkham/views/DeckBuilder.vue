@@ -20,7 +20,7 @@ import { loadCampaignMessages } from '@/locales/campaigns'
 import { fetchDeck } from '@/arkham/api'
 import { normalizeCardCode } from '@/arkham/deckRestrictions'
 import { maxCopies, type CardLookup } from '@/arkham/deckBuilderRules'
-import { isTypingTarget } from '@/arkham/helpers'
+import { isTypingTarget, cardImg } from '@/arkham/helpers'
 import { IsMobile } from '@/arkham/isMobile'
 import { portraitImage } from '@/arkham/cardImages'
 import { localizedInvestigatorName } from '@/arkham/investigatorName'
@@ -580,8 +580,10 @@ watch(
       :open="isMobile && infoSheetOpen && !!investigator"
       :title="t('deckBuilder.info.title')"
       @close="infoSheetOpen = false"
-    >
-      <DeckBuilderInfoPanel :code="investigator?.code ?? null" />
+    
+      :face="investigator ? cardImg(investigator.code) : null"
+      :face-alt="investigator?.name">
+      <DeckBuilderInfoPanel :code="investigator?.code ?? null" compact-head />
     </DeckBuilderInfoSheet>
 
     <SegmentedToggle

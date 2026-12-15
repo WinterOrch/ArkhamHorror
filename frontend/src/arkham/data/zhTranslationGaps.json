@@ -1,0 +1,20 @@
+{
+  "02001": {
+    "kind": "rule-error",
+    "locale": "zh-cn",
+    "source": "deck_options[1].error: \"You cannot have more than 5 cards that are not Guardian or Neutral\" -- printed English limit error, no zh corpus entry (WP18 P3 probe 2026-12-16)",
+    "status": "needs-review"
+  },
+  "08010": {
+    "kind": "rule-error",
+    "locale": "zh-cn",
+    "source": "deck_options[3].error: \"You cannot have more than 5 level 0 Guardian cards\" -- printed English limit error, no zh corpus entry (WP18 P3 probe 2026-12-16)",
+    "status": "needs-review"
+  },
+  "90049": {
+    "kind": "rule-error",
+    "locale": "zh-cn",
+    "source": "deck_options[3].error: \"You cannot have more than 5 Survivor cards.\" -- printed English limit error, no zh corpus entry (WP18 P3 probe 2026-12-16)",
+    "status": "needs-review"
+  }
+}

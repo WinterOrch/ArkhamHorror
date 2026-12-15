@@ -2782,7 +2782,7 @@ test('issue 6 desktop: dossier panel persistent, picker hover preview, menu reas
   await expect(wrap).toBeVisible()
   await expect(wrap.locator('.deck-info-prose').first()).not.toHaveText('')
   expect(await wrap.locator('.deck-info-list li').count()).toBeGreaterThanOrEqual(3)
-  await expect(wrap.locator('.deck-info-sec').last()).toContainText(/./)
+  await expect(wrap.locator('.deck-pane').last()).toContainText(/./)
   /* picker hover preview */
   await page.locator('.change-btn').click()
   await page.locator('.picker-card').first().waitFor()

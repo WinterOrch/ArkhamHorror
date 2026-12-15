@@ -8,6 +8,19 @@ import type { ArkhamDBCard, ArkhamDBDeckOption } from '@/stores/dbCards'
 import { effectiveOptions, type DeckSelections } from '@/arkham/deckBuilderRules'
 import { signatureCount, disciplineChoice, hunchPrerequisite } from '@/arkham/deckSpecialRules'
 import { normalizeCardCode } from '@/arkham/deckRestrictions'
+import zhTranslationGaps from '@/arkham/data/zhTranslationGaps.json'
+
+/* WP18 P3: the needs-review queue for printed English that has no zh corpus
+   entry. Kept separate from deckDataGaps.json (upstream *deckbuilding* data
+   gaps, pinned by tests/deckDataSupplements.test.mjs) -- a translation gap
+   never changes buildability. DEVIATION-WP18-GAPS. */
+export const ZH_TRANSLATION_GAPS = zhTranslationGaps as Record<
+  string,
+  { kind: string; locale: string; source: string; status: string }
+>
+export function zhTranslationGap(code: string) {
+  return ZH_TRANSLATION_GAPS[normalizeCardCode(code)] ?? null
+}
 
 export interface AbilityTexts {
   front: string | null
@@ -28,15 +41,41 @@ export type RuleClause = {
   id: string
   key: string
   params: Record<string, unknown>
+  /* WP18 P3: zh locale with an untranslated name/label -- surfaced as a
+     needs-review marker and registered in the deckDataGaps queue. */
+  review?: boolean
 }
 
-function optionLabel(o: ArkhamDBDeckOption): string {
+/* WP18 P3: monolingual clause labels. Faction/slot/trait codes resolve through
+   the SAME single sources the collection facets use (classNames.* / slot.* /
+   traits.*); a code without a locale entry is reported as a gap, never left
+   as a silent English fallback. */
+export type LabelOf = (kind: 'class' | 'slot' | 'trait', code: string) => string | null
+
+function optionLabel(o: ArkhamDBDeckOption, labelOf: LabelOf): { label: string; gaps: string[] } {
   const parts: string[] = []
-  if (o.faction?.length) parts.push(o.faction.join('/'))
-  if (o.slot?.length) parts.push(o.slot.join('/'))
+  const gaps: string[] = []
+  const push = (kind: 'class' | 'slot' | 'trait', codes: string[]) => {
+    const names = codes.map((c) => {
+      const v = labelOf(kind, c)
+      if (!v) gaps.push(`${kind}:${c}`)
+      return v ?? c
+    })
+    parts.push(names.join('/'))
+  }
+  if (o.faction?.length) push('class', o.faction)
+  if (o.slot?.length) push('slot', o.slot)
+  /* WP18 P3: the data spells traits `trait` (singular); type/tag/uses/name
+     carry their own printed text. Never render an empty label. */
+  const traits = o.traits ?? o.trait
+  if (traits?.length) push('trait', traits)
+  if (o.type?.length) parts.push(o.type.join('/'))
+  if (o.tag?.length) parts.push(o.tag.join('/'))
+  if (o.uses?.length) parts.push(o.uses.join('/'))
+  if (o.name) parts.push(o.name)
   if (o.level) parts.push(`${o.level.min ?? 0}-${o.level.max ?? 5}`)
-  if (o.traits?.length) parts.push(o.traits.join('/'))
-  return parts.join(' · ')
+  if (o.atleast) parts.push(`>=${o.atleast.min}x${o.atleast.factions}`)
+  return { label: parts.join(' · '), gaps }
 }
 
 /* The full clause list: size, class/slot/level grants, exclusions, required
@@ -46,24 +85,56 @@ export function ruleClauses(
   selections: DeckSelections | null | undefined,
   targetSize: number,
   nameOf: (code: string) => string,
+  labelOf: LabelOf = () => null,
+  locale = 'en',
+  englishOf?: (code: string) => string | null,
 ): RuleClause[] {
+  const zh = locale.toLowerCase().startsWith('zh')
+  /* a name that equals the English real_name under zh is untranslated */
+  const untranslated = (code: string) => zh && !!englishOf && nameOf(code) === englishOf(code)
   const out: RuleClause[] = []
   if (!investigator) return out
   out.push({ id: 'size', key: 'deckBuilder.info.ruleSize', params: { target: targetSize } })
   const { grants, exclusions, hasSelects } = effectiveOptions(investigator, selections)
   grants.forEach((g, i) => {
     if (g.not) return
-    out.push({
-      id: `grant-${i}`,
-      key: g.slot?.length ? 'deckBuilder.info.ruleSlot' : 'deckBuilder.info.ruleClass',
-      params: { label: optionLabel(g) },
-    })
+    /* WP18 P3: a limit option is a clause of its own (the printed error is
+       English data -- under zh it is marked needs-review, never silent). */
+    if (g.limit) {
+      out.push({
+        id: `limit-${i}`,
+        key: 'deckBuilder.info.ruleLimit',
+        params: { limit: g.limit, error: g.error ?? '' },
+        review: zh && !!g.error,
+      })
+    }
+    const ol = optionLabel(g, labelOf)
+    /* a limit-only option is fully expressed by its ruleLimit clause -- do
+       not also emit a bare "Allowed: 0-0" line */
+    const bareLevel =
+      g.limit &&
+      !g.faction?.length &&
+      !g.slot?.length &&
+      !(g.traits ?? g.trait)?.length &&
+      !g.type?.length &&
+      !g.tag?.length &&
+      !g.uses?.length &&
+      !g.name
+    if (!bareLevel) {
+      out.push({
+        id: `grant-${i}`,
+        key: g.slot?.length ? 'deckBuilder.info.ruleSlot' : 'deckBuilder.info.ruleClass',
+        params: { label: ol.label },
+        review: ol.gaps.length > 0,
+      })
+    }
   })
   exclusions.forEach((g, i) => {
     out.push({
       id: `not-${i}`,
       key: 'deckBuilder.info.ruleForbidden',
-      params: { label: optionLabel(g) },
+      params: { label: optionLabel(g, labelOf).label },
+      review: optionLabel(g, labelOf).gaps.length > 0,
     })
   })
   const required = investigator.deck_requirements?.card ?? {}
@@ -76,8 +147,20 @@ export function ruleClauses(
       params: {
         name: nameOf(bare),
         count: signatureCount(invCode, bare, selections),
-        alternates: Object.keys(alternates ?? {}).map((a) => nameOf(normalizeCardCode(a))),
+        /* WP18 P3: drop alternates identical to the primary name -- the
+           en/en duplicate parenthesis is gone; only genuinely different
+           alternates survive, once. */
+        alternates: [
+          ...new Set(
+            Object.keys(alternates ?? {})
+              .map((a) => nameOf(normalizeCardCode(a)))
+              .filter((n) => n !== nameOf(bare)),
+          ),
+        ],
       },
+      review:
+        untranslated(bare) ||
+        Object.keys(alternates ?? {}).some((a) => untranslated(normalizeCardCode(a))),
     })
   }
   if (hasSelects) out.push({ id: 'selects', key: 'deckBuilder.info.ruleSelects', params: {} })
