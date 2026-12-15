@@ -336,15 +336,22 @@ html:has(.deckbuilder) .deck-row .sleeve-rom {
 
 /* ── mobile: 15px two-line pen label, wider cap, same bag geometry ── */
 @media (max-width: 800px) {
+  /* issue-5: pen size tracks the CARD HEIGHT (face ~1.4x bag width + 26px
+     bag chrome), so the two-line backing stays inside 18-22% of tile height:
+     fs ~ (0.20 * (140cqw + 4px) - 9px padding) / 2.6 line-boxes */
   html:has(.deckbuilder) .sleeve-lab {
-    font-size: clamp(14px, calc((200cqw - 204px) / var(--units)), 15px);
-    max-width: calc(100% - 78px);
+    font-size: clamp(14px, calc(10.8cqw - 1.5px), 15px);
+    /* issue-5: clearance reserve scales with the bag (cost circle is 15% of
+       the face): 2 * (0.15c + 17) against the bag content box c: cap = 0.7c - 20 */
+    max-width: calc(70cqw - 20px);
     line-height: 1.3;
+    padding-inline: 10px;
   }
-  /* at the 12px floor a third pen line keeps long zh names whole; the label
-     still ends well above the rules text block (registered deviation) */
+  /* issue-5: two pen lines max on phones; longer names ellipsis + title.
+     The line budget is 22% of the tile height (1.4c + 26) minus padding, so
+     the whole label can never exceed the 18-22% band at any resolution. */
   html:has(.deckbuilder) .sleeve-lab-text {
-    max-height: 3.9em;
+    max-height: calc(30.8cqw - 4.3px);
   }
   html:has(.deckbuilder) .sleeve-lab .sleeve-rom {
     font-size: 13px;

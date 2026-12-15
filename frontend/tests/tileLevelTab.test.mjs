@@ -28,8 +28,15 @@ test('F1: no arabic tab renders; aria-label keeps the digit; roman carries the l
 
 test('F2: mobile pen floor 14px, three-line clamp, ellipsis + title beyond', () => {
   const css = flat(read('../src/styles/sleeve.css'))
-  assert.match(css, /font-size: clamp\(14px, calc\(\(200cqw - 204px\) \/ var\(--units\)\), 15px\);/)
-  assert.match(css, /\.sleeve-lab-text \{ max-height: 3\.9em;/)
+  assert.match(css, /font-size: clamp\(14px, calc\(10\.8cqw - 1.5px\), 15px\);/)
+  assert.match(
+    css,
+    /\.sleeve-lab-text \{ display: block; overflow: hidden;[\s\S]*?max-height: 3\.9em;/,
+  )
+  assert.match(
+    css,
+    /html:has\(\.deckbuilder\) \.sleeve-lab-text \{ max-height: calc\(30\.8cqw - 4\.3px\);/,
+  )
   assert.match(css, /\.sleeve-ellipsis \{ position: absolute;/)
   const tile = flat(read('../src/arkham/components/DeckBuilderCardTile.vue'))
   assert.match(tile, /:title="`\$\{card\.name\} – \$\{roman\}`"/)

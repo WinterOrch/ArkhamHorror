@@ -70,8 +70,19 @@ const roman = computed(() => romanLevel(props.card.level ?? 0))
 const labEl = ref<HTMLElement | null>(null)
 const labClamped = ref(false)
 function syncLabClamp() {
-  const t = labEl.value?.querySelector('.sleeve-lab-text')
-  labClamped.value = !!t && t.scrollHeight > t.clientHeight + 3
+  const lab = labEl.value
+  const t = lab?.querySelector('.sleeve-lab-text')
+  if (!lab || !t) return
+  /* issue-5: an overflow:hidden block feeds its wrapped width back into the
+     label's max-content, so size the backing explicitly: measure the natural
+     one-line pen width, then cap it at the clearance cap. */
+  const cap = parseFloat(getComputedStyle(lab).maxWidth) || Infinity
+  const pad = lab.clientWidth - t.clientWidth
+  t.style.whiteSpace = 'nowrap'
+  const natural = t.scrollWidth
+  t.style.whiteSpace = ''
+  lab.style.width = `${Math.min(natural + pad, cap)}px`
+  labClamped.value = t.scrollHeight > t.clientHeight + 3
 }
 function onLabResize() {
   syncLabClamp()

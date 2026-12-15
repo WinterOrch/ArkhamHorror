@@ -155,11 +155,14 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
     css,
     /\.sleeve-lab-text \{ display: block; overflow: hidden;[\s\S]*?max-height: 3\.9em;/,
   )
-  assert.match(css, /html:has\(\.deckbuilder\) \.sleeve-lab-text \{ max-height: 3\.9em;/)
+  assert.match(
+    css,
+    /html:has\(\.deckbuilder\) \.sleeve-lab-text \{ max-height: calc\(30\.8cqw - 4\.3px\);/,
+  )
   assert.ok(!/text-overflow: ellipsis/.test(css))
   assert.match(
     css,
-    /font-size: clamp\(14px, calc\(\(200cqw - 204px\) \/ var\(--units\)\), 15px\);[\s\S]*?max-width: calc\(100% - 78px\);/,
+    /font-size: clamp\(14px, calc\(10\.8cqw - 1.5px\), 15px\);[\s\S]*?max-width: calc\(70cqw - 20px\);/,
   )
   /* hand stack keeps the frozen serif fallback (DEVIATION-SLEEVE-HAND) */
   assert.match(

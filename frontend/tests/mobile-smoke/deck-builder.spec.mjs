@@ -2649,7 +2649,9 @@ test('WP16 mobile: 15px two-line label, toolbar/flow/rows/picker not regressed',
       clamp: getComputedStyle(lab.querySelector('.sleeve-lab-text')).maxHeight,
       title: lab.getAttribute('title'),
       tabs: document.querySelectorAll('.tile-level').length,
-      labH: lab.getBoundingClientRect().height,
+      tileH: document.querySelector('.tile').getBoundingClientRect().height,
+      labTop: lab.getBoundingClientRect().top,
+      labH: lab.offsetHeight,
       toolbarH: document.querySelector('.m-toolbar').getBoundingClientRect().height,
       docSH: document.documentElement.scrollHeight,
       docCH: document.documentElement.clientHeight,
@@ -2659,10 +2661,53 @@ test('WP16 mobile: 15px two-line label, toolbar/flow/rows/picker not regressed',
   })
   expect(parseFloat(m.font)).toBeGreaterThanOrEqual(14)
   expect(parseFloat(m.font)).toBeLessThanOrEqual(15)
-  expect(parseFloat(m.clamp)).toBeCloseTo(parseFloat(m.font) * 1.3 * 3, 0)
+  expect(m.labH).toBeLessThanOrEqual(0.22 * m.tileH + 0.5)
   expect(m.title).toMatch(/– N$/)
   expect(m.tabs).toBe(0)
-  expect(m.labH).toBeLessThanOrEqual(70)
+  /* issue-5: backing height never exceeds 22% of the tile height */
+  const ratio = m.labH / m.tileH
+  expect(ratio).toBeLessThanOrEqual(0.22)
+  /* issue-5: cost / skills / badge / menu hit areas stay clear or on top */
+  const hits = await page
+    .locator('.tile')
+    .first()
+    .evaluate((el) => {
+      const L = el.querySelector('.sleeve-lab').getBoundingClientRect()
+      const F = el.querySelector('.tile-face').getBoundingClientRect()
+      const inter = (a, c) =>
+        a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom
+      const cost = {
+        left: F.left,
+        right: F.left + F.width * 0.15,
+        top: F.top,
+        bottom: F.top + F.height * 0.12,
+      }
+      const skills = {
+        left: F.left,
+        right: F.left + F.width * 0.1,
+        top: F.top + F.height * 0.15,
+        bottom: F.top + F.height * 0.6,
+      }
+      const badge = el.querySelector('.tile-badge').getBoundingClientRect()
+      const menu = el.querySelector('.tile-menu-wrap').getBoundingClientRect()
+      const at = (r) => {
+        const n = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        return !!n && !!n.closest('.tile-badge, .tile-menu-wrap')
+      }
+      return {
+        cost: inter(L, cost),
+        skills: inter(L, skills),
+        badgeHit: at(badge),
+        menuHit: at(menu),
+        labPE: getComputedStyle(el.querySelector('.sleeve-lab')).pointerEvents,
+      }
+    })
+  expect(hits.cost).toBe(false)
+  expect(hits.skills).toBe(false)
+  expect(hits.badgeHit).toBe(true)
+  expect(hits.menuHit).toBe(true)
+  expect(hits.labPE).toBe('none')
+  expect(m.labH).toBeLessThanOrEqual(50)
   expect(m.toolbarH).toBe(48)
   expect(m.docSH).toBeGreaterThan(m.docCH)
   expect(m.rows).toBeGreaterThanOrEqual(2)
