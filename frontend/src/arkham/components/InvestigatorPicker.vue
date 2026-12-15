@@ -159,21 +159,7 @@ async function load() {
   }
 }
 
-/* WP18 P0: idle-prewarm the first pools so hover/click hit warm memos. */
-async function idlePrewarm() {
-  const codes = (await investigatorCodes()).slice(0, 6)
-  let i = 0
-  const step = () => {
-    if (i >= codes.length) return
-    warmPool(codes[i++])
-    if (typeof requestIdleCallback !== 'undefined') requestIdleCallback(step, { timeout: 500 })
-    else setTimeout(step, 0)
-  }
-  if (typeof requestIdleCallback !== 'undefined') requestIdleCallback(step, { timeout: 500 })
-  else setTimeout(step, 0)
-}
 onMounted(async () => {
-  void idlePrewarm()
   pickerMql = window.matchMedia('(max-width: 800px)')
   onPickerMql()
   pickerMql.addEventListener('change', onPickerMql)
