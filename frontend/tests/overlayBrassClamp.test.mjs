@@ -134,20 +134,20 @@ test('WP13 shared overlay default stays absolute; no global html gutter rule', (
 
 test('WP13 builder-only fixed gate + gutter fallback (DEVIATION-WP13-SELECTOR)', () => {
   /* Teleport to body means the overlay is not a .deckbuilder descendant, so
-     the gate is html:has(.deckbuilder) -- builder-only blast radius. */
+     the gate is html.dk-scope -- builder-only blast radius. */
   assert.match(
     builder,
-    /@media \(min-width: 801px\) \{\s*html:has\(\.deckbuilder\) \.card-overlay--brass \{\s*position: fixed;\s*\}\s*\}/,
+    /@media \(min-width: 801px\) \{\s*html\.dk-scope \.card-overlay--brass \{\s*position: fixed;\s*\}\s*\}/,
   )
-  assert.match(builder, /html:has\(\.deckbuilder\) \{\s*overflow-y: scroll;\s*\}/)
+  assert.match(builder, /html\.dk-scope \{\s*overflow-y: scroll;\s*\}/)
   /* DEVIATION-WP13-GUTTER: gutter-only breaks the identity on overlay/thin
      scrollbar platforms; the forced inert scrollbar reserves it instead */
-  const gutterRule = builder.match(/html:has\(\.deckbuilder\) \{[^}]*\}/)[0]
+  const gutterRule = builder.match(/html\.dk-scope \{[^}]*\}/)[0]
   assert.ok(!gutterRule.includes('scrollbar-gutter'))
   /* mobile keeps the absolute popup (its document scrolls): the fixed gate
      exists only inside the min-width: 801px block, exactly once */
   const fixedGates =
-    builder.match(/html:has\(\.deckbuilder\) \.card-overlay--brass \{\s*position: fixed;\s*\}/g) ??
+    builder.match(/html\.dk-scope \.card-overlay--brass \{\s*position: fixed;\s*\}/g) ??
     []
   assert.equal(fixedGates.length, 1)
   assert.ok(!/max-width: 800px\) \{[^}]*card-overlay--brass/.test(builder))

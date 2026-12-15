@@ -26,15 +26,19 @@ test('F1: no arabic tab renders; aria-label keeps the digit; roman carries the l
   assert.ok(!dossier.includes('.tile-level'), 'dossier tab styling removed')
 })
 
-test('F2/issue8: mobile pen floor 14px, ONE line, native ellipsis + title', () => {
+test('WP17: mobile label carries the FULL name, roman only in aria/title', () => {
   const css = flat(read('../src/styles/sleeve.css'))
   assert.match(css, /--lab-fs: clamp\(14px, calc\(10\.8cqw - 1\.5px\), 15px\);/)
-  assert.match(css, /text-overflow: ellipsis; white-space: nowrap;/)
-  assert.match(css, /padding: calc\(\(18\.9cqw \+ 3\.5px - 1\.3 \* var\(--lab-fs\)\) \/ 2\) 10px;/)
-  assert.ok(!/\.sleeve-ellipsis \{/.test(css))
+  assert.match(css, /white-space: normal;/)
+  assert.match(css, /html\.dk-scope \.sleeve-lab \.sleeve-rom,/)
   const tile = flat(read('../src/arkham/components/DeckBuilderCardTile.vue'))
   assert.match(tile, /:title="`\$\{card\.name\} – \$\{roman\}`"/)
-  /* roman + separator live OUTSIDE the ellipsized name box */
-  assert.match(tile, /<\/span> <span class="sleeve-sep">/)
-  assert.match(tile, /t\.scrollWidth > t\.clientWidth \+ 1/)
+  assert.match(tile, /aria-label="`\$\{card\.name\} – \$\{card\.level \?\? 0\}`"/)
+  /* WP17 ISSUE-6: batched read-then-write scheduler, no per-tile listeners */
+  assert.match(tile, /registerLab\(labEntry\)/)
+  assert.ok(!tile.includes("window.addEventListener('resize'"), 'per-tile resize listener gone')
+  const lay = flat(read('../src/arkham/sleeveLayout.ts'))
+  assert.match(lay, /phase 1: reads only/)
+  assert.match(lay, /phase 2: writes only/)
+  assert.match(lay, /window\.addEventListener\('resize', scheduleLabFlush\)/)
 })

@@ -7,43 +7,82 @@
  * Loaded last (main.ts) so it wins over dossier.css at equal specificity.
  * Shared card component bodies stay untouched; everything here is gated. */
 
-html:has(.deckbuilder) {
-  --sleeve-tape: var(--age-tape, color-mix(in srgb, var(--paper-2) 84%, var(--stamp-oxide)));
-  --sleeve-edge: var(--age-edge, color-mix(in srgb, var(--paper-2) 55%, var(--ink)));
+html.dk-scope {
+  /* WP17 ISSUE-6: resolve the sleeve palette ONCE at the scope root; per-tile
+     color-mix() at computed-value time dominated style recalc (profiled). */
+  --slv-0: color-mix(in srgb, var(--ink) 12%, transparent);
+  --slv-1: color-mix(in srgb, var(--ink) 14%, transparent);
+  --slv-2: color-mix(in srgb, var(--ink) 16%, transparent);
+  --slv-3: color-mix(in srgb, var(--ink) 18%, transparent);
+  --slv-4: color-mix(in srgb, var(--ink) 20%, transparent);
+  --slv-5: color-mix(in srgb, var(--ink) 22%, transparent);
+  --slv-6: color-mix(in srgb, var(--ink) 26%, transparent);
+  --slv-7: color-mix(in srgb, var(--ink) 30%, transparent);
+  --slv-8: color-mix(in srgb, var(--ink) 32%, transparent);
+  --slv-9: color-mix(in srgb, var(--ink) 34%, transparent);
+  --slv-10: color-mix(in srgb, var(--ink) 45%, transparent);
+  --slv-11: color-mix(in srgb, var(--ink) 55%, transparent);
+  --slv-12: color-mix(in srgb, var(--ink) 94%, var(--stamp-oxide));
+  --slv-13: color-mix(in srgb, var(--ink) calc(var(--aging) * 2%), transparent);
+  --slv-14: color-mix(in srgb, var(--paper-2) 55%, var(--ink));
+  --slv-15: color-mix(in srgb, var(--paper-2) 84%, var(--stamp-oxide));
+  --slv-16: color-mix(in srgb, var(--paper-bright) 13%, transparent);
+  --slv-17: color-mix(in srgb, var(--paper-bright) 22%, transparent);
+  --slv-18: color-mix(in srgb, var(--paper-bright) 26%, transparent);
+  --slv-19: color-mix(in srgb, var(--paper-bright) 30%, transparent);
+  --slv-20: color-mix(in srgb, var(--paper-bright) 40%, transparent);
+  --slv-21: color-mix(in srgb, var(--paper-bright) 46%, transparent);
+  --slv-22: color-mix(in srgb, var(--paper-bright) 55%, transparent);
+  --slv-23: color-mix(in srgb, var(--paper-bright) 62%, transparent);
+  --slv-24: color-mix(in srgb, var(--paper-bright) 62%, var(--sleeve-tape));
+  --slv-25: color-mix(in srgb, var(--paper-bright) 70%, transparent);
+  --slv-26: color-mix(in srgb, var(--paper-bright) 9%, transparent);
+  --slv-27: color-mix(in srgb, var(--sleeve-edge) calc(var(--aging) * 16%), transparent);
+  --slv-28: color-mix(in srgb, var(--sleeve-tape) 74%, transparent);
+  --sleeve-tape: var(--age-tape, var(--slv-15));
+  --sleeve-edge: var(--age-edge, var(--slv-14));
   --sleeve-hand: 'Kaiti SC', 'STKaiti', 'KaiTi', '楷体', 'Arkham Serif SC', 'Noto Serif SC', serif;
 }
 
 /* the dossier photo surface (paper card + top tape + curled corner) is
    replaced by the bag; keep the tile box itself geometry-neutral */
-html:has(.deckbuilder) .tile {
+html.dk-scope .tile {
   background: none;
   box-shadow: none;
   border-radius: 0;
 }
-html:has(.deckbuilder) .tile::before,
-html:has(.deckbuilder) .tile::after {
+html.dk-scope .tile::before,
+html.dk-scope .tile::after {
   content: none;
   display: none;
 }
 
+/* WP17 ISSUE-6: skip style/layout/paint for offscreen tiles; the intrinsic
+   size reserves the row box (WP7 aspect reserve stays inside the face). */
+html.dk-scope .tile-cell {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
 /* ── bag body: matte film, no strong glare ── */
-html:has(.deckbuilder) .sleeve {
+html.dk-scope .sleeve {
   position: relative;
   container-type: inline-size;
   padding: 14px 6px 10px;
+}
+html.dk-scope .sleeve--decor {
   border-radius: 3px 3px 5px 5px;
-  background: color-mix(in srgb, var(--paper-bright) 13%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  background: var(--slv-16);
+  border: 1px solid var(--slv-6);
   border-top: none;
   box-shadow:
-    0 2px 5px color-mix(in srgb, var(--ink) 26%, transparent),
-    0 1px 0 color-mix(in srgb, var(--paper-bright) 40%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--paper-bright) 26%, transparent),
-    inset 0 6px 8px -6px color-mix(in srgb, var(--ink) 20%, transparent),
-    inset 0 -8px 10px -8px color-mix(in srgb, var(--ink) 22%, transparent);
+    0 2px 5px var(--slv-6),
+    0 1px 0 var(--slv-20),
+    inset 0 0 0 1px var(--slv-18),
+    inset 0 6px 8px -6px var(--slv-4),
+    inset 0 -8px 10px -8px var(--slv-5);
 }
 /* top edge = irregular cut mouth (NOT the bottom weld) */
-html:has(.deckbuilder) .sleeve::before {
+html.dk-scope .sleeve--decor::before {
   content: '';
   position: absolute;
   left: -1px;
@@ -51,10 +90,7 @@ html:has(.deckbuilder) .sleeve::before {
   top: -4px;
   height: 7px;
   pointer-events: none;
-  background: linear-gradient(
-    color-mix(in srgb, var(--paper-bright) 62%, transparent),
-    color-mix(in srgb, var(--paper-bright) 26%, transparent)
-  );
+  background: linear-gradient(var(--slv-23), var(--slv-18));
   clip-path: polygon(
     0 62%,
     4% 30%,
@@ -78,7 +114,7 @@ html:has(.deckbuilder) .sleeve::before {
   );
 }
 /* bottom edge = heat-seal weld: repeating seam + base line */
-html:has(.deckbuilder) .sleeve::after {
+html.dk-scope .sleeve--decor::after {
   content: '';
   position: absolute;
   left: 5px;
@@ -86,15 +122,11 @@ html:has(.deckbuilder) .sleeve::after {
   bottom: 3px;
   height: 4px;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--ink) 26%, transparent) 0 2px,
-    transparent 2px 4px
-  );
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: repeating-linear-gradient(90deg, var(--slv-6) 0 2px, transparent 2px 4px);
+  border-bottom: 1px solid var(--slv-3);
 }
 /* corner crease: a LINE pair, never a solid triangle flap */
-html:has(.deckbuilder) .sleeve-flap {
+html.dk-scope .sleeve--decor .sleeve-flap {
   position: absolute;
   top: -2px;
   width: 14px;
@@ -104,30 +136,30 @@ html:has(.deckbuilder) .sleeve-flap {
   background: linear-gradient(
     135deg,
     transparent 0 44%,
-    color-mix(in srgb, var(--paper-bright) 55%, transparent) 44% 50%,
-    color-mix(in srgb, var(--ink) 20%, transparent) 50% 56%,
+    var(--slv-22) 44% 50%,
+    var(--slv-4) 50% 56%,
     transparent 56% 100%
   );
 }
-html:has(.deckbuilder) .sleeve-flap.fr {
+html.dk-scope .sleeve--decor .sleeve-flap.fr {
   right: -1px;
   transform: scaleX(-1);
 }
-html:has(.deckbuilder) .sleeve-flap.fl {
+html.dk-scope .sleeve--decor .sleeve-flap.fl {
   left: -1px;
 }
 
 /* face inside the bag: vignette + top inner shadow, art-area only */
-html:has(.deckbuilder) .sleeve .tile-face {
+html.dk-scope .sleeve--decor .tile-face {
   border-radius: 2px;
-  border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent);
+  border: 1px solid var(--slv-9);
   box-shadow:
-    inset 0 0 14px color-mix(in srgb, var(--ink) 14%, transparent),
-    inset 0 2px 3px color-mix(in srgb, var(--ink) 18%, transparent);
+    inset 0 0 14px var(--slv-1),
+    inset 0 2px 3px var(--slv-3);
 }
 /* matte scratches / stains, aging-scaled, confined to the top (art) half so
    the rules text stays clear */
-html:has(.deckbuilder) .sleeve-wear {
+html.dk-scope .sleeve--decor .sleeve-wear {
   position: absolute;
   left: 6px;
   right: 6px;
@@ -136,61 +168,40 @@ html:has(.deckbuilder) .sleeve-wear {
   pointer-events: none;
   z-index: 1;
   background:
-    linear-gradient(
-        115deg,
-        transparent 0 44%,
-        color-mix(in srgb, var(--paper-bright) 9%, transparent) 48% 53%,
-        transparent 57% 100%
-      )
-      top / 100% 50% no-repeat,
-    repeating-linear-gradient(
-        105deg,
-        color-mix(in srgb, var(--ink) calc(var(--aging) * 2%), transparent) 0 1px,
-        transparent 1px 9px
-      )
-      top / 100% 50% no-repeat,
-    radial-gradient(
-        circle 30px at 86% 8%,
-        color-mix(in srgb, var(--sleeve-edge) calc(var(--aging) * 16%), transparent) 0 42%,
-        transparent 56%
-      )
-      top / 100% 50% no-repeat;
+    linear-gradient(115deg, transparent 0 44%, var(--slv-26) 48% 53%, transparent 57% 100%) top /
+      100% 50% no-repeat,
+    repeating-linear-gradient(105deg, var(--slv-13) 0 1px, transparent 1px 9px) top / 100% 50%
+      no-repeat,
+    radial-gradient(circle 30px at 86% 8%, var(--slv-27) 0 42%, transparent 56%) top / 100% 50%
+      no-repeat;
 }
 
 /* ── sealing tape: 24px, 45-70% bag width, across the cut edge ── */
-html:has(.deckbuilder) .sleeve-tape {
+html.dk-scope .sleeve--decor .sleeve-tape {
   position: absolute;
   height: 24px;
   pointer-events: none;
   z-index: 2;
-  background: color-mix(in srgb, var(--sleeve-tape) 74%, transparent);
+  background: var(--slv-28);
   background-image:
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--paper-bright) 46%, transparent) 0 1px,
-      color-mix(in srgb, var(--ink) 12%, transparent) 1px 2px,
+      var(--slv-21) 0 1px,
+      var(--slv-0) 1px 2px,
       transparent 2px calc(100% - 2px),
-      color-mix(in srgb, var(--ink) 16%, transparent) calc(100% - 2px) 100%
+      var(--slv-2) calc(100% - 2px) 100%
     ),
     linear-gradient(
       100deg,
       transparent 0 28%,
-      color-mix(in srgb, var(--paper-bright) 30%, transparent) 30% 32%,
+      var(--slv-19) 30% 32%,
       transparent 34% 61%,
-      color-mix(in srgb, var(--paper-bright) 22%, transparent) 63% 65%,
+      var(--slv-17) 63% 65%,
       transparent 67% 100%
     ),
-    radial-gradient(
-      circle 6px at 2% 50%,
-      color-mix(in srgb, var(--ink) 20%, transparent) 0 40%,
-      transparent 60%
-    ),
-    radial-gradient(
-      circle 6px at 98% 50%,
-      color-mix(in srgb, var(--ink) 20%, transparent) 0 40%,
-      transparent 60%
-    );
-  box-shadow: 1px 2px 3px color-mix(in srgb, var(--ink) 30%, transparent);
+    radial-gradient(circle 6px at 2% 50%, var(--slv-4) 0 40%, transparent 60%),
+    radial-gradient(circle 6px at 98% 50%, var(--slv-4) 0 40%, transparent 60%);
+  box-shadow: 1px 2px 3px var(--slv-7);
   clip-path: polygon(0 12%, 3% 0, 97% 6%, 100% 20%, 99% 88%, 96% 100%, 4% 94%, 1% 82%);
   transform: rotate(var(--ta));
   left: var(--tx);
@@ -199,7 +210,7 @@ html:has(.deckbuilder) .sleeve-tape {
 }
 
 /* ── label: centered tape backing + ONE pen line, name then roman level ── */
-html:has(.deckbuilder) .sleeve-lab {
+html.dk-scope .sleeve-lab {
   position: absolute;
   left: 50%;
   top: var(--ly);
@@ -213,43 +224,37 @@ html:has(.deckbuilder) .sleeve-lab {
      tile width. The count badge stays above the label (z4) and clickable. */
   max-width: calc(100% - 100px);
   z-index: 3;
-  background: color-mix(in srgb, var(--paper-bright) 62%, var(--sleeve-tape));
+  background: var(--slv-24);
   padding: 4px 12px 5px;
   box-shadow:
-    1px 2px 4px color-mix(in srgb, var(--ink) 32%, transparent),
-    0 1px 0 color-mix(in srgb, var(--paper-bright) 55%, transparent) inset,
-    0 -1px 0 color-mix(in srgb, var(--ink) 22%, transparent) inset;
+    1px 2px 4px var(--slv-8),
+    0 1px 0 var(--slv-22) inset,
+    0 -1px 0 var(--slv-5) inset;
   clip-path: polygon(0 8%, 2% 0, 98% 4%, 100% 12%, 99% 92%, 97% 100%, 3% 96%, 1% 88%);
-  /* issue 8: ONE pen line. The name ellipsizes inside the clearance cap; the
-     roman level rides beside it (never ellipsized). Subtitle / faction stay
-     out of the backing entirely. */
-  display: flex;
-  align-items: baseline;
-  /* adaptive pen size: long names on narrow tiles step down to the 12px
-     floor, short names keep the full 17px hand */
+  /* WP17: desktop keeps the WP16 pen sign (name - roman, up to two lines).
+     Width is PURE CSS: max-content sizes to the one-line pen, the cap keeps
+     the cost circle clear, and the inner max-width makes the name wrap at
+     the cap -- no per-tile JS measurement (WP17 ISSUE-6 root cause). */
   --lab-fs: clamp(12px, calc((200cqw - 248px) / var(--units)), 17px);
   font-size: var(--lab-fs);
   font-family: var(--sleeve-hand);
   font-weight: 700;
-  color: color-mix(in srgb, var(--ink) 94%, var(--stamp-oxide));
+  color: var(--slv-12);
   letter-spacing: 0.04em;
   line-height: 1.3;
-  /* issue 8: backing height pinned to 13.5% of tile height (band 12-15%):
-     tileH ~ 1.4c + 26, so 0.135 * tileH = 18.9cqw + 3.5px; the padding absorbs
-     whatever the single line-box does not use. */
-  padding: calc((18.9cqw + 3.5px - 1.3 * var(--lab-fs)) / 2) 12px;
+  padding: 4px 12px 5px;
   pointer-events: none;
 }
-/* issue 8: single pen line with native ellipsis; the roman/separator are
-   siblings OUTSIDE this box so they can never be ellipsized away. */
-html:has(.deckbuilder) .sleeve-lab-text {
-  flex: 0 1 auto;
-  min-width: 0;
+/* WP17: two pen lines max on desktop; width:max-content gives the one-line
+   intrinsic size to the backing, max-width:100% wraps the name at the cap. */
+html.dk-scope .sleeve-lab-text {
+  display: block;
+  width: max-content;
+  max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-height: 2.6em;
 }
-html:has(.deckbuilder) .sleeve-lab::after {
+html.dk-scope .sleeve-lab::after {
   content: '';
   position: absolute;
   right: 0;
@@ -257,35 +262,28 @@ html:has(.deckbuilder) .sleeve-lab::after {
   width: 12px;
   height: 10px;
   pointer-events: none;
-  background: linear-gradient(
-    315deg,
-    color-mix(in srgb, var(--paper-bright) 70%, transparent) 0 42%,
-    color-mix(in srgb, var(--ink) 26%, transparent) 46% 54%,
-    transparent 58%
-  );
-  filter: drop-shadow(1px 1px 1px color-mix(in srgb, var(--ink) 30%, transparent));
+  background: linear-gradient(315deg, var(--slv-25) 0 42%, var(--slv-6) 46% 54%, transparent 58%);
+  filter: drop-shadow(1px 1px 1px var(--slv-7));
 }
-html:has(.deckbuilder) .sleeve-lab i {
+html.dk-scope .sleeve-lab i {
   font-style: normal;
   display: inline-block;
   transform: rotate(var(--cr)) translateY(var(--cy));
-  text-shadow: 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
+  text-shadow: 0 0 1px var(--slv-10);
 }
-html:has(.deckbuilder) .sleeve-sep {
-  flex: none;
+html.dk-scope .sleeve-sep {
   display: inline-block;
   margin-left: 6px;
-  color: color-mix(in srgb, var(--ink) 55%, transparent);
+  color: var(--slv-11);
   transform: rotate(-4deg);
 }
-html:has(.deckbuilder) .sleeve-rom {
-  flex: none;
+html.dk-scope .sleeve-rom {
   font: 700 14px/1.3 var(--sleeve-hand);
   color: var(--ink-2);
   margin-left: 6px;
   letter-spacing: 0.06em;
 }
-html:has(.deckbuilder) .sleeve-rom.xp {
+html.dk-scope .sleeve-rom.xp {
   color: var(--stamp-oxide);
 }
 
@@ -293,55 +291,98 @@ html:has(.deckbuilder) .sleeve-rom.xp {
    as a small tape sign in the sleeve language */
 /* interactive face affordances stay above the label (z3) so the badge /
    menu / hint / retry remain clickable and visible */
-html:has(.deckbuilder) .tile-badge,
-html:has(.deckbuilder) .tile-menu,
-html:has(.deckbuilder) .tile-hint,
-html:has(.deckbuilder) .tile-retry,
-html:has(.deckbuilder) .tile-flag {
+html.dk-scope .tile-badge,
+html.dk-scope .tile-menu,
+html.dk-scope .tile-hint,
+html.dk-scope .tile-retry,
+html.dk-scope .tile-flag {
   z-index: 4;
 }
 
+/* WP16 F2 / WP17: >2 pen lines -> ellipsis marker over the backing's last
+   line; the full name + roman stays in the label title (desktop only). */
+html.dk-scope .sleeve-ellipsis {
+  position: absolute;
+  right: 5px;
+  bottom: 1px;
+  padding: 0 2px;
+  background: var(--slv-24);
+  font: 700 1em/1.3 var(--sleeve-hand);
+  color: inherit;
+  pointer-events: none;
+}
+
 /* ── deck rows: mini bag thumb + roman level after the name ── */
-html:has(.deckbuilder) .sleeve-mini {
+html.dk-scope .sleeve-mini {
   position: relative;
   flex: 0 0 34px;
   height: 46px;
   border-radius: 3px;
   padding: 2px;
-  background: color-mix(in srgb, var(--paper-bright) 13%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  background: var(--slv-16);
+  border: 1px solid var(--slv-6);
   border-top: none;
 }
-html:has(.deckbuilder) .sleeve-mini .row-thumb {
+html.dk-scope .sleeve-mini .row-thumb {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
   border-radius: 2px;
 }
-html:has(.deckbuilder) .deck-row .row-name {
+html.dk-scope .deck-row .row-name {
   font-family: var(--sleeve-hand);
   letter-spacing: 0.04em;
 }
-html:has(.deckbuilder) .deck-row .sleeve-rom {
+html.dk-scope .deck-row .sleeve-rom {
   font-size: 12px;
   margin-left: 6px;
 }
 
-/* ── mobile: single-line pen label, wider cap, same bag geometry ── */
+/* ── mobile (WP17 ISSUE-7, user ruling): FULL name, natural wrap, no
+   truncation; the roman level leaves the label (aria-label keeps the arabic
+   level, title keeps the full name). The label sits in the bag top pad ABOVE
+   the face at full width (cell - 8px), so the + badge (face top-right) can
+   never share a row with it and the cost circle stays clear. ── */
 @media (max-width: 800px) {
-  /* issue 8: one pen line on phones too; pen size still tracks card height
-     (face ~1.4c + 26) and the padding formula keeps the backing at 13.5% of
-     tile height (band 12-15%). */
-  html:has(.deckbuilder) .sleeve-lab {
+  html.dk-scope .sleeve {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 3px 10px;
+  }
+  html.dk-scope .sleeve-lab {
+    position: static;
+    order: -1;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 6px;
+    padding: 4px 8px 5px;
     --lab-fs: clamp(14px, calc(10.8cqw - 1.5px), 15px);
     font-size: var(--lab-fs);
-    /* clearance reserve scales with the bag (cost circle is 15% of the
-       face): 2 * (0.15c + 17) against the bag content box c: cap = 0.7c - 20 */
-    max-width: calc(70cqw - 20px);
-    padding: calc((18.9cqw + 3.5px - 1.3 * var(--lab-fs)) / 2) 10px;
+    line-height: 1.3;
   }
-  html:has(.deckbuilder) .sleeve-lab .sleeve-rom {
+  html.dk-scope .sleeve-lab-text {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+  }
+  /* wrapped full name: per-char jitter boxes would break latin words */
+  html.dk-scope .sleeve-lab i {
+    display: inline;
+    transform: none;
+  }
+  html.dk-scope .sleeve-sep,
+  html.dk-scope .sleeve-lab .sleeve-rom,
+  html.dk-scope .sleeve-ellipsis {
+    display: none;
+  }
+  html.dk-scope .sleeve-lab .sleeve-rom {
     font-size: 13px;
   }
 }

@@ -22,6 +22,7 @@ import { cardBackImage } from '@/arkham/cardArt'
 import { isTap } from '@/arkham/touchGestures'
 import type { CatalogCard } from '@/arkham/deckBuilderCatalog'
 import { sleeveParams, romanLevel } from '@/arkham/sleeve'
+import { registerLab, unregisterLab, scheduleLabFlush, registerDecor, type LabEntry } from '@/arkham/sleeveLayout'
 
 const props = defineProps<{
   card: CatalogCard
@@ -63,31 +64,35 @@ const backUrl = computed(() => cardBackImage(props.card.def))
    Deterministic across refresh / hydration / re-render (no CLS). */
 const sleeve = computed(() => sleeveParams(props.card.art, props.card.name))
 const handChars = computed(() => [...props.card.name])
+const handName = computed(() => props.card.name)
+/* one shared media query, not one listener per tile */
+const coarsePointer = ref(false)
+let tileMql: MediaQueryList | null = null
+function onTileMql() {
+  coarsePointer.value = tileMql?.matches ?? false
+}
 const roman = computed(() => romanLevel(props.card.level ?? 0))
 
 /* WP16 F2: when the pen clamp bites (>3 lines) show an ellipsis marker; the
    full name stays available via the label title. Measured, not seeded. */
 const labEl = ref<HTMLElement | null>(null)
+/* WP17 ISSUE-6: plain bag first, decorated bag in rAF batches afterwards */
+const decorReady = ref(false)
 const labClamped = ref(false)
+/* WP17 ISSUE-6: measurement is batched read-then-write in sleeveLayout; the
+   tile only registers its label. Width is pure CSS, so the only flag left is
+   the desktop vertical pen clamp (WP16 F2 ellipsis marker). */
+let labEntry: LabEntry | null = null
 function syncLabClamp() {
   const lab = labEl.value
-  const t = lab?.querySelector('.sleeve-lab-text')
+  const t = lab?.querySelector<HTMLElement>('.sleeve-lab-text')
   if (!lab || !t) return
-  /* issue 8: one pen line; size the backing to the natural name width plus
-     the roman/separator extras, capped at the clearance cap. The name box
-     ellipsizes natively; the roman never shrinks. */
-  const cs = getComputedStyle(lab)
-  const cap = parseFloat(cs.maxWidth) || Infinity
-  const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
-  const sep = lab.querySelector('.sleeve-sep')
-  const rom = lab.querySelector('.sleeve-rom')
-  const extras = (sep?.offsetWidth ?? 0) + (rom?.offsetWidth ?? 0) + 12 /* sep/rom margins */
-  const natural = t.scrollWidth
-  lab.style.width = `${Math.min(natural + extras + pad, cap)}px`
-  labClamped.value = t.scrollWidth > t.clientWidth + 1
-}
-function onLabResize() {
-  syncLabClamp()
+  if (!labEntry) {
+    labEntry = { lab, text: t, setClamped: (v) => (labClamped.value = v) }
+    registerLab(labEntry)
+  } else {
+    scheduleLabFlush()
+  }
 }
 /* CDN scans are uniform: portrait 423x600, landscape 600x423. Reserving the
  * matching box keeps the grid from jumping when the face lands (no CLS). */
@@ -126,16 +131,22 @@ function retryFace() {
   faceKey.value++
 }
 onMounted(() => {
+  if (!tileMql) {
+    tileMql = window.matchMedia('(max-width: 800px)')
+    tileMql.addEventListener('change', onTileMql)
+  }
+  onTileMql()
   root.value?.addEventListener('load', onFaceLoad, true)
   root.value?.addEventListener('error', onFaceError, true)
   syncFace()
   nextTick(syncLabClamp)
-  window.addEventListener('resize', onLabResize)
+  registerDecor(() => (decorReady.value = true))
 })
 onBeforeUnmount(() => {
   root.value?.removeEventListener('load', onFaceLoad, true)
   root.value?.removeEventListener('error', onFaceError, true)
-  window.removeEventListener('resize', onLabResize)
+  if (labEntry) unregisterLab(labEntry)
+  labEntry = null
 })
 watch([() => props.card.name, () => props.card.level], () => nextTick(syncLabClamp))
 watch(
@@ -267,9 +278,9 @@ function toggleMenu() {
   >
     <!-- WP16 sleeve VC: the bag wraps the face; decorative layers are
          absolute + code-seeded so they never shift the reserved face box. -->
-    <div class="sleeve">
-      <span class="sleeve-flap" :class="sleeve.flap" aria-hidden="true"></span>
-      <span class="sleeve-wear" aria-hidden="true"></span>
+    <div class="sleeve" :class="{ 'sleeve--decor': decorReady }">
+      <span v-if="decorReady" class="sleeve-flap" :class="sleeve.flap" aria-hidden="true"></span>
+      <span v-if="decorReady" class="sleeve-wear" aria-hidden="true"></span>
       <div
         class="tile-face"
         :style="{ '--tile-back': `url('${backUrl}')`, '--tile-aspect': faceAspect }"
@@ -394,12 +405,13 @@ function toggleMenu() {
         </span>
       </div>
       <span
+        v-if="decorReady"
         class="sleeve-tape"
         aria-hidden="true"
         :style="{ '--ta': sleeve.ta, '--tx': sleeve.tx, '--ty': sleeve.ty, '--tw': sleeve.tw }"
       ></span>
       <span
-        v-if="sleeve.tape2"
+        v-if="decorReady && sleeve.tape2"
         class="sleeve-tape sleeve-tape--art"
         aria-hidden="true"
         :style="{
@@ -423,15 +435,21 @@ function toggleMenu() {
         }"
       >
         <span class="sleeve-lab-text">
+          <!-- WP17 ISSUE-6: phones wrap the full name as plain text (no
+               per-char jitter boxes => ~10 fewer nodes per tile); desktop
+               keeps the seeded pen jitter. -->
+          <template v-if="!coarsePointer">{{ handName }}</template>
           <i
             v-for="(ch, i) in handChars"
+            v-else
             :key="i"
             :style="{ '--cr': sleeve.chars[i].cr, '--cy': sleeve.chars[i].cy }"
             >{{ ch }}</i
           >
+          <span class="sleeve-sep">–</span>
+          <b class="sleeve-rom" :class="{ xp: (card.level ?? 0) > 0 }">{{ roman }}</b>
         </span>
-        <span class="sleeve-sep">–</span>
-        <b class="sleeve-rom" :class="{ xp: (card.level ?? 0) > 0 }">{{ roman }}</b>
+        <span v-if="labClamped" class="sleeve-ellipsis" aria-hidden="true">…</span>
       </span>
     </div>
   </div>

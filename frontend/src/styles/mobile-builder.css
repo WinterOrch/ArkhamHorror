@@ -21,24 +21,24 @@
  * dossier.css / index.css) so this fix commits independently of WP15.
  * ========================================================================== */
 @media (max-width: 800px) {
-  html:has(.deckbuilder) #app {
+  html.dk-scope #app {
     height: auto;
     min-height: 100vh;
     overflow: visible;
   }
-  html:has(.deckbuilder) .deckbuilder {
+  html.dk-scope .deckbuilder {
     flex: none;
     height: auto;
   }
-  html:has(.deckbuilder) .columns {
+  html.dk-scope .columns {
     flex: none;
     height: auto;
   }
-  html:has(.deckbuilder) .col-middle,
-  html:has(.deckbuilder) .collection {
+  html.dk-scope .col-middle,
+  html.dk-scope .collection {
     min-height: 0;
   }
-  html:has(.deckbuilder) .card-grid {
+  html.dk-scope .card-grid {
     flex: none;
     height: auto;
     min-height: 60vh;

@@ -50,7 +50,7 @@ test('WP15 blast radius: every dossier rule is builder-gated', () => {
     .filter((s) => s && !s.startsWith('@media') && !s.startsWith('@'))
   for (const rule of rules) {
     const selector = rule.slice(0, rule.indexOf('{'))
-    assert.ok(selector.includes('html:has(.deckbuilder'), `ungated rule: ${selector.slice(0, 60)}`)
+    assert.ok(selector.includes('html.dk-scope'), `ungated rule: ${selector.slice(0, 60)}`)
   }
 })
 
@@ -60,7 +60,7 @@ test('WP15 aging control: three levels, clamp wins, per-user key', () => {
   assert.match(dossier, /data-aging='heavy'\]\) \{ --aging: 1;/)
   assert.match(
     dossier,
-    /@media \(prefers-contrast: more\) \{ html:has\(\.deckbuilder\) \{ --aging: 0\.2 !important;/,
+    /@media \(prefers-contrast: more\) \{ html\.dk-scope \{ --aging: 0\.2 !important;/,
   )
   assert.match(
     view,
@@ -116,7 +116,7 @@ test('WP15 layer budgets per surface (r14 §4.2)', () => {
     gradientCount(
       mobile.slice(
         mobile.indexOf('.investigator.brass-panel'),
-        mobile.indexOf('html:has(.deckbuilder) .tile {'),
+        mobile.indexOf('html.dk-scope .tile {'),
       ),
     ),
     3,

@@ -275,6 +275,7 @@ export function buildCatalog(
   lookup: CardLookup,
   selections?: DeckSelections | null,
 ): CatalogCard[] {
+  performance.mark('wp17:catalog:start')
   // WP8-C fail-closed: an unresolvable investigator cannot prove ownership or
   // access, so the pool is empty (the page shows an explicit empty state) --
   // never the full 1655-card fail-open pool.
@@ -336,6 +337,8 @@ export function buildCatalog(
   }
 
   return entries
+  performance.mark('wp17:catalog:end')
+  performance.measure('wp17:catalog', 'wp17:catalog:start', 'wp17:catalog:end')
 }
 
 export type CatalogSort = 'code' | 'name' | 'level' | 'cost' | 'class' | 'type' | 'xp' | 'slot'

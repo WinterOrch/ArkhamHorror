@@ -33,6 +33,9 @@ import cycles from '@/arkham/data/cycles.json'
 import type { ArkhamDBCard } from '@/stores/dbCards'
 
 const emit = defineEmits<{ select: [code: string]; close: [] }>()
+/* WP17 ISSUE-6: the view keeps the picker mounted one frame past confirm;
+   hidden collapses the backdrop without paying the unmount in the click task. */
+const props = defineProps<{ hidden?: boolean }>()
 
 const { t, te } = useI18n()
 const db = useDbCardStore()
@@ -307,7 +310,7 @@ watch(
 
 <template>
   <Teleport to="body">
-    <div class="picker-backdrop" @click="onBackdrop" @keydown.esc="emit('close')" @keydown="onTrap">
+    <div v-show="!props.hidden" class="picker-backdrop" @click="onBackdrop" @keydown.esc="emit('close')" @keydown="onTrap">
       <div
         class="picker brass-panel"
         role="dialog"

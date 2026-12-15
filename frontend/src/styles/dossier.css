@@ -1,7 +1,7 @@
 /* =============================================================================
  * WP15 · Direction A+ "Letterpress Dossier" + aging (r13 §3 A, r14 §1-§4)
  * =============================================================================
- * Builder-only: every rule is gated on html:has(.deckbuilder), the WP13
+ * Builder-only: every rule is gated on html.dk-scope, the WP13
  * precedent for reaching teleported/shared surfaces without touching their
  * bodies. Unlayered on purpose (index.css contract): it must outrank the
  * builder components' unlayered scoped styles.
@@ -24,22 +24,22 @@
  * ========================================================================== */
 
 /* ── aging control family on the document (teleports inherit from html) ──── */
-html:has(.deckbuilder) {
+html.dk-scope {
   --aging: 0.6;
   --age-fox: color-mix(in srgb, var(--stamp-oxide) 45%, var(--ink));
   --age-coffee: color-mix(in srgb, var(--stamp-oxide) 62%, var(--ink));
   --age-edge: color-mix(in srgb, var(--paper-2) 55%, var(--ink));
   --age-tape: color-mix(in srgb, var(--paper-2) 84%, var(--stamp-oxide));
 }
-html:has(.deckbuilder[data-aging='subtle']) {
+html.dk-scope:has([data-aging='subtle']) {
   --aging: 0.32;
 }
-html:has(.deckbuilder[data-aging='heavy']) {
+html.dk-scope:has([data-aging='heavy']) {
   --aging: 1;
 }
 /* accessibility clamp wins over the stored preference (r14 §4.1) */
 @media (prefers-contrast: more) {
-  html:has(.deckbuilder) {
+  html.dk-scope {
     --aging: 0.2 !important;
   }
 }
@@ -47,10 +47,10 @@ html:has(.deckbuilder[data-aging='heavy']) {
 /* ── shared paper surface recipe (edge yellowing + inset grime + grain) ────
    E = edge tail, I = inset tail. Text starts at 16px padding (the frozen brass-panel rhythm, so WP1/WP6
    geometry is untouched); the 20px/22px gradients hand it <=25%/30% only. */
-html:has(.deckbuilder) .investigator.brass-panel,
-html:has(.deckbuilder) .collection.brass-panel,
-html:has(.deckbuilder) .deck.brass-panel,
-html:has(.deckbuilder) .cards-failed.brass-panel {
+html.dk-scope .investigator.brass-panel,
+html.dk-scope .collection.brass-panel,
+html.dk-scope .deck.brass-panel,
+html.dk-scope .cards-failed.brass-panel {
   background-color: var(--paper);
   color: var(--ink);
   border: 1.5px solid var(--ink);
@@ -62,7 +62,7 @@ html:has(.deckbuilder) .cards-failed.brass-panel {
 }
 
 /* cover: fox3 + edge2 + fold1 + grain1 = 7 */
-html:has(.deckbuilder) .investigator.brass-panel {
+html.dk-scope .investigator.brass-panel {
   background-image:
     radial-gradient(
       circle 4px at 2% 22%,
@@ -111,7 +111,7 @@ html:has(.deckbuilder) .investigator.brass-panel {
    The coffee ring lives in the bottom-right gutter; the opaque tile faces
    cover most of it, the visible arc stays in padding. The horizontal crease
    at 58% falls in a tile-row gutter for the same reason. */
-html:has(.deckbuilder) .collection.brass-panel {
+html.dk-scope .collection.brass-panel {
   background-image:
     radial-gradient(
       circle 5px at 1.5% 30%,
@@ -181,7 +181,7 @@ html:has(.deckbuilder) .collection.brass-panel {
 
 /* deck: fox2 + edge2 + crease1 + grain1 = 6. No coffee ring: dense rows,
    readability first (r14 §1 row 7). Vertical crease at 30%, alpha <= .07. */
-html:has(.deckbuilder) .deck.brass-panel {
+html.dk-scope .deck.brass-panel {
   background-image:
     radial-gradient(
       circle 4px at 2% 18%,
@@ -224,75 +224,75 @@ html:has(.deckbuilder) .deck.brass-panel {
 }
 
 /* ── ink on paper: type roles (font families/sizes/line-heights untouched) ── */
-html:has(.deckbuilder) .brass-panel-title,
-html:has(.deckbuilder) .inv-name,
-html:has(.deckbuilder) .deck-name,
-html:has(.deckbuilder) .group-title,
-html:has(.deckbuilder) .empty-title {
+html.dk-scope .brass-panel-title,
+html.dk-scope .inv-name,
+html.dk-scope .deck-name,
+html.dk-scope .group-title,
+html.dk-scope .empty-title {
   color: var(--ink);
   /* letterpress bleed: same-ink halo thickens strokes, never lowers contrast */
   text-shadow: 0 0 0.7px color-mix(in srgb, var(--ink) calc(var(--aging) * 45%), transparent);
 }
-html:has(.deckbuilder) .inv-subtitle,
-html:has(.deckbuilder) .field-label,
-html:has(.deckbuilder) .control-name,
-html:has(.deckbuilder) .class-row,
-html:has(.deckbuilder) .row-range,
-html:has(.deckbuilder) .access-head,
-html:has(.deckbuilder) .access-edges,
-html:has(.deckbuilder) .edge-line,
-html:has(.deckbuilder) .select-name,
-html:has(.deckbuilder) .deck-meta,
-html:has(.deckbuilder) .row-name,
-html:has(.deckbuilder) .empty-body,
-html:has(.deckbuilder) .result-count,
-html:has(.deckbuilder) .counter,
-html:has(.deckbuilder) .counter-sep,
-html:has(.deckbuilder) .bonded-hint,
-html:has(.deckbuilder) .locked-hint,
-html:has(.deckbuilder) .picker-name,
-html:has(.deckbuilder) .picker-subname,
-html:has(.deckbuilder) .picker-count,
-html:has(.deckbuilder) .picker-status,
-html:has(.deckbuilder) .picker-select-label,
-html:has(.deckbuilder) .spirit-info,
-html:has(.deckbuilder) .discipline-row,
-html:has(.deckbuilder) .data-missing {
+html.dk-scope .inv-subtitle,
+html.dk-scope .field-label,
+html.dk-scope .control-name,
+html.dk-scope .class-row,
+html.dk-scope .row-range,
+html.dk-scope .access-head,
+html.dk-scope .access-edges,
+html.dk-scope .edge-line,
+html.dk-scope .select-name,
+html.dk-scope .deck-meta,
+html.dk-scope .row-name,
+html.dk-scope .empty-body,
+html.dk-scope .result-count,
+html.dk-scope .counter,
+html.dk-scope .counter-sep,
+html.dk-scope .bonded-hint,
+html.dk-scope .locked-hint,
+html.dk-scope .picker-name,
+html.dk-scope .picker-subname,
+html.dk-scope .picker-count,
+html.dk-scope .picker-status,
+html.dk-scope .picker-select-label,
+html.dk-scope .spirit-info,
+html.dk-scope .discipline-row,
+html.dk-scope .data-missing {
   color: var(--ink-2);
 }
 /* typewriter latin: numbers, counts, index labels (system mono, no asset) */
-html:has(.deckbuilder) .result-count,
-html:has(.deckbuilder) .counter,
-html:has(.deckbuilder) .row-count,
-html:has(.deckbuilder) .sort-chip,
-html:has(.deckbuilder) .sort-persist,
-html:has(.deckbuilder) .sort-index-label,
-html:has(.deckbuilder) .aging-label,
-html:has(.deckbuilder) .xp {
+html.dk-scope .result-count,
+html.dk-scope .counter,
+html.dk-scope .row-count,
+html.dk-scope .sort-chip,
+html.dk-scope .sort-persist,
+html.dk-scope .sort-index-label,
+html.dk-scope .aging-label,
+html.dk-scope .xp {
   font-family: ui-monospace, 'Courier New', monospace;
   font-variant-numeric: tabular-nums;
 }
-html:has(.deckbuilder) .rule,
-html:has(.deckbuilder) .brass-rule {
+html.dk-scope .rule,
+html.dk-scope .brass-rule {
   background: var(--paper-rule);
 }
 
 /* nameplate keeps the WP2 geometry (left-top carrier, ink centred) */
-html:has(.deckbuilder) .nameplate {
+html.dk-scope .nameplate {
   background: var(--paper-bright);
   color: var(--ink);
   border-color: var(--ink);
 }
-html:has(.deckbuilder) .plate-badge {
+html.dk-scope .plate-badge {
   border-color: var(--ink);
 }
 /* portrait corner tape: normal blending on the dark scan (multiply would read
    as black corners, r14 §1 row 4) */
-html:has(.deckbuilder) .portrait {
+html.dk-scope .portrait {
   position: relative;
 }
-html:has(.deckbuilder) .portrait::before,
-html:has(.deckbuilder) .portrait::after {
+html.dk-scope .portrait::before,
+html.dk-scope .portrait::after {
   content: '';
   position: absolute;
   width: 46px;
@@ -301,127 +301,127 @@ html:has(.deckbuilder) .portrait::after {
   border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   pointer-events: none;
 }
-html:has(.deckbuilder) .portrait::before {
+html.dk-scope .portrait::before {
   top: -6px;
   left: -10px;
   transform: rotate(-45deg);
 }
-html:has(.deckbuilder) .portrait::after {
+html.dk-scope .portrait::after {
   top: -6px;
   right: -10px;
   transform: rotate(45deg);
 }
 /* stat slips keep the frozen parchment carrier (WP2/D15); ink border on paper */
-html:has(.deckbuilder) .stat-row .stat-pip {
+html.dk-scope .stat-row .stat-pip {
   border-color: color-mix(in srgb, var(--ink) 55%, transparent);
   color: var(--ink);
 }
-html:has(.deckbuilder) .class-filter .class-row[aria-checked='true'],
-html:has(.deckbuilder) .class-row.on {
+html.dk-scope .class-filter .class-row[aria-checked='true'],
+html.dk-scope .class-row.on {
   color: var(--ink);
   box-shadow: inset 0 -2px 0 var(--stamp-oxide);
 }
-html:has(.deckbuilder) .buildable-row,
-html:has(.deckbuilder) .discipline-option {
+html.dk-scope .buildable-row,
+html.dk-scope .discipline-option {
   color: var(--ink-2);
 }
-html:has(.deckbuilder) .buildable-row input,
-html:has(.deckbuilder) .discipline-option input {
+html.dk-scope .buildable-row input,
+html.dk-scope .discipline-option input {
   accent-color: var(--stamp-oxide);
 }
-html:has(.deckbuilder) .hunch-badge,
-html:has(.deckbuilder) .spirit-info {
+html.dk-scope .hunch-badge,
+html.dk-scope .spirit-info {
   background: var(--paper-2);
   border-color: color-mix(in srgb, var(--ink) 45%, transparent);
   color: var(--ink-2);
 }
-html:has(.deckbuilder) .hunch-badge--ok {
+html.dk-scope .hunch-badge--ok {
   border-color: var(--surface-toggle-on);
   color: var(--ink);
 }
 
 /* ── collection head / search / filters: printed rules, not boxes ────────── */
-html:has(.deckbuilder) .search-input {
+html.dk-scope .search-input {
   background: transparent;
   border: none;
   border-bottom: 1.5px solid var(--ink);
   border-radius: 0;
   color: var(--ink);
 }
-html:has(.deckbuilder) .search-input::placeholder {
+html.dk-scope .search-input::placeholder {
   color: color-mix(in srgb, var(--ink-2) 70%, var(--paper));
 }
-html:has(.deckbuilder) .clear-search {
+html.dk-scope .clear-search {
   color: var(--ink-2);
 }
-html:has(.deckbuilder) .brass-select {
+html.dk-scope .brass-select {
   background-color: var(--paper-2);
   color: var(--ink);
   border: 1.5px solid var(--ink);
   border-radius: 2px;
 }
-html:has(.deckbuilder) .brass-tab {
+html.dk-scope .brass-tab {
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
   border-radius: 0;
   color: var(--ink-2);
 }
-html:has(.deckbuilder) .brass-tab[aria-selected='true'] {
+html.dk-scope .brass-tab[aria-selected='true'] {
   color: var(--stamp-oxide);
   border-bottom-color: var(--stamp-oxide);
   background: transparent;
 }
-html:has(.deckbuilder) .brass-tab:hover {
+html.dk-scope .brass-tab:hover {
   color: var(--ink);
   background: color-mix(in srgb, var(--paper-2) 60%, transparent);
 }
 /* the legacy-green leak (r13 §1 cause 5): the shared segmented keeps its body,
    the builder sets the accent and corrects its era-breaking chrome */
-html:has(.deckbuilder) .type-tabs {
+html.dk-scope .type-tabs {
   --segmented-accent: var(--stamp-oxide);
   --segmented-accent-highlight: color-mix(in srgb, var(--stamp-oxide) 80%, var(--paper));
 }
-html:has(.deckbuilder) .type-tabs.segmented-toggle {
+html.dk-scope .type-tabs.segmented-toggle {
   background: var(--paper-2);
   border: 1.5px solid var(--ink);
   border-radius: 2px;
 }
-html:has(.deckbuilder) .type-tabs.segmented-toggle::before {
+html.dk-scope .type-tabs.segmented-toggle::before {
   border-radius: 2px;
 }
-html:has(.deckbuilder) .type-tabs label {
+html.dk-scope .type-tabs label {
   border-radius: 2px;
   color: var(--ink-2);
   font-size: 12.5px;
   text-transform: none;
   letter-spacing: 0.02em;
 }
-html:has(.deckbuilder) .type-tabs label:has(input:checked) {
+html.dk-scope .type-tabs label:has(input:checked) {
   color: var(--paper);
 }
-html:has(.deckbuilder) .type-tabs label:hover {
+html.dk-scope .type-tabs label:hover {
   color: var(--ink);
 }
-html:has(.deckbuilder) .type-tabs label:has(input:focus-visible) {
+html.dk-scope .type-tabs label:has(input:focus-visible) {
   outline-color: var(--stamp-oxide);
 }
 
 /* ── sort: the typed index line (first-class, r13 §3 A) ──────────────────── */
-html:has(.deckbuilder) .sort-index {
+html.dk-scope .sort-index {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
   padding: 6px 0 2px;
 }
-html:has(.deckbuilder) .sort-index-label {
+html.dk-scope .sort-index-label {
   font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--ink-2);
   margin-right: 4px;
 }
-html:has(.deckbuilder) .sort-mode {
+html.dk-scope .sort-mode {
   min-height: var(--control-h);
   padding: 0 10px;
   background: transparent;
@@ -432,20 +432,20 @@ html:has(.deckbuilder) .sort-mode {
   font-size: 14px;
   cursor: pointer;
 }
-html:has(.deckbuilder) .sort-mode:hover {
+html.dk-scope .sort-mode:hover {
   color: var(--ink);
   background: color-mix(in srgb, var(--paper-2) 60%, transparent);
 }
-html:has(.deckbuilder) .sort-mode[aria-checked='true'] {
+html.dk-scope .sort-mode[aria-checked='true'] {
   color: var(--stamp-oxide);
   border-bottom-color: var(--stamp-oxide);
   font-weight: 700;
 }
-html:has(.deckbuilder) .sort-mode:focus-visible {
+html.dk-scope .sort-mode:focus-visible {
   outline: 2px solid var(--stamp-oxide);
   outline-offset: 2px;
 }
-html:has(.deckbuilder) .sort-dir {
+html.dk-scope .sort-dir {
   min-width: var(--control-h);
   min-height: var(--control-h);
   background: var(--paper-2);
@@ -455,7 +455,7 @@ html:has(.deckbuilder) .sort-dir {
   font-family: ui-monospace, 'Courier New', monospace;
   box-shadow: 1px 1px 0 color-mix(in srgb, var(--ink) calc(var(--aging) * 30%), transparent);
 }
-html:has(.deckbuilder) .sort-chip {
+html.dk-scope .sort-chip {
   position: relative;
   background: color-mix(in srgb, var(--stamp-oxide) 6%, var(--paper-2));
   border: 1px solid var(--stamp-oxide);
@@ -466,7 +466,7 @@ html:has(.deckbuilder) .sort-chip {
   box-shadow: 2px 2px 0 color-mix(in srgb, var(--stamp-oxide) calc(var(--aging) * 14%), transparent);
 }
 /* smudge stays OUTSIDE the chip frame (clearance contract) */
-html:has(.deckbuilder) .sort-chip::after {
+html.dk-scope .sort-chip::after {
   content: '';
   position: absolute;
   inset: -6px -8px -5px -4px;
@@ -484,14 +484,14 @@ html:has(.deckbuilder) .sort-chip::after {
   transform: rotate(0.8deg);
   pointer-events: none;
 }
-html:has(.deckbuilder) .sort-persist {
+html.dk-scope .sort-persist {
   font-size: 12px;
   color: var(--ink-2);
   opacity: 0.85;
 }
 
 /* ── tiles: pinned photographs on the sheet ─────────────────────────────── */
-html:has(.deckbuilder) .tile {
+html.dk-scope .tile {
   position: relative;
   background: var(--parchment-card);
   border: none;
@@ -501,7 +501,7 @@ html:has(.deckbuilder) .tile {
     0 4px 10px color-mix(in srgb, var(--ink) calc(14% + var(--aging) * 14%), transparent);
 }
 /* tape across the top edge: multiply on the light paper only, 34x12 */
-html:has(.deckbuilder) .tile::before {
+html.dk-scope .tile::before {
   content: '';
   position: absolute;
   top: -6px;
@@ -525,7 +525,7 @@ html:has(.deckbuilder) .tile::before {
   z-index: 2;
 }
 /* curled corner: dark seam + paper-bright edge, 16x16 */
-html:has(.deckbuilder) .tile::after {
+html.dk-scope .tile::after {
   content: '';
   position: absolute;
   right: 0;
@@ -541,128 +541,128 @@ html:has(.deckbuilder) .tile::after {
   pointer-events: none;
   z-index: 2;
 }
-html:has(.deckbuilder) .tile-badge {
+html.dk-scope .tile-badge {
   background: var(--stamp-oxide);
   color: var(--paper);
   border-color: var(--ink);
 }
-html:has(.deckbuilder) .tile-hint {
+html.dk-scope .tile-hint {
   background: var(--paper-2);
   color: var(--ink);
 }
-html:has(.deckbuilder) .tile-menu {
+html.dk-scope .tile-menu {
   background: var(--paper);
   border: 1.5px solid var(--ink);
   border-radius: 2px;
   color: var(--ink);
 }
-html:has(.deckbuilder) .tile-menu button {
+html.dk-scope .tile-menu button {
   color: var(--ink);
 }
-html:has(.deckbuilder) .tile-menu button:hover {
+html.dk-scope .tile-menu button:hover {
   background: var(--paper-2);
 }
-html:has(.deckbuilder) .tile-icon {
+html.dk-scope .tile-icon {
   color: var(--ink-2);
 }
-html:has(.deckbuilder) .skeleton-tile {
+html.dk-scope .skeleton-tile {
   background: var(--paper-2);
 }
 
 /* ── deck list: archive paper ───────────────────────────────────────────── */
-html:has(.deckbuilder) .deck-row,
-html:has(.deckbuilder) .locked-row,
-html:has(.deckbuilder) .bonded-row {
+html.dk-scope .deck-row,
+html.dk-scope .locked-row,
+html.dk-scope .bonded-row {
   border-color: var(--paper-rule);
 }
-html:has(.deckbuilder) .locked-row {
+html.dk-scope .locked-row {
   background: color-mix(in srgb, var(--stamp-oxide) 6%, var(--paper));
 }
-html:has(.deckbuilder) .row-thumb {
+html.dk-scope .row-thumb {
   border-color: color-mix(in srgb, var(--ink) 40%, transparent);
 }
-html:has(.deckbuilder) .row-remove,
-html:has(.deckbuilder) .row-lock,
-html:has(.deckbuilder) .group-toggle,
-html:has(.deckbuilder) .legality-toggle,
-html:has(.deckbuilder) .toggle-glyph {
+html.dk-scope .row-remove,
+html.dk-scope .row-lock,
+html.dk-scope .group-toggle,
+html.dk-scope .legality-toggle,
+html.dk-scope .toggle-glyph {
   color: var(--ink-2);
 }
-html:has(.deckbuilder) .deck-name {
+html.dk-scope .deck-name {
   background: transparent;
   border: none;
   border-bottom: 1.5px solid var(--ink);
   border-radius: 0;
   color: var(--ink);
 }
-html:has(.deckbuilder) .legality--bad {
+html.dk-scope .legality--bad {
   background: color-mix(in srgb, var(--stamp-oxide) 10%, var(--paper));
   border-color: var(--stamp-oxide);
   color: var(--ink);
 }
-html:has(.deckbuilder) .legality--ok {
+html.dk-scope .legality--ok {
   background: color-mix(in srgb, var(--surface-toggle-on) 12%, var(--paper));
   border-color: var(--surface-toggle-on);
   color: var(--ink);
 }
-html:has(.deckbuilder) .legality-glyph,
-html:has(.deckbuilder) .legality-label,
-html:has(.deckbuilder) .legality-first,
-html:has(.deckbuilder) .legality-list {
+html.dk-scope .legality-glyph,
+html.dk-scope .legality-label,
+html.dk-scope .legality-first,
+html.dk-scope .legality-list {
   color: var(--ink);
 }
-html:has(.deckbuilder) .detached-badge,
-html:has(.deckbuilder) .dirty-badge,
-html:has(.deckbuilder) .sig-need {
+html.dk-scope .detached-badge,
+html.dk-scope .dirty-badge,
+html.dk-scope .sig-need {
   background: var(--stamp-oxide);
   color: var(--paper);
 }
 /* one primary per viewport: ink press on paper */
-html:has(.deckbuilder) .brass-primary {
+html.dk-scope .brass-primary {
   background: var(--ink);
   color: var(--paper);
   border: 1.5px solid var(--ink);
   border-radius: 2px;
 }
-html:has(.deckbuilder) .brass-primary:hover:not(:disabled) {
+html.dk-scope .brass-primary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--ink) 88%, var(--paper));
   color: var(--paper);
 }
-html:has(.deckbuilder) .brass-primary:disabled {
+html.dk-scope .brass-primary:disabled {
   background: color-mix(in srgb, var(--ink) 35%, var(--paper-2));
   color: var(--paper);
   border-color: transparent;
 }
-html:has(.deckbuilder) .brass-secondary {
+html.dk-scope .brass-secondary {
   background: var(--paper);
   color: var(--ink);
   border: 1.5px solid var(--ink);
   border-radius: 2px;
 }
-html:has(.deckbuilder) .brass-secondary:hover:not(:disabled) {
+html.dk-scope .brass-secondary:hover:not(:disabled) {
   background: var(--paper-2);
   color: var(--ink);
 }
-html:has(.deckbuilder) .brass-close {
+html.dk-scope .brass-close {
   color: var(--ink);
 }
-html:has(.deckbuilder) .deck-footer {
+html.dk-scope .deck-footer {
   border-top-color: var(--paper-rule);
 }
 
 /* ── aging preference control (marginal stamp row) ──────────────────────── */
-html:has(.deckbuilder) .aging-row {
+html.dk-scope .aging-row {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-html:has(.deckbuilder) .aging-label {
+html.dk-scope .aging-label {
   font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--warm-muted);
 }
-html:has(.deckbuilder) .aging-option {
+html.dk-scope .aging-option {
   min-height: 28px;
   padding: 0 10px;
   background: transparent;
@@ -672,18 +672,18 @@ html:has(.deckbuilder) .aging-option {
   font-size: 12.5px;
   cursor: pointer;
 }
-html:has(.deckbuilder) .aging-option[aria-checked='true'] {
+html.dk-scope .aging-option[aria-checked='true'] {
   background: var(--stamp-oxide);
   border-color: var(--stamp-oxide);
   color: var(--paper);
 }
-html:has(.deckbuilder) .aging-option:focus-visible {
+html.dk-scope .aging-option:focus-visible {
   outline: 2px solid var(--brass-step);
   outline-offset: 2px;
 }
 
 /* ── picker modal: paper, edge-only aging (3 layers) ────────────────────── */
-html:has(.deckbuilder) .picker.brass-panel {
+html.dk-scope .picker.brass-panel {
   background-color: var(--paper);
   color: var(--ink);
   border: 1.5px solid var(--ink);
@@ -710,46 +710,46 @@ html:has(.deckbuilder) .picker.brass-panel {
     );
   background-repeat: no-repeat, no-repeat, repeat;
 }
-html:has(.deckbuilder) .picker-card {
+html.dk-scope .picker-card {
   background: var(--paper-2);
   border-color: color-mix(in srgb, var(--ink) 45%, transparent);
   color: var(--ink);
 }
-html:has(.deckbuilder) .picker-card[aria-selected='true'],
-html:has(.deckbuilder) .picker-card.on {
+html.dk-scope .picker-card[aria-selected='true'],
+html.dk-scope .picker-card.on {
   border-color: var(--stamp-oxide);
   box-shadow: inset 0 -2px 0 var(--stamp-oxide);
 }
-html:has(.deckbuilder) .picker-version {
+html.dk-scope .picker-version {
   background: var(--stamp-oxide);
   color: var(--paper);
 }
-html:has(.deckbuilder) .picker-search {
+html.dk-scope .picker-search {
   background: transparent;
   border: none;
   border-bottom: 1.5px solid var(--ink);
   border-radius: 0;
   color: var(--ink);
 }
-html:has(.deckbuilder) .picker-search::placeholder {
+html.dk-scope .picker-search::placeholder {
   color: color-mix(in srgb, var(--ink-2) 70%, var(--paper));
 }
-html:has(.deckbuilder) .faction-chip {
+html.dk-scope .faction-chip {
   border-color: color-mix(in srgb, var(--ink) 45%, transparent);
   color: var(--ink-2);
   background: transparent;
 }
-html:has(.deckbuilder) .faction-chip[aria-checked='true'] {
+html.dk-scope .faction-chip[aria-checked='true'] {
   border-color: var(--stamp-oxide);
   color: var(--stamp-oxide);
   box-shadow: inset 0 -2px 0 var(--stamp-oxide);
 }
-html:has(.deckbuilder) .picker-initial {
+html.dk-scope .picker-initial {
   color: var(--ink-2);
 }
 
 /* ── teleported/shared surfaces: paper + edge-only aging, bodies untouched ── */
-html:has(.deckbuilder) .card-overlay--brass {
+html.dk-scope .card-overlay--brass {
   background: var(--paper);
   border: 1.5px solid var(--ink);
   background-image:
@@ -774,28 +774,28 @@ html:has(.deckbuilder) .card-overlay--brass {
     );
   background-repeat: no-repeat, no-repeat, repeat;
 }
-html:has(.deckbuilder) .card-overlay--brass .brass-name {
+html.dk-scope .card-overlay--brass .brass-name {
   color: var(--ink);
   text-shadow: 0 0 0.7px color-mix(in srgb, var(--ink) calc(var(--aging) * 45%), transparent);
 }
-html:has(.deckbuilder) .card-overlay--brass .brass-meta,
-html:has(.deckbuilder) .card-overlay--brass .brass-traits,
-html:has(.deckbuilder) .card-overlay--brass .brass-flavor {
+html.dk-scope .card-overlay--brass .brass-meta,
+html.dk-scope .card-overlay--brass .brass-traits,
+html.dk-scope .card-overlay--brass .brass-flavor {
   color: var(--ink-2);
 }
-html:has(.deckbuilder) .card-overlay--brass .brass-text {
+html.dk-scope .card-overlay--brass .brass-text {
   color: var(--ink);
 }
-html:has(.deckbuilder) .card-overlay--brass .brass-rule {
+html.dk-scope .card-overlay--brass .brass-rule {
   background: var(--paper-rule);
 }
 /* the faction word rides a data color inline; darken it toward ink on paper
    (light faction hues fail 4.5:1 on cream). !important beats the inline style. */
-html:has(.deckbuilder) .card-overlay--brass .brass-faction {
+html.dk-scope .card-overlay--brass .brass-faction {
   color: color-mix(in srgb, currentColor 55%, var(--ink)) !important;
 }
-html:has(.deckbuilder) .mobile-card-sheet,
-html:has(.deckbuilder) .details {
+html.dk-scope .mobile-card-sheet,
+html.dk-scope .details {
   background-color: var(--paper);
   color: var(--ink);
   background-image:
@@ -823,9 +823,9 @@ html:has(.deckbuilder) .details {
 
 /* ── mobile degradation (800px frozen breakpoint): fewer layers, same hue ── */
 @media (max-width: 800px) {
-  html:has(.deckbuilder) .investigator.brass-panel,
-  html:has(.deckbuilder) .collection.brass-panel,
-  html:has(.deckbuilder) .deck.brass-panel {
+  html.dk-scope .investigator.brass-panel,
+  html.dk-scope .collection.brass-panel,
+  html.dk-scope .deck.brass-panel {
     background-image:
       radial-gradient(
         circle 4px at 2% 12%,
@@ -847,83 +847,83 @@ html:has(.deckbuilder) .details {
     background-repeat: no-repeat, no-repeat, repeat;
     padding: 14px;
   }
-  html:has(.deckbuilder) .tile {
+  html.dk-scope .tile {
     background-image: none;
     box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 30%, transparent);
   }
-  html:has(.deckbuilder) .tile::after {
+  html.dk-scope .tile::after {
     display: none;
   }
-  html:has(.deckbuilder) .sort-mode {
+  html.dk-scope .sort-mode {
     min-height: var(--control-h);
   }
 }
 /* ── carrier corrections: scoped dark carriers inside the paper surfaces ───
-   Specificity: html:has(.deckbuilder) + class/attr outranks the components'
+   Specificity: html.dk-scope + class/attr outranks the components'
    unlayered scoped rules, so no component body is touched. */
-html:has(.deckbuilder) .class-row[aria-checked='true'] {
+html.dk-scope .class-row[aria-checked='true'] {
   background: color-mix(in srgb, var(--stamp-oxide) 8%, var(--paper));
   color: var(--ink);
   box-shadow: inset 2px 0 0 var(--stamp-oxide);
 }
-html:has(.deckbuilder) .class-row[aria-checked='true'] .row-range {
+html.dk-scope .class-row[aria-checked='true'] .row-range {
   color: var(--stamp-oxide);
 }
-html:has(.deckbuilder) .class-row:hover {
+html.dk-scope .class-row:hover {
   color: var(--ink);
 }
-html:has(.deckbuilder) .access-edges {
+html.dk-scope .access-edges {
   background: var(--paper-2);
   border-color: color-mix(in srgb, var(--ink) 45%, transparent);
 }
-html:has(.deckbuilder) .buildable-row {
+html.dk-scope .buildable-row {
   background: var(--paper-2);
 }
-html:has(.deckbuilder) .tile-icon {
+html.dk-scope .tile-icon {
   background: var(--paper-2);
 }
-html:has(.deckbuilder) .tile-icon:hover:not(:disabled) {
+html.dk-scope .tile-icon:hover:not(:disabled) {
   background: var(--paper-bright);
 }
-html:has(.deckbuilder) .tile-menu button:hover:not(:disabled) {
+html.dk-scope .tile-menu button:hover:not(:disabled) {
   background: var(--paper-2);
 }
-html:has(.deckbuilder) .tile-menu button:disabled {
+html.dk-scope .tile-menu button:disabled {
   background: var(--paper-2);
   color: color-mix(in srgb, var(--ink) 45%, var(--paper));
 }
-html:has(.deckbuilder) .tile-retry {
+html.dk-scope .tile-retry {
   background: var(--paper-2);
   color: var(--ink);
 }
-html:has(.deckbuilder) .tile-flag {
+html.dk-scope .tile-flag {
   background: var(--stamp-oxide);
   color: var(--paper);
 }
-html:has(.deckbuilder) .tile-badge--full {
+html.dk-scope .tile-badge--full {
   background: var(--ink);
   color: var(--paper);
 }
-html:has(.deckbuilder) .tile--loading .tile-face::after {
+html.dk-scope .tile--loading .tile-face::after {
   background: var(--paper-rule);
 }
-html:has(.deckbuilder) .picker-skeleton {
+html.dk-scope .picker-skeleton {
   background: var(--paper-2);
 }
-html:has(.deckbuilder) .picker-card:focus-visible {
+html.dk-scope .picker-card:focus-visible {
   background: var(--paper-bright);
 }
-html:has(.deckbuilder) .picker-art {
+html.dk-scope .picker-art {
   background: var(--paper-2);
 }
-html:has(.deckbuilder) .deck-row:hover {
+html.dk-scope .deck-row:hover {
   background: color-mix(in srgb, var(--paper-2) 60%, transparent);
 }
-html:has(.deckbuilder) .row-remove:hover {
+html.dk-scope .row-remove:hover {
   background: var(--paper-2);
 }
-html:has(.deckbuilder) .card-grid::-webkit-scrollbar-thumb,
-html:has(.deckbuilder) .slot-tabs::-webkit-scrollbar-thumb,
-html:has(.deckbuilder) .deck-body::-webkit-scrollbar-thumb {
+html.dk-scope .card-grid::-webkit-scrollbar-thumb,
+html.dk-scope .slot-tabs::-webkit-scrollbar-thumb,
+html.dk-scope .deck-body::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--ink) 35%, var(--paper-2));
 }

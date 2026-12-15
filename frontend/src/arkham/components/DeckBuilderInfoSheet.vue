@@ -22,13 +22,22 @@ watch(
     if (open) {
       lastFocus = document.activeElement as HTMLElement | null
       await nextTick()
-      sheetEl.value?.focus()
+      sheetEl.value?.focus({ preventScroll: true })
     } else {
-      lastFocus?.focus?.()
+      /* WP17 ISSUE-6: restoring focus synchronously during the confirm patch
+         forced a full-page layout (profiled 2.9s in focus()). Defer to the
+         next frame and never scroll: the grid is still mounting. */
+      const target = lastFocus
+      lastFocus = null
+      requestAnimationFrame(() => {
+        if (target?.isConnected) target.focus({ preventScroll: true })
+      })
     }
   },
 )
-onBeforeUnmount(() => lastFocus?.focus?.())
+onBeforeUnmount(() => {
+  if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true })
+})
 
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') {
@@ -106,6 +115,11 @@ function onKey(e: KeyboardEvent) {
   display: flex;
   flex-direction: column;
   background: var(--surface-panel);
+  /* WP17 ISSUE-5: dark surface => light paper ink for the dossier body */
+  --info-ink: var(--paper-bright);
+  --info-muted: color-mix(in srgb, var(--paper-bright) 78%, var(--surface-panel));
+  --info-bad: color-mix(in srgb, var(--stamp-oxide) 30%, var(--paper-bright));
+  --info-surface: var(--surface-panel);
   border-top: 2px solid var(--brass-border);
   border-radius: 10px 10px 0 0;
   outline: none;
@@ -120,6 +134,11 @@ function onKey(e: KeyboardEvent) {
 .info-sheet-title {
   margin: 0;
   font-size: 14px;
+  /* WP17 ISSUE-5: dark surface => light paper text (>=4.5) */
+  color: var(--paper-bright);
+}
+.info-sheet-head :deep(.brass-close) {
+  color: var(--paper-bright);
 }
 .info-sheet-body {
   overflow-y: auto;

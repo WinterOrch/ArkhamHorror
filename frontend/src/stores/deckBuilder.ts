@@ -219,6 +219,7 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
      * random-basic-weakness placeholders are auto-added (interaction-analysis
      * §3.3); everything else starts empty. */
     startBuild(investigatorCode: string, selections?: DeckSelections | null) {
+      performance.mark('wp17:startBuild:start')
       const code = normalizeCardCode(investigatorCode)
       this.investigatorCode = code
       this.selections = selections ? { ...emptySelections(), ...selections } : emptySelections()
@@ -231,6 +232,8 @@ export const useDeckBuilderStore = defineStore('deckBuilder', {
       this.deckUrl = null
       this.detachedFromSource = false
       this.dirty = false
+      performance.mark('wp17:startBuild:end')
+      performance.measure('wp17:startBuild', 'wp17:startBuild:start', 'wp17:startBuild:end')
     },
 
     /* WP9 S5: change a select choice and re-instantiate the locked signature

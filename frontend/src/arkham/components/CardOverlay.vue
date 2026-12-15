@@ -964,7 +964,7 @@ const getPosition = (el: HTMLElement): { top: number; left: number } => {
     return panel && panel.offsetHeight > 0 ? Math.min(panel.offsetHeight, cap) : 0
   }
   const height = brass ? Math.max(cardH, brassPanelH()) + BRASS_FRAME : cardH
-  /* WP13: the builder reserves a scrollbar gutter (html:has(.deckbuilder)),
+  /* WP13/WP17: the builder reserves a scrollbar gutter (html.dk-scope),
      so the fixed popup's containing block is clientWidth, not innerWidth.
      Default surfaces keep innerWidth verbatim. */
   const viewW = brass ? document.documentElement.clientWidth : window.innerWidth

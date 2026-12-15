@@ -85,6 +85,12 @@ const cardsFailed = ref(false)
 const filters = ref<CatalogFilters>(defaultCatalogFilters())
 
 const pickerOpen = ref(false)
+/* WP17 ISSUE-6: keep the picker mounted for one frame after confirm so its
+   102-card unmount does not share the click task with the catalog build. */
+const pickerMounted = ref(false)
+function lingerPicker() {
+  requestAnimationFrame(() => setTimeout(() => (pickerMounted.value = false), 0))
+}
 const libraryOpen = ref(false)
 const investigatorDrawerOpen = ref(false)
 /* issue 6: mobile persistent compliance badge + expandable dossier sheet */
@@ -210,13 +216,17 @@ function stepDetails(delta: number) {
 }
 
 function chooseInvestigator(code: string) {
+  performance.mark('wp17:choose:start')
   pickerOpen.value = false
+  lingerPicker()
   investigatorDrawerOpen.value = false
   if (builder.dirty && builder.investigatorCode && builder.investigatorCode !== code) {
     pendingSwitch.value = code
     return
   }
   applyInvestigator(code)
+  performance.mark('wp17:choose:end')
+  performance.measure('wp17:choose', 'wp17:choose:start', 'wp17:choose:end')
 }
 
 function applyInvestigator(code: string) {
@@ -371,6 +381,13 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+/* WP17 ISSUE-6: scope class instead of html:has(.deckbuilder). :has() on the
+   root invalidates document-wide style on EVERY DOM mutation (profiled:
+   UpdateLayoutTree 11s across the chunked mount); a plain class keeps the
+   same blast radius (builder + its teleports) with subtree-only recalc.
+   DEVIATION-WP17-SCOPE supersedes WP13-SELECTOR. */
+onMounted(() => document.documentElement.classList.add('dk-scope'))
+onBeforeUnmount(() => document.documentElement.classList.remove('dk-scope'))
 onMounted(async () => {
   hydrateAging()
   window.addEventListener('keydown', onKeydown)
@@ -392,6 +409,7 @@ onMounted(async () => {
   } else if (investigatorCode) {
     builder.startBuild(investigatorCode)
   } else if (!builder.investigatorCode) {
+    pickerMounted.value = true
     pickerOpen.value = true
   }
   ready.value = true
@@ -417,6 +435,7 @@ function onPrewarmIntent(event: Event) {
 
 function openPicker() {
   void prewarmInvestigatorPicker(18)
+pickerMounted.value = true
   pickerOpen.value = true
 }
 
@@ -674,9 +693,10 @@ watch(
     </Teleport>
 
     <InvestigatorPicker
-      v-if="pickerOpen"
+      v-if="pickerMounted"
+      :hidden="!pickerOpen"
       @select="chooseInvestigator"
-      @close="pickerOpen = false"
+      @close="pickerOpen = false; lingerPicker()"
     />
 
     <DeckBuilderLibrary v-if="libraryOpen" @load="onLibraryLoad" @close="libraryOpen = false" />
@@ -970,7 +990,7 @@ watch(
    viewport coordinates -- no JS coordinate change. Mobile keeps the absolute
    popup: its document DOES scroll, and touch release hides the popup. */
 @media (min-width: 801px) {
-  html:has(.deckbuilder) .card-overlay--brass {
+  html.dk-scope .card-overlay--brass {
     position: fixed;
   }
 }
@@ -984,7 +1004,7 @@ watch(
    overlay ones, so scrollWidth == clientWidth and clientWidth is constant
    across hover states in BOTH. The builder document never scrolls, so the
    forced scrollbar is inert. */
-html:has(.deckbuilder) {
+html.dk-scope {
   overflow-y: scroll;
 }
 </style>

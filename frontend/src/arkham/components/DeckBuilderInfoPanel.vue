@@ -99,6 +99,9 @@ const errors = computed(() => store.legality.errors)
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  /* WP17 ISSUE-5: surface-aware ink via inherited vars with light-paper
+     fallbacks (the desktop dossier panel is WP15 light paper => dark ink;
+     the mobile sheet sets the vars for its dark surface => light ink). */
 }
 .deck-info-head {
   display: flex;
@@ -115,49 +118,53 @@ const errors = computed(() => store.legality.errors)
 .deck-info-name {
   margin: 0;
   font-size: 14px;
+  color: var(--info-ink, var(--ink));
 }
 .deck-info-badge {
   margin: 2px 0 0;
   font-size: 12px;
-  color: var(--warm-muted);
+  color: var(--info-muted, color-mix(in srgb, var(--ink) 62%, var(--paper-2)));
 }
 .deck-info-badge--bad {
-  color: var(--stamp-oxide);
+  color: var(--info-bad, var(--stamp-oxide));
 }
 .deck-info-sec h4 {
   margin: 0 0 4px;
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--warm-muted);
+  color: var(--info-muted, color-mix(in srgb, var(--ink) 62%, var(--paper-2)));
 }
 .deck-info-prose {
   margin: 0 0 6px;
   font-size: 12.5px;
   line-height: 1.5;
   white-space: pre-line;
+  color: var(--info-ink, var(--ink));
   /* issue 7: opaque dossier surface -- the sheet/panel must never show the
      page through the prose block */
-  background: var(--surface-panel);
+  background: var(--info-surface, var(--paper-2));
   padding: 6px 8px;
   border-radius: 3px;
 }
 .deck-info-review {
   margin: 0 0 4px;
   font-size: 12px;
-  color: var(--stamp-oxide);
+  color: var(--info-bad, var(--stamp-oxide));
 }
 .deck-info-list {
   margin: 0;
   padding-left: 16px;
   font-size: 12.5px;
   line-height: 1.5;
+  color: var(--info-ink, var(--ink));
 }
 .deck-info-list--bad {
-  color: var(--stamp-oxide);
+  color: var(--info-bad, var(--stamp-oxide));
 }
 .deck-info-ok {
   margin: 0;
   font-size: 12.5px;
+  color: var(--info-ink, var(--ink));
 }
 </style>

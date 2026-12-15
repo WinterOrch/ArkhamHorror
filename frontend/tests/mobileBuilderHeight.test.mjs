@@ -21,7 +21,7 @@ test('mobile relief is phone-only and builder-gated', () => {
     .filter((s) => s && !s.startsWith('@'))
   for (const rule of rules) {
     const sel = rule.slice(0, rule.indexOf('{'))
-    assert.ok(sel.includes('html:has(.deckbuilder)'), `ungated: ${sel}`)
+    assert.ok(sel.includes('html.dk-scope'), `ungated: ${sel}`)
   }
   /* no desktop rule leaks: the whole file lives in the one media block */
   assert.equal((css.match(/@media/g) ?? []).length, 1)
@@ -30,10 +30,10 @@ test('mobile relief is phone-only and builder-gated', () => {
 test('the nested fixed heights are released and the document may scroll', () => {
   assert.match(
     css,
-    /html:has\(\.deckbuilder\) #app \{\n {4}height: auto;\n {4}min-height: 100vh;\n {4}overflow: visible;/,
+    /html\.dk-scope #app \{\n {4}height: auto;\n {4}min-height: 100vh;\n {4}overflow: visible;/,
   )
-  assert.match(css, /html:has\(\.deckbuilder\) \.columns \{\n {4}flex: none;\n {4}height: auto;/)
-  assert.match(css, /html:has\(\.deckbuilder\) \.card-grid \{\n {4}flex: none;\n {4}height: auto;/)
+  assert.match(css, /html\.dk-scope \.columns \{\n {4}flex: none;\n {4}height: auto;/)
+  assert.match(css, /html\.dk-scope \.card-grid \{\n {4}flex: none;\n {4}height: auto;/)
   assert.match(css, /min-height: 60dvh;/)
   assert.match(css, /overflow-y: visible;/)
   assert.match(main, /import '\.\/styles\/mobile-builder\.css'/)

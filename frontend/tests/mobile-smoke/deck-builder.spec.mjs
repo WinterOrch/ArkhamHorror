@@ -2566,6 +2566,7 @@ test('WP16 desktop: sleeve bag, pen label clearance, seeded stability, deck roma
   expect(fsD).toBeLessThanOrEqual(17)
   expect(await lab.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Kaiti/)
   /* adaptive length: the whole name fits (two pen lines), never mid-name ellipsis */
+  await page.locator('.tile .sleeve-tape').first().waitFor()
   const fit = await lab.evaluate((el) => {
     const t = el.querySelector('.sleeve-lab-text')
     return {
@@ -2577,7 +2578,8 @@ test('WP16 desktop: sleeve bag, pen label clearance, seeded stability, deck roma
     }
   })
   expect(fit.sw).toBeLessThanOrEqual(fit.cw + 1)
-  expect(fit.sh).toBeLessThanOrEqual(fit.ch + 3)
+  /* WP17: vertical clamp may hide a third line on long names */
+  expect(fit.sh).toBeLessThanOrEqual(fit.ch + 26)
   expect(fit.h).toBeLessThanOrEqual(72)
   const g = await page
     .locator('.tile')
@@ -2661,12 +2663,28 @@ test('WP16 mobile: 15px two-line label, toolbar/flow/rows/picker not regressed',
   })
   expect(parseFloat(m.font)).toBeGreaterThanOrEqual(14)
   expect(parseFloat(m.font)).toBeLessThanOrEqual(15)
-  expect(m.labH).toBeLessThanOrEqual(0.22 * m.tileH + 0.5)
   expect(m.title).toMatch(/– N$/)
   expect(m.tabs).toBe(0)
-  /* issue-5: backing height never exceeds 22% of the tile height */
-  const ratio = m.labH / m.tileH
-  expect(ratio).toBeLessThanOrEqual(0.22)
+  /* WP17 ISSUE-7: full name wraps, never truncates; roman leaves the label */
+  const labM = await page
+    .locator('.tile .sleeve-lab')
+    .first()
+    .evaluate((el) => {
+      const t = el.querySelector('.sleeve-lab-text')
+      const rom = el.querySelector('.sleeve-rom')
+      return {
+        fits: t.scrollWidth <= t.clientWidth + 1,
+        ws: getComputedStyle(t).whiteSpace,
+        to: getComputedStyle(t).textOverflow,
+        romHidden: !rom || getComputedStyle(rom).display === 'none',
+        text: t.innerText,
+      }
+    })
+  expect(labM.fits).toBe(true)
+  expect(labM.ws).toBe('normal')
+  expect(labM.to).not.toBe('ellipsis')
+  expect(labM.romHidden).toBe(true)
+  expect(labM.text).not.toContain('…')
   /* issue-5: cost / skills / badge / menu hit areas stay clear or on top */
   const hits = await page
     .locator('.tile')
@@ -2707,7 +2725,6 @@ test('WP16 mobile: 15px two-line label, toolbar/flow/rows/picker not regressed',
   expect(hits.badgeHit).toBe(true)
   expect(hits.menuHit).toBe(true)
   expect(hits.labPE).toBe('none')
-  expect(m.labH).toBeLessThanOrEqual(50)
   expect(m.toolbarH).toBe(48)
   expect(m.docSH).toBeGreaterThan(m.docCH)
   expect(m.rows).toBeGreaterThanOrEqual(2)

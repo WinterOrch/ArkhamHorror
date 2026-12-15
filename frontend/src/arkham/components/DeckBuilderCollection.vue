@@ -4,7 +4,7 @@
  * with the left panel's checkbox through the shared filters object), and the
  * tile grid. Filtering itself is pure (deckBuilderCatalog.filterCatalog); this
  * component only renders the result and forwards add/remove/details. */
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import cycles from '@/arkham/data/cycles.json'
 import SegmentedToggle from '@/components/SegmentedToggle.vue'
@@ -256,6 +256,41 @@ const sheetRef = ref<HTMLElement | null>(null)
 
 /* Issue-4 supplement: below 800px the whole control stack teleports into the
  * bottom sheet and the page shows a single-row sticky toolbar instead. */
+/* WP17 ISSUE-6: progressive mount. 857 tiles in one patch blocked the main
+   thread for ~9s; the first chunk lands immediately (<=60 tiles) and the
+   rest follows in rAF chunks so no single task exceeds ~200ms. */
+const MOUNT_FIRST = 8
+const MOUNT_CHUNK = 8
+const MOUNT_BUDGET_MS = 100
+const mountCount = ref(MOUNT_FIRST)
+let mountHandle = 0
+function pumpMount() {
+  cancelAnimationFrame(mountHandle)
+  /* WP17 ISSUE-6: time-sliced mount. Increments coalesce into one Vue patch
+     per task; the 120ms budget keeps every task under the 200ms longtask
+     anchor regardless of per-tile cost, and the rAF chain yields between
+     slices so first paint and input stay responsive. */
+  const step = async () => {
+    const t0 = performance.now()
+    while (mountCount.value < props.cards.length) {
+      mountCount.value = Math.min(mountCount.value + MOUNT_CHUNK, props.cards.length)
+      /* let Vue flush THIS chunk so its patch cost counts against the budget */
+      await nextTick()
+      if (performance.now() - t0 >= MOUNT_BUDGET_MS) break
+    }
+    if (mountCount.value < props.cards.length) mountHandle = requestAnimationFrame(step)
+  }
+  mountHandle = requestAnimationFrame(step)
+}
+watch(
+  () => props.cards,
+  () => {
+    mountCount.value = Math.min(MOUNT_FIRST, props.cards.length)
+    pumpMount()
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => cancelAnimationFrame(mountHandle))
 const isMobile = ref(false)
 const searchOpen = ref(false)
 const compressed = ref(false)
@@ -693,7 +728,7 @@ function onSheetKey(e: KeyboardEvent) {
 
     <div v-else ref="grid" class="card-grid">
       <div
-        v-for="card in cards"
+        v-for="card in cards.slice(0, mountCount)"
         :key="card.art"
         class="tile-cell"
         tabindex="0"

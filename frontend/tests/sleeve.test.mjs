@@ -120,7 +120,7 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
   const css = flat(read('../src/styles/sleeve.css'))
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'zero new hex')
   /* every rule builder-gated */
-  const rules = css.match(/html:has\(\.deckbuilder\)[^{]*\{/g) ?? []
+  const rules = css.match(/html\.dk-scope[^{]*\{/g) ?? []
   assert.ok(rules.length > 20)
   /* bag padding pinned: 14 top / 6 sides / 10 bottom */
   assert.match(
@@ -128,20 +128,20 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
     /\.sleeve \{ position: relative; container-type: inline-size; padding: 14px 6px 10px;/,
   )
   /* tape 24px, seeded vars */
-  assert.match(css, /\.sleeve-tape \{ position: absolute; height: 24px;/)
+  assert.match(css, /\.sleeve--decor \.sleeve-tape \{ position: absolute; height: 24px;/)
   assert.match(
     css,
     /transform: rotate\(var\(--ta\)\); left: var\(--tx\); top: var\(--ty\); width: var\(--tw\);/,
   )
   /* cut edge (clip-path teeth) != weld (repeating seam + base line) */
-  const before = css.slice(css.indexOf('.sleeve::before'), css.indexOf('.sleeve::after'))
-  const after = css.slice(css.indexOf('.sleeve::after'), css.indexOf('.sleeve-flap'))
+  const before = css.slice(css.indexOf('.sleeve--decor::before'), css.indexOf('.sleeve--decor::after'))
+  const after = css.slice(css.indexOf('.sleeve--decor::after'), css.indexOf('.sleeve-flap'))
   assert.match(before, /clip-path: polygon\(/)
-  assert.match(after, /repeating-linear-gradient\( 90deg,/)
+  assert.match(after, /repeating-linear-gradient\(\s*90deg,/)
   assert.match(after, /border-bottom: 1px solid/)
   /* crease = line pair, never a solid triangle */
-  const flap = css.slice(css.indexOf('.sleeve-flap {'), css.indexOf('.sleeve-flap.fr'))
-  assert.match(flap, /linear-gradient\( 135deg, transparent 0 44%,/)
+  const flap = css.slice(css.indexOf('.sleeve--decor .sleeve-flap {'), css.indexOf('.sleeve--decor .sleeve-flap.fr'))
+  assert.match(flap, /linear-gradient\(\s*135deg, transparent 0 44%,/)
   assert.ok(!/clip-path/.test(flap))
   /* wear confined to the art half, aging-scaled */
   assert.match(css, /top \/ 100% 50% no-repeat/)
@@ -150,20 +150,32 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
   assert.match(css, /\.sleeve-lab \{ position: absolute; left: 50%; top: var\(--ly\);/)
   assert.match(css, /width: max-content;[\s\S]*?max-width: calc\(100% - 100px\);/)
   assert.match(css, /--lab-fs: clamp\(12px, calc\(\(200cqw - 248px\) \/ var\(--units\)\), 17px\);/)
-  /* issue 8: single pen line with native ellipsis; height band 12-15% of the
-     tile via the padding formula (0.135 * (1.4c + 26) = 18.9cqw + 3.5px) */
+  /* WP17: desktop keeps the WP16 two-line pen sign (name - roman); width is
+     pure CSS (max-content + cap + inner max-width), no per-tile JS writes */
   assert.match(
     css,
-    /\.sleeve-lab-text \{ flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;/,
+    /html\.dk-scope \.sleeve-lab-text \{ display: block; width: max-content; max-width: 100%; overflow: hidden; max-height: 2\.6em;/,
   )
-  assert.match(css, /padding: calc\(\(18\.9cqw \+ 3\.5px - 1\.3 \* var\(--lab-fs\)\) \/ 2\) 12px;/)
-  assert.match(css, /padding: calc\(\(18\.9cqw \+ 3\.5px - 1\.3 \* var\(--lab-fs\)\) \/ 2\) 10px;/)
-  assert.ok(!/\.sleeve-ellipsis \{/.test(css), 'manual marker replaced by native ellipsis')
-  assert.ok(!/max-height: 3\.9em/.test(css))
+  assert.match(css, /padding: 4px 12px 5px;/)
+  assert.match(css, /\.sleeve-ellipsis \{ position: absolute;/)
+  /* WP17 ISSUE-7: mobile full-name wrap in the bag top pad, roman leaves */
+  assert.match(css, /html\.dk-scope \.sleeve \{ display: flex; flex-direction: column;/)
+  assert.match(css, /html\.dk-scope \.sleeve-lab \{ position: static; order: -1;/)
   assert.match(
     css,
-    /--lab-fs: clamp\(14px, calc\(10\.8cqw - 1\.5px\), 15px\);[\s\S]*?max-width: calc\(70cqw - 20px\);/,
+    /width: 100%; max-width: none; max-height: none; overflow: visible; white-space: normal;/,
   )
+  assert.match(
+    css,
+    /html\.dk-scope \.sleeve-sep, html\.dk-scope \.sleeve-lab \.sleeve-rom, html\.dk-scope \.sleeve-ellipsis \{ display: none;/,
+  )
+  /* WP17 ISSUE-6: offscreen tiles skip style/layout/paint; scope class not :has */
+  assert.match(
+    css,
+    /html\.dk-scope \.tile-cell \{ content-visibility: auto; contain-intrinsic-size: auto 320px;/,
+  )
+  assert.ok(!css.includes('html:has(.deckbuilder)'), ':has scope replaced by class')
+  assert.match(css, /html\.dk-scope \.sleeve--decor \{/)
   /* hand stack keeps the frozen serif fallback (DEVIATION-SLEEVE-HAND) */
   assert.match(
     css,
@@ -173,7 +185,7 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
   assert.match(css, /\.sleeve-wear \{[^}]*z-index: 1;/)
   assert.match(css, /\.sleeve-tape \{[^}]*z-index: 2;/)
   assert.match(css, /\.sleeve-lab \{[^}]*z-index: 3;/)
-  assert.match(css, /\.tile-badge, html:has\(\.deckbuilder\) \.tile-menu,[^{]*\{ z-index: 4;/)
+  assert.match(css, /\.tile-badge, html\.dk-scope \.tile-menu,[^{]*\{ z-index: 4;/)
   /* WP16 follow-up: desktop min column 190px so the 17px pen label holds two
      lines inside the clearance cap (150px tiles ellipsed half the catalog) */
   const coll = flat(read('../src/arkham/components/DeckBuilderCollection.vue'))
@@ -184,10 +196,7 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
   assert.match(coll, /overflow-y: scroll;/)
   /* dossier photo surface replaced, geometry-neutral tile box */
   assert.match(css, /\.tile \{ background: none; box-shadow: none; border-radius: 0;/)
-  assert.match(
-    css,
-    /\.tile::before, html:has\(\.deckbuilder\) \.tile::after \{ content: none; display: none;/,
-  )
+  assert.match(css, /\.tile::before, html\.dk-scope \.tile::after \{ content: none; display: none;/)
   /* deck mini bag + roman */
   assert.match(css, /\.sleeve-mini \{ position: relative; flex: 0 0 34px; height: 46px;/)
   assert.match(css, /\.deck-row \.sleeve-rom \{ font-size: 12px;/)
@@ -195,7 +204,7 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
 
 test('WP16: tile/deck wiring keeps a11y arabic + absolute seeded layers', () => {
   const tile = flat(read('../src/arkham/components/DeckBuilderCardTile.vue'))
-  assert.match(tile, /<div class="sleeve">/)
+  assert.match(tile, /<div class="sleeve" :class=/)
   assert.match(tile, /class="sleeve-lab"[\s\S]*?aria-hidden="true"/)
   assert.match(tile, /<span class="sleeve-lab-text">/)
   assert.ok(!tile.includes('class="tile-level"'), 'F1: duplicate arabic tab removed')
