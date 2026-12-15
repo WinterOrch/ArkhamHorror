@@ -88,6 +88,11 @@ const pickerOpen = ref(false)
 /* WP17 ISSUE-6: keep the picker mounted for one frame after confirm so its
    102-card unmount does not share the click task with the catalog build. */
 const pickerMounted = ref(false)
+function closePicker() {
+  pickerOpen.value = false
+  lingerPicker()
+}
+
 function lingerPicker() {
   requestAnimationFrame(() => setTimeout(() => (pickerMounted.value = false), 0))
 }
@@ -723,10 +728,7 @@ watch(
       v-if="pickerMounted"
       :hidden="!pickerOpen"
       @select="chooseInvestigator"
-      @close="
-        pickerOpen = false
-        lingerPicker()
-      "
+      @close="closePicker"
     />
 
     <DeckBuilderLibrary v-if="libraryOpen" @load="onLibraryLoad" @close="libraryOpen = false" />
