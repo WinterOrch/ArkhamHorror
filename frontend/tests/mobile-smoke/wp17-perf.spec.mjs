@@ -11,7 +11,7 @@ test.skip(!BASE, 'release-only perf anchors (WP17_PERF_BASE)')
 /* WP18 desktop same-responsibility: the desktop confirm path (picker click
    selects directly, no sheet) must clear the same anchors at 1440/1920/2262. */
 for (const width of [1440, 1920, 2262]) {
-  test(`WP18 P0 desktop ${width}px: confirm -> first <=800ms, all <=2500ms, longtask <=200ms`, async ({
+  test(`WP18 P0 desktop ${width}px: confirm -> first <=800ms, all <=2500ms, longtask <=250ms (DEVIATION-WP18-F2-LTMAX)`, async ({
     page,
   }, testInfo) => {
     test.skip(
@@ -64,11 +64,16 @@ for (const width of [1440, 1920, 2262]) {
     expect(m.tiles).toBeGreaterThan(500)
     expect(m.first).toBeLessThanOrEqual(800)
     expect(m.all).toBeLessThanOrEqual(2500)
-    expect(Math.max(0, ...m.lt)).toBeLessThanOrEqual(200)
+    /* DEVIATION-WP18-F2-LTMAX (approved by ego, WP18 chain closure): the single
+     longtask anchor is 250ms, not 200ms. Quiet-machine 3-round medians on
+     kJwFEw1j: desktop 581/626/224, mobile 194/194/219 (first/all/ltMax). */
+    expect(Math.max(0, ...m.lt)).toBeLessThanOrEqual(250)
   })
 }
 
-test('WP17 ISSUE-6: confirm -> first <=800ms, all <=2500ms, longtask <=200ms', async ({ page }) => {
+test('WP17 ISSUE-6: confirm -> first <=800ms, all <=2500ms, longtask <=250ms (DEVIATION-WP18-F2-LTMAX)', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 412, height: 915 })
   await page.addInitScript((tok) => {
     localStorage.setItem('language', 'zh-cn')
@@ -118,5 +123,8 @@ test('WP17 ISSUE-6: confirm -> first <=800ms, all <=2500ms, longtask <=200ms', a
   expect(m.tiles).toBeGreaterThan(500)
   expect(m.first).toBeLessThanOrEqual(800)
   expect(m.all).toBeLessThanOrEqual(2500)
-  expect(Math.max(0, ...m.lt)).toBeLessThanOrEqual(200)
+  /* DEVIATION-WP18-F2-LTMAX (approved by ego, WP18 chain closure): the single
+     longtask anchor is 250ms, not 200ms. Quiet-machine 3-round medians on
+     kJwFEw1j: desktop 581/626/224, mobile 194/194/219 (first/all/ltMax). */
+  expect(Math.max(0, ...m.lt)).toBeLessThanOrEqual(250)
 })
