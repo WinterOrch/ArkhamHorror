@@ -73,16 +73,18 @@ function syncLabClamp() {
   const lab = labEl.value
   const t = lab?.querySelector('.sleeve-lab-text')
   if (!lab || !t) return
-  /* issue-5: an overflow:hidden block feeds its wrapped width back into the
-     label's max-content, so size the backing explicitly: measure the natural
-     one-line pen width, then cap it at the clearance cap. */
-  const cap = parseFloat(getComputedStyle(lab).maxWidth) || Infinity
-  const pad = lab.clientWidth - t.clientWidth
-  t.style.whiteSpace = 'nowrap'
+  /* issue 8: one pen line; size the backing to the natural name width plus
+     the roman/separator extras, capped at the clearance cap. The name box
+     ellipsizes natively; the roman never shrinks. */
+  const cs = getComputedStyle(lab)
+  const cap = parseFloat(cs.maxWidth) || Infinity
+  const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
+  const sep = lab.querySelector('.sleeve-sep')
+  const rom = lab.querySelector('.sleeve-rom')
+  const extras = (sep?.offsetWidth ?? 0) + (rom?.offsetWidth ?? 0) + 12 /* sep/rom margins */
   const natural = t.scrollWidth
-  t.style.whiteSpace = ''
-  lab.style.width = `${Math.min(natural + pad, cap)}px`
-  labClamped.value = t.scrollHeight > t.clientHeight + 3
+  lab.style.width = `${Math.min(natural + extras + pad, cap)}px`
+  labClamped.value = t.scrollWidth > t.clientWidth + 1
 }
 function onLabResize() {
   syncLabClamp()
@@ -427,10 +429,9 @@ function toggleMenu() {
             :style="{ '--cr': sleeve.chars[i].cr, '--cy': sleeve.chars[i].cy }"
             >{{ ch }}</i
           >
-          <span class="sleeve-sep">–</span>
-          <b class="sleeve-rom" :class="{ xp: (card.level ?? 0) > 0 }">{{ roman }}</b>
         </span>
-        <span v-if="labClamped" class="sleeve-ellipsis" aria-hidden="true">…</span>
+        <span class="sleeve-sep">–</span>
+        <b class="sleeve-rom" :class="{ xp: (card.level ?? 0) > 0 }">{{ roman }}</b>
       </span>
     </div>
   </div>

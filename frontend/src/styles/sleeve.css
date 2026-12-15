@@ -198,7 +198,7 @@ html:has(.deckbuilder) .sleeve-tape {
   width: var(--tw);
 }
 
-/* ── label: centered tape backing + pen hand, name then roman level ── */
+/* ── label: centered tape backing + ONE pen line, name then roman level ── */
 html:has(.deckbuilder) .sleeve-lab {
   position: absolute;
   left: 50%;
@@ -220,29 +220,34 @@ html:has(.deckbuilder) .sleeve-lab {
     0 1px 0 color-mix(in srgb, var(--paper-bright) 55%, transparent) inset,
     0 -1px 0 color-mix(in srgb, var(--ink) 22%, transparent) inset;
   clip-path: polygon(0 8%, 2% 0, 98% 4%, 100% 12%, 99% 92%, 97% 100%, 3% 96%, 1% 88%);
-  /* adaptive pen size: two lines must hold the name inside the clearance cap;
-     long names on narrow tiles step down to the 12px floor, short names keep
-     the full 17px hand */
-  font-size: clamp(12px, calc((200cqw - 248px) / var(--units)), 17px);
+  /* issue 8: ONE pen line. The name ellipsizes inside the clearance cap; the
+     roman level rides beside it (never ellipsized). Subtitle / faction stay
+     out of the backing entirely. */
+  display: flex;
+  align-items: baseline;
+  /* adaptive pen size: long names on narrow tiles step down to the 12px
+     floor, short names keep the full 17px hand */
+  --lab-fs: clamp(12px, calc((200cqw - 248px) / var(--units)), 17px);
+  font-size: var(--lab-fs);
   font-family: var(--sleeve-hand);
   font-weight: 700;
-  line-height: 1.35;
   color: color-mix(in srgb, var(--ink) 94%, var(--stamp-oxide));
   letter-spacing: 0.04em;
-  /* adaptive length: the backing grows with the name (up to two pen lines)
-     instead of ellipsing mid-name; the cap keeps the cost circle clear */
   line-height: 1.3;
+  /* issue 8: backing height pinned to 13.5% of tile height (band 12-15%):
+     tileH ~ 1.4c + 26, so 0.135 * tileH = 18.9cqw + 3.5px; the padding absorbs
+     whatever the single line-box does not use. */
+  padding: calc((18.9cqw + 3.5px - 1.3 * var(--lab-fs)) / 2) 12px;
   pointer-events: none;
 }
-/* two pen lines max: clip on an inner block wrapper. -webkit-box anywhere in
-   the chain collapses max-content to the widest single glyph, so the cap is
-   expressed as a 2-line max-height instead of line-clamp. */
+/* issue 8: single pen line with native ellipsis; the roman/separator are
+   siblings OUTSIDE this box so they can never be ellipsized away. */
 html:has(.deckbuilder) .sleeve-lab-text {
-  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
-  /* desktop allows a third pen line when the adaptive size hits the floor;
-     the label still ends well above the rules text block */
-  max-height: 3.9em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 html:has(.deckbuilder) .sleeve-lab::after {
   content: '';
@@ -267,13 +272,15 @@ html:has(.deckbuilder) .sleeve-lab i {
   text-shadow: 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
 }
 html:has(.deckbuilder) .sleeve-sep {
+  flex: none;
   display: inline-block;
   margin-left: 6px;
   color: color-mix(in srgb, var(--ink) 55%, transparent);
   transform: rotate(-4deg);
 }
 html:has(.deckbuilder) .sleeve-rom {
-  font: 700 14px/1 var(--sleeve-hand);
+  flex: none;
+  font: 700 14px/1.3 var(--sleeve-hand);
   color: var(--ink-2);
   margin-left: 6px;
   letter-spacing: 0.06em;
@@ -292,19 +299,6 @@ html:has(.deckbuilder) .tile-hint,
 html:has(.deckbuilder) .tile-retry,
 html:has(.deckbuilder) .tile-flag {
   z-index: 4;
-}
-
-/* WP16 F2: >3 pen lines -> ellipsis marker over the backing's last line; the
-   full name + roman stays in the label title */
-html:has(.deckbuilder) .sleeve-ellipsis {
-  position: absolute;
-  right: 5px;
-  bottom: 1px;
-  padding: 0 2px;
-  background: color-mix(in srgb, var(--paper-bright) 62%, var(--sleeve-tape));
-  font: 700 1em/1.3 var(--sleeve-hand);
-  color: inherit;
-  pointer-events: none;
 }
 
 /* ── deck rows: mini bag thumb + roman level after the name ── */
@@ -334,24 +328,18 @@ html:has(.deckbuilder) .deck-row .sleeve-rom {
   margin-left: 6px;
 }
 
-/* ── mobile: 15px two-line pen label, wider cap, same bag geometry ── */
+/* ── mobile: single-line pen label, wider cap, same bag geometry ── */
 @media (max-width: 800px) {
-  /* issue-5: pen size tracks the CARD HEIGHT (face ~1.4x bag width + 26px
-     bag chrome), so the two-line backing stays inside 18-22% of tile height:
-     fs ~ (0.20 * (140cqw + 4px) - 9px padding) / 2.6 line-boxes */
+  /* issue 8: one pen line on phones too; pen size still tracks card height
+     (face ~1.4c + 26) and the padding formula keeps the backing at 13.5% of
+     tile height (band 12-15%). */
   html:has(.deckbuilder) .sleeve-lab {
-    font-size: clamp(14px, calc(10.8cqw - 1.5px), 15px);
-    /* issue-5: clearance reserve scales with the bag (cost circle is 15% of
-       the face): 2 * (0.15c + 17) against the bag content box c: cap = 0.7c - 20 */
+    --lab-fs: clamp(14px, calc(10.8cqw - 1.5px), 15px);
+    font-size: var(--lab-fs);
+    /* clearance reserve scales with the bag (cost circle is 15% of the
+       face): 2 * (0.15c + 17) against the bag content box c: cap = 0.7c - 20 */
     max-width: calc(70cqw - 20px);
-    line-height: 1.3;
-    padding-inline: 10px;
-  }
-  /* issue-5: two pen lines max on phones; longer names ellipsis + title.
-     The line budget is 22% of the tile height (1.4c + 26) minus padding, so
-     the whole label can never exceed the 18-22% band at any resolution. */
-  html:has(.deckbuilder) .sleeve-lab-text {
-    max-height: calc(30.8cqw - 4.3px);
+    padding: calc((18.9cqw + 3.5px - 1.3 * var(--lab-fs)) / 2) 10px;
   }
   html:has(.deckbuilder) .sleeve-lab .sleeve-rom {
     font-size: 13px;

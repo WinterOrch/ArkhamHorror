@@ -146,23 +146,23 @@ test('WP16: sleeve.css holds the single-source geometry, zero hex, frozen fallba
   /* wear confined to the art half, aging-scaled */
   assert.match(css, /top \/ 100% 50% no-repeat/)
   assert.match(css, /calc\(var\(--aging\) \* 2%\)/)
-  /* label: centered, 17px desktop / 15px + 2-line clamp mobile, 74/80% cap */
+  /* label: centered, ONE pen line (issue 8), 12-17 desktop / 14-15 mobile */
   assert.match(css, /\.sleeve-lab \{ position: absolute; left: 50%; top: var\(--ly\);/)
   assert.match(css, /width: max-content;[\s\S]*?max-width: calc\(100% - 100px\);/)
-  assert.match(css, /font-size: clamp\(12px, calc\(\(200cqw - 248px\) \/ var\(--units\)\), 17px\);/)
-  /* adaptive length: desktop backing also grows to two pen lines, no mid-name ellipsis */
+  assert.match(css, /--lab-fs: clamp\(12px, calc\(\(200cqw - 248px\) \/ var\(--units\)\), 17px\);/)
+  /* issue 8: single pen line with native ellipsis; height band 12-15% of the
+     tile via the padding formula (0.135 * (1.4c + 26) = 18.9cqw + 3.5px) */
   assert.match(
     css,
-    /\.sleeve-lab-text \{ display: block; overflow: hidden;[\s\S]*?max-height: 3\.9em;/,
+    /\.sleeve-lab-text \{ flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;/,
   )
+  assert.match(css, /padding: calc\(\(18\.9cqw \+ 3\.5px - 1\.3 \* var\(--lab-fs\)\) \/ 2\) 12px;/)
+  assert.match(css, /padding: calc\(\(18\.9cqw \+ 3\.5px - 1\.3 \* var\(--lab-fs\)\) \/ 2\) 10px;/)
+  assert.ok(!/\.sleeve-ellipsis \{/.test(css), 'manual marker replaced by native ellipsis')
+  assert.ok(!/max-height: 3\.9em/.test(css))
   assert.match(
     css,
-    /html:has\(\.deckbuilder\) \.sleeve-lab-text \{ max-height: calc\(30\.8cqw - 4\.3px\);/,
-  )
-  assert.ok(!/text-overflow: ellipsis/.test(css))
-  assert.match(
-    css,
-    /font-size: clamp\(14px, calc\(10\.8cqw - 1.5px\), 15px\);[\s\S]*?max-width: calc\(70cqw - 20px\);/,
+    /--lab-fs: clamp\(14px, calc\(10\.8cqw - 1\.5px\), 15px\);[\s\S]*?max-width: calc\(70cqw - 20px\);/,
   )
   /* hand stack keeps the frozen serif fallback (DEVIATION-SLEEVE-HAND) */
   assert.match(
