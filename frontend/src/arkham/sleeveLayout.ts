@@ -103,7 +103,10 @@ const decorQueue: (() => void)[] = []
 let decorScheduled = false
 function flushDecor() {
   decorScheduled = false
-  const batch = decorQueue.splice(0, 32)
+  /* WP18c F2: ego's 351ms longtask was one 32-bag decor flush (gradient +
+     clip-path paint per bag). 8 bags per rAF keeps the upgrade task under the
+     200ms anchor; the chain still drains the queue at frame cadence. */
+  const batch = decorQueue.splice(0, 8)
   for (const cb of batch) cb()
   if (decorQueue.length) scheduleDecor()
 }

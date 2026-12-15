@@ -310,9 +310,11 @@ watch(
     const key = v.map((c) => c.art).join(',')
     if (key === mountKey) return
     mountKey = key
-    /* WP17: the first chunk lands one frame AFTER the confirm task, so the
-       confirm patch never pays for tile mount + style in the same task. */
-    mountCount.value = 0
+    /* WP18c F2: the first chunk patches in THIS flush (the apply task), so the
+       first bag no longer waits a setTimeout hop + an rAF hop; the rest of the
+       pool follows in budgeted rAF slices. The confirm dispatch itself still
+       never mounts tiles. */
+    mountCount.value = Math.min(MOUNT_FIRST, props.cards.length)
     pumpMount()
   },
   { immediate: true },

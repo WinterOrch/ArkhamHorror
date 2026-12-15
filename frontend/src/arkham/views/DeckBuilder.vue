@@ -161,22 +161,21 @@ const filteredCards = computed(() =>
 /* WP18 P0: the grid receives the pool one task later, so the confirm dispatch
    never pays for facet counts + tile mount in the same longtask. */
 const gridCards = ref<CatalogCard[]>([])
-let gridCardsHandle = 0
 let gridInvestigator: string | null = null
 watch(
   filteredCards,
   (v) => {
     const code = builder.investigatorCode
-    clearTimeout(gridCardsHandle)
     if (code === gridInvestigator) {
       /* filter/sort/search changes stay synchronous (WP9 persistence pins) */
       gridCards.value = v
       return
     }
     gridInvestigator = code
-    gridCardsHandle = setTimeout(() => {
-      gridCards.value = v
-    }, 0) as unknown as number
+    /* WP18c F2: feed the grid inside the apply task's own flush (the watch is
+       pre-flush, so this lands in the same task as applyInvestigator) instead
+       of paying two extra task hops (setTimeout + rAF) before the first bag. */
+    gridCards.value = v
   },
   { immediate: true },
 )
@@ -832,6 +831,15 @@ watch(
 }
 .summary-compliance--bad {
   color: var(--stamp-oxide);
+}
+/* WP18c F1m: the mobile summary header is a DARK surface (rgb(28,27,26));
+   raw oxide on it measures 2.11. Derive a light oxide for the frozen mobile
+   breakpoint only -- the desktop paper variant keeps its 5.94. color-mix
+   from frozen tokens, zero new hex. */
+@media (max-width: 800px) {
+  .summary-compliance--bad {
+    color: color-mix(in srgb, var(--stamp-oxide) 40%, var(--paper-bright));
+  }
 }
 .summary-info {
   padding: 4px 8px;
