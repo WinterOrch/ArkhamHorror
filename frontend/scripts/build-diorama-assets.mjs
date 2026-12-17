@@ -21,8 +21,16 @@ import { mkdirSync, writeFileSync, readFileSync, statSync, rmSync } from 'node:f
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 
-const SRC = resolve(process.argv.includes('--src') ? process.argv[process.argv.indexOf('--src') + 1] : '/home/kumiko/.local/state/herdr-core/default/files/t14')
-const OUT = resolve(process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'public/diorama')
+const SRC = resolve(
+  process.argv.includes('--src')
+    ? process.argv[process.argv.indexOf('--src') + 1]
+    : '/home/kumiko/.local/state/herdr-core/default/files/t14',
+)
+const OUT = resolve(
+  process.argv.includes('--out')
+    ? process.argv[process.argv.indexOf('--out') + 1]
+    : 'public/diorama',
+)
 const TMP = join(tmpdir(), `diorama-assets-${process.pid}`)
 
 /* S1-B survey: door / ceiling / furniture heights measured off a 50px grid
@@ -31,24 +39,94 @@ const TMP = join(tmpdir(), `diorama-assets-${process.pid}`)
  * Rooms not yet surveyed carry 0 + surveyed:false, which the scale gate treats
  * as red: a board may not enter a scene before it has been surveyed. */
 const SURVEY = {
-  'room-study': { doorHeightPx: 374, ceilingPx: 637, deskPx: 186, chairBackPx: 220, bookcasePx: 514, windowsillPx: 167, surveyed: true },
+  'room-study': {
+    doorHeightPx: 374,
+    ceilingPx: 637,
+    deskPx: 186,
+    chairBackPx: 220,
+    bookcasePx: 514,
+    windowsillPx: 167,
+    surveyed: true,
+  },
   'room-hallway': { doorHeightPx: 605, ceilingPx: 675, surveyed: true },
-  'room-attic': { doorHeightPx: 0, ceilingPx: 0, surveyed: false },
-  'room-cellar': { doorHeightPx: 0, ceilingPx: 0, surveyed: false },
-  'room-parlor': { doorHeightPx: 0, ceilingPx: 0, surveyed: false },
+  /* attic/cellar carry NO door at all (doorHeightPx 0 = absent, gate red);
+   * parlor's door is marginally tall. Every board's ceiling is out of band.
+   * All five await scale-anchored regeneration through the supervisor. */
+  'room-attic': { doorHeightPx: 0, ceilingPx: 750, surveyed: true },
+  'room-cellar': { doorHeightPx: 0, ceilingPx: 630, surveyed: true },
+  'room-parlor': { doorHeightPx: 450, ceilingPx: 630, surveyed: true },
 }
 const SPRITE_TARGET_PX = { 'char-investigator': 340, 'enemy-ghoul-priest': 380 }
 
 /* name, source file, target size, cutout?, flatten? */
 const ASSETS = [
-  { name: 'room-study', file: 'room-study.png', w: 1400, h: 800, cutout: true, flatten: true, zoom: 1.0, trimFrame: true },
-  { name: 'room-hallway', file: 'room-hallway.png', w: 1400, h: 800, cutout: true, flatten: true, zoom: 1.0, trimFrame: true },
-  { name: 'room-attic', file: 'room-attic.png', w: 1400, h: 800, cutout: true, flatten: true, zoom: 1.0, trimFrame: true },
-  { name: 'room-cellar', file: 'room-cellar.png', w: 1400, h: 800, cutout: true, flatten: true, zoom: 1.0, trimFrame: true },
-  { name: 'room-parlor', file: 'room-parlor.png', w: 1400, h: 800, cutout: true, flatten: true, zoom: 1.0, trimFrame: true },
+  {
+    name: 'room-study',
+    file: 'room-study.png',
+    w: 1400,
+    h: 800,
+    cutout: true,
+    flatten: true,
+    zoom: 1.0,
+    trimFrame: true,
+  },
+  {
+    name: 'room-hallway',
+    file: 'room-hallway.png',
+    w: 1400,
+    h: 800,
+    cutout: true,
+    flatten: true,
+    zoom: 1.0,
+    trimFrame: true,
+  },
+  {
+    name: 'room-attic',
+    file: 'room-attic.png',
+    w: 1400,
+    h: 800,
+    cutout: true,
+    flatten: true,
+    zoom: 1.0,
+    trimFrame: true,
+  },
+  {
+    name: 'room-cellar',
+    file: 'room-cellar.png',
+    w: 1400,
+    h: 800,
+    cutout: true,
+    flatten: true,
+    zoom: 1.0,
+    trimFrame: true,
+  },
+  {
+    name: 'room-parlor',
+    file: 'room-parlor.png',
+    w: 1400,
+    h: 800,
+    cutout: true,
+    flatten: true,
+    zoom: 1.0,
+    trimFrame: true,
+  },
   /* Characters keep their native aspect: they are sprites, not stage boards. */
-  { name: 'char-investigator', file: 'char-investigator.png', w: 570, h: 736, cutout: true, flatten: false },
-  { name: 'enemy-ghoul-priest', file: 'enemy-ghoul-priest.png', w: 570, h: 736, cutout: true, flatten: false },
+  {
+    name: 'char-investigator',
+    file: 'char-investigator.png',
+    w: 570,
+    h: 736,
+    cutout: true,
+    flatten: false,
+  },
+  {
+    name: 'enemy-ghoul-priest',
+    file: 'enemy-ghoul-priest.png',
+    w: 570,
+    h: 736,
+    cutout: true,
+    flatten: false,
+  },
 ]
 
 /* The canvas worker. Kept as a string so the exact same algorithm can be
@@ -228,43 +306,101 @@ async function main() {
   for (const asset of ASSETS) {
     const srcPath = join(SRC, asset.file)
     const dataUrl = `data:image/png;base64,${readFileSync(srcPath).toString('base64')}`
-    const result = await page.evaluate(
-      (arg) => processAsset(arg),
-      { url: dataUrl, w: asset.w, h: asset.h, cutout: asset.cutout, flatten: asset.flatten, zoom: asset.zoom, trimFrame: asset.trimFrame },
-    )
+    const result = await page.evaluate((arg) => processAsset(arg), {
+      url: dataUrl,
+      w: asset.w,
+      h: asset.h,
+      cutout: asset.cutout,
+      flatten: asset.flatten,
+      zoom: asset.zoom,
+      trimFrame: asset.trimFrame,
+    })
     const pngPath = join(TMP, `${asset.name}.png`)
     writeFileSync(pngPath, Buffer.from(result.png.split(',')[1], 'base64'))
     const avifPath = join(OUT, `${asset.name}.avif`)
     /* libaom still-picture AVIF. CRF 26 sits in the requested q50-65 band for
      * flat ligne-claire art and still lands two orders of magnitude under the
      * 1.2MB transfer cap. yuva420p keeps the cutout alpha. */
-    execFileSync('ffmpeg', [
-      '-hide_banner', '-loglevel', 'error', '-i', pngPath,
-      '-c:v', 'libaom-av1', '-still-picture', '1',
-      '-crf', '26', '-b:v', '0', '-cpu-used', '6', '-row-mt', '1',
-      '-pix_fmt', 'yuva420p', '-y', avifPath,
-    ], { stdio: 'inherit' })
+    execFileSync(
+      'ffmpeg',
+      [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-i',
+        pngPath,
+        '-c:v',
+        'libaom-av1',
+        '-still-picture',
+        '1',
+        '-crf',
+        '26',
+        '-b:v',
+        '0',
+        '-cpu-used',
+        '6',
+        '-row-mt',
+        '1',
+        '-pix_fmt',
+        'yuva420p',
+        '-y',
+        avifPath,
+      ],
+      { stdio: 'inherit' },
+    )
     let maskBytes = 0
     if (result.maskPng) {
       const maskPngPath = join(TMP, `${asset.name}-mask.png`)
       writeFileSync(maskPngPath, Buffer.from(result.maskPng.split(',')[1], 'base64'))
       const maskPath = join(OUT, `${asset.name}-mask.avif`)
-      execFileSync('ffmpeg', [
-        '-hide_banner', '-loglevel', 'error', '-i', maskPngPath,
-        '-c:v', 'libaom-av1', '-still-picture', '1',
-        '-crf', '20', '-b:v', '0', '-cpu-used', '6', '-row-mt', '1',
-        '-pix_fmt', 'yuv420p', '-y', maskPath,
-      ], { stdio: 'inherit' })
+      execFileSync(
+        'ffmpeg',
+        [
+          '-hide_banner',
+          '-loglevel',
+          'error',
+          '-i',
+          maskPngPath,
+          '-c:v',
+          'libaom-av1',
+          '-still-picture',
+          '1',
+          '-crf',
+          '20',
+          '-b:v',
+          '0',
+          '-cpu-used',
+          '6',
+          '-row-mt',
+          '1',
+          '-pix_fmt',
+          'yuv420p',
+          '-y',
+          maskPath,
+        ],
+        { stdio: 'inherit' },
+      )
       maskBytes = statSync(maskPath).size
     }
     const bytes = statSync(avifPath).size
-    report.push({ name: asset.name, size: `${asset.w}x${asset.h}`, bytes, maskBytes, alphaBBox: result.alphaBBox, ...result.stats })
-    console.log(`${asset.name}: ${bytes} B + mask ${maskBytes} B  coverage=${result.stats.coverage}`)
+    report.push({
+      name: asset.name,
+      size: `${asset.w}x${asset.h}`,
+      bytes,
+      maskBytes,
+      alphaBBox: result.alphaBBox,
+      ...result.stats,
+    })
+    console.log(
+      `${asset.name}: ${bytes} B + mask ${maskBytes} B  coverage=${result.stats.coverage}`,
+    )
   }
   await browser.close()
   rmSync(TMP, { recursive: true, force: true })
   const total = report.reduce((s, r) => s + r.bytes + r.maskBytes, 0)
-  console.log(`\n${report.length} assets, ${total} B total (${(total / 1024).toFixed(1)} KB) -> ${OUT}`)
+  console.log(
+    `\n${report.length} assets, ${total} B total (${(total / 1024).toFixed(1)} KB) -> ${OUT}`,
+  )
   /* Generated, committed, type-safe: the app reads scale metrics from here, so
    * there is no runtime fetch and no hand-maintained duplicate. */
   const spriteMetrics = {}
@@ -295,16 +431,26 @@ async function main() {
   }
   const ts = `/* GENERATED by scripts/build-diorama-assets.mjs -- do not edit by hand.\n * S1-B scale ruler records: measured board survey + cutout alpha bboxes. */\nimport type { BoardScaleRecord } from './scaleContract'\n\nexport interface SpriteMetric {\n  assetWidth: number\n  assetHeight: number\n  alphaBBox: [number, number, number, number]\n  targetPx: number\n}\n\nexport const SPRITE_METRICS: Record<string, SpriteMetric> = ${JSON.stringify(spriteMetrics, null, 2)}\n\nexport const BOARD_SCALE: Record<string, BoardScaleRecord & { surveyed: boolean }> = ${JSON.stringify(boardScale, null, 2)}\n\nexport const ASSET_TOTAL_BYTES = ${total}\n`
   writeFileSync('src/arkham/components/2d/dioramaManifest.ts', ts)
-  writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({
-    generatedBy: 'scripts/build-diorama-assets.mjs',
-    encoder: 'ffmpeg libaom-av1 still-picture crf26 yuva420p',
-    board: { width: 1400, height: 800 },
-    scale: { pxPerMeter: 200, mmPerDesignPx: 5, boardMetres: { width: 7, height: 4 } },
-    boardScale,
-    spriteMetrics,
-    assets: report,
-    totalBytes: total,
-  }, null, 2) + '\n')
+  writeFileSync(
+    join(OUT, 'manifest.json'),
+    JSON.stringify(
+      {
+        generatedBy: 'scripts/build-diorama-assets.mjs',
+        encoder: 'ffmpeg libaom-av1 still-picture crf26 yuva420p',
+        board: { width: 1400, height: 800 },
+        scale: { pxPerMeter: 200, mmPerDesignPx: 5, boardMetres: { width: 7, height: 4 } },
+        boardScale,
+        spriteMetrics,
+        assets: report,
+        totalBytes: total,
+      },
+      null,
+      2,
+    ) + '\n',
+  )
 }
 
-main().catch((e) => { console.error(e); process.exit(1) })
+main().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})

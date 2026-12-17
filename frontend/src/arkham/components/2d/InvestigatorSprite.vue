@@ -30,8 +30,14 @@ const props = withDefaults(
     /* S1-B: rendered BOX height in design px, derived from the cutout's alpha
      * bbox so the FIGURE is exactly the contract height (340 = 1.70m). Never a
      * fixed width -- that would scale the transparent margin too. */
-    heightPx?: number
-    aspect?: number
+    /* S1-B/A13: the cutout's alpha bbox + native asset size + the contract
+     * height. The rendered element is cropped to the bbox so its height is
+     * EXACTLY targetPx (340 = 1.70m), not the asset box incl. transparent
+     * margin. Normalization uses the MASK alpha bbox, never a fixed width. */
+    bbox?: [number, number, number, number] | null
+    assetWidth?: number
+    assetHeight?: number
+    targetPx?: number
     /* Phase of the procedural walk cycle, 0..1. Supplied by the renderer, not
      * by a random source, so beats stay deterministic (A7). */
     cycle?: number
@@ -43,8 +49,10 @@ const props = withDefaults(
     pose: 'idle',
     portrait: null,
     portraitMask: null,
-    heightPx: 200,
-    aspect: 0.7745,
+    bbox: null,
+    assetWidth: 570,
+    assetHeight: 736,
+    targetPx: 340,
     cycle: 0,
   },
 )
@@ -72,11 +80,38 @@ const limbAngles = computed(() => {
   }
 })
 
+/* Uniform scale that makes the FIGURE (alpha bbox) exactly targetPx tall. */
+const spriteScale = computed(() => {
+  if (!props.bbox) return props.targetPx / props.assetHeight
+  const bboxH = props.bbox[3] - props.bbox[1]
+  return bboxH > 0 ? props.targetPx / bboxH : props.targetPx / props.assetHeight
+})
+const boxWidth = computed(() => {
+  if (!props.bbox) return props.assetWidth * spriteScale.value
+  return (props.bbox[2] - props.bbox[0]) * spriteScale.value
+})
 const rootStyle = computed(() => ({
   transform: `translate3d(${props.x}px, ${props.y}px, 0) scale(${props.scale})`,
-  width: `${props.heightPx * props.aspect}px`,
-  height: `${props.heightPx}px`,
+  width: `${boxWidth.value}px`,
+  height: `${props.targetPx}px`,
 }))
+/* The full asset is drawn inside an overflow-hidden bbox crop, offset so the
+ * alpha bbox fills the element. Mask stays aligned because it covers the img's
+ * own (full-asset) box. */
+const cutoutLayout = computed(() => {
+  const k = spriteScale.value
+  const minX = props.bbox ? props.bbox[0] : 0
+  const minY = props.bbox ? props.bbox[1] : 0
+  const feetX = props.bbox ? ((props.bbox[0] + props.bbox[2]) / 2) * k : (props.assetWidth * k) / 2
+  const feetY = props.bbox ? props.bbox[3] * k : props.assetHeight * k
+  return {
+    width: `${props.assetWidth * k}px`,
+    height: `${props.assetHeight * k}px`,
+    left: `${-minX * k}px`,
+    top: `${-minY * k}px`,
+    transformOrigin: `${feetX}px ${feetY}px`,
+  }
+})
 
 /* D1: with the cutout loaded the procedural placeholder background must not
    paint behind it -- a black rectangle behind the figure is exactly the bug. */
@@ -111,7 +146,7 @@ const cutoutStyle = computed(() => {
       class="dk2-cutout"
       :class="`dk2-cutout--${pose}`"
       :src="portrait"
-      :style="cutoutStyle"
+      :style="{ ...cutoutStyle, ...cutoutLayout }"
       alt=""
       draggable="false"
     />
@@ -167,6 +202,7 @@ const cutoutStyle = computed(() => {
   top: 0;
   width: 48px;
   height: 96px;
+  overflow: hidden;
   transform-origin: 50% 100%;
   pointer-events: none;
   /* Movement is a compositor transform, never a per-frame JS write. */
@@ -178,9 +214,8 @@ const cutoutStyle = computed(() => {
 /* Size comes from the S1-B ruler (inline), not from a fixed CSS box. */
 
 .dk2-cutout {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  position: absolute;
+  object-fit: fill;
   /* D1: never a placeholder fill behind real art. */
   background: transparent;
   transform-origin: 50% 100%;

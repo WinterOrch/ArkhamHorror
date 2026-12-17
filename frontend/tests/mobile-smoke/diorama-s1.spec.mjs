@@ -120,16 +120,27 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-test('F1: boot lands on a real revealed start state and the controls are visible', async ({ page }) => {
+test('F1: boot lands on a real revealed start state and the controls are visible', async ({
+  page,
+}) => {
   const boot = await page.evaluate(() => window.__diorama.bootIndex())
   expect(boot, 'boot must not be the all-unrevealed step 0').toBeGreaterThan(0)
   expect(await page.evaluate(() => window.__diorama.displayedRevealed())).toBe(true)
-  for (const id of ['harness-prev', 'harness-next', 'harness-pan-left', 'harness-pan-right', 'harness-reveal', 'harness-beat']) {
+  for (const id of [
+    'harness-prev',
+    'harness-next',
+    'harness-pan-left',
+    'harness-pan-right',
+    'harness-reveal',
+    'harness-beat',
+  ]) {
     await expect(page.locator(`#${id}`)).toBeVisible()
   }
 })
 
-test('A11/F2: the unrevealed back plate is visible and is neither fog nor page background', async ({ page }) => {
+test('A11/F2: the unrevealed back plate is visible and is neither fog nor page background', async ({
+  page,
+}) => {
   await page.evaluate(() => window.__diorama.setGame(0))
   await page.waitForTimeout(400)
   const back = page.locator('[data-back-plate="generic"]').first()
@@ -141,12 +152,17 @@ test('A11/F2: the unrevealed back plate is visible and is neither fog nor page b
   /* Bidirectional: the plate is not a void, and it is the generic back colour
    * (never an identity colour). */
   expect(stats.nonBg / stats.total, 'back plate must be non-empty').toBeGreaterThan(0.9)
-  expect((stats.counts.backColour ?? 0) / stats.total, 'back plate must read as the generic back').toBeGreaterThan(0.9)
+  expect(
+    (stats.counts.backColour ?? 0) / stats.total,
+    'back plate must read as the generic back',
+  ).toBeGreaterThan(0.9)
   expect(near(backColour, fog), 'back colour must differ from fog').toBe(false)
   expect(near(backColour, pageBg), 'back colour must differ from page background').toBe(false)
 })
 
-test('A11: the revealed stage is non-empty and a revealed token is neither fog nor background', async ({ page }) => {
+test('A11: the revealed stage is non-empty and a revealed token is neither fog nor background', async ({
+  page,
+}) => {
   await page.evaluate(() => window.__diorama.setGame(1))
   await page.waitForTimeout(500)
   const pageBg = await cssColour(page, 'body', 'backgroundColor')
@@ -181,7 +197,9 @@ test('A11/D1: the sprite bbox corners are not a black fill', async ({ page }) =>
   expect(box.height).toBeGreaterThan(0)
 })
 
-test('A18: the shipped cutout alpha has transparent corners, nothing outside the bbox, fringe <= 1px', async ({ page }) => {
+test('A18: the shipped cutout alpha has transparent corners, nothing outside the bbox, fringe <= 1px', async ({
+  page,
+}) => {
   const result = await page.evaluate(async () => {
     const load = async (url) => {
       const img = new Image()
@@ -192,14 +210,22 @@ test('A18: the shipped cutout alpha has transparent corners, nothing outside the
       c.height = img.height
       const ctx = c.getContext('2d')
       ctx.drawImage(img, 0, 0)
-      return { width: img.width, height: img.height, data: ctx.getImageData(0, 0, c.width, c.height).data }
+      return {
+        width: img.width,
+        height: img.height,
+        data: ctx.getImageData(0, 0, c.width, c.height).data,
+      }
     }
     const mask = await load('/diorama/char-investigator-mask.avif')
     const lum = (i) => mask.data[i] /* white = opaque, black = transparent */
     const W = mask.width
     const H = mask.height
     /* alpha bbox from the mask itself */
-    let minX = W, minY = H, maxX = -1, maxY = -1, opaqueOutside = 0
+    let minX = W,
+      minY = H,
+      maxX = -1,
+      maxY = -1,
+      opaqueOutside = 0
     for (let y = 0; y < H; y += 1) {
       for (let x = 0; x < W; x += 1) {
         if (lum((y * W + x) * 4) > 8) {
@@ -223,7 +249,10 @@ test('A18: the shipped cutout alpha has transparent corners, nothing outside the
       for (let y = minY; y <= maxY; y += 1) {
         const v = lum((y * W + x) * 4)
         if (v > 8 && v < 247) run += 1
-        else { fringe = Math.max(fringe, run); run = 0 }
+        else {
+          fringe = Math.max(fringe, run)
+          run = 0
+        }
       }
       fringe = Math.max(fringe, run)
     }
@@ -237,7 +266,9 @@ test('A18: the shipped cutout alpha has transparent corners, nothing outside the
   expect(result.bbox[3]).toBeGreaterThan(result.bbox[1])
 })
 
-test('A21: the HUD is its own top layer, every chip inside the viewport, contrast >= 4.5', async ({ page }) => {
+test('A21: the HUD is its own top layer, every chip inside the viewport, contrast >= 4.5', async ({
+  page,
+}) => {
   await page.evaluate(() => window.__diorama.setGame(1))
   await page.waitForTimeout(500)
   const hud = page.locator('[data-hud-world]')
@@ -297,7 +328,9 @@ test('A21: the HUD is its own top layer, every chip inside the viewport, contras
   expect(contrast(text, scrim), 'HUD text/scrim contrast').toBeGreaterThanOrEqual(4.5)
 })
 
-test('budget: decoded stays under the pinned scene total, atlas <= 5MiB, resident <= 2', async ({ page }) => {
+test('budget: decoded stays under the pinned scene total, atlas <= 5MiB, resident <= 2', async ({
+  page,
+}) => {
   const budget = await page.evaluate(() => window.__diorama.budget())
   expect(budget.resident).toBeLessThanOrEqual(2)
   expect(budget.atlasBytes).toBeLessThanOrEqual(5 * 1024 * 1024)
@@ -305,7 +338,9 @@ test('budget: decoded stays under the pinned scene total, atlas <= 5MiB, residen
   expect(budget.withinCap).toBe(true)
 })
 
-test('gate OFF: the shipped app shows no diorama entry and fetches no diorama chunk', async ({ page }) => {
+test('gate OFF: the shipped app shows no diorama entry and fetches no diorama chunk', async ({
+  page,
+}) => {
   const dioramaRequests = []
   page.on('request', (req) => {
     /* The lazy view + component chunks. The app-level gate glue is inlined into
@@ -319,4 +354,68 @@ test('gate OFF: the shipped app shows no diorama entry and fetches no diorama ch
   await expect(page.locator('[data-diorama-switch]')).toHaveCount(0)
   await expect(page.locator('[data-diorama-view]')).toHaveCount(0)
   expect(dioramaRequests, 'no diorama chunk may be fetched while opted out').toEqual([])
+})
+/* ------------------------------------------------------------------ A13 (M2) */
+
+test('A13-sprite: the rendered figure is 340 design px tall (+/-2%) in both forms', async ({
+  page,
+}) => {
+  await page.evaluate(() => window.__diorama.setGame(1))
+  await page.waitForTimeout(500)
+  const box = await page.locator('[data-investigator-sprite]').first().boundingBox()
+  const worldScale = await page.evaluate(() => window.__diorama.worldScale())
+  expect(worldScale).toBeGreaterThan(0)
+  const designHeight = box.height / worldScale
+  /* The element is cropped to the mask alpha bbox, so its height IS the figure
+   * height -- 1.70m at 200px/m = 340, not the asset box incl. margin. */
+  expect(
+    Math.abs(designHeight - 340) / 340,
+    `figure design height ${designHeight}`,
+  ).toBeLessThanOrEqual(0.02)
+})
+
+test('A13-manifest: every board carries the scale fields, 200px/m, sprite target 340', async ({
+  page,
+}) => {
+  const matrix = await page.evaluate(() => window.__diorama.scaleMatrix())
+  expect(matrix.length).toBeGreaterThanOrEqual(5)
+  for (const r of matrix) {
+    expect(typeof r.doorHeightPx, `${r.name} doorHeightPx`).toBe('number')
+    expect(typeof r.ceilingPx, `${r.name} ceilingPx`).toBe('number')
+    expect(r.pxPerMeter, `${r.name} pxPerMeter`).toBe(200)
+    expect(r.spriteTargetPx, `${r.name} spriteTargetPx`).toBe(340)
+    expect(r.surveyed, `${r.name} must be surveyed before entering a scene`).toBe(true)
+  }
+})
+
+/* Board-side A13. The supplied art's internal scale cannot meet the contract
+ * under any uniform scale (survey: every ceiling out of band; attic/cellar have
+ * no door; hallway/parlor doors out of band). These assertions stay RED until
+ * scale-anchored regenerated boards land -- marked fixme so the gap is visible,
+ * never silently passed. See the ledger's regeneration request. */
+test.fixme('A13-board: door/800 in [0.45,0.55] and ceiling/800 in [0.65,0.75] (awaiting regeneration)', async ({
+  page,
+}) => {
+  const matrix = await page.evaluate(() => window.__diorama.scaleMatrix())
+  for (const r of matrix) {
+    expect(r.doorOk, `${r.name} door ratio ${r.doorRatio}`).toBe(true)
+    expect(r.ceilingOk, `${r.name} ceiling ratio ${r.ceilingRatio}`).toBe(true)
+    expect(r.spriteDoorOk, `${r.name} sprite/door ${r.spriteDoorRatio}`).toBe(true)
+  }
+})
+
+test.fixme('A13-furniture: desk/chair/bookcase/windowsill within +/-5% of the ruler (awaiting regeneration)', async ({
+  page,
+}) => {
+  const matrix = await page.evaluate(() => window.__diorama.scaleMatrix())
+  const std = { deskPx: 150, chairBackPx: 200, bookcasePx: 440, windowsillPx: 180 }
+  for (const r of matrix) {
+    for (const [key, target] of Object.entries(std)) {
+      if (r[key] == null) continue
+      expect(
+        Math.abs(r[key] - target) / target,
+        `${r.name} ${key}=${r[key]} vs ${target}`,
+      ).toBeLessThanOrEqual(0.05)
+    }
+  }
 })

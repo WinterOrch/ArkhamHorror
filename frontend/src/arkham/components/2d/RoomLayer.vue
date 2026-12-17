@@ -64,7 +64,6 @@ const doors = computed(() =>
   })),
 )
 
-
 const layerStyle = computed(() => ({
   '--dk2-pan-x': `${props.panX}px`,
   '--dk2-pan-y': `${props.panY}px`,
@@ -79,7 +78,6 @@ const artStyle = computed(() => {
   }
   return style
 })
-
 </script>
 
 <template>

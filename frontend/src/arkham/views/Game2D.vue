@@ -216,6 +216,13 @@ watch(
   flex-direction: column;
   gap: 8px;
   padding: 8px;
+  /* Same letterbox discipline as the harness: a dark token-derived page so the
+   * stage is vertically centred with no white void below it. */
+  min-height: 100dvh;
+  background: color-mix(in srgb, var(--surface-deep) 88%, var(--surface-panel));
+}
+.dk2-view :deep([data-diorama-stage]) {
+  margin: auto;
 }
 
 .dk2-topbar {

@@ -22,7 +22,13 @@ import { DIORAMA_MESSAGES, resetDioramaMessages } from '@/arkham/components/2d/d
 import { deriveBeats, publicRoomView, roomDetailFace } from '@/arkham/components/2d/DirectorQueue'
 import { boardNameFor, loadBoard, retainBoards } from '@/arkham/components/2d/roomBoards'
 import type { Beat } from '@/arkham/components/2d/DirectorQueue'
-import { sceneBudget, SPRITE_DECODED_BYTES, COMPOSITE_LAYERS_PER_ROOM } from '@/arkham/components/2d/sceneBudget'
+import {
+  sceneBudget,
+  SPRITE_DECODED_BYTES,
+  COMPOSITE_LAYERS_PER_ROOM,
+} from '@/arkham/components/2d/sceneBudget'
+import { BOARD_SCALE } from '@/arkham/components/2d/dioramaManifest'
+import { boardScaleCheck } from '@/arkham/components/2d/scaleContract'
 
 interface RawFixtures {
   provenance: Record<string, unknown>
@@ -42,6 +48,8 @@ const bootIndex = ref(0)
 const stepIndex = ref(0)
 const activeBeat = ref<Beat | null>(null)
 const revealedOverride = ref<boolean | null>(null)
+/* S1-B dev-only calibration overlay toggle (never in a production build). */
+const rulerOn = ref(false)
 
 let stageRef: Ref<InstanceType<typeof Diorama> | null> = ref(null)
 
@@ -105,11 +113,19 @@ function panBy(dx: number): void {
   panX.value = Math.max(0, panX.value + dx)
 }
 
+/* F1b: the reveal probe acts on the CURRENT FOCUS room (the room the user is
+ * looking at), not blindly on Object.values(locations)[0], which need not be
+ * the focused/entry room. Two clicks must genuinely toggle. */
+function focusLocation(g: Game | null) {
+  if (!g) return null
+  const locs = Object.values(g.locations ?? {})
+  return locs.find((l) => l.id === focusRoomId.value) ?? locs[0] ?? null
+}
+
 function toggleReveal(): void {
-  const current = displayGame.value
-  if (!current) return
-  const first = Object.values(current.locations ?? {})[0]
-  revealedOverride.value = !(first?.revealed === true)
+  const target = focusLocation(displayGame.value)
+  if (!target) return
+  revealedOverride.value = !(target.revealed === true)
 }
 
 function stepBeat(): void {
@@ -129,9 +145,12 @@ let beatCursor = 0
 const displayGame = computed<Game | null>(() => {
   const base = game.value
   if (!base || revealedOverride.value === null) return base
-  const copy = structuredClone(base) as Game
-  const first = Object.values(copy.locations ?? {})[0]
-  if (first) first.revealed = revealedOverride.value
+  /* The snapshot is plain decoded wire JSON; a JSON deep clone avoids
+   * structuredClone choking on Vue's reactive proxy (which silently left the
+   * computed on its cached value -- the F1b no-op). */
+  const copy = JSON.parse(JSON.stringify(base)) as Game
+  const target = focusLocation(copy)
+  if (target) target.revealed = revealedOverride.value
   return copy
 })
 
@@ -140,64 +159,88 @@ function controlButton(label: string, onClick: () => void, id: string): ReturnTy
 }
 
 /* Boards follow the revealed rooms, exactly as the live Director does. */
-watch(displayGame, (g) => {
-  if (!g) return
-  const wanted: string[] = []
-  for (const loc of Object.values(g.locations ?? {})) {
-    if (!loc.revealed) continue
-    const name = boardNameFor(loc.cardCode)
-    if (name) wanted.push(name)
-  }
-  retainBoards(wanted)
-  for (const name of wanted) void loadBoard(name)
-}, { immediate: true })
+watch(
+  displayGame,
+  (g) => {
+    if (!g) return
+    const wanted: string[] = []
+    for (const loc of Object.values(g.locations ?? {})) {
+      if (!loc.revealed) continue
+      const name = boardNameFor(loc.cardCode)
+      if (name) wanted.push(name)
+    }
+    retainBoards(wanted)
+    for (const name of wanted) void loadBoard(name)
+  },
+  { immediate: true },
+)
 
 const app = createApp({
   setup() {
     return () =>
-      h('div', { id: 'harness', 'data-ready': ready.value ? 'true' : 'false', 'data-error': error.value || '' }, [
-        h('div', { class: 'harness-controls', 'data-harness-controls': true }, [
-          h('span', { class: 'harness-label' }, `step ${stepIndex.value}/${decoded.replay.length - 1}`),
-          controlButton('◀ prev step', () => setStep(stepIndex.value - 1), 'harness-prev'),
-          controlButton('next step ▶', () => setStep(stepIndex.value + 1), 'harness-next'),
-          controlButton('pan ◀', () => panBy(-700), 'harness-pan-left'),
-          controlButton('pan ▶', () => panBy(700), 'harness-pan-right'),
-          controlButton('reveal / unreveal', () => toggleReveal(), 'harness-reveal'),
-          controlButton('next beat', () => stepBeat(), 'harness-beat'),
-          h(
-            'select',
-            {
-              id: 'harness-focus',
-              class: 'harness-select',
-              value: focusRoomId.value ?? '',
-              onChange: (e: Event) => {
-                focusRoomId.value = (e.target as HTMLSelectElement).value || null
-              },
-            },
-            Object.keys(game.value?.locations ?? {}).map((id) =>
-              h('option', { value: id }, id.slice(0, 8)),
+      h(
+        'div',
+        {
+          id: 'harness',
+          'data-ready': ready.value ? 'true' : 'false',
+          'data-error': error.value || '',
+        },
+        [
+          h('div', { class: 'harness-controls', 'data-harness-controls': true }, [
+            h(
+              'span',
+              { class: 'harness-label' },
+              `step ${stepIndex.value}/${decoded.replay.length - 1}`,
             ),
-          ),
-        ]),
-        displayGame.value
-          ? h(Diorama, {
-              ref: stageRef,
-              game: displayGame.value,
-              focusRoomId: focusRoomId.value,
-              panX: panX.value,
-              panY: panY.value,
-              beats: beats.value,
-              activeBeat: activeBeat.value,
-              viewerInvestigatorId: 'c01001',
-              onDetail: (detail: unknown, roomId: string) => {
-                lastDetail.value = { detail, roomId }
+            controlButton('◀ prev step', () => setStep(stepIndex.value - 1), 'harness-prev'),
+            controlButton('next step ▶', () => setStep(stepIndex.value + 1), 'harness-next'),
+            controlButton('pan ◀', () => panBy(-700), 'harness-pan-left'),
+            controlButton('pan ▶', () => panBy(700), 'harness-pan-right'),
+            controlButton('reveal / unreveal', () => toggleReveal(), 'harness-reveal'),
+            controlButton('next beat', () => stepBeat(), 'harness-beat'),
+            controlButton(
+              'scale ruler',
+              () => {
+                rulerOn.value = !rulerOn.value
               },
-              onFocus: (roomId: string) => {
-                focusRoomId.value = roomId
+              'harness-ruler',
+            ),
+            h(
+              'select',
+              {
+                id: 'harness-focus',
+                class: 'harness-select',
+                value: focusRoomId.value ?? '',
+                onChange: (e: Event) => {
+                  focusRoomId.value = (e.target as HTMLSelectElement).value || null
+                },
               },
-            })
-          : h('div', { class: 'harness-empty' }, 'loading fixtures…'),
-      ])
+              Object.keys(game.value?.locations ?? {}).map((id) =>
+                h('option', { value: id }, id.slice(0, 8)),
+              ),
+            ),
+          ]),
+          displayGame.value
+            ? h(Diorama, {
+                ref: stageRef,
+                game: displayGame.value,
+                focusRoomId: focusRoomId.value,
+                panX: panX.value,
+                panY: panY.value,
+                beats: beats.value,
+                activeBeat: activeBeat.value,
+                viewerInvestigatorId: 'c01001',
+                showRuler: rulerOn.value,
+                onDetail: (detail: unknown, roomId: string) => {
+                  lastDetail.value = { detail, roomId }
+                },
+                onFocus: (roomId: string) => {
+                  focusRoomId.value = roomId
+                },
+              })
+            : h('div', { class: 'harness-empty' }, 'loading fixtures…'),
+        ],
+      )
   },
 })
 app.use(i18n)
@@ -229,6 +272,8 @@ declare global {
       clickRoom: (roomId: string) => void
       budget: () => unknown
       focusRoomId: () => string | null
+      scaleMatrix: () => unknown
+      worldScale: () => number
       budgetPolicy: () => unknown
       roomIds: () => string[]
       canvasSize: () => { width: number; height: number; cssWidth: number; cssHeight: number }
@@ -337,9 +382,16 @@ window.__diorama = {
     const el = document.querySelector(`[data-room-id="${roomId}"]`)
     if (el instanceof HTMLElement) el.click()
   },
-  budget: () =>
-    sceneBudget(2, 2 * SPRITE_DECODED_BYTES, COMPOSITE_LAYERS_PER_ROOM),
+  budget: () => sceneBudget(2, 2 * SPRITE_DECODED_BYTES, COMPOSITE_LAYERS_PER_ROOM),
   focusRoomId: () => focusRoomId.value,
+  /* S1-B/A13: the measured scale matrix, single-sourced from the generated
+   * manifest + the contract check. */
+  scaleMatrix: () =>
+    Object.entries(BOARD_SCALE).map(([name, r]) => ({ name, ...r, ...boardScaleCheck(r) })),
+  worldScale: () => {
+    const stage = document.querySelector('[data-diorama-stage]')
+    return stage ? stage.getBoundingClientRect().width / 1400 : 0
+  },
   /* The approved BUDGET-2ROOM six-layer policy, kept assertable alongside the
    * composite model S1 actually ships. */
   budgetPolicy: () => sceneBudget(2),

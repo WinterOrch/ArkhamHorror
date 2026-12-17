@@ -39,7 +39,6 @@ import {
 } from './roomBoards'
 import { visibilityPolygon, type Point } from './fogSweep'
 import { SPRITE_METRICS } from './dioramaManifest'
-import { spriteBoxHeight } from './scaleContract'
 import RoomLayer from './RoomLayer.vue'
 import FogMask from './FogMask.vue'
 import InvestigatorSprite from './InvestigatorSprite.vue'
@@ -153,7 +152,7 @@ const enemies = computed(() =>
 
 const spritePosition = (roomId: string, index: number): { x: number; y: number } => ({
   x: roomX(roomId) + 220 + index * 90,
-  y: DESIGN_HEIGHT - 60 - investigatorBoxHeight,
+  y: DESIGN_HEIGHT - 60 - investigatorTargetPx,
 })
 
 const enemyPosition = (roomId: string, index: number): { x: number; y: number } => ({
@@ -176,17 +175,11 @@ const portraitMaskUrl = assetMaskUrl(INVESTIGATOR_SPRITE)
 
 /* S1-B: normalize by the cutout's alpha bbox, so the figure is 1.70m tall
  * regardless of how much transparent margin the asset carries. */
-const investigatorMetric = SPRITE_METRICS[INVESTIGATOR_SPRITE]
-const investigatorBoxHeight = investigatorMetric
-  ? spriteBoxHeight(
-      investigatorMetric.targetPx,
-      investigatorMetric.alphaBBox[3] - investigatorMetric.alphaBBox[1],
-      investigatorMetric.assetHeight,
-    )
-  : 200
-const investigatorAspect = investigatorMetric
-  ? investigatorMetric.assetWidth / investigatorMetric.assetHeight
-  : 0.7745
+const investigatorMetric = SPRITE_METRICS[INVESTIGATOR_SPRITE] ?? null
+/* A13: the figure is normalized to its contract height (340 design px = 1.70m)
+ * by the MASK alpha bbox; the rendered element is cropped to that bbox. */
+const investigatorTargetPx = investigatorMetric?.targetPx ?? 340
+const investigatorBbox = investigatorMetric?.alphaBBox ?? null
 
 const boardMaskFor = (room: PublicRoomView): string | null => {
   void boardVersion.value
@@ -488,8 +481,10 @@ defineExpose({ measure, invalidate: loop.invalidate, resident, rooms, tokenRects
         :pose="pose"
         :portrait="portraitUrl"
         :portrait-mask="portraitMaskUrl"
-        :height-px="investigatorBoxHeight"
-        :aspect="investigatorAspect"
+        :bbox="investigatorBbox"
+        :asset-width="investigatorMetric?.assetWidth ?? 570"
+        :asset-height="investigatorMetric?.assetHeight ?? 736"
+        :target-px="investigatorTargetPx"
       />
       <div
         v-if="beatKind === 'FastWindowHalo'"

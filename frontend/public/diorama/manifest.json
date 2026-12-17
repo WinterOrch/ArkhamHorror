@@ -36,26 +36,26 @@
     },
     "room-attic": {
       "doorHeightPx": 0,
-      "ceilingPx": 0,
+      "ceilingPx": 750,
       "pxPerMeter": 200,
       "spriteTargetPx": 340,
-      "surveyed": false,
+      "surveyed": true,
       "pendingRegeneration": true
     },
     "room-cellar": {
       "doorHeightPx": 0,
-      "ceilingPx": 0,
+      "ceilingPx": 630,
       "pxPerMeter": 200,
       "spriteTargetPx": 340,
-      "surveyed": false,
+      "surveyed": true,
       "pendingRegeneration": true
     },
     "room-parlor": {
-      "doorHeightPx": 0,
-      "ceilingPx": 0,
+      "doorHeightPx": 450,
+      "ceilingPx": 630,
       "pxPerMeter": 200,
       "spriteTargetPx": 340,
-      "surveyed": false,
+      "surveyed": true,
       "pendingRegeneration": true
     }
   },

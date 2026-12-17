@@ -11,9 +11,23 @@
       body {
         margin: 0;
         padding: 0;
+        height: 100%;
+      }
+      /* polish: dark letterbox derived from frozen tokens (no new hex), and the
+         stage vertically centred so there is no white void below it. */
+      body {
+        background: color-mix(in srgb, var(--surface-deep, #101511) 88%, var(--surface-panel, #1c1b1a));
       }
       #app {
         width: 100%;
+      }
+      #harness {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      [data-diorama-stage] {
+        margin: auto;
       }
       /* F1: visible controls, so a person can drive the harness without
          devtools. System colours only -- no new design hex. */
@@ -24,9 +38,9 @@
         align-items: center;
         padding: 8px;
         font: 13px/1.4 system-ui, sans-serif;
-        color: CanvasText;
-        background: Canvas;
-        border-bottom: 1px solid GrayText;
+        color: var(--parchment-dim, CanvasText);
+        background: color-mix(in srgb, var(--surface-panel, #1c1b1a) 90%, transparent);
+        border-bottom: 1px solid var(--warm-dim, GrayText);
       }
       .harness-btn,
       .harness-select {
