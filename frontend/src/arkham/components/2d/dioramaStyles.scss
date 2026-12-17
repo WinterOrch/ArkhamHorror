@@ -1,0 +1,51 @@
+/* WP19 S0 — diorama palette + layer mixins.
+ *
+ * Every colour here is a `color-mix` derivation of a FROZEN design token
+ * (src/styles/tokens.css). There is no new hex in this file, and none may be
+ * added: the work order's red line 6 allows only the already-approved #8a3324
+ * exception, which is itself referenced as --stamp-oxide rather than repeated.
+ *
+ * This module deliberately contains NO bare selectors -- only custom-property
+ * and mixin definitions -- so importing it from a scoped component style cannot
+ * leak a global rule (the bare `footer`/`button` trap in base.css).
+ */
+
+@mixin diorama-tokens {
+  /* Room boards: six flat layers, far -> near. Placeholder art for S0/S1; the
+   * AVIF boards (1400x800, q50-65) replace these in S4 without changing names. */
+  --dk2-board-far: color-mix(in srgb, var(--surface-deep) 70%, var(--parchment-dim));
+  --dk2-board-mid: color-mix(in srgb, var(--surface-panel) 62%, var(--parchment-dim));
+  --dk2-board-near: color-mix(in srgb, var(--ink) 55%, var(--parchment-card));
+  --dk2-occluder: color-mix(in srgb, var(--ink) 82%, var(--surface-deep));
+
+  /* A1: the generic back plate. Flat, identical for every unrevealed room --
+   * no silhouette, no per-room art, nothing that could identify the card. */
+  --dk2-back: color-mix(in srgb, var(--surface-panel) 78%, var(--parchment-dim));
+  --dk2-back-rule: color-mix(in srgb, var(--warm-dim) 45%, var(--surface-panel));
+
+  /* Fog must be OPAQUE: the pixel gate asserts a hidden token reads back as
+   * 100% fog colour, which alpha blending would break. Hard edge, no blur. */
+  --dk2-fog: color-mix(in srgb, var(--surface-deep) 88%, var(--ink));
+
+  --dk2-clue: color-mix(in srgb, var(--parchment-bright) 70%, var(--surface-toggle-on));
+  --dk2-door: color-mix(in srgb, var(--stamp-oxide) 55%, var(--parchment-dim));
+  --dk2-light: color-mix(in srgb, var(--parchment-bright) 22%, transparent);
+  --dk2-sprite: color-mix(in srgb, var(--parchment-card) 80%, var(--ink));
+  --dk2-sprite-line: color-mix(in srgb, var(--ink) 88%, var(--parchment));
+  --dk2-enemy: color-mix(in srgb, var(--stamp-oxide) 70%, var(--ink));
+  --dk2-ink: color-mix(in srgb, var(--ink) 82%, var(--parchment));
+}
+
+/* The six parallax layers. Transform-only motion (compositor pan), never a
+ * scroll hook -- scroll-jacking is forbidden on the mobile-primary form. */
+@mixin dk2-layer($depth) {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(
+    calc(var(--dk2-pan-x, 0px) * #{$depth}),
+    calc(var(--dk2-pan-y, 0px) * #{$depth}),
+    0
+  );
+  will-change: transform;
+  pointer-events: none;
+}

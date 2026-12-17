@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- WP19 S0 dev/test-only harness. Not a production entry: vite build's input is
+     index.html alone, so this page never ships. See tests/diorama-harness.ts. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diorama S0 harness</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      #app {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/tests/diorama-harness.ts"></script>
+  </body>
+</html>
