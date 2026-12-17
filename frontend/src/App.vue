@@ -19,6 +19,9 @@
   </div>
   <template v-else>
     <NavBar />
+    <!-- WP19 S1: renders nothing unless the 2D opt-in is on AND this is the
+         classic game board, so the default experience is unchanged. -->
+    <DioramaSwitch v-if="isDioramaOptedIn()" />
     <main class="router-container">
       <Suspense @resolve="hideAppLoading">
         <router-view v-slot="{ Component }">
@@ -56,12 +59,7 @@
     >
     <router-link to="/about">{{ $t('nav.about') }}.</router-link>
     <!-- WP14: the fork's issue tracker, beside the internal reports page. -->
-    <a
-      class="footer-feedback"
-      :href="FEEDBACK_URL"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
+    <a class="footer-feedback" :href="FEEDBACK_URL" target="_blank" rel="noopener noreferrer">
       {{ $t('nav.feedback') }}
       <font-awesome-icon icon="external-link" class="external-icon" />
     </a>
@@ -78,6 +76,11 @@ import { checkImageExists, installLocalizedImageFallback } from '@/arkham/helper
 import { hideAppLoading } from '@/appLoading'
 import { primeWatermark } from '@/arkham/unwatermark'
 import NavBar from '@/components/NavBar.vue'
+import { defineAsyncComponent } from 'vue'
+import { isDioramaOptedIn } from '@/arkham/dioramaGate'
+/* Lazy: with the opt-in off this chunk is never fetched, so the default
+   experience carries no diorama code at all. */
+const DioramaSwitch = defineAsyncComponent(() => import('@/arkham/components/2d/DioramaSwitch.vue'))
 import Toasts from '@/components/Toasts.vue'
 import { currentLocale } from '@/locales/i18n'
 import { useDbCardStore } from '@/stores/dbCards'

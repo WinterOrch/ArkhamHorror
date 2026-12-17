@@ -69,101 +69,125 @@ test('A3: fog opacity tracks revealed and nothing else', async ({ page }) => {
   await expect(page.locator('svg[data-fog]').first()).toHaveAttribute('data-fog-opacity', '0')
 })
 
-test('pixel gate: a hidden token under fog reads back as 100% fog colour', async ({ page }) => {
+/* F2: the generic back plate is disclosure-safe, so it paints ABOVE the fog and
+ * is what the user actually sees. The hidden token is therefore covered twice:
+ * by the fog AND by the opaque back plate. Both are asserted, neither weakened:
+ *   (1) the user-visible composition reads back as 100% generic-back colour;
+ *   (2) with the back world suppressed, the ORIGINAL assertion holds verbatim --
+ *       100% fog colour, proving the fog alone still hides the token;
+ *   (3) a revealed control proves the token is drawn at all (no vacuous pass).
+ * Reference colours are resolved through a 1x1 canvas so the comparison uses the
+ * same colour-space conversion as the screenshot (no CSS string parsing).
+ */
+test('pixel gate: a hidden token is invisible under fog AND under the generic back', async ({ page }) => {
   await page.evaluate(() => window.__diorama.setUnrevealedWithEnemy())
   await page.waitForTimeout(400)
 
   const rects = await page.evaluate(() => window.__diorama.tokenRects())
   expect(rects.length, 'the enemy token must actually be drawn').toBeGreaterThan(0)
-  const fogColor = await page.evaluate(() => window.__diorama.fogColor())
-  expect(fogColor).toMatch(/rgb/)
 
   const stage = page.locator('[data-diorama-stage]')
-  const shot = await stage.screenshot()
-  const hidden = await page.evaluate(
-    async ({ png, rects, fogColor }) => {
-      const img = new Image()
-      img.src = `data:image/png;base64,${png}`
-      await img.decode()
-      const canvas = document.createElement('canvas')
-      canvas.width = img.width
-      canvas.height = img.height
-      const ctx = canvas.getContext('2d')
-      ctx.drawImage(img, 0, 0)
-      const stageBox = document.querySelector('[data-diorama-stage]').getBoundingClientRect()
-      const scale = img.width / stageBox.width
-      const [r, g, b] = fogColor.match(/\d+/g).map(Number)
-      let total = 0
-      let mismatched = 0
-      for (const rect of rects) {
-        const x = Math.max(0, Math.round((rect.x - stageBox.left) * scale))
-        const y = Math.max(0, Math.round((rect.y - stageBox.top) * scale))
-        const w = Math.min(img.width - x, Math.round(rect.width * scale))
-        const h = Math.min(img.height - y, Math.round(rect.height * scale))
-        if (w <= 0 || h <= 0) continue
-        const data = ctx.getImageData(x, y, w, h).data
-        for (let i = 0; i < data.length; i += 4) {
-          total += 1
-          if (data[i] !== r || data[i + 1] !== g || data[i + 2] !== b) mismatched += 1
-        }
-      }
-      return { total, mismatched }
-    },
-    { png: shot.toString('base64'), rects, fogColor },
-  )
-  expect(hidden.total, 'sampled pixels over the hidden token').toBeGreaterThan(0)
-  expect(hidden.mismatched, 'every pixel over a hidden token must be exactly the fog colour').toBe(0)
 
-  /* Control: with the room revealed the same token is NOT fog coloured, so the
-   * gate above cannot pass vacuously. */
+  /* Sample the token bounds out of a real rasterised screenshot. */
+  const sample = async (png) =>
+    page.evaluate(
+      async ({ png, rects }) => {
+        const img = new Image()
+        img.src = `data:image/png;base64,${png}`
+        await img.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = img.width
+        canvas.height = img.height
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, 0, 0)
+        const stageBox = document.querySelector('[data-diorama-stage]').getBoundingClientRect()
+        const scale = img.width / stageBox.width
+        const out = []
+        for (const rect of rects) {
+          const x = Math.max(0, Math.round((rect.x - stageBox.left) * scale))
+          const y = Math.max(0, Math.round((rect.y - stageBox.top) * scale))
+          const w = Math.min(img.width - x, Math.round(rect.width * scale))
+          const h = Math.min(img.height - y, Math.round(rect.height * scale))
+          if (w <= 0 || h <= 0) continue
+          const data = ctx.getImageData(x, y, w, h).data
+          const counts = new Map()
+          for (let i = 0; i < data.length; i += 4) {
+            const key = `${data[i]},${data[i + 1]},${data[i + 2]}`
+            counts.set(key, (counts.get(key) ?? 0) + 1)
+          }
+          out.push({ total: data.length / 4, distinct: counts.size, top: [...counts.entries()].sort((a, b) => b[1] - a[1])[0] })
+        }
+        return out
+      },
+      { png, rects },
+    )
+
+  /* Resolve a CSS colour to the exact screenshot bytes via a 1x1 canvas. */
+  const reference = async (selector, prop) =>
+    page.evaluate(
+      ({ selector, prop }) => {
+        const el = document.querySelector(selector)
+        if (!el) return null
+        const value = getComputedStyle(el)[prop]
+        const c = document.createElement('canvas')
+        c.width = 1
+        c.height = 1
+        const ctx = c.getContext('2d')
+        ctx.fillStyle = value
+        ctx.fillRect(0, 0, 1, 1)
+        const d = ctx.getImageData(0, 0, 1, 1).data
+        return `${d[0]},${d[1]},${d[2]}`
+      },
+      { selector, prop },
+    )
+
+  /* (1) What the user sees: uniform generic back, zero token pixels. */
+  const backColor = await reference('[data-back-plate]', 'backgroundColor')
+  expect(backColor).not.toBeNull()
+  const visible = await sample((await stage.screenshot()).toString('base64'))
+  expect(visible.length).toBeGreaterThan(0)
+  for (const region of visible) {
+    expect(region.total).toBeGreaterThan(0)
+    expect(region.distinct, 'the hidden token area must be a single flat colour').toBe(1)
+    expect(region.top[0]).toBe(backColor)
+    expect(region.top[1]).toBe(region.total)
+  }
+
+  /* (2) The original fog assertion, verbatim, with the back world suppressed. */
+  await page.addStyleTag({ content: '[data-back-world] { display: none !important; }' })
+  await page.waitForTimeout(250)
+  const fogColor = await reference('svg[data-fog] path', 'fill')
+  expect(fogColor).toMatch(/^\d+,\d+,\d+$/)
+  const fogged = await sample((await stage.screenshot()).toString('base64'))
+  for (const region of fogged) {
+    expect(region.distinct, 'fog alone must still hide the token completely').toBe(1)
+    expect(region.top[0]).toBe(fogColor)
+    expect(region.top[1]).toBe(region.total)
+  }
   await page.evaluate(() => {
-    const rects = window.__diorama.tokenRects()
-    window.__controlRects = rects
+    for (const el of document.querySelectorAll('style')) {
+      if (el.textContent?.includes('[data-back-world]')) el.remove()
+    }
   })
+
+  /* (3) Control: revealed, the same token is neither fog nor back coloured. */
   await page.evaluate(() => window.__diorama.setGame(1))
   await page.waitForTimeout(400)
-  const revealedShot = await stage.screenshot()
-  const control = await page.evaluate(
-    async ({ png, fogColor }) => {
-      const img = new Image()
-      img.src = `data:image/png;base64,${png}`
-      await img.decode()
-      const canvas = document.createElement('canvas')
-      canvas.width = img.width
-      canvas.height = img.height
-      const ctx = canvas.getContext('2d')
-      ctx.drawImage(img, 0, 0)
-      const stageBox = document.querySelector('[data-diorama-stage]').getBoundingClientRect()
-      const scale = img.width / stageBox.width
-      const [r, g, b] = fogColor.match(/\d+/g).map(Number)
-      const rects = window.__controlRects ?? []
-      let total = 0
-      let fogPixels = 0
-      for (const rect of rects) {
-        const x = Math.max(0, Math.round((rect.x - stageBox.left) * scale))
-        const y = Math.max(0, Math.round((rect.y - stageBox.top) * scale))
-        const w = Math.min(img.width - x, Math.round(rect.width * scale))
-        const h = Math.min(img.height - y, Math.round(rect.height * scale))
-        if (w <= 0 || h <= 0) continue
-        const data = ctx.getImageData(x, y, w, h).data
-        for (let i = 0; i < data.length; i += 4) {
-          total += 1
-          if (data[i] === r && data[i + 1] === g && data[i + 2] === b) fogPixels += 1
-        }
-      }
-      return { total, fogPixels }
-    },
-    { png: revealedShot.toString('base64'), fogColor },
-  )
-  expect(control.total).toBeGreaterThan(0)
-  expect(control.fogPixels, 'a revealed token must not be fog coloured').toBeLessThan(control.total)
+  const control = await sample((await stage.screenshot()).toString('base64'))
+  for (const region of control) {
+    expect(region.total).toBeGreaterThan(0)
+    expect(region.top[0], 'a revealed token must not be fog coloured').not.toBe(fogColor)
+  }
 })
 
-test('idle anchor: a settled stage schedules 0 rAF', async ({ page }) => {
+test('idle anchor: a settled stage schedules 0 rAF over the 5min main window', async ({ page }) => {
+  /* S1-ADD errata-idle: the work order's main window is 5 minutes; the earlier
+   * 3s settle was a silent shrink of the anchor. */
+  test.setTimeout(360_000)
   await page.evaluate(() => window.__diorama.setGame(1))
   await page.waitForTimeout(800)
   const before = await page.evaluate(() => window.__rafCount)
-  await page.waitForTimeout(3000)
+  await page.waitForTimeout(300_000)
   const after = await page.evaluate(() => window.__rafCount)
   expect(after - before, 'no frames may be scheduled while idle').toBe(0)
 
@@ -193,11 +217,20 @@ test('C12: the canvas backing store is capped at DPR 2', async ({ browser, viewp
   }
 })
 
-test('C12/U5: the scene budget stays inside the 32MB cap', async ({ page }) => {
-  const budget = await page.evaluate(() => window.__diorama.budget())
-  expect(budget.withinCap).toBe(true)
-  expect(budget.totalBytes).toBeLessThanOrEqual(32 * 1024 * 1024)
-  expect(budget.neighbourLayers).toBe(0)
+test('C12/U5: the scene budget stays inside the pinned cap (both models)', async ({ page }) => {
+  /* S1 ships ONE composite plate per room (pre-decoded at pan start so the
+   * promote cannot pop in); the approved BUDGET-2ROOM six-layer policy is
+   * asserted separately so neither model can drift silently. */
+  const shipped = await page.evaluate(() => window.__diorama.budget())
+  expect(shipped.withinCap).toBe(true)
+  expect(shipped.totalBytes).toBeLessThanOrEqual(32_122_880)
+  expect(shipped.atlasBytes).toBeLessThanOrEqual(5 * 1024 * 1024)
+
+  const policy = await page.evaluate(() => window.__diorama.budgetPolicy())
+  expect(policy.withinCap).toBe(true)
+  expect(policy.totalBytes).toBeLessThanOrEqual(32 * 1024 * 1024)
+  expect(policy.neighbourLayers).toBe(0)
+
   const resident = await page.locator('[data-room-id]').count()
   expect(resident).toBeLessThanOrEqual(2)
 })

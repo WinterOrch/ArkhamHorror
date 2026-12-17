@@ -15,6 +15,36 @@
       #app {
         width: 100%;
       }
+      /* F1: visible controls, so a person can drive the harness without
+         devtools. System colours only -- no new design hex. */
+      .harness-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        padding: 8px;
+        font: 13px/1.4 system-ui, sans-serif;
+        color: CanvasText;
+        background: Canvas;
+        border-bottom: 1px solid GrayText;
+      }
+      .harness-btn,
+      .harness-select {
+        font: inherit;
+        padding: 4px 8px;
+        color: ButtonText;
+        background: ButtonFace;
+        border: 1px solid GrayText;
+        border-radius: 4px;
+      }
+      .harness-label {
+        font-variant-numeric: tabular-nums;
+      }
+      .harness-empty {
+        padding: 24px;
+        color: CanvasText;
+        font: 14px system-ui, sans-serif;
+      }
     </style>
   </head>
   <body>

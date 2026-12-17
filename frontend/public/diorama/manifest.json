@@ -1,0 +1,243 @@
+{
+  "generatedBy": "scripts/build-diorama-assets.mjs",
+  "encoder": "ffmpeg libaom-av1 still-picture crf26 yuva420p",
+  "board": {
+    "width": 1400,
+    "height": 800
+  },
+  "scale": {
+    "pxPerMeter": 200,
+    "mmPerDesignPx": 5,
+    "boardMetres": {
+      "width": 7,
+      "height": 4
+    }
+  },
+  "boardScale": {
+    "room-study": {
+      "doorHeightPx": 374,
+      "ceilingPx": 637,
+      "pxPerMeter": 200,
+      "spriteTargetPx": 340,
+      "deskPx": 186,
+      "chairBackPx": 220,
+      "bookcasePx": 514,
+      "windowsillPx": 167,
+      "surveyed": true,
+      "pendingRegeneration": true
+    },
+    "room-hallway": {
+      "doorHeightPx": 605,
+      "ceilingPx": 675,
+      "pxPerMeter": 200,
+      "spriteTargetPx": 340,
+      "surveyed": true,
+      "pendingRegeneration": true
+    },
+    "room-attic": {
+      "doorHeightPx": 0,
+      "ceilingPx": 0,
+      "pxPerMeter": 200,
+      "spriteTargetPx": 340,
+      "surveyed": false,
+      "pendingRegeneration": true
+    },
+    "room-cellar": {
+      "doorHeightPx": 0,
+      "ceilingPx": 0,
+      "pxPerMeter": 200,
+      "spriteTargetPx": 340,
+      "surveyed": false,
+      "pendingRegeneration": true
+    },
+    "room-parlor": {
+      "doorHeightPx": 0,
+      "ceilingPx": 0,
+      "pxPerMeter": 200,
+      "spriteTargetPx": 340,
+      "surveyed": false,
+      "pendingRegeneration": true
+    }
+  },
+  "spriteMetrics": {
+    "char-investigator": {
+      "assetWidth": 570,
+      "assetHeight": 736,
+      "alphaBBox": [
+        182,
+        27,
+        386,
+        702
+      ],
+      "targetPx": 340
+    },
+    "enemy-ghoul-priest": {
+      "assetWidth": 570,
+      "assetHeight": 736,
+      "alphaBBox": [
+        142,
+        43,
+        420,
+        692
+      ],
+      "targetPx": 380
+    }
+  },
+  "assets": [
+    {
+      "name": "room-study",
+      "size": "1400x800",
+      "bytes": 28678,
+      "maskBytes": 341,
+      "alphaBBox": [
+        0,
+        0,
+        1399,
+        799
+      ],
+      "removed": 306987,
+      "flattened": 678223,
+      "opaque": 1120000,
+      "coverage": 1,
+      "bbox": [
+        0,
+        0,
+        1399,
+        799
+      ]
+    },
+    {
+      "name": "room-hallway",
+      "size": "1400x800",
+      "bytes": 30228,
+      "maskBytes": 341,
+      "alphaBBox": [
+        0,
+        0,
+        1399,
+        799
+      ],
+      "removed": 389008,
+      "flattened": 520773,
+      "opaque": 1120000,
+      "coverage": 1,
+      "bbox": [
+        0,
+        0,
+        1399,
+        799
+      ]
+    },
+    {
+      "name": "room-attic",
+      "size": "1400x800",
+      "bytes": 35694,
+      "maskBytes": 341,
+      "alphaBBox": [
+        0,
+        0,
+        1399,
+        799
+      ],
+      "removed": 481976,
+      "flattened": 486328,
+      "opaque": 1120000,
+      "coverage": 1,
+      "bbox": [
+        0,
+        0,
+        1399,
+        799
+      ]
+    },
+    {
+      "name": "room-cellar",
+      "size": "1400x800",
+      "bytes": 36377,
+      "maskBytes": 341,
+      "alphaBBox": [
+        0,
+        0,
+        1399,
+        799
+      ],
+      "removed": 342188,
+      "flattened": 639988,
+      "opaque": 1120000,
+      "coverage": 1,
+      "bbox": [
+        0,
+        0,
+        1399,
+        799
+      ]
+    },
+    {
+      "name": "room-parlor",
+      "size": "1400x800",
+      "bytes": 35014,
+      "maskBytes": 341,
+      "alphaBBox": [
+        0,
+        0,
+        1399,
+        799
+      ],
+      "removed": 382666,
+      "flattened": 540504,
+      "opaque": 1120000,
+      "coverage": 1,
+      "bbox": [
+        0,
+        0,
+        1399,
+        799
+      ]
+    },
+    {
+      "name": "char-investigator",
+      "size": "570x736",
+      "bytes": 11004,
+      "maskBytes": 3081,
+      "alphaBBox": [
+        182,
+        27,
+        386,
+        702
+      ],
+      "removed": 327866,
+      "flattened": 0,
+      "opaque": 91654,
+      "coverage": 0.2185,
+      "bbox": [
+        182,
+        27,
+        386,
+        702
+      ]
+    },
+    {
+      "name": "enemy-ghoul-priest",
+      "size": "570x736",
+      "bytes": 10950,
+      "maskBytes": 4799,
+      "alphaBBox": [
+        142,
+        43,
+        420,
+        692
+      ],
+      "removed": 298037,
+      "flattened": 0,
+      "opaque": 121483,
+      "coverage": 0.2896,
+      "bbox": [
+        142,
+        43,
+        420,
+        692
+      ]
+    }
+  ],
+  "totalBytes": 197530
+}

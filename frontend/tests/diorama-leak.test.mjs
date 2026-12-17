@@ -38,6 +38,7 @@ const fixtures = await loadGatheringFixtures(server)
 const D = await server.ssrLoadModule('/src/arkham/components/2d/DirectorQueue.ts')
 const RoomLayer = (await server.ssrLoadModule('/src/arkham/components/2d/RoomLayer.vue')).default
 const Diorama = (await server.ssrLoadModule('/src/arkham/components/2d/Diorama.vue')).default
+const RoomHud = (await server.ssrLoadModule('/src/arkham/components/2d/RoomHud.vue')).default
 const FogMask = (await server.ssrLoadModule('/src/arkham/components/2d/FogMask.vue')).default
 const B = await server.ssrLoadModule('/src/arkham/components/2d/sceneBudget.ts')
 const { setI18n } = await server.ssrLoadModule('/src/locales/i18n.ts')
@@ -92,9 +93,15 @@ test('A1: an unrevealed room renders a generic flat back plate and nothing ident
   assert.equal(html.includes('<img'), false)
   /* No silhouette: the back is one flat plate, not a shaped cutout. */
   assert.equal(html.includes('clip-path'), false)
-  const revealedHtml = await render(RoomLayer, { room: publicRoomView(firstLocation(gameRevealed)) })
-  assert.ok(revealedHtml.includes('data-room-name'))
-  assert.ok(revealedHtml.includes('data-clue-pips'))
+  /* S1/A21: the name and pips live in the HUD safe-area layer, above the fog,
+   * so the revealed control renders that layer (the room layer still carries
+   * the face). Both are asserted, neither dropped. */
+  const revealedRoom = publicRoomView(firstLocation(gameRevealed))
+  const revealedHtml = await render(RoomLayer, { room: revealedRoom })
+  assert.ok(revealedHtml.includes('data-revealed="true"'))
+  const hudHtml = await render(RoomHud, { room: revealedRoom, cluePips: revealedRoom.clueCount, width: 1400, height: 800 })
+  assert.ok(hudHtml.includes('data-room-name'))
+  assert.ok(hudHtml.includes('data-clue-pips'))
 })
 
 test('A1: the stage renders no identity for an unrevealed room either', async () => {

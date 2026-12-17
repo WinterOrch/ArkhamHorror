@@ -8,7 +8,11 @@
  * This file is not part of the production build (vite build's only input is
  * index.html), so S0 changes no shipped bundle.
  */
-import { createApp, h, ref, type Ref } from 'vue'
+/* The frozen design tokens: the diorama's colours are all color-mix() of these,
+ * so without them every mix is invalid and the stage paints transparent/black.
+ * The real app gets them from styles/index.css via main.ts. */
+import '@/styles/tokens.css'
+import { createApp, h, ref, computed, watch, type Ref } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { gameDecoder } from '@/arkham/types/Game'
 import type { Game } from '@/arkham/types/Game'
@@ -16,8 +20,9 @@ import { setI18n } from '@/locales/i18n'
 import Diorama from '@/arkham/components/2d/Diorama.vue'
 import { DIORAMA_MESSAGES, resetDioramaMessages } from '@/arkham/components/2d/dioramaMessages'
 import { deriveBeats, publicRoomView, roomDetailFace } from '@/arkham/components/2d/DirectorQueue'
+import { boardNameFor, loadBoard, retainBoards } from '@/arkham/components/2d/roomBoards'
 import type { Beat } from '@/arkham/components/2d/DirectorQueue'
-import { sceneBudget } from '@/arkham/components/2d/sceneBudget'
+import { sceneBudget, SPRITE_DECODED_BYTES, COMPOSITE_LAYERS_PER_ROOM } from '@/arkham/components/2d/sceneBudget'
 
 interface RawFixtures {
   provenance: Record<string, unknown>
@@ -33,6 +38,10 @@ const beats = ref<Beat[]>([])
 const lastDetail = ref<unknown>(null)
 const ready = ref(false)
 const error = ref<string | null>(null)
+const bootIndex = ref(0)
+const stepIndex = ref(0)
+const activeBeat = ref<Beat | null>(null)
+const revealedOverride = ref<boolean | null>(null)
 
 let stageRef: Ref<InstanceType<typeof Diorama> | null> = ref(null)
 
@@ -61,8 +70,17 @@ async function boot(): Promise<void> {
     for (const s of raw.replay) decoded.replay.push(await gameDecoder.decodePromise(s.game))
     decoded.undo.before = await gameDecoder.decodePromise(raw.undo.before)
     decoded.undo.after = await gameDecoder.decodePromise(raw.undo.after)
-    /* The in-play snapshot whose room is still unrevealed, and the one after. */
-    game.value = decoded.replay.find((g) => Object.keys(g.locations).length > 0) ?? null
+    /* F1: land on the real rules start state, not a pre-setup snapshot. The
+     * Gathering starts in the Study (01111) ALREADY REVEALED, so the first
+     * usable step is the first one whose entry room is revealed. A pre-setup
+     * step has every room unrevealed and would open on an empty board. */
+    const startIndex = decoded.replay.findIndex((g) => {
+      const first = Object.values(g.locations ?? {})[0]
+      return first != null && first.revealed === true
+    })
+    const index = startIndex >= 0 ? startIndex : 0
+    game.value = decoded.replay[index] ?? null
+    bootIndex.value = index
     focusRoomId.value = game.value ? (Object.keys(game.value.locations)[0] ?? null) : null
     ready.value = true
   } catch (e) {
@@ -73,29 +91,113 @@ async function boot(): Promise<void> {
 
 /* A render function, not a template string: the app builds against the
  * runtime-only Vue bundle (no runtime compiler), same as every shipped view. */
+/* F1: a visible control panel. The console surface stays for the spec, but a
+ * person opening this page can drive every state without devtools. */
+function setStep(index: number): void {
+  const clamped = Math.max(0, Math.min(decoded.replay.length - 1, index))
+  stepIndex.value = clamped
+  game.value = decoded.replay[clamped] ?? null
+  revealedOverride.value = null
+  focusRoomId.value = game.value ? firstRoomId(game.value) : null
+}
+
+function panBy(dx: number): void {
+  panX.value = Math.max(0, panX.value + dx)
+}
+
+function toggleReveal(): void {
+  const current = displayGame.value
+  if (!current) return
+  const first = Object.values(current.locations ?? {})[0]
+  revealedOverride.value = !(first?.revealed === true)
+}
+
+function stepBeat(): void {
+  const list = beats.value.length
+    ? beats.value
+    : deriveBeats(decoded.replay[0] ?? null, decoded.replay[1] ?? decoded.replay[0], [], []).beats
+  beats.value = list
+  const next = list[beatCursor % Math.max(1, list.length)]
+  beatCursor += 1
+  activeBeat.value = next ?? null
+  if (next?.kind === 'PanTo' && next.target) focusRoomId.value = next.target
+}
+let beatCursor = 0
+
+/* The reveal toggle is a presentation probe, not a game mutation: it clones the
+ * snapshot and flips only the entry room's revealed flag. */
+const displayGame = computed<Game | null>(() => {
+  const base = game.value
+  if (!base || revealedOverride.value === null) return base
+  const copy = structuredClone(base) as Game
+  const first = Object.values(copy.locations ?? {})[0]
+  if (first) first.revealed = revealedOverride.value
+  return copy
+})
+
+function controlButton(label: string, onClick: () => void, id: string): ReturnType<typeof h> {
+  return h('button', { type: 'button', id, onClick, class: 'harness-btn' }, label)
+}
+
+/* Boards follow the revealed rooms, exactly as the live Director does. */
+watch(displayGame, (g) => {
+  if (!g) return
+  const wanted: string[] = []
+  for (const loc of Object.values(g.locations ?? {})) {
+    if (!loc.revealed) continue
+    const name = boardNameFor(loc.cardCode)
+    if (name) wanted.push(name)
+  }
+  retainBoards(wanted)
+  for (const name of wanted) void loadBoard(name)
+}, { immediate: true })
+
 const app = createApp({
   setup() {
     return () =>
-      h(
-        'div',
-        { id: 'harness', 'data-ready': ready.value ? 'true' : 'false', 'data-error': error.value || '' },
-        game.value
-          ? [
-              h(Diorama, {
-                ref: stageRef,
-                game: game.value,
-                focusRoomId: focusRoomId.value,
-                panX: panX.value,
-                panY: panY.value,
-                beats: beats.value,
-                viewerInvestigatorId: 'c01001',
-                onDetail: (detail: unknown, roomId: string) => {
-                  lastDetail.value = { detail, roomId }
-                },
-              }),
-            ]
-          : [],
-      )
+      h('div', { id: 'harness', 'data-ready': ready.value ? 'true' : 'false', 'data-error': error.value || '' }, [
+        h('div', { class: 'harness-controls', 'data-harness-controls': true }, [
+          h('span', { class: 'harness-label' }, `step ${stepIndex.value}/${decoded.replay.length - 1}`),
+          controlButton('◀ prev step', () => setStep(stepIndex.value - 1), 'harness-prev'),
+          controlButton('next step ▶', () => setStep(stepIndex.value + 1), 'harness-next'),
+          controlButton('pan ◀', () => panBy(-700), 'harness-pan-left'),
+          controlButton('pan ▶', () => panBy(700), 'harness-pan-right'),
+          controlButton('reveal / unreveal', () => toggleReveal(), 'harness-reveal'),
+          controlButton('next beat', () => stepBeat(), 'harness-beat'),
+          h(
+            'select',
+            {
+              id: 'harness-focus',
+              class: 'harness-select',
+              value: focusRoomId.value ?? '',
+              onChange: (e: Event) => {
+                focusRoomId.value = (e.target as HTMLSelectElement).value || null
+              },
+            },
+            Object.keys(game.value?.locations ?? {}).map((id) =>
+              h('option', { value: id }, id.slice(0, 8)),
+            ),
+          ),
+        ]),
+        displayGame.value
+          ? h(Diorama, {
+              ref: stageRef,
+              game: displayGame.value,
+              focusRoomId: focusRoomId.value,
+              panX: panX.value,
+              panY: panY.value,
+              beats: beats.value,
+              activeBeat: activeBeat.value,
+              viewerInvestigatorId: 'c01001',
+              onDetail: (detail: unknown, roomId: string) => {
+                lastDetail.value = { detail, roomId }
+              },
+              onFocus: (roomId: string) => {
+                focusRoomId.value = roomId
+              },
+            })
+          : h('div', { class: 'harness-empty' }, 'loading fixtures…'),
+      ])
   },
 })
 app.use(i18n)
@@ -111,6 +213,12 @@ declare global {
       ready: () => boolean
       error: () => string | null
       setGame: (index: number) => void
+      setStep: (index: number) => void
+      panBy: (dx: number) => void
+      toggleReveal: () => void
+      stepBeat: () => void
+      bootIndex: () => number
+      displayedRevealed: () => boolean | null
       setUnrevealedWithEnemy: () => void
       setPan: (x: number, y: number) => void
       setFocus: (roomId: string | null) => void
@@ -120,6 +228,8 @@ declare global {
       detail: () => unknown
       clickRoom: (roomId: string) => void
       budget: () => unknown
+      focusRoomId: () => string | null
+      budgetPolicy: () => unknown
       roomIds: () => string[]
       canvasSize: () => { width: number; height: number; cssWidth: number; cssHeight: number }
       invalidate: () => void
@@ -136,6 +246,8 @@ window.__diorama = {
   error: () => error.value,
   setGame: (index: number) => {
     game.value = decoded.replay[index] ?? null
+    stepIndex.value = index
+    revealedOverride.value = null
     focusRoomId.value = game.value ? firstRoomId(game.value) : null
   },
   /* An unrevealed room with a published enemy inside it: the token is drawn on
@@ -190,6 +302,15 @@ window.__diorama = {
     game.value = copy
     focusRoomId.value = roomId
   },
+  setStep: (index: number) => setStep(index),
+  panBy: (dx: number) => panBy(dx),
+  toggleReveal: () => toggleReveal(),
+  stepBeat: () => stepBeat(),
+  bootIndex: () => bootIndex.value,
+  displayedRevealed: () => {
+    const first = Object.values(displayGame.value?.locations ?? {})[0]
+    return first ? first.revealed === true : null
+  },
   setPan: (x: number, y: number) => {
     panX.value = x
     panY.value = y
@@ -216,7 +337,12 @@ window.__diorama = {
     const el = document.querySelector(`[data-room-id="${roomId}"]`)
     if (el instanceof HTMLElement) el.click()
   },
-  budget: () => sceneBudget(2),
+  budget: () =>
+    sceneBudget(2, 2 * SPRITE_DECODED_BYTES, COMPOSITE_LAYERS_PER_ROOM),
+  focusRoomId: () => focusRoomId.value,
+  /* The approved BUDGET-2ROOM six-layer policy, kept assertable alongside the
+   * composite model S1 actually ships. */
+  budgetPolicy: () => sceneBudget(2),
   roomIds: () => (game.value ? Object.keys(game.value.locations ?? {}) : []),
   canvasSize: () => {
     const c = document.querySelector<HTMLCanvasElement>('[data-token-overlay]')

@@ -1,21 +1,23 @@
 <script setup lang="ts">
-/* WP19 S0 — fog.
+/* WP19 S0/S1 — fog.
  *
- * A3: opacity is a PURE function of `revealed` (fogOpacity in DirectorQueue).
- * There is no second heuristic -- not clue count, not proximity, not a timer.
- * The only thing that removes fog is the revealed transition itself.
+ * A3: the DISCLOSURE fog's opacity is a PURE function of `revealed` (fogOpacity
+ * in DirectorQueue). No second heuristic -- not clue count, not proximity, not
+ * a timer. The only thing that removes it is the revealed transition itself.
  *
- * The fill is one even-odd path: the room rect minus the visibility hole. The
- * hole is INSET 1px against the token bounds so anti-aliasing on the token edge
- * cannot bleed a hidden pixel out from under the fog (the pixel gate asserts a
- * hidden token reads back as 100% fog colour). Hard edge, no blur, no gradient:
- * the fog colour is opaque by construction (dioramaStyles.scss).
+ * S1 adds the second gate of the double gate (game state AND line of sight): a
+ * separate LOS fog inside a revealed room, whose hole is the angular-sweep
+ * visibility polygon. It is a different element with a different data attribute
+ * so the A3 contract on the disclosure fog is untouched.
  *
- * S1 replaces the rectangular hole with the angular-sweep visibility polygon;
- * the path/fill/inset contract stays the same.
+ * Both are ONE even-odd path: the room rect minus the hole, hard edge, no blur,
+ * no gradient. The hole is INSET 1px so anti-aliasing on a token edge cannot
+ * bleed a hidden pixel out from under the fog (the pixel gate asserts a hidden
+ * token reads back as 100% fog colour).
  */
 import { computed } from 'vue'
 import { fogOpacity } from './DirectorQueue'
+import { fogPathData, FOG_HOLE_INSET, type Point, type Rect } from './fogSweep'
 
 export interface FogHole {
   x: number
@@ -30,22 +32,29 @@ const props = withDefaults(
     width?: number
     height?: number
     hole?: FogHole | null
+    /* S1 LOS mode: always opaque, hole is the visibility polygon. */
+    los?: boolean
+    polygon?: Point[] | null
   }>(),
-  { width: 1400, height: 800, hole: null },
+  { width: 1400, height: 800, hole: null, los: false, polygon: null },
 )
 
-const opacity = computed(() => fogOpacity({ revealed: props.revealed }))
+const opacity = computed(() => (props.los ? 1 : fogOpacity({ revealed: props.revealed })))
 
-const FOG_INSET = 1
+const bounds = computed<Rect>(() => ({ x: 0, y: 0, width: props.width, height: props.height }))
 
 const path = computed(() => {
+  if (props.los) {
+    /* No polygon means no line of sight at all: the whole room stays fogged. */
+    return fogPathData(bounds.value, props.polygon ?? null, FOG_HOLE_INSET)
+  }
   const outer = `M0 0H${props.width}V${props.height}H0Z`
   const hole = props.hole
   if (!hole || opacity.value === 0) return outer
-  const x = hole.x + FOG_INSET
-  const y = hole.y + FOG_INSET
-  const w = Math.max(0, hole.width - FOG_INSET * 2)
-  const h = Math.max(0, hole.height - FOG_INSET * 2)
+  const x = hole.x + FOG_HOLE_INSET
+  const y = hole.y + FOG_HOLE_INSET
+  const w = Math.max(0, hole.width - FOG_HOLE_INSET * 2)
+  const h = Math.max(0, hole.height - FOG_HOLE_INSET * 2)
   if (w <= 0 || h <= 0) return outer
   return `${outer}M${x} ${y}H${x + w}V${y + h}H${x}Z`
 })
@@ -54,9 +63,10 @@ const path = computed(() => {
 <template>
   <svg
     class="dk2-fog"
-    data-fog
+    :data-fog="los ? undefined : true"
+    :data-los-fog="los ? true : undefined"
     :data-fog-opacity="opacity"
-    :data-fog-hole="hole ? 'true' : 'false'"
+    :data-fog-hole="hole || polygon ? 'true' : 'false'"
     :viewBox="`0 0 ${width} ${height}`"
     preserveAspectRatio="none"
     :style="{ opacity }"

@@ -23,9 +23,20 @@
 export const BOARD_WIDTH = 1400
 export const BOARD_HEIGHT = 800
 export const LAYERS_PER_ROOM = 6
+/* S1 ships ONE composite board per room (the work order: the supplied art is a
+ * single plate used as the mid/near composite layer; six-way separation is S4).
+ * The DOM still carries <=6 parallax layers per room, but only one of them is
+ * image-backed, so the decoded footprint is a sixth of the S4 layer model. */
+export const COMPOSITE_LAYERS_PER_ROOM = 1
 export const BYTES_PER_PIXEL = 4
 export const DECODED_CAP_BYTES = 32 * 1024 * 1024
 export const ATLAS_ALLOWANCE_BYTES = 5 * 1024 * 1024
+/* S1-ADD: the pinned scene total must not drift -- focus 6 image layers
+ * (26,880,000 B) plus the 5MiB character-atlas allowance. */
+export const FOCUS_IMAGE_BYTES = LAYERS_PER_ROOM * BOARD_WIDTH * BOARD_HEIGHT * BYTES_PER_PIXEL
+export const SCENE_PIN_BYTES = FOCUS_IMAGE_BYTES + ATLAS_ALLOWANCE_BYTES
+/* One decoded cutout: 570x736x4 = 1,678,080 B (~1.68MB). */
+export const SPRITE_DECODED_BYTES = 570 * 736 * BYTES_PER_PIXEL
 export const MAX_RESIDENT_ROOMS = 2
 
 export function layerBytes(layers: number): number {
@@ -33,6 +44,7 @@ export function layerBytes(layers: number): number {
 }
 
 export interface SceneBudget {
+  resident: number
   focusedLayers: number
   neighbourLayers: number
   imageBytes: number
@@ -41,21 +53,34 @@ export interface SceneBudget {
   withinCap: boolean
 }
 
-/* `resident` is the number of mounted rooms (1 or 2). Only the focus decodes
- * board pixels; a resident neighbour is a poster. */
-export function sceneBudget(resident: number, atlasBytes = ATLAS_ALLOWANCE_BYTES): SceneBudget {
-  const focusedLayers = LAYERS_PER_ROOM
-  const neighbourLayers = 0
+/* `resident` is the number of mounted rooms (1 or 2).
+ *
+ * `layersPerRoom` selects the model:
+ *   - LAYERS_PER_ROOM (6, the S4 target): the approved DEVIATION-WP19-BUDGET-2ROOM
+ *     policy -- focus owns six image layers, a resident neighbour owns none.
+ *   - COMPOSITE_LAYERS_PER_ROOM (1, what S1 actually ships): both resident rooms
+ *     may hold their single composite plate, which is what lets the incoming
+ *     board be pre-decoded at pan START so the promote cannot pop in.
+ * Both are asserted in tests so neither can drift. */
+export function sceneBudget(
+  resident: number,
+  atlasBytes = ATLAS_ALLOWANCE_BYTES,
+  layersPerRoom: number = LAYERS_PER_ROOM,
+): SceneBudget {
+  const composite = layersPerRoom <= COMPOSITE_LAYERS_PER_ROOM
+  const focusedLayers = layersPerRoom
+  const neighbourLayers = composite ? layersPerRoom : 0
   const imageBytes =
     layerBytes(focusedLayers) + Math.max(0, resident - 1) * layerBytes(neighbourLayers)
   const totalBytes = imageBytes + atlasBytes
   return {
+    resident,
     focusedLayers,
     neighbourLayers,
     imageBytes,
     atlasBytes,
     totalBytes,
-    withinCap: totalBytes <= DECODED_CAP_BYTES,
+    withinCap: totalBytes <= SCENE_PIN_BYTES,
   }
 }
 

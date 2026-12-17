@@ -25,11 +25,28 @@ const props = withDefaults(
     pose?: SpritePose
     /* S4 seam: the user-supplied cutout. Absent in the prototype. */
     portrait?: string | null
+    /* Luminance mask: the cutout's alpha as a second AVIF (AVIF-only). */
+    portraitMask?: string | null
+    /* S1-B: rendered BOX height in design px, derived from the cutout's alpha
+     * bbox so the FIGURE is exactly the contract height (340 = 1.70m). Never a
+     * fixed width -- that would scale the transparent margin too. */
+    heightPx?: number
+    aspect?: number
     /* Phase of the procedural walk cycle, 0..1. Supplied by the renderer, not
      * by a random source, so beats stay deterministic (A7). */
     cycle?: number
   }>(),
-  { x: 0, y: 0, scale: 1, pose: 'idle', portrait: null, cycle: 0 },
+  {
+    x: 0,
+    y: 0,
+    scale: 1,
+    pose: 'idle',
+    portrait: null,
+    portraitMask: null,
+    heightPx: 200,
+    aspect: 0.7745,
+    cycle: 0,
+  },
 )
 
 const swing = computed(() => Math.sin(props.cycle * Math.PI * 2))
@@ -57,7 +74,26 @@ const limbAngles = computed(() => {
 
 const rootStyle = computed(() => ({
   transform: `translate3d(${props.x}px, ${props.y}px, 0) scale(${props.scale})`,
+  width: `${props.heightPx * props.aspect}px`,
+  height: `${props.heightPx}px`,
 }))
+
+/* D1: with the cutout loaded the procedural placeholder background must not
+   paint behind it -- a black rectangle behind the figure is exactly the bug. */
+const cutoutStyle = computed(() => {
+  if (!props.portraitMask) return {}
+  const url = `url("${props.portraitMask}")`
+  return {
+    maskImage: url,
+    webkitMaskImage: url,
+    maskSize: 'contain',
+    webkitMaskSize: 'contain',
+    maskRepeat: 'no-repeat',
+    webkitMaskRepeat: 'no-repeat',
+    maskMode: 'luminance',
+    webkitMaskSourceType: 'luminance',
+  } as Record<string, string>
+})
 </script>
 
 <template>
@@ -67,9 +103,18 @@ const rootStyle = computed(() => ({
     :data-investigator-id="investigator.id"
     :data-pose="pose"
     :data-viewer="investigator.isViewer ? 'true' : 'false'"
+    :class="{ 'dk2-sprite--art': !!portrait }"
     :style="rootStyle"
   >
-    <img v-if="portrait" class="dk2-cutout" :src="portrait" alt="" />
+    <img
+      v-if="portrait"
+      class="dk2-cutout"
+      :class="`dk2-cutout--${pose}`"
+      :src="portrait"
+      :style="cutoutStyle"
+      alt=""
+      draggable="false"
+    />
     <template v-else>
       <div class="dk2-part dk2-head" data-part="head" />
       <div
@@ -124,12 +169,36 @@ const rootStyle = computed(() => ({
   height: 96px;
   transform-origin: 50% 100%;
   pointer-events: none;
+  /* Movement is a compositor transform, never a per-frame JS write. */
+  transition: transform 420ms cubic-bezier(0.32, 0.72, 0.28, 1);
 }
+
+/* The supplied cutout is 570x736; match its aspect so `contain` does not
+   letterbox the figure inside the procedural box. */
+/* Size comes from the S1-B ruler (inline), not from a fixed CSS box. */
 
 .dk2-cutout {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  /* D1: never a placeholder fill behind real art. */
+  background: transparent;
+  transform-origin: 50% 100%;
+  transition: transform 240ms ease-out;
+}
+/* Paper-doll posing on the single cutout: a lean, not a flipbook. Semantic
+   part masks are S4; the seam (parts + transforms) is already in place. */
+.dk2-cutout--investigate {
+  transform: rotate(7deg) translateY(2px);
+}
+.dk2-cutout--fight {
+  transform: rotate(-6deg) translateY(-2px);
+}
+.dk2-cutout--evade {
+  transform: rotate(-11deg) translateX(-3px);
+}
+.dk2-cutout--walk {
+  transform: rotate(2deg);
 }
 
 .dk2-part {
@@ -188,5 +257,11 @@ const rootStyle = computed(() => ({
   color: var(--dk2-ink);
   background: var(--dk2-clue);
   border-radius: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk2-sprite,
+  .dk2-cutout {
+    transition: none;
+  }
 }
 </style>
