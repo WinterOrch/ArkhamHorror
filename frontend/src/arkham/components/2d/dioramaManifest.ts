@@ -10,224 +10,411 @@ export interface SpriteMetric {
 }
 
 export const SPRITE_METRICS: Record<string, SpriteMetric> = {
-  'char-investigator': {
-    assetWidth: 570,
-    assetHeight: 736,
-    alphaBBox: [153, 1, 414, 735],
-    targetPx: 340,
+  "char-investigator": {
+    "assetWidth": 570,
+    "assetHeight": 736,
+    "alphaBBox": [
+      153,
+      1,
+      414,
+      735
+    ],
+    "targetPx": 340
   },
-  'enemy-ghoul-priest': {
-    assetWidth: 570,
-    assetHeight: 736,
-    alphaBBox: [73, 4, 510, 732],
-    targetPx: 380,
-  },
+  "enemy-ghoul-priest": {
+    "assetWidth": 570,
+    "assetHeight": 736,
+    "alphaBBox": [
+      73,
+      4,
+      510,
+      732
+    ],
+    "targetPx": 380
+  }
 }
 
 export const BOARD_SCALE: Record<string, BoardScaleRecord & { surveyed: boolean }> = {
-  'room-study': {
-    doorHeightPx: 415,
-    ceilingPx: 517,
-    pxPerMeter: 200,
-    spriteTargetPx: 340,
-    floorY: 740,
-    walkBand: [700, 760],
-    spriteX: 620,
-    furnitureFootprints: [
-      {
-        x: 40,
-        y: 660,
-        w: 350,
-        h: 40,
-      },
-      {
-        x: 250,
-        y: 620,
-        w: 280,
-        h: 40,
-      },
-      {
-        x: 560,
-        y: 620,
-        w: 320,
-        h: 40,
-      },
-      {
-        x: 850,
-        y: 660,
-        w: 310,
-        h: 40,
-      },
+  "room-study": {
+    "doorHeightPx": 415,
+    "ceilingPx": 517,
+    "pxPerMeter": 200,
+    "spriteTargetPx": 340,
+    "floorY": 740,
+    "walkBand": [
+      700,
+      760
     ],
-    surveyed: true,
-    pendingRegeneration: true,
-  },
-  'room-hallway': {
-    doorHeightPx: 420,
-    ceilingPx: 550,
-    pxPerMeter: 200,
-    spriteTargetPx: 340,
-    floorY: 745,
-    walkBand: [720, 760],
-    spriteX: 600,
-    furnitureFootprints: [
+    "spriteX": 620,
+    "furnitureFootprints": [
       {
-        x: 100,
-        y: 650,
-        w: 350,
-        h: 40,
+        "x": 40,
+        "y": 660,
+        "w": 350,
+        "h": 40
       },
       {
-        x: 480,
-        y: 620,
-        w: 170,
-        h: 40,
+        "x": 250,
+        "y": 620,
+        "w": 280,
+        "h": 40
       },
       {
-        x: 680,
-        y: 620,
-        w: 140,
-        h: 40,
+        "x": 560,
+        "y": 620,
+        "w": 320,
+        "h": 40
       },
       {
-        x: 850,
-        y: 600,
-        w: 180,
-        h: 40,
-      },
-      {
-        x: 1030,
-        y: 640,
-        w: 200,
-        h: 40,
-      },
+        "x": 850,
+        "y": 660,
+        "w": 310,
+        "h": 40
+      }
     ],
-    surveyed: true,
-    pendingRegeneration: true,
-  },
-  'room-attic': {
-    doorHeightPx: 380,
-    ceilingPx: 520,
-    pxPerMeter: 200,
-    spriteTargetPx: 340,
-    floorY: 740,
-    walkBand: [700, 760],
-    spriteX: 700,
-    furnitureFootprints: [
+    "objectLayers": [
       {
-        x: 100,
-        y: 600,
-        w: 200,
-        h: 40,
+        "name": "bookcase",
+        "src": "/diorama/v4-obj-bookcase.avif",
+        "physicalM": 2.2,
+        "band": "mid",
+        "x": 250,
+        "baseY": 680,
+        "z": 1,
+        "aspect": 0.75,
+        "targetPx": 404.80000000000007,
+        "parallax": 0.92,
+        "maskSrc": "/diorama/v4-obj-bookcase-mask.avif",
+        "decodedBytes": 1969920
       },
       {
-        x: 330,
-        y: 620,
-        w: 170,
-        h: 40,
+        "name": "desk",
+        "src": "/diorama/v4-obj-desk.avif",
+        "physicalM": 0.75,
+        "band": "mid",
+        "x": 40,
+        "baseY": 700,
+        "z": 2,
+        "aspect": 1.75,
+        "targetPx": 138,
+        "parallax": 0.92,
+        "maskSrc": "/diorama/v4-obj-desk-mask.avif",
+        "decodedBytes": 533232
       },
       {
-        x: 300,
-        y: 620,
-        w: 320,
-        h: 40,
+        "name": "fireplace",
+        "src": "/diorama/v4-obj-fireplace.avif",
+        "physicalM": 1.2,
+        "band": "mid",
+        "x": 560,
+        "baseY": 680,
+        "z": 2,
+        "aspect": 1.3333,
+        "targetPx": 220.8,
+        "parallax": 0.92,
+        "maskSrc": "/diorama/v4-obj-fireplace-mask.avif",
+        "decodedBytes": 1041352
       },
       {
-        x: 850,
-        y: 620,
-        w: 180,
-        h: 40,
-      },
-      {
-        x: 1180,
-        y: 600,
-        w: 170,
-        h: 40,
-      },
+        "name": "chair",
+        "src": "/diorama/v4-obj-chair.avif",
+        "physicalM": 1,
+        "band": "mid",
+        "x": 850,
+        "baseY": 700,
+        "z": 3,
+        "aspect": 1,
+        "targetPx": 184,
+        "parallax": 0.92,
+        "maskSrc": "/diorama/v4-obj-chair-mask.avif",
+        "decodedBytes": 541696
+      }
     ],
-    surveyed: true,
-    pendingRegeneration: true,
+    "objectLayersReady": true,
+    "objectBgDecodedBytes": 4480000,
+    "surveyed": true,
+    "pendingRegeneration": true
   },
-  'room-cellar': {
-    doorHeightPx: 495,
-    ceilingPx: 580,
-    pxPerMeter: 200,
-    spriteTargetPx: 340,
-    floorY: 740,
-    walkBand: [720, 760],
-    spriteX: 600,
-    furnitureFootprints: [
-      {
-        x: 0,
-        y: 600,
-        w: 230,
-        h: 40,
-      },
-      {
-        x: 200,
-        y: 640,
-        w: 270,
-        h: 40,
-      },
-      {
-        x: 500,
-        y: 640,
-        w: 270,
-        h: 40,
-      },
-      {
-        x: 780,
-        y: 620,
-        w: 280,
-        h: 40,
-      },
+  "room-hallway": {
+    "doorHeightPx": 420,
+    "ceilingPx": 550,
+    "pxPerMeter": 200,
+    "spriteTargetPx": 340,
+    "floorY": 745,
+    "walkBand": [
+      720,
+      760
     ],
-    surveyed: true,
-    pendingRegeneration: true,
-  },
-  'room-parlor': {
-    doorHeightPx: 495,
-    ceilingPx: 540,
-    pxPerMeter: 200,
-    spriteTargetPx: 340,
-    floorY: 740,
-    walkBand: [720, 760],
-    spriteX: 600,
-    furnitureFootprints: [
+    "spriteX": 600,
+    "furnitureFootprints": [
       {
-        x: 180,
-        y: 620,
-        w: 400,
-        h: 40,
+        "x": 100,
+        "y": 650,
+        "w": 350,
+        "h": 40
       },
       {
-        x: 0,
-        y: 660,
-        w: 200,
-        h: 40,
+        "x": 480,
+        "y": 620,
+        "w": 170,
+        "h": 40
       },
       {
-        x: 560,
-        y: 660,
-        w: 230,
-        h: 40,
+        "x": 680,
+        "y": 620,
+        "w": 140,
+        "h": 40
       },
       {
-        x: 740,
-        y: 600,
-        w: 270,
-        h: 40,
+        "x": 850,
+        "y": 600,
+        "w": 180,
+        "h": 40
       },
       {
-        x: 1130,
-        y: 640,
-        w: 170,
-        h: 40,
-      },
+        "x": 1030,
+        "y": 640,
+        "w": 200,
+        "h": 40
+      }
     ],
-    surveyed: true,
-    pendingRegeneration: true,
+    "objectLayers": [],
+    "objectLayersReady": false,
+    "objectBgDecodedBytes": 0,
+    "surveyed": true,
+    "pendingRegeneration": true
   },
+  "room-attic": {
+    "doorHeightPx": 380,
+    "ceilingPx": 520,
+    "pxPerMeter": 200,
+    "spriteTargetPx": 340,
+    "floorY": 740,
+    "walkBand": [
+      700,
+      760
+    ],
+    "spriteX": 700,
+    "furnitureFootprints": [
+      {
+        "x": 100,
+        "y": 600,
+        "w": 200,
+        "h": 40
+      },
+      {
+        "x": 330,
+        "y": 620,
+        "w": 170,
+        "h": 40
+      },
+      {
+        "x": 300,
+        "y": 620,
+        "w": 320,
+        "h": 40
+      },
+      {
+        "x": 850,
+        "y": 620,
+        "w": 180,
+        "h": 40
+      },
+      {
+        "x": 1180,
+        "y": 600,
+        "w": 170,
+        "h": 40
+      }
+    ],
+    "objectLayers": [],
+    "objectLayersReady": false,
+    "objectBgDecodedBytes": 0,
+    "surveyed": true,
+    "pendingRegeneration": true
+  },
+  "room-cellar": {
+    "doorHeightPx": 495,
+    "ceilingPx": 580,
+    "pxPerMeter": 200,
+    "spriteTargetPx": 340,
+    "floorY": 740,
+    "walkBand": [
+      720,
+      760
+    ],
+    "spriteX": 600,
+    "furnitureFootprints": [
+      {
+        "x": 0,
+        "y": 600,
+        "w": 230,
+        "h": 40
+      },
+      {
+        "x": 200,
+        "y": 640,
+        "w": 270,
+        "h": 40
+      },
+      {
+        "x": 500,
+        "y": 640,
+        "w": 270,
+        "h": 40
+      },
+      {
+        "x": 780,
+        "y": 620,
+        "w": 280,
+        "h": 40
+      }
+    ],
+    "objectLayers": [],
+    "objectLayersReady": false,
+    "objectBgDecodedBytes": 0,
+    "surveyed": true,
+    "pendingRegeneration": true
+  },
+  "room-parlor": {
+    "doorHeightPx": 495,
+    "ceilingPx": 540,
+    "pxPerMeter": 200,
+    "spriteTargetPx": 340,
+    "floorY": 740,
+    "walkBand": [
+      720,
+      760
+    ],
+    "spriteX": 600,
+    "furnitureFootprints": [
+      {
+        "x": 180,
+        "y": 620,
+        "w": 400,
+        "h": 40
+      },
+      {
+        "x": 0,
+        "y": 660,
+        "w": 200,
+        "h": 40
+      },
+      {
+        "x": 560,
+        "y": 660,
+        "w": 230,
+        "h": 40
+      },
+      {
+        "x": 740,
+        "y": 600,
+        "w": 270,
+        "h": 40
+      },
+      {
+        "x": 1130,
+        "y": 640,
+        "w": 170,
+        "h": 40
+      }
+    ],
+    "objectLayers": [],
+    "objectLayersReady": false,
+    "objectBgDecodedBytes": 0,
+    "surveyed": true,
+    "pendingRegeneration": true
+  },
+  "v4-obj-study-bg": {
+    "doorHeightPx": 0,
+    "ceilingPx": 0,
+    "pxPerMeter": 200,
+    "spriteTargetPx": 340,
+    "floorY": 740,
+    "walkBand": [
+      700,
+      760
+    ],
+    "spriteX": 620,
+    "furnitureFootprints": [],
+    "objectLayers": [],
+    "objectLayersReady": false,
+    "objectBgDecodedBytes": 0,
+    "surveyed": false,
+    "pendingRegeneration": true
+  },
+  "v4-obj-bookcase": {
+    "doorHeightPx": 0,
+    "ceilingPx": 0,
+    "pxPerMeter": 200,
+    "spriteTargetPx": 340,
+    "floorY": 740,
+    "walkBand": [
+      700,
+      760
+    ],
+    "spriteX": 620,
+    "furnitureFootprints": [],
+    "objectLayers": [],
+    "objectLayersReady": false,
+    "objectBgDecodedBytes": 0,
+    "surveyed": false,
+    "pendingRegeneration": true
+  },
+  "v4-obj-chair": {
+    "doorHeightPx": 0,
+    "ceilingPx": 0,
+    "pxPerMeter": 200,
+    "spriteTargetPx": 340,
+    "floorY": 740,
+    "walkBand": [
+      700,
+      760
+    ],
+    "spriteX": 620,
+    "furnitureFootprints": [],
+    "objectLayers": [],
+    "objectLayersReady": false,
+    "objectBgDecodedBytes": 0,
+    "surveyed": false,
+    "pendingRegeneration": true
+  },
+  "v4-obj-desk": {
+    "doorHeightPx": 0,
+    "ceilingPx": 0,
+    "pxPerMeter": 200,
+    "spriteTargetPx": 340,
+    "floorY": 740,
+    "walkBand": [
+      700,
+      760
+    ],
+    "spriteX": 620,
+    "furnitureFootprints": [],
+    "objectLayers": [],
+    "objectLayersReady": false,
+    "objectBgDecodedBytes": 0,
+    "surveyed": false,
+    "pendingRegeneration": true
+  },
+  "v4-obj-fireplace": {
+    "doorHeightPx": 0,
+    "ceilingPx": 0,
+    "pxPerMeter": 200,
+    "spriteTargetPx": 340,
+    "floorY": 740,
+    "walkBand": [
+      700,
+      760
+    ],
+    "spriteX": 620,
+    "furnitureFootprints": [],
+    "objectLayers": [],
+    "objectLayersReady": false,
+    "objectBgDecodedBytes": 0,
+    "surveyed": false,
+    "pendingRegeneration": true
+  }
 }
 
-export const ASSET_TOTAL_BYTES = 409969
+export const ASSET_TOTAL_BYTES = 559968

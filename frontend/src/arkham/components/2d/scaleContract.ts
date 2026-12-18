@@ -1,3 +1,4 @@
+import type { ObjectLayer } from './objectLayers'
 /* WP19 S1-B — the world scale ruler. SINGLE SOURCE for every size in the
  * diorama. Nothing else may hard-code a pixel height for a person, a door or a
  * piece of furniture.
@@ -34,6 +35,11 @@ export const STANDARD_PX = {
  * stretched. */
 export const DOOR_RATIO_BAND: readonly [number, number] = [0.45, 0.55]
 export const CEILING_RATIO_BAND: readonly [number, number] = [0.65, 0.75]
+/* DEVIATION-WP19-A13-BAND (object-layer model): the door lives in L0 at k_bg
+ * (0.85), so 2.0m -> 340px / 800 = 0.425, and ceiling 2.8m -> 476px / 800 =
+ * 0.595. The composite-board bands above stay for the v2 interim boards. */
+export const OBJECT_DOOR_RATIO_BAND: readonly [number, number] = [0.4, 0.46]
+export const OBJECT_CEILING_RATIO_BAND: readonly [number, number] = [0.57, 0.63]
 export const SPRITE_HEIGHT_TOLERANCE = 0.02
 export const SPRITE_DOOR_RATIO = 0.85
 export const SPRITE_DOOR_TOLERANCE = 0.03
@@ -64,6 +70,11 @@ export interface BoardScaleRecord {
   /* True when the measured art cannot meet the bands under any uniform scale
    * and is awaiting regeneration through the supervisor's pipeline. */
   pendingRegeneration?: boolean
+  /* Object-layer assembly (S4-early spike). Present once a room's object
+   * cutouts are delivered; objectLayersReady gates the composite fallback. */
+  objectLayers?: ObjectLayer[]
+  objectLayersReady?: boolean
+  objectBgDecodedBytes?: number
 }
 
 export function boardScaleCheck(record: BoardScaleRecord): {

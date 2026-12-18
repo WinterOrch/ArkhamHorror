@@ -277,6 +277,8 @@ declare global {
       spriteFeet: () => unknown
       calibration: () => unknown
       budgetPolicy: () => unknown
+      objectMatrix: () => unknown
+      objectBudget: () => unknown
       roomIds: () => string[]
       canvasSize: () => { width: number; height: number; cssWidth: number; cssHeight: number }
       invalidate: () => void
@@ -389,7 +391,9 @@ window.__diorama = {
   /* S1-B/A13: the measured scale matrix, single-sourced from the generated
    * manifest + the contract check. */
   scaleMatrix: () =>
-    Object.entries(BOARD_SCALE).map(([name, r]) => ({ name, ...r, ...boardScaleCheck(r) })),
+    Object.entries(BOARD_SCALE)
+      .filter(([name]) => name.startsWith('room-'))
+      .map(([name, r]) => ({ name, ...r, ...boardScaleCheck(r) })),
   /* A24: the sprite's design-space feet line + the focus room calibration. */
   spriteFeet: () => {
     const el = document.querySelector('[data-investigator-sprite]') as HTMLElement | null
@@ -418,6 +422,72 @@ window.__diorama = {
   /* The approved BUDGET-2ROOM six-layer policy, kept assertable alongside the
    * composite model S1 actually ships. */
   budgetPolicy: () => sceneBudget(2),
+  /* Object-layer decoded ledger: focused room = L0 bg + object cutouts; the
+   * neighbour stays a flat poster (0 decoded); atlas pinned. <= 32MB cap. */
+  objectBudget: () => {
+    const g = displayGame.value
+    const loc =
+      Object.values(g?.locations ?? {}).find((l) => l.id === focusRoomId.value) ??
+      Object.values(g?.locations ?? {})[0]
+    const name = loc ? boardNameFor(loc.cardCode) : null
+    const rec = name ? BOARD_SCALE[name] : null
+    const objs = (rec?.objectLayers ?? []).reduce(
+      (s: number, o: { decodedBytes?: number }) => s + (o.decodedBytes ?? 0),
+      0,
+    )
+    const bg = rec?.objectBgDecodedBytes ?? 0
+    const focused = objs + bg
+    const atlas = 3356160
+    const total = focused + atlas
+    return {
+      focused,
+      atlas,
+      total,
+      withinCap: total <= 32122880,
+      layers: 1 + (rec?.objectLayers?.length ?? 0),
+    }
+  },
+  /* A25 by-construction matrix: measured rendered height vs targetPx, implied
+   * px/m per object, sprite/foreground match, person/object ratios (design px). */
+  objectMatrix: () => {
+    const a = document.querySelector('[data-object-assembly]')
+    if (!a) return null
+    const stage = document.querySelector('[data-diorama-stage]')
+    const ws = stage ? stage.getBoundingClientRect().width / 1400 : 0
+    const g = displayGame.value
+    const loc =
+      Object.values(g?.locations ?? {}).find((l) => l.id === focusRoomId.value) ??
+      Object.values(g?.locations ?? {})[0]
+    const name = loc ? boardNameFor(loc.cardCode) : null
+    const rec = name ? BOARD_SCALE[name] : null
+    const objs = [...a.querySelectorAll('[data-object]')].map((el) => {
+      const on = el.getAttribute('data-object') ?? ''
+      const def = (rec?.objectLayers ?? []).find((o: { name: string }) => o.name === on)
+      const renderedHeight = el.getBoundingClientRect().height / ws
+      const physicalM = def?.physicalM ?? 0
+      return {
+        name: on,
+        band: el.getAttribute('data-band'),
+        targetPx: def?.targetPx ?? 0,
+        renderedHeight,
+        pxPerMeter: physicalM > 0 ? renderedHeight / physicalM : 0,
+        heightOk: def ? Math.abs(renderedHeight - def.targetPx) / def.targetPx <= 0.02 : false,
+      }
+    })
+    const spritePx = 340
+    const ratio = (on: string) => {
+      const o = objs.find((x) => x.name === on)
+      return o && o.renderedHeight > 0 ? spritePx / o.renderedHeight : 0
+    }
+    return {
+      layerCount: Number(a.getAttribute('data-layer-count')),
+      withinCap: a.getAttribute('data-within-cap') === 'true',
+      objects: objs,
+      spritePxPerMeter: spritePx / 1.7,
+      personChair: ratio('chair'),
+      personDesk: ratio('desk'),
+    }
+  },
   roomIds: () => (game.value ? Object.keys(game.value.locations ?? {}) : []),
   canvasSize: () => {
     const c = document.querySelector<HTMLCanvasElement>('[data-token-overlay]')

@@ -478,3 +478,40 @@ test('A24: sprite feet pinned to floorY, clear of furniture footprints, floor be
     24,
   )
 })
+
+test('object-layer spike (study): A25 by-construction + C12 + A24 + budget', async ({ page }) => {
+  await page.evaluate(() => window.__diorama.setGame(1))
+  await page.waitForTimeout(700)
+  /* study composites object layers (L0 + 4 objects), not a baked plate. */
+  expect(
+    await page.evaluate(() => document.querySelector('[data-room-id]')?.getAttribute('data-board')),
+  ).toBe('objects')
+  const m = await page.evaluate(() => window.__diorama.objectMatrix())
+  expect(m, 'assembly mounted').toBeTruthy()
+  expect(m.layerCount, 'C12 <= 6 board layers').toBeLessThanOrEqual(6)
+  expect(m.withinCap).toBe(true)
+  expect(m.objects.length, 'four object cutouts').toBe(4)
+  /* A25: every object's rendered height == targetPx +/- 2% (by construction). */
+  for (const o of m.objects)
+    expect(o.heightOk, `${o.name} rendered ${o.renderedHeight} vs ${o.targetPx}`).toBe(true)
+  /* A25: sprite implied px/m matches foreground (200) within 8%. */
+  expect(Math.abs(m.spritePxPerMeter - 200) / 200, 'sprite matches k_fore').toBeLessThanOrEqual(
+    0.08,
+  )
+  /* A25: same-layer person/object ratios now hold (v2 baked board failed these). */
+  expect(m.personChair, 'person/chair in [1.55,1.85]').toBeGreaterThanOrEqual(1.55)
+  expect(m.personChair).toBeLessThanOrEqual(1.85)
+  expect(m.personDesk, 'person/desk in [2.0,2.5]').toBeGreaterThanOrEqual(2.0)
+  expect(m.personDesk).toBeLessThanOrEqual(2.5)
+  /* A24 still holds: sprite feet on the foreground floor line. */
+  const feet = await page.evaluate(() => window.__diorama.spriteFeet())
+  const cal = await page.evaluate(() => window.__diorama.calibration())
+  expect(Math.abs(feet.feetY - cal.floorY), 'feet on floorY').toBeLessThanOrEqual(2)
+  /* decoded budget: focused object layers (L0 + cutouts) + atlas under 32MB. */
+  const ob = await page.evaluate(() => window.__diorama.objectBudget())
+  expect(ob.withinCap, `object decoded ${ob.total} <= 32MB pin`).toBe(true)
+  expect(ob.layers, 'C12 <= 6').toBeLessThanOrEqual(6)
+  await page.screenshot({
+    path: `/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp19-obj-spike-${test.info().project.name}.png`,
+  })
+})

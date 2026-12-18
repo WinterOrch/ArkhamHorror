@@ -117,6 +117,65 @@ const CALIBRATION = {
 }
 const SPRITE_TARGET_PX = { 'char-investigator': 340, 'enemy-ghoul-priest': 380 }
 
+/* Object-layer assembly (S4-early spike, study first). targetPx is derived by
+ * construction (physicalM * 200 * k_band) in objectLayers.ts; here we record the
+ * placement + physical metres + band. v4 cutouts (empty shell + desk/chair/
+ * bookcase/fireplace) are produced by the supervisor and delivered later, so
+ * objectLayersReady stays false until they land; the v2 composite is interim. */
+const K_BAND = { foreground: 1.0, mid: 0.92, background: 0.85 }
+/* Decoded footprint (w*h*4) of each study object asset at its shipped size. */
+const OBJ_DECODED = {
+  'v4-obj-study-bg': 1400 * 800 * 4,
+  'v4-obj-bookcase': 608 * 810 * 4,
+  'v4-obj-chair': 368 * 368 * 4,
+  'v4-obj-desk': 483 * 276 * 4,
+  'v4-obj-fireplace': 589 * 442 * 4,
+}
+const OBJECT_LAYERS = {
+  'room-study': [
+    {
+      name: 'bookcase',
+      src: 'v4-obj-bookcase',
+      physicalM: 2.2,
+      band: 'mid',
+      x: 250,
+      baseY: 680,
+      z: 1,
+      aspect: 0.75,
+    },
+    {
+      name: 'desk',
+      src: 'v4-obj-desk',
+      physicalM: 0.75,
+      band: 'mid',
+      x: 40,
+      baseY: 700,
+      z: 2,
+      aspect: 1.75,
+    },
+    {
+      name: 'fireplace',
+      src: 'v4-obj-fireplace',
+      physicalM: 1.2,
+      band: 'mid',
+      x: 560,
+      baseY: 680,
+      z: 2,
+      aspect: 1.3333,
+    },
+    {
+      name: 'chair',
+      src: 'v4-obj-chair',
+      physicalM: 1.0,
+      band: 'mid',
+      x: 850,
+      baseY: 700,
+      z: 3,
+      aspect: 1.0,
+    },
+  ],
+}
+
 /* name, source file, target size, cutout?, flatten? */
 /* v2 (user ruling): 1930s-40s pulp/adventure-strip replaces the v1 Tintin
  * clear-line art, which is deprecated. The investigator slot ships Roland Banks
@@ -186,6 +245,37 @@ const ASSETS = [
     file: 'v2-enemy-ghoul-priest.png',
     w: 570,
     h: 736,
+    cutout: true,
+    flatten: false,
+  },
+  /* v4 study object-layer spike: empty shell (full board) + four white-bg object
+   * cutouts. Object asset height = ceil(targetPx * 2) for DPR2 crispness; width
+   * carries the native aspect. Decoded budget stays well under the 32MB cap. */
+  {
+    name: 'v4-obj-study-bg',
+    file: 'v4-obj-study-bg.png',
+    w: 1400,
+    h: 800,
+    cutout: true,
+    flatten: true,
+    zoom: 1.0,
+    trimFrame: true,
+  },
+  {
+    name: 'v4-obj-bookcase',
+    file: 'v4-obj-bookcase.png',
+    w: 608,
+    h: 810,
+    cutout: true,
+    flatten: false,
+  },
+  { name: 'v4-obj-chair', file: 'v4-obj-chair.png', w: 368, h: 368, cutout: true, flatten: false },
+  { name: 'v4-obj-desk', file: 'v4-obj-desk.png', w: 483, h: 276, cutout: true, flatten: false },
+  {
+    name: 'v4-obj-fireplace',
+    file: 'v4-obj-fireplace.png',
+    w: 589,
+    h: 442,
     cutout: true,
     flatten: false,
   },
@@ -492,6 +582,16 @@ async function main() {
         walkBand: cal.walkBand,
         spriteX: cal.spriteX,
         furnitureFootprints: cal.furnitureFootprints,
+        objectLayers: (OBJECT_LAYERS[r.name] ?? []).map((o) => ({
+          ...o,
+          targetPx: o.physicalM * 200 * K_BAND[o.band],
+          parallax: o.band === 'mid' ? 0.92 : o.band === 'background' ? 0.85 : 1.0,
+          src: `/diorama/${o.src}.avif`,
+          maskSrc: `/diorama/${o.src}-mask.avif`,
+          decodedBytes: OBJ_DECODED[o.src] ?? 0,
+        })),
+        objectLayersReady: r.name === 'room-study',
+        objectBgDecodedBytes: r.name === 'room-study' ? OBJ_DECODED['v4-obj-study-bg'] : 0,
         ...(survey.deskPx != null ? { deskPx: survey.deskPx } : {}),
         ...(survey.chairBackPx != null ? { chairBackPx: survey.chairBackPx } : {}),
         ...(survey.bookcasePx != null ? { bookcasePx: survey.bookcasePx } : {}),

@@ -40,6 +40,7 @@ import {
 import { visibilityPolygon, type Point } from './fogSweep'
 import { SPRITE_METRICS, BOARD_SCALE } from './dioramaManifest'
 import type { BoardScaleRecord } from './scaleContract'
+import type { ObjectLayer } from './objectLayers'
 import RoomLayer from './RoomLayer.vue'
 import FogMask from './FogMask.vue'
 import InvestigatorSprite from './InvestigatorSprite.vue'
@@ -159,6 +160,16 @@ const calibrationFor = (roomId: string): BoardScaleRecord | null => {
   const name = boardNameFor(room.cardCode)
   return name ? (BOARD_SCALE[name] ?? null) : null
 }
+
+/* Object-layer assembly (spike): a room whose object layers are ready composites
+ * L0 + objects; otherwise it keeps the v2 interim composite plate. */
+const objectLayersFor = (room: PublicRoomView): ObjectLayer[] => {
+  const name = boardNameFor(room.cardCode)
+  const rec = name ? BOARD_SCALE[name] : null
+  return rec?.objectLayersReady ? ((rec.objectLayers ?? []) as ObjectLayer[]) : []
+}
+const bgUrlFor = (room: PublicRoomView): string | null =>
+  objectLayersFor(room).length > 0 ? '/diorama/v4-obj-study-bg.avif' : null
 
 const spritePosition = (roomId: string, index: number): { x: number; y: number } => {
   const cal = calibrationFor(roomId)
@@ -418,6 +429,8 @@ defineExpose({ measure, invalidate: loop.invalidate, resident, rooms, tokenRects
         :pan-y="panY"
         :board-url="boardFor(room)"
         :board-mask-url="boardMaskFor(room)"
+        :object-layers="objectLayersFor(room)"
+        :bg-url="bgUrlFor(room)"
         :flipping="flippingRoom === room.id"
         :glowing="glowingRoom === room.id"
         :style="{

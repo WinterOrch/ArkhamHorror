@@ -15,6 +15,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { fogOpacity, type PublicRoomView } from './DirectorQueue'
+import ObjectAssembly from './ObjectAssembly.vue'
+import type { ObjectLayer } from './objectLayers'
 
 const props = withDefaults(
   defineProps<{
@@ -37,6 +39,12 @@ const props = withDefaults(
     flipping?: boolean
     /* DoorGlow beat: the affordance pulses while a reveal is being offered. */
     glowing?: boolean
+    /* Object-layer assembly (S4-early spike): when present, the room composites
+     * an empty shell L0 + independently-scaled object cutouts L1..L4 instead of
+     * a baked composite plate. Only inserted for a revealed room (A1). */
+    objectLayers?: ObjectLayer[]
+    bgUrl?: string | null
+    bgMaskUrl?: string | null
   }>(),
   {
     panX: 0,
@@ -46,6 +54,9 @@ const props = withDefaults(
     boardMaskUrl: null,
     flipping: false,
     glowing: false,
+    objectLayers: () => [],
+    bgUrl: null,
+    bgMaskUrl: null,
   },
 )
 
@@ -53,6 +64,7 @@ const { t } = useI18n()
 
 const revealed = computed(() => props.room.revealed)
 const full = computed(() => !props.poster)
+const objectMode = computed(() => props.objectLayers.length > 0)
 const fog = computed(() => fogOpacity(props.room))
 
 /* Public geometry: one door affordance per published connection. Nothing here
@@ -92,26 +104,46 @@ const artStyle = computed(() => {
     :data-revealed="revealed ? 'true' : 'false'"
     :data-poster="poster ? 'true' : 'false'"
     :data-room-fog="fog"
-    :data-board="boardUrl ? 'avif' : 'css'"
+    :data-board="objectMode ? 'objects' : boardUrl ? 'avif' : 'css'"
     :style="layerStyle"
   >
     <template v-if="revealed">
-      <div class="dk2-layer dk2-layer--far" data-layer="far" />
-      <template v-if="full">
-        <div class="dk2-layer dk2-layer--mid" data-layer="mid">
-          <div v-if="boardUrl" class="dk2-art" data-room-art :style="artStyle" />
-        </div>
-        <div class="dk2-layer dk2-layer--near" data-layer="near" />
-        <div class="dk2-layer dk2-layer--occluder" data-layer="occluder" />
+      <!-- Object-layer assembly (spike): L0 shell + L1..L4 objects, by-construction
+           scaled. Replaces the baked composite when object layers are ready. -->
+      <ObjectAssembly
+        v-if="objectMode && full"
+        :bg-url="bgUrl"
+        :bg-mask-url="bgMaskUrl"
+        :layers="objectLayers"
+        :width="1400"
+        :height="800"
+        :pan-x="panX"
+      />
+      <template v-if="!objectMode">
+        <div class="dk2-layer dk2-layer--far" data-layer="far" />
+        <template v-if="full">
+          <div class="dk2-layer dk2-layer--mid" data-layer="mid">
+            <div v-if="boardUrl" class="dk2-art" data-room-art :style="artStyle" />
+          </div>
+          <div class="dk2-layer dk2-layer--near" data-layer="near" />
+          <div class="dk2-layer dk2-layer--occluder" data-layer="occluder" />
+        </template>
       </template>
-      <div
-        class="dk2-layer dk2-layer--doors"
-        :class="{ 'dk2-layer--glow': glowing }"
-        data-layer="door-mask"
-      >
-        <span v-for="door in doors" :key="door.id" class="dk2-door" :style="{ left: door.left }" />
-      </div>
-      <div v-if="full" class="dk2-layer dk2-layer--light" data-layer="light-cone" />
+      <template v-if="!objectMode">
+        <div
+          class="dk2-layer dk2-layer--doors"
+          :class="{ 'dk2-layer--glow': glowing }"
+          data-layer="door-mask"
+        >
+          <span
+            v-for="door in doors"
+            :key="door.id"
+            class="dk2-door"
+            :style="{ left: door.left }"
+          />
+        </div>
+        <div v-if="full" class="dk2-layer dk2-layer--light" data-layer="light-cone" />
+      </template>
     </template>
     <template v-else>
       <!-- A1: one flat generic plate, identical for every unrevealed room. -->
