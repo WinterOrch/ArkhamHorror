@@ -38,7 +38,8 @@ import {
   INVESTIGATOR_SPRITE,
 } from './roomBoards'
 import { visibilityPolygon, type Point } from './fogSweep'
-import { SPRITE_METRICS } from './dioramaManifest'
+import { SPRITE_METRICS, BOARD_SCALE } from './dioramaManifest'
+import type { BoardScaleRecord } from './scaleContract'
 import RoomLayer from './RoomLayer.vue'
 import FogMask from './FogMask.vue'
 import InvestigatorSprite from './InvestigatorSprite.vue'
@@ -150,10 +151,25 @@ const enemies = computed(() =>
     ),
 )
 
-const spritePosition = (roomId: string, index: number): { x: number; y: number } => ({
-  x: roomX(roomId) + 220 + index * 90,
-  y: DESIGN_HEIGHT - 60 - investigatorTargetPx,
-})
+/* A24: per-room standing calibration (floor contact line + open walk-band spot).
+ * Falls back to the foreground floor if a board has not been calibrated. */
+const calibrationFor = (roomId: string): BoardScaleRecord | null => {
+  const room = rooms.value.find((r) => r.id === roomId)
+  if (!room) return null
+  const name = boardNameFor(room.cardCode)
+  return name ? (BOARD_SCALE[name] ?? null) : null
+}
+
+const spritePosition = (roomId: string, index: number): { x: number; y: number } => {
+  const cal = calibrationFor(roomId)
+  const floorY = cal?.floorY ?? DESIGN_HEIGHT - 60
+  const baseX = cal?.spriteX ?? 220
+  return {
+    x: roomX(roomId) + baseX + index * 90,
+    /* feet pinned to the floor contact line -- no floating (A24). */
+    y: floorY - investigatorTargetPx,
+  }
+}
 
 const enemyPosition = (roomId: string, index: number): { x: number; y: number } => ({
   x: roomX(roomId) + 760 + index * 110,
@@ -528,7 +544,12 @@ defineExpose({ measure, invalidate: loop.invalidate, resident, rooms, tokenRects
       />
     </div>
 
-    <ScaleRuler v-if="showRuler" :width="DESIGN_WIDTH" :height="DESIGN_HEIGHT" />
+    <ScaleRuler
+      v-if="showRuler"
+      :width="DESIGN_WIDTH"
+      :height="DESIGN_HEIGHT"
+      :calibration="calibrationFor(focusedRoomId || '')"
+    />
 
     <div v-if="beatKind === 'PhaseBanner'" class="dk2-banner" data-phase-banner>
       {{ activeBeat?.payload.label ?? '' }}

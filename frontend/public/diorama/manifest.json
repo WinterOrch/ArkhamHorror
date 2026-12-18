@@ -15,46 +15,220 @@
   },
   "boardScale": {
     "room-study": {
-      "doorHeightPx": 374,
-      "ceilingPx": 637,
+      "doorHeightPx": 415,
+      "ceilingPx": 517,
       "pxPerMeter": 200,
       "spriteTargetPx": 340,
-      "deskPx": 186,
-      "chairBackPx": 220,
-      "bookcasePx": 514,
-      "windowsillPx": 167,
+      "floorY": 740,
+      "walkBand": [
+        700,
+        760
+      ],
+      "spriteX": 620,
+      "furnitureFootprints": [
+        {
+          "x": 40,
+          "y": 660,
+          "w": 350,
+          "h": 40
+        },
+        {
+          "x": 250,
+          "y": 620,
+          "w": 280,
+          "h": 40
+        },
+        {
+          "x": 560,
+          "y": 620,
+          "w": 320,
+          "h": 40
+        },
+        {
+          "x": 850,
+          "y": 660,
+          "w": 310,
+          "h": 40
+        }
+      ],
       "surveyed": true,
       "pendingRegeneration": true
     },
     "room-hallway": {
-      "doorHeightPx": 605,
-      "ceilingPx": 675,
+      "doorHeightPx": 420,
+      "ceilingPx": 550,
       "pxPerMeter": 200,
       "spriteTargetPx": 340,
+      "floorY": 745,
+      "walkBand": [
+        720,
+        760
+      ],
+      "spriteX": 600,
+      "furnitureFootprints": [
+        {
+          "x": 100,
+          "y": 650,
+          "w": 350,
+          "h": 40
+        },
+        {
+          "x": 480,
+          "y": 620,
+          "w": 170,
+          "h": 40
+        },
+        {
+          "x": 680,
+          "y": 620,
+          "w": 140,
+          "h": 40
+        },
+        {
+          "x": 850,
+          "y": 600,
+          "w": 180,
+          "h": 40
+        },
+        {
+          "x": 1030,
+          "y": 640,
+          "w": 200,
+          "h": 40
+        }
+      ],
       "surveyed": true,
       "pendingRegeneration": true
     },
     "room-attic": {
-      "doorHeightPx": 0,
-      "ceilingPx": 750,
+      "doorHeightPx": 380,
+      "ceilingPx": 520,
       "pxPerMeter": 200,
       "spriteTargetPx": 340,
+      "floorY": 740,
+      "walkBand": [
+        700,
+        760
+      ],
+      "spriteX": 700,
+      "furnitureFootprints": [
+        {
+          "x": 100,
+          "y": 600,
+          "w": 200,
+          "h": 40
+        },
+        {
+          "x": 330,
+          "y": 620,
+          "w": 170,
+          "h": 40
+        },
+        {
+          "x": 300,
+          "y": 620,
+          "w": 320,
+          "h": 40
+        },
+        {
+          "x": 850,
+          "y": 620,
+          "w": 180,
+          "h": 40
+        },
+        {
+          "x": 1180,
+          "y": 600,
+          "w": 170,
+          "h": 40
+        }
+      ],
       "surveyed": true,
       "pendingRegeneration": true
     },
     "room-cellar": {
-      "doorHeightPx": 0,
-      "ceilingPx": 630,
+      "doorHeightPx": 495,
+      "ceilingPx": 580,
       "pxPerMeter": 200,
       "spriteTargetPx": 340,
+      "floorY": 740,
+      "walkBand": [
+        720,
+        760
+      ],
+      "spriteX": 600,
+      "furnitureFootprints": [
+        {
+          "x": 0,
+          "y": 600,
+          "w": 230,
+          "h": 40
+        },
+        {
+          "x": 200,
+          "y": 640,
+          "w": 270,
+          "h": 40
+        },
+        {
+          "x": 500,
+          "y": 640,
+          "w": 270,
+          "h": 40
+        },
+        {
+          "x": 780,
+          "y": 620,
+          "w": 280,
+          "h": 40
+        }
+      ],
       "surveyed": true,
       "pendingRegeneration": true
     },
     "room-parlor": {
-      "doorHeightPx": 450,
-      "ceilingPx": 630,
+      "doorHeightPx": 495,
+      "ceilingPx": 540,
       "pxPerMeter": 200,
       "spriteTargetPx": 340,
+      "floorY": 740,
+      "walkBand": [
+        720,
+        760
+      ],
+      "spriteX": 600,
+      "furnitureFootprints": [
+        {
+          "x": 180,
+          "y": 620,
+          "w": 400,
+          "h": 40
+        },
+        {
+          "x": 0,
+          "y": 660,
+          "w": 200,
+          "h": 40
+        },
+        {
+          "x": 560,
+          "y": 660,
+          "w": 230,
+          "h": 40
+        },
+        {
+          "x": 740,
+          "y": 600,
+          "w": 270,
+          "h": 40
+        },
+        {
+          "x": 1130,
+          "y": 640,
+          "w": 170,
+          "h": 40
+        }
+      ],
       "surveyed": true,
       "pendingRegeneration": true
     }
@@ -64,10 +238,10 @@
       "assetWidth": 570,
       "assetHeight": 736,
       "alphaBBox": [
-        182,
-        27,
-        386,
-        702
+        153,
+        1,
+        414,
+        735
       ],
       "targetPx": 340
     },
@@ -75,10 +249,10 @@
       "assetWidth": 570,
       "assetHeight": 736,
       "alphaBBox": [
-        142,
-        43,
-        420,
-        692
+        73,
+        4,
+        510,
+        732
       ],
       "targetPx": 380
     }
@@ -87,7 +261,7 @@
     {
       "name": "room-study",
       "size": "1400x800",
-      "bytes": 28678,
+      "bytes": 63765,
       "maskBytes": 341,
       "alphaBBox": [
         0,
@@ -95,8 +269,8 @@
         1399,
         799
       ],
-      "removed": 306987,
-      "flattened": 678223,
+      "removed": 199354,
+      "flattened": 627459,
       "opaque": 1120000,
       "coverage": 1,
       "bbox": [
@@ -109,7 +283,7 @@
     {
       "name": "room-hallway",
       "size": "1400x800",
-      "bytes": 30228,
+      "bytes": 58836,
       "maskBytes": 341,
       "alphaBBox": [
         0,
@@ -117,8 +291,8 @@
         1399,
         799
       ],
-      "removed": 389008,
-      "flattened": 520773,
+      "removed": 157115,
+      "flattened": 736617,
       "opaque": 1120000,
       "coverage": 1,
       "bbox": [
@@ -131,7 +305,7 @@
     {
       "name": "room-attic",
       "size": "1400x800",
-      "bytes": 35694,
+      "bytes": 65551,
       "maskBytes": 341,
       "alphaBBox": [
         0,
@@ -139,8 +313,8 @@
         1399,
         799
       ],
-      "removed": 481976,
-      "flattened": 486328,
+      "removed": 257197,
+      "flattened": 569542,
       "opaque": 1120000,
       "coverage": 1,
       "bbox": [
@@ -153,7 +327,7 @@
     {
       "name": "room-cellar",
       "size": "1400x800",
-      "bytes": 36377,
+      "bytes": 84613,
       "maskBytes": 341,
       "alphaBBox": [
         0,
@@ -161,8 +335,8 @@
         1399,
         799
       ],
-      "removed": 342188,
-      "flattened": 639988,
+      "removed": 225550,
+      "flattened": 523178,
       "opaque": 1120000,
       "coverage": 1,
       "bbox": [
@@ -175,7 +349,7 @@
     {
       "name": "room-parlor",
       "size": "1400x800",
-      "bytes": 35014,
+      "bytes": 59370,
       "maskBytes": 341,
       "alphaBBox": [
         0,
@@ -183,8 +357,8 @@
         1399,
         799
       ],
-      "removed": 382666,
-      "flattened": 540504,
+      "removed": 188955,
+      "flattened": 638988,
       "opaque": 1120000,
       "coverage": 1,
       "bbox": [
@@ -197,47 +371,47 @@
     {
       "name": "char-investigator",
       "size": "570x736",
-      "bytes": 11004,
-      "maskBytes": 3081,
+      "bytes": 28147,
+      "maskBytes": 1112,
       "alphaBBox": [
-        182,
-        27,
-        386,
-        702
+        153,
+        1,
+        414,
+        735
       ],
-      "removed": 327866,
+      "removed": 311993,
       "flattened": 0,
-      "opaque": 91654,
-      "coverage": 0.2185,
+      "opaque": 107527,
+      "coverage": 0.2563,
       "bbox": [
-        182,
-        27,
-        386,
-        702
+        153,
+        1,
+        414,
+        735
       ]
     },
     {
       "name": "enemy-ghoul-priest",
       "size": "570x736",
-      "bytes": 10950,
-      "maskBytes": 4799,
+      "bytes": 44739,
+      "maskBytes": 2131,
       "alphaBBox": [
-        142,
-        43,
-        420,
-        692
+        73,
+        4,
+        510,
+        732
       ],
-      "removed": 298037,
+      "removed": 218536,
       "flattened": 0,
-      "opaque": 121483,
-      "coverage": 0.2896,
+      "opaque": 200984,
+      "coverage": 0.4791,
       "bbox": [
-        142,
-        43,
-        420,
-        692
+        73,
+        4,
+        510,
+        732
       ]
     }
   ],
-  "totalBytes": 197530
+  "totalBytes": 409969
 }

@@ -274,6 +274,8 @@ declare global {
       focusRoomId: () => string | null
       scaleMatrix: () => unknown
       worldScale: () => number
+      spriteFeet: () => unknown
+      calibration: () => unknown
       budgetPolicy: () => unknown
       roomIds: () => string[]
       canvasSize: () => { width: number; height: number; cssWidth: number; cssHeight: number }
@@ -388,6 +390,27 @@ window.__diorama = {
    * manifest + the contract check. */
   scaleMatrix: () =>
     Object.entries(BOARD_SCALE).map(([name, r]) => ({ name, ...r, ...boardScaleCheck(r) })),
+  /* A24: the sprite's design-space feet line + the focus room calibration. */
+  spriteFeet: () => {
+    const el = document.querySelector('[data-investigator-sprite]') as HTMLElement | null
+    if (!el) return null
+    const m = new DOMMatrixReadOnly(getComputedStyle(el).transform)
+    return {
+      x: m.e,
+      y: m.f,
+      width: el.offsetWidth,
+      height: el.offsetHeight,
+      feetY: m.f + el.offsetHeight,
+    }
+  },
+  calibration: () => {
+    const g = displayGame.value
+    const loc =
+      Object.values(g?.locations ?? {}).find((l) => l.id === focusRoomId.value) ??
+      Object.values(g?.locations ?? {})[0]
+    const name = loc ? boardNameFor(loc.cardCode) : null
+    return name ? (BOARD_SCALE[name] ?? null) : null
+  },
   worldScale: () => {
     const stage = document.querySelector('[data-diorama-stage]')
     return stage ? stage.getBoundingClientRect().width / 1400 : 0

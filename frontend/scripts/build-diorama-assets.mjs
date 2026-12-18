@@ -38,31 +38,93 @@ const TMP = join(tmpdir(), `diorama-assets-${process.pid}`)
  * MEASURED art, not the contract target -- the contract check reports the gap.
  * Rooms not yet surveyed carry 0 + surveyed:false, which the scale gate treats
  * as red: a board may not enter a scene before it has been surveyed. */
+/* v2 survey (50px grid overlay on the encoded v2 boards; door = door SLAB,
+ * ceiling = back-wall top to back-wall floor line). v2 added doors to attic/
+ * cellar per the scale anchor. cellar/parlor doors run tall (~0.62) and study
+ * ceiling marginal low (~0.646) -> reported for uniform correction/regen. */
 const SURVEY = {
+  'room-study': { doorHeightPx: 415, ceilingPx: 517, surveyed: true },
+  'room-hallway': { doorHeightPx: 420, ceilingPx: 550, surveyed: true },
+  'room-attic': { doorHeightPx: 380, ceilingPx: 520, surveyed: true },
+  'room-cellar': { doorHeightPx: 495, ceilingPx: 580, surveyed: true },
+  'room-parlor': { doorHeightPx: 495, ceilingPx: 540, surveyed: true },
+}
+/* A24 standing contract (scale-ruler.md §6), calibrated per v2 board:
+ * floorY = foreground walk-band floor contact line; walkBand = the open floor
+ * strip in front of the furniture; furnitureFootprints = furniture floor-contact
+ * strips (maxY above the walk band so the sprite's feet never overlap them);
+ * spriteX = an open foreground spot. The sprite's FEET box must be disjoint from
+ * every footprint and pinned to floorY (no floating, no desk-panel overlap). */
+const CALIBRATION = {
   'room-study': {
-    doorHeightPx: 374,
-    ceilingPx: 637,
-    deskPx: 186,
-    chairBackPx: 220,
-    bookcasePx: 514,
-    windowsillPx: 167,
-    surveyed: true,
+    floorY: 740,
+    walkBand: [700, 760],
+    spriteX: 620,
+    furnitureFootprints: [
+      { x: 40, y: 660, w: 350, h: 40 },
+      { x: 250, y: 620, w: 280, h: 40 },
+      { x: 560, y: 620, w: 320, h: 40 },
+      { x: 850, y: 660, w: 310, h: 40 },
+    ],
   },
-  'room-hallway': { doorHeightPx: 605, ceilingPx: 675, surveyed: true },
-  /* attic/cellar carry NO door at all (doorHeightPx 0 = absent, gate red);
-   * parlor's door is marginally tall. Every board's ceiling is out of band.
-   * All five await scale-anchored regeneration through the supervisor. */
-  'room-attic': { doorHeightPx: 0, ceilingPx: 750, surveyed: true },
-  'room-cellar': { doorHeightPx: 0, ceilingPx: 630, surveyed: true },
-  'room-parlor': { doorHeightPx: 450, ceilingPx: 630, surveyed: true },
+  'room-hallway': {
+    floorY: 745,
+    walkBand: [720, 760],
+    spriteX: 600,
+    furnitureFootprints: [
+      { x: 100, y: 650, w: 350, h: 40 },
+      { x: 480, y: 620, w: 170, h: 40 },
+      { x: 680, y: 620, w: 140, h: 40 },
+      { x: 850, y: 600, w: 180, h: 40 },
+      { x: 1030, y: 640, w: 200, h: 40 },
+    ],
+  },
+  'room-attic': {
+    floorY: 740,
+    walkBand: [700, 760],
+    spriteX: 700,
+    furnitureFootprints: [
+      { x: 100, y: 600, w: 200, h: 40 },
+      { x: 330, y: 620, w: 170, h: 40 },
+      { x: 300, y: 620, w: 320, h: 40 },
+      { x: 850, y: 620, w: 180, h: 40 },
+      { x: 1180, y: 600, w: 170, h: 40 },
+    ],
+  },
+  'room-cellar': {
+    floorY: 740,
+    walkBand: [720, 760],
+    spriteX: 600,
+    furnitureFootprints: [
+      { x: 0, y: 600, w: 230, h: 40 },
+      { x: 200, y: 640, w: 270, h: 40 },
+      { x: 500, y: 640, w: 270, h: 40 },
+      { x: 780, y: 620, w: 280, h: 40 },
+    ],
+  },
+  'room-parlor': {
+    floorY: 740,
+    walkBand: [720, 760],
+    spriteX: 600,
+    furnitureFootprints: [
+      { x: 180, y: 620, w: 400, h: 40 },
+      { x: 0, y: 660, w: 200, h: 40 },
+      { x: 560, y: 660, w: 230, h: 40 },
+      { x: 740, y: 600, w: 270, h: 40 },
+      { x: 1130, y: 640, w: 170, h: 40 },
+    ],
+  },
 }
 const SPRITE_TARGET_PX = { 'char-investigator': 340, 'enemy-ghoul-priest': 380 }
 
 /* name, source file, target size, cutout?, flatten? */
+/* v2 (user ruling): 1930s-40s pulp/adventure-strip replaces the v1 Tintin
+ * clear-line art, which is deprecated. The investigator slot ships Roland Banks
+ * (three-piece + fedora + shoulder holster .45) per his own traits. */
 const ASSETS = [
   {
     name: 'room-study',
-    file: 'room-study.png',
+    file: 'v2-room-study.png',
     w: 1400,
     h: 800,
     cutout: true,
@@ -72,7 +134,7 @@ const ASSETS = [
   },
   {
     name: 'room-hallway',
-    file: 'room-hallway.png',
+    file: 'v2-room-hallway.png',
     w: 1400,
     h: 800,
     cutout: true,
@@ -82,7 +144,7 @@ const ASSETS = [
   },
   {
     name: 'room-attic',
-    file: 'room-attic.png',
+    file: 'v2-room-attic.png',
     w: 1400,
     h: 800,
     cutout: true,
@@ -92,7 +154,7 @@ const ASSETS = [
   },
   {
     name: 'room-cellar',
-    file: 'room-cellar.png',
+    file: 'v2-room-cellar.png',
     w: 1400,
     h: 800,
     cutout: true,
@@ -102,7 +164,7 @@ const ASSETS = [
   },
   {
     name: 'room-parlor',
-    file: 'room-parlor.png',
+    file: 'v2-room-parlor.png',
     w: 1400,
     h: 800,
     cutout: true,
@@ -113,7 +175,7 @@ const ASSETS = [
   /* Characters keep their native aspect: they are sprites, not stage boards. */
   {
     name: 'char-investigator',
-    file: 'char-investigator.png',
+    file: 'v2-char-roland-banks.png',
     w: 570,
     h: 736,
     cutout: true,
@@ -121,7 +183,7 @@ const ASSETS = [
   },
   {
     name: 'enemy-ghoul-priest',
-    file: 'enemy-ghoul-priest.png',
+    file: 'v2-enemy-ghoul-priest.png',
     w: 570,
     h: 736,
     cutout: true,
@@ -415,11 +477,21 @@ async function main() {
       }
     } else {
       const survey = SURVEY[r.name] ?? { doorHeightPx: 0, ceilingPx: 0, surveyed: false }
+      const cal = CALIBRATION[r.name] ?? {
+        floorY: 740,
+        walkBand: [700, 760],
+        spriteX: 620,
+        furnitureFootprints: [],
+      }
       boardScale[r.name] = {
         doorHeightPx: survey.doorHeightPx,
         ceilingPx: survey.ceilingPx,
         pxPerMeter: 200,
         spriteTargetPx: 340,
+        floorY: cal.floorY,
+        walkBand: cal.walkBand,
+        spriteX: cal.spriteX,
+        furnitureFootprints: cal.furnitureFootprints,
         ...(survey.deskPx != null ? { deskPx: survey.deskPx } : {}),
         ...(survey.chairBackPx != null ? { chairBackPx: survey.chairBackPx } : {}),
         ...(survey.bookcasePx != null ? { bookcasePx: survey.bookcasePx } : {}),

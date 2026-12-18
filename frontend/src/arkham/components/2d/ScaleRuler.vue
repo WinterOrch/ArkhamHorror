@@ -9,11 +9,12 @@
 import { computed } from 'vue'
 import { isDevBuild } from '@/arkham/displayRules'
 import { PX_PER_METER, STANDARD_PX, BOARD_WIDTH, BOARD_HEIGHT } from './scaleContract'
+import type { BoardScaleRecord } from './scaleContract'
 
-const props = withDefaults(defineProps<{ width?: number; height?: number }>(), {
-  width: BOARD_WIDTH,
-  height: BOARD_HEIGHT,
-})
+const props = withDefaults(
+  defineProps<{ width?: number; height?: number; calibration?: BoardScaleRecord | null }>(),
+  { width: BOARD_WIDTH, height: BOARD_HEIGHT, calibration: null },
+)
 
 const enabled = computed(() => isDevBuild())
 
@@ -53,6 +54,29 @@ const FLOOR = props.height - 60
       />
       <text :x="78" :y="FLOOR - STANDARD_PX.investigator + 16">1.70m</text>
     </g>
+    <!-- A24 calibration: floor contact line + walk band + furniture footprints. -->
+    <g v-if="calibration" class="dk2-ruler-floor" data-ruler="floor">
+      <rect
+        class="dk2-walkband"
+        data-walkband
+        :x="0"
+        :y="calibration.walkBand[0]"
+        :width="width"
+        :height="calibration.walkBand[1] - calibration.walkBand[0]"
+      />
+      <line data-floor-line :x1="0" :y1="calibration.floorY" :x2="width" :y2="calibration.floorY" />
+      <text :x="width - 150" :y="calibration.floorY - 6">floorY {{ calibration.floorY }}</text>
+      <rect
+        v-for="(f, i) in calibration.furnitureFootprints"
+        :key="`fp${i}`"
+        class="dk2-footprint"
+        data-footprint
+        :x="f.x"
+        :y="f.y"
+        :width="f.w"
+        :height="f.h"
+      />
+    </g>
     <g class="dk2-ruler-door" data-ruler="door">
       <line :x1="120" :y1="FLOOR" :x2="120" :y2="FLOOR - STANDARD_PX.door" />
       <line :x1="108" :y1="FLOOR" :x2="132" :y2="FLOOR" />
@@ -87,5 +111,18 @@ const FLOOR = props.height - 60
   fill: var(--dk2-clue);
   font-size: 16px;
   font-family: monospace;
+}
+.dk2-walkband {
+  fill: color-mix(in srgb, var(--dk2-clue) 12%, transparent);
+}
+.dk2-ruler-floor line {
+  stroke: var(--dk2-clue);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.dk2-footprint {
+  fill: color-mix(in srgb, var(--stamp-oxide) 22%, transparent);
+  stroke: var(--stamp-oxide);
+  stroke-width: 1;
 }
 </style>

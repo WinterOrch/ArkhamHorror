@@ -419,3 +419,62 @@ test.fixme('A13-furniture: desk/chair/bookcase/windowsill within +/-5% of the ru
     }
   }
 })
+
+/* ------------------------------------------------------------------ A24 (M2) */
+
+test('A24: sprite feet pinned to floorY, clear of furniture footprints, floor below', async ({
+  page,
+}) => {
+  await page.evaluate(() => window.__diorama.setGame(1))
+  await page.waitForTimeout(500)
+  const feet = await page.evaluate(() => window.__diorama.spriteFeet())
+  const cal = await page.evaluate(() => window.__diorama.calibration())
+  expect(feet, 'sprite must be laid out').not.toBeNull()
+  expect(cal, 'focus room must be calibrated').not.toBeNull()
+
+  /* feet bottom == floorY +/- 2 design px (no floating). */
+  expect(
+    Math.abs(feet.feetY - cal.floorY),
+    `feet ${feet.feetY} vs floorY ${cal.floorY}`,
+  ).toBeLessThanOrEqual(2)
+  /* the figure is the contract height. */
+  expect(Math.abs(feet.height - 340) / 340).toBeLessThanOrEqual(0.02)
+  /* feet box disjoint from every furniture floor footprint (no desk-panel overlap). */
+  const FEET_H = 24
+  const fb = { x: feet.x, y: feet.feetY - FEET_H, w: feet.width, h: FEET_H }
+  for (const f of cal.furnitureFootprints) {
+    const overlap = fb.x < f.x + f.w && fb.x + fb.w > f.x && fb.y < f.y + f.h && fb.y + fb.h > f.y
+    expect(overlap, `feet box overlaps footprint ${JSON.stringify(f)}`).toBe(false)
+  }
+  /* walk band sits below the furniture footprints' maxY. */
+  const maxFp = Math.max(...cal.furnitureFootprints.map((f) => f.y + f.h))
+  expect(cal.walkBand[0]).toBeGreaterThanOrEqual(maxFp)
+
+  /* The pixel row just below the feet is floor, not a black void. */
+  const stageBox = await page.locator('[data-diorama-stage]').boundingBox()
+  const spriteBox = await page.locator('[data-investigator-sprite]').first().boundingBox()
+  const png = (await page.locator('[data-diorama-stage]').screenshot()).toString('base64')
+  const px = await page.evaluate(
+    async ({ png, dx, dy }) => {
+      const img = new Image()
+      img.src = `data:image/png;base64,${png}`
+      await img.decode()
+      const c = document.createElement('canvas')
+      c.width = img.width
+      c.height = img.height
+      const ctx = c.getContext('2d')
+      ctx.drawImage(img, 0, 0)
+      const k = img.width / c.width
+      const d = ctx.getImageData(Math.round(dx * k), Math.round(dy * k), 1, 1).data
+      return [d[0], d[1], d[2]]
+    },
+    {
+      png,
+      dx: spriteBox.x - stageBox.x + spriteBox.width / 2,
+      dy: spriteBox.y - stageBox.y + spriteBox.height + 2,
+    },
+  )
+  expect(px[0] + px[1] + px[2], `pixel below feet ${px} must be floor, not void`).toBeGreaterThan(
+    24,
+  )
+})

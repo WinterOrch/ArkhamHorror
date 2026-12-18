@@ -39,11 +39,23 @@ export const SPRITE_DOOR_RATIO = 0.85
 export const SPRITE_DOOR_TOLERANCE = 0.03
 export const FURNITURE_TOLERANCE = 0.05
 
+export interface Footprint {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 export interface BoardScaleRecord {
   doorHeightPx: number
   ceilingPx: number
   pxPerMeter: number
   spriteTargetPx: number
+  /* A24 standing contract (scale-ruler.md §6). */
+  floorY: number
+  walkBand: [number, number]
+  spriteX: number
+  furnitureFootprints: Footprint[]
   /* Measured furniture, when the board has been surveyed. */
   deskPx?: number
   chairBackPx?: number
@@ -81,6 +93,29 @@ export function boardScaleCheck(record: BoardScaleRecord): {
 export function spriteBoxHeight(targetPx: number, bboxHeight: number, assetHeight: number): number {
   if (bboxHeight <= 0) return targetPx
   return (targetPx * assetHeight) / bboxHeight
+}
+
+/* A24: the sprite's floor-contact (feet) box -- a shallow box at the feet, not
+ * the full body. The body naturally rises in front of the furniture; what must
+ * stay clear of furniture floor footprints is the FEET, pinned to floorY. */
+export const FEET_BOX_HEIGHT = 24
+
+export function feetBox(x: number, width: number, floorY: number): Footprint {
+  return { x, y: floorY - FEET_BOX_HEIGHT, w: width, h: FEET_BOX_HEIGHT }
+}
+
+export function intersects(a: Footprint, b: Footprint): boolean {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
+}
+
+export function feetClearOfFurniture(
+  x: number,
+  width: number,
+  floorY: number,
+  footprints: Footprint[],
+): boolean {
+  const feet = feetBox(x, width, floorY)
+  return footprints.every((f) => !intersects(feet, f))
 }
 
 export function withinTolerance(actual: number, expected: number, tolerance: number): boolean {
