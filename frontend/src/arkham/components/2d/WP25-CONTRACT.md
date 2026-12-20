@@ -203,3 +203,47 @@ S bits 13,391；refs intact。证据 `evidence/wp25-3-kit-<project>.png`（place
 
 ### 状态
 WP25-3 代码面实现 + 实测毕。**现停候 ego 签核**。资产插入待 t1c scene v5 PASS + 监督签核清单。签核后 → WP25-4（3D alpha 纸片人 4–5 层 rig + 敌人纸片；Roland v6 换装 charHeightPx=680→1.70m / pivot[508,1511] 须目视确认）。部署延 WP25-9。
+
+---
+
+## WP25-4 · 3D alpha 纸片人 4–5 层 rig + 敌人纸片（Roland v6 换装）· 完成候 ego 签核
+
+**分支** campaign-25d。仅渲染层。**Roland v6 集成放行**：t1b VERDICT-01001-v6 PASS + 监督收敛 SO-2026-12-21-C（F2 落地 680/18/[508,1511] worldScale 复测 PASS）。ghoul v6r2 补丁中（声明层+robe-ring），签核后插入；本包 enemy placeholder 跑 rig/闸。
+
+### v6 资产（监督签核清单 SO-C，t14 自 ~/diorama-art/out/ 拉入）
+`public/diorama/roland-v6-{legs,torso,armL,armR,head}.avif` + `-mask.avif`（10 文件，transfer≈27.6KB）。cutout PNG 尺寸=proc `scaled` 精确一致（资产即 scaled 分辨率，aspect 无拉伸）。
+
+### 新建（`src/arkham/components/3d/`）
+- `rigContract.ts`（纯函数，node --test 直载）：ROLAND_V6_LAYERS（5 层 z1–5 + scaled/offsetScaled/pivotScaledInLayer/pivotNative/nativeBbox/cornersAlpha/decodedBytes/motion）；**F2** PX_PER_M=400 / CHAR_HEIGHT_PX=680 / CHAR_TOP_SCALED=18 / anatomy 1.70（**禁 698→1.745**）；**F1 DEVIATION-CHAR-ACCEPT-02** GROUND_PIVOT_NATIVE=[508,1511] padded 帧；groundPivotScaled/layerMetricSize/layerWorldCenter/layerWorldPivot/layerPlaneOffset/characterHeightM；**rig motion 声明** legs static / torso breath / armR locked / armL+head sway；clampSway±2.5°；cornersAllZero；dollDecodedBytes=929716；ghoul 解剖 1.90 / 佝偻渲染 1.8825 / 折减系数显式。
+- `PaperDoll3D.ts`：`buildPaperDoll`——5 层 Object3D 枢轴层级（root ground pivot 脚底→每层 pivot Object3D→alphaTest plane）；每层 color+mask AVIF→createImageBitmap 离主线程→CanvasTexture map+alphaMap，**alphaTest0.5+depthWrite+transparent:false**（硬边无排序）；米制 by construction（plane=scaled/400）；**depth band**（z 层分离 + 前景 walkBand）；动画 **sway**（armL+head ±2.5° sin）/ **breath**（torso scale.y 微动，无旋转）/ **lean/flinch**（root 旋转衰减）；armR locked / legs static；**engaged ring**（stamp-oxide 例外色）/ **facedown/Unplaced 通用背**（无身份 A1）；dispose 全 geometry/material/texture。`buildEnemyPlaceholder`（单 plane，佝偻渲染高 1.8825，脚底着地，lurk sway，engaged ring）。
+- `BuildingDiorama.vue`：focus study **v6 rig 取代 v5 单 plane**；onAfterRender 驱动 doll.update(clock)；dispose 含 doll；planeHeightM→doll.heightM(1.70)。
+- harness `tests/diorama-rig-harness.{html,ts}` + `tests/rigContract.test.mjs`（11 单测）+ `tests/mobile-smoke/diorama-rig.spec.mjs`（7×2=14）。
+
+### 锚点实测（双形态 landscape-844x390 + desktop-1440x900，swiftshader，workers=1）
+| 锚点 | 实测 | 判定 |
+|---|---|---|
+| A13-3D 1.70±2% | characterHeightM=1.70；世界 bbox 复测±2%（head 顶 1.70） | ✅ |
+| A24-3D feet==floorY±2px | legs 底世界 y≈0（<0.005m=2px@400）；feetY=0（padded pivot F1） | ✅ |
+| A22-3D 相位+origin 脚底+sway≥1px | update(0.5) swayDeg≠0∈±2.5；armL/head 尖位移≥1px（unit）；origin 脚底 | ✅ |
+| rig motion 声明 | armL/head sway≠0；**armR locked=0**；legs static=0；**torso breath scale.y≠1** | ✅ |
+| A18-3D 四角 alpha0/fringe≤1 | 5 层 cornersAlpha 全 0（proc QA G3）；fringe 1px（G2，unit/资产） | ✅ |
+| engaged ring / facedown 背 | setEngaged/isEngaged 切换；setFacedown 层隐+背显（无身份） | ✅ |
+| enemy placeholder | renderHeightM=1.8825（解剖 1.90 折减） | ✅ |
+| 上传可见 + GPU + dispose | info.textures>0（v6 上传可见）；withinCap；postDisposeInfo{0,0} | ✅ |
+
+### 目视身份确认（监督要求，qwen4-max 自检 evidence/wp25-4-rig-desktop.png）
+**K1–K8 全✓**：olive-brown 宽檐 fedora+深帽带（帽冠 dome 完整）/ tan-olive 风衣立领遮颈 / 腰 strap+扣环 / 右手抓领胸前+头 3/4 图右+左臂垂侧袖口露手 / 深色侧分短发鬓角 / 净面紧绷眉压眼 / **teal-blue rim 图右+暖 key 图左** / pulp ink+halftone。
+**D1–D6 全消失✓**：红 tie / 马甲 / 肩套+.45 / 西装领+白衬衫 / 垂立正姿 / 中性光 皆无（风衣侦探，非 v5 三件套）。5 层重组无可见缝。
+
+### 闸数字（基线红零新增）
+unit **422/415/7**（+11 rig）· smoke 基线 **130/0/452** + **rig 14/0** + building 16/0 + kit 14/0 + spike 18/0（workers=1）· fonts **177** · tc **5** · lint **1+73**（新 0 错）· prettier **473** · build **exit 0 / Game3D 176.19KB gz≤250** · **main 零 three**。
+S bits 13,391；refs intact。
+
+### 注记
+- **ghoul v6r2 待 t1b VERDICT + 监督收敛**（FEATURE-BRIEF-01116 G8 终稿：解剖 1.90 注册 + 佝偻渲染高声明±2% + 折减系数±0.01 + pivot 脚底）；本包 enemy placeholder 跑 rig/闸，签核后替换。
+- **secondary textures=0=frustum cull**（WP25-3 注记）非缺陷；rig 上传可见已由 info.textures>0 + 截图坐实。
+- FOLLOWUP-WP25-GPU-FORMULA（double-DPR）/ DISPOSE-PARITY 承继 WP25-8。
+- engaged ring 用 stamp-oxide #8a3324（批准例外色）；facedown 背用 surface-panel 数值（资产/通用背，非新增 CSS hex）。
+
+### 状态
+WP25-4 Roland v6 rig 实现 + 实测 + 目视身份确认毕。**现停候 ego 签核**。ghoul v6r2 待签核插入。签核后 → WP25-5（FogOverlay2D 全角扫 LOS + 披露双闸）。部署延 WP25-9。

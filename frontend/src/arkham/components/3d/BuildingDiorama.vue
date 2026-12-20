@@ -12,7 +12,7 @@ import * as THREE from 'three'
 import { ThreeScene } from './threeScene'
 import { buildHouse, TextureRoomManager, type HouseAssembly } from './buildingAssembly'
 import { CameraRig, type CameraMode } from './cameraRig'
-import { loadAlphaPlane, type AlphaPlane } from './alphaPlane'
+import { buildPaperDoll, type PaperDoll } from './PaperDoll3D'
 import { insertRoomKit, STUDY_KIT_MANIFEST, type InsertedKit } from './kitPipeline'
 import {
   houseStates,
@@ -23,7 +23,6 @@ import {
   type WireLocation,
 } from './houseLayout'
 import { boardNameFor } from '@/arkham/components/2d/roomBoards'
-import { SPRITE_METRICS } from '@/arkham/components/2d/dioramaManifest'
 
 const props = defineProps<{
   locations: Record<string, WireLocation>
@@ -40,7 +39,8 @@ const engine = shallowRef<ThreeScene | null>(null)
 let house: HouseAssembly | null = null
 let rig: CameraRig | null = null
 let textures: TextureRoomManager | null = null
-let plane: AlphaPlane | null = null
+let doll: PaperDoll | null = null
+const clockStart = performance.now()
 let studyKit: InsertedKit | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
 let lastPromoteMs = 0
@@ -124,25 +124,24 @@ onMounted(async () => {
   const container = containerRef.value
   if (!container) return
   try {
-    const e = new ThreeScene(container, { onPoster: (show) => (posterOn.value = show) })
+    const e = new ThreeScene(container, {
+      onPoster: (show) => (posterOn.value = show),
+      onAfterRender: () => doll?.update((performance.now() - clockStart) / 1000),
+    })
     engine.value = e
     house = buildHouse(states())
     e.scene.add(house.group)
     textures = new TextureRoomManager((t) => e.registerTexture(t))
     rig = new CameraRig(e.camera, e)
 
-    /* focus-room investigator paper-doll for the metric anchor (1.70m). */
-    const metric = SPRITE_METRICS['char-investigator']
-    plane = await loadAlphaPlane({
-      colorUrl: '/diorama/char-investigator.avif',
-      maskUrl: '/diorama/char-investigator-mask.avif',
-      bbox: metric.alphaBBox,
-      heightM: 1.7,
+    /* focus-room investigator: Roland v6 5-layer paper-doll rig (WP25-4,
+     * sign-off SO-2026-12-21-C; 680px->1.70m, padded pivot feet==floorY). */
+    const study = ROOM_BY_KEY['study']
+    doll = await buildPaperDoll({
       scene: e.scene,
       registerTexture: (t) => e.registerTexture(t),
+      position: [study.cx + 0.4, study.floorY, 0.6],
     })
-    const study = ROOM_BY_KEY['study']
-    plane.mesh.position.set(study.cx + 0.4, study.floorY + 1.7 / 2, 0.6)
 
     /* WP25-3: era-prop kit into the revealed study (revealed-gated; placeholder
      * kit until t18 assets pass t1c scene v5 + supervision sign-off). */
@@ -184,7 +183,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onWindowResize)
   evictAllTextures()
   studyKit?.dispose()
-  plane?.dispose()
+  doll?.dispose()
   rig?.dispose()
   house?.dispose()
   engine.value?.dispose()
@@ -218,7 +217,7 @@ defineExpose({
   rafCount: () => engine.value?.rafCallbackCount ?? 0,
   resetMetrics: () => engine.value?.resetMetrics(),
   dpr: () => engine.value?.renderer.getPixelRatio() ?? 0,
-  planeHeightM: () => plane?.heightM ?? 0,
+  planeHeightM: () => doll?.heightM ?? 0,
   roomHeightM: () => ROOM_H,
   roomWidthM: () => ROOM_BY_KEY['study'].w,
   kitPropCount: () => studyKit?.propCount ?? 0,
@@ -228,7 +227,7 @@ defineExpose({
   dispose: () => {
     evictAllTextures()
     studyKit?.dispose()
-    plane?.dispose()
+    doll?.dispose()
     rig?.dispose()
     house?.dispose()
     const e = engine.value
