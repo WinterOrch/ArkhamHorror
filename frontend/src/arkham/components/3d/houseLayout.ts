@@ -1,0 +1,200 @@
+/* WP25-2 — public house geometry + A23 disclosure whitelist (sign-off module).
+ *
+ * The Gathering (01104) house cross-section, This War of Mine style:
+ *   attic (top) / study | hallway | parlor (ground) / cellar (basement).
+ * Grid coordinates are PUBLIC house geometry constants (art may re-calibrate
+ * in S4, but the topology + connection whitelist are engine-authoritative).
+ *
+ * Wire verification (first-hand, fixture gathering-replay.json + backend
+ * Location/CardDefs/NightOfTheZealot/TheGathering.hs):
+ *  - WIRE-FINDING-1: `placement == null` is NOT the set-aside discriminator
+ *    (the revealed Study still carries placement=null). The faithful rule is
+ *    locations-map MEMBERSHIP: present+revealed => revealed; present+!revealed
+ *    => unrevealed-in-play; absent from the map => set-aside (out of play).
+ *  - WIRE-FINDING-2: connections are printed symbol matches. Study(Circle) has
+ *    NO printed connection ("the study door has disappeared" premise); Hallway
+ *    (Square) is the hub to Attic(Triangle)/Cellar(Plus)/Parlor(Diamond). The
+ *    static A23 whitelist is therefore {hallway-attic, hallway-cellar,
+ *    hallway-parlor}; any study-hallway edge is a dynamic grantedConnection
+ *    (act/modifier) and must come from the wire, never the static whitelist.
+ */
+
+export type RoomKey = 'study' | 'hallway' | 'attic' | 'cellar' | 'parlor'
+export type RoomState = 'revealed' | 'unrevealed-in-play' | 'set-aside'
+
+export interface HouseRoom {
+  key: RoomKey
+  cardCode: string
+  label: string
+  /* printed connection symbol (engine-authoritative). */
+  symbol: 'Circle' | 'Square' | 'Triangle' | 'Plus' | 'Diamond'
+  /* cross-section centre x (m) and floor y (m); depth into screen = z. */
+  cx: number
+  floorY: number
+  w: number
+  h: number
+  d: number
+}
+
+export const ROOM_W = 6
+export const ROOM_H = 2.8
+export const ROOM_D = 4
+export const SLAB_T = 0.2 /* floor slab thickness (m) */
+
+const GROUND = 0
+const UPPER = ROOM_H + SLAB_T
+const LOWER = -(ROOM_H + SLAB_T)
+
+export const HOUSE_ROOMS: HouseRoom[] = [
+  {
+    key: 'study',
+    cardCode: '01111',
+    label: 'Study',
+    symbol: 'Circle',
+    cx: -ROOM_W,
+    floorY: GROUND,
+    w: ROOM_W,
+    h: ROOM_H,
+    d: ROOM_D,
+  },
+  {
+    key: 'hallway',
+    cardCode: '01112',
+    label: 'Hallway',
+    symbol: 'Square',
+    cx: 0,
+    floorY: GROUND,
+    w: ROOM_W,
+    h: ROOM_H,
+    d: ROOM_D,
+  },
+  {
+    key: 'parlor',
+    cardCode: '01115',
+    label: 'Parlor',
+    symbol: 'Diamond',
+    cx: ROOM_W,
+    floorY: GROUND,
+    w: ROOM_W,
+    h: ROOM_H,
+    d: ROOM_D,
+  },
+  {
+    key: 'attic',
+    cardCode: '01113',
+    label: 'Attic',
+    symbol: 'Triangle',
+    cx: 0,
+    floorY: UPPER,
+    w: ROOM_W,
+    h: ROOM_H,
+    d: ROOM_D,
+  },
+  {
+    key: 'cellar',
+    cardCode: '01114',
+    label: 'Cellar',
+    symbol: 'Plus',
+    cx: 0,
+    floorY: LOWER,
+    w: ROOM_W,
+    h: ROOM_H,
+    d: ROOM_D,
+  },
+]
+
+export const ROOM_BY_CODE: Record<string, HouseRoom> = Object.fromEntries(
+  HOUSE_ROOMS.map((r) => [r.cardCode, r]),
+)
+
+export const ROOM_BY_KEY: Record<RoomKey, HouseRoom> = Object.fromEntries(
+  HOUSE_ROOMS.map((r) => [r.key, r]),
+) as Record<RoomKey, HouseRoom>
+
+/* Setup set-aside (engine TheGathering.hs): only the Study is placed at start. */
+export const SET_ASIDE_SETUP: RoomKey[] = ['attic', 'cellar', 'parlor', 'hallway']
+
+/* A23 static public-connection whitelist (printed symbol matches, both ends
+ * public). Study is isolated by design; study-hallway is dynamic only. */
+export const PUBLIC_EDGES: ReadonlyArray<readonly [RoomKey, RoomKey]> = [
+  ['hallway', 'attic'],
+  ['hallway', 'cellar'],
+  ['hallway', 'parlor'],
+]
+
+/* Minimal wire shape needed for disclosure (subset of types/Location). */
+export interface WireLocation {
+  cardCode: string
+  revealed: boolean
+  connectedLocations?: string[]
+  grantedConnections?: string[]
+}
+
+export function normalizeCode(code: string): string {
+  return code.replace(/^c/, '')
+}
+
+/* Three-state classification by locations-map membership (WIRE-FINDING-1). */
+export function classifyRoomState(
+  cardCode: string,
+  locations: Record<string, WireLocation> | WireLocation[],
+): RoomState {
+  const code = normalizeCode(cardCode)
+  const list = Array.isArray(locations) ? locations : Object.values(locations)
+  const loc = list.find((l) => normalizeCode(l.cardCode) === code)
+  if (!loc) return 'set-aside'
+  return loc.revealed ? 'revealed' : 'unrevealed-in-play'
+}
+
+export function houseStates(
+  locations: Record<string, WireLocation> | WireLocation[],
+): Record<RoomKey, RoomState> {
+  const out = {} as Record<RoomKey, RoomState>
+  for (const r of HOUSE_ROOMS) out[r.key] = classifyRoomState(r.cardCode, locations)
+  return out
+}
+
+/* A23 edge set: static whitelist edges drawn solid ONLY when both endpoints are
+ * in play (revealed or unrevealed-in-play), PLUS the wire's public
+ * connectedLocations for in-play rooms. Set-aside nodes contribute no edges.
+ * Secret/revealedConnectedMatchers are never read here (C1/A10). */
+export function publicEdges(
+  locations: Record<string, WireLocation> | WireLocation[],
+): Array<[RoomKey, RoomKey]> {
+  const states = houseStates(locations)
+  const inPlay = (k: RoomKey) => states[k] !== 'set-aside'
+  const list = Array.isArray(locations) ? locations : Object.values(locations)
+  const byCode = new Map(list.map((l) => [normalizeCode(l.cardCode), l]))
+  const edges: Array<[RoomKey, RoomKey]> = []
+  const seen = new Set<string>()
+  const add = (a: RoomKey, b: RoomKey) => {
+    const id = [a, b].sort().join('|')
+    if (seen.has(id)) return
+    seen.add(id)
+    edges.push([a, b])
+  }
+  for (const [a, b] of PUBLIC_EDGES) {
+    if (inPlay(a) && inPlay(b)) add(a, b)
+  }
+  /* dynamic public connections from the wire (in-play rooms only). */
+  for (const r of HOUSE_ROOMS) {
+    if (!inPlay(r.key)) continue
+    const loc = byCode.get(r.cardCode)
+    if (!loc) continue
+    for (const target of loc.connectedLocations ?? []) {
+      const t = ROOM_BY_CODE[normalizeCode(target)]
+      if (t && inPlay(t.key)) add(r.key, t.key)
+    }
+  }
+  return edges
+}
+
+/* A23 assertion helper: every rendered edge must be in the public whitelist or
+ * the wire's public connectedLocations; never a secret edge. */
+export function edgesWithinPublic(
+  edges: Array<[RoomKey, RoomKey]>,
+  locations: Record<string, WireLocation> | WireLocation[],
+): boolean {
+  const allowed = new Set(publicEdges(locations).map(([a, b]) => [a, b].sort().join('|')))
+  return edges.every(([a, b]) => allowed.has([a, b].sort().join('|')))
+}

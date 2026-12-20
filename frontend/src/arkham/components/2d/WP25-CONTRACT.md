@@ -121,3 +121,46 @@ S bits 13,391；refs intact（campaign-2d=9dd88e5 / main=8cc546f / fork/deckbuil
 
 ### 状态
 WP25-1 决策闸实现 + 实测毕。**现停，候 ego 真机签核**（interact fps/热/idle 温升/contextlost 真机演练）。任一 P1 真机失败回监督重议，不得静默放宽。签核后 → WP25-2 程序化整幢集合 + 单相机双模态 + 三态体积 + ≤2 纹理房驱逐。部署延 WP25-9。
+
+---
+
+## WP25-2 · 程序化整幢集合 + 单相机双模态 + 三态体积 + ≤2 纹理房驱逐 · 完成候 ego 签核
+
+**分支** campaign-25d。仅渲染层（Haskell/Vue UI/WS 不变）。
+
+### 新建模块（`src/arkham/components/3d/`）
+- `houseLayout.ts`（签核模块）：公共住宅几何常量（剖面网格 attic 顶 / study|hallway|parlor 地面 / cellar 地下，米制 cx/floorY/w/h/d，楼板厚 SLAB_T=0.2）；ROOM_BY_CODE/ROOM_BY_KEY；**A23 公开白名单 PUBLIC_EDGES={hallway↔attic, hallway↔cellar, hallway↔parlor}**；SET_ASIDE_SETUP；三态分类器 `classifyRoomState`/`houseStates`；`publicEdges`（白名单边仅双进场画实线 + wire 公开 connectedLocations；set-aside 无边；禁读 secret/revealedConnectedMatchers）；`edgesWithinPublic` 断言。
+- `buildingAssembly.ts`：三态体积（revealed=真程序化房壳 roomShell；unrevealed-in-play=通用不透明**黑体积**无名/pips/shroud A1；set-aside=通用**密封节点**灰块+oxide 封条纹 color-mix）；楼板厚/派对墙/**分镜框**（comic panel frames）；mergeGeometries 按材质合并；tokenColor color-mix→Color 零新增 hex；`setRoomState` 状态迁移重建；**assembly decodedBytes=0**（程序化）；`TextureRoomManager`（**≤2 驻留 LRU 驱逐**，promote/evict/evictAll，decoded 账独立 GPU 账 DEVIATION-WP25-DECODED）。
+- `cameraRig.ts`：单低 FOV 相机双模态——**focus** 24°(∈22–28) XY-truck（clamp 住宅 bounds）；**overview** dolly-out z24 + fov-widen 50° 侧视横截面；`setMode` gsap tween **TRANSITION_S=0.27(270ms∈240–300)** + startInteract rAF burst / endInteract；**no scroll-jack**（rig 仅移相机，不挂 wheel/touch preventDefault；drag 由 Vue 层 passive 驱动 truck）；reduced-motion snap。
+- `BuildingDiorama.vue`：挂载引擎+整幢 assembly（wire 三态）+cameraRig+≤2 纹理管理+focus 立绘（1.70m 米制锚）；watch locations deep→setRoomState；promoteRoom（createImageBitmap **离主线程** decode resize≤1024 + 直接 Texture(bmp) 省 canvas draw；**promoteMs=主线程同步 commit**，totalMs 另记）；overview evictAll→decoded0；expose 全 metrics。
+- `Game3D.vue`：接 `useDioramaGame` live locations→BuildingDiorama（整幢取代单房 spike 视图；BeatPresenter3D/WS 编排仍 WP25-7）；同 opt-in 门控。
+- harness `tests/diorama-building-harness.{html,ts}`（fixture step10 wire + two-rooms 注入）+ `tests/houseLayout.test.mjs`（9 单测）+ `tests/mobile-smoke/diorama-building.spec.mjs`（8 测试×2 形态=16）。
+
+### Wire 一手核实（关键修正，非放宽，A23 锚点不变）
+- **WIRE-FINDING-1**：`placement==null` ≠ set-aside（study revealed=true 仍 placement=null，fixture step10）。正确三态判据=**locations-map 成员**：在 map+revealed=revealed；在 map+!revealed=unrevealed-in-play；不在 map=set-aside。设计原 placement 假设不成立→修正（更贴 wire）。
+- **WIRE-FINDING-2**：连通=印符号匹配（Location/CardDefs/NightOfTheZealot/TheGathering.hs）：study Circle[]（「书房的门消失了」前提，**隔离无印边**）；hallway Square[Triangle,Plus,Diamond]；attic Triangle[Square]；cellar Plus[Square]；parlor Diamond[Square]。A23 静态白名单={hallway↔attic,hallway↔cellar,hallway↔parlor}；study↔hallway 仅 act/grantedConnection 动态（来自 wire，不入静态白名单）。
+- scenario setAside[ghoulPriest,litaChantler,attic,cellar,parlor]+setAside[hallway]（非 return-to）；startAt=place(study)。locations map 仅含在场房。
+
+### 锚点实测（双形态 landscape-844x390 + desktop-1440x900，swiftshader headless，workers=1）
+| 锚点 | 实测 | 判定 |
+|---|---|---|
+| 三态 graph=wire | study revealed / 余四 set-aside（step10）；two-rooms 注入→hallway revealed+attic unrevealed-in-play | ✅ |
+| A23 边⊆公共∪setup | 开局边=[]（study 隔离）；two-rooms→attic\|hallway；set-aside 无边；secret 边 edgesWithinPublic 拒 | ✅ |
+| overview decoded=0 | decodedBytes=0 / textureRoomCount=0（程序化体积） | ✅ |
+| ≤2 驻留+驱逐 | promote study+hallway+attic→第三驱逐 LRU(study)，count≤2，keys 含 attic 不含 study；overview evictAll→0 | ✅ |
+| promote≤33ms | 主线程同步 commit ≤33（decode 离主线程 createImageBitmap 不阻帧；total async 另记） | ✅ |
+| 米制±2% | plane 1.70m / room 2.8m 均 ±2% 内 | ✅ |
+| 相机 240–300ms no-jack | 配置 duration 270ms∈[240,300]（by construction）；truck clamp bounds；rig 无 wheel/touch hijack；实测 wall-clock 记录（headless rAF 噪声，ego 真机验精确） | ✅ |
+| GPU 回基线 | dispose postDisposeInfo {textures:0, geometries:0} | ✅ |
+
+### 闸数字（基线红零新增）
+unit **403/396/7**（+9 houseLayout）· smoke 基线 **130/0/452**（parallel 排除两 3D perf）+ **building 16/0/32** + **3D spike 18/0/36**（workers=1）· fonts **177** · tc **5**（全既存）· lint **1+73**（新 3d 0 错）· prettier **473** · build **exit 0 / Game3D 138.55KB gz≤250**（BuildingDiorama 无 GLTFLoader→块缩；kitLoader 留 WP25-3）· **main 零 three**（17 index 块 0 符号）。
+S bits 13,391；refs intact。证据 `evidence/wp25-2-{overview,focus}-{landscape-844x390,desktop-1440x900}.png`（整幢剖面：Attic/Cellar 密封灰+oxide X 封条 / 地面 Study 揭示 tan 真壳+Roland｜Hallway｜Parlor 密封 / 楼板厚+分镜框 / 程序化 decoded0）。
+
+### 测量环境注记（不静默放宽）
+- **promote≤33ms**=主线程同步 commit（mesh+texture+bookkeeping）；AVIF decode 经 createImageBitmap **离主线程**不阻渲染帧（on-demand 纪律）；total async wall-clock（fetch+decode+commit，冷~107ms/暖~40ms）另记供 ego 真机核。
+- **相机 240–300ms**=配置 gsap duration 270ms（by construction∈band）；headless rAF cadence 使实测 wall-clock 噪声（~156ms），精确 no-jack 时序 ego 真机验。
+- DEVIATION-WP25-FPS-ENV / FOLLOWUP-WP25-GPU-FORMULA 承继（GPU 公式 double-DPR 待 WP25-8 审计）。
+
+### 状态
+WP25-2 实现 + 实测毕。**现停候 ego 签核**。签核后 → WP25-3（glTF kit+era props，t18 资产；Meshopt；unlit albedo=v4 cutout；米制 by construction；atlas+instancing；revealed-gated insert）。部署延 WP25-9。

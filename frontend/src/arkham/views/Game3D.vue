@@ -10,12 +10,13 @@
  * procedural room shell + alpha paper-doll + 2D LOS fog to prove the rendering
  * architecture (on-demand dual mode, dispose, contextlost, GPU ledger).
  */
-import { computed } from 'vue'
+import { computed, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { dioramaAllowed } from '@/arkham/dioramaGate'
 import { installDioramaMessages } from '@/arkham/components/2d/dioramaMessages'
-import ThreeDiorama from '@/arkham/components/3d/ThreeDiorama.vue'
+import { useDioramaGame } from '@/arkham/composables/useDioramaGame'
+import BuildingDiorama from '@/arkham/components/3d/BuildingDiorama.vue'
 
 const props = withDefaults(defineProps<{ gameId: string; spectate?: boolean }>(), {
   spectate: false,
@@ -30,6 +31,13 @@ const allowed = dioramaAllowed(route.meta as Record<string, unknown>)
 if (!allowed) void router.replace(`/games/${props.gameId}`)
 
 const spectate = computed(() => props.spectate)
+
+/* WP25-2: the whole-building cross-section from the live wire (three-state
+ * volumes). The beat presenter / WS choreography lands in WP25-7; here the
+ * building reads the engine-authoritative locations directly. */
+const { game, dispose } = useDioramaGame(props.gameId, props.spectate)
+const locations = computed(() => game.value?.locations ?? {})
+onBeforeUnmount(dispose)
 </script>
 
 <template>
@@ -43,7 +51,7 @@ const spectate = computed(() => props.spectate)
       </span>
     </header>
     <div class="dk3-stage-wrap">
-      <ThreeDiorama />
+      <BuildingDiorama :locations="locations" initial-mode="overview" />
     </div>
   </div>
 </template>
