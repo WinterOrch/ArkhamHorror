@@ -14,11 +14,14 @@ import { buildHouse, TextureRoomManager, type HouseAssembly } from './buildingAs
 import { CameraRig, type CameraMode } from './cameraRig'
 import { buildPaperDoll, type PaperDoll } from './PaperDoll3D'
 import { insertRoomKit, STUDY_KIT_MANIFEST, type InsertedKit } from './kitPipeline'
+import FogOverlay2D from './FogOverlay2D.vue'
+import type { FogMode } from './losContract'
 import {
   houseStates,
   publicEdges,
   ROOM_BY_KEY,
   ROOM_H,
+  ROOM_D,
   type RoomKey,
   type WireLocation,
 } from './houseLayout'
@@ -34,6 +37,8 @@ const posterOn = ref(false)
 const ready = ref(false)
 const error = ref<string | null>(null)
 const cameraMode = ref<CameraMode>('overview')
+const fogRef = ref<InstanceType<typeof FogOverlay2D> | null>(null)
+let fogDirty = true
 
 const engine = shallowRef<ThreeScene | null>(null)
 let house: HouseAssembly | null = null
@@ -117,7 +122,32 @@ async function setCameraMode(mode: CameraMode, room?: RoomKey) {
   if (!rig) return
   await rig.setMode(mode, room)
   cameraMode.value = rig.mode
+  fogDirty = true
   if (mode === 'overview') evictAllTextures() /* overview decoded = 0 */
+}
+
+/* WP25-5: reproject the LOS fog (follow) / per-room revealed fog (overview) over
+ * the focus study. Hard hole inset 1px; pointer-events:none; no per-frame
+ * readback. Re-runs only when fogDirty (camera / state / resize change). */
+function reprojectFogSweep(): void {
+  const e = engine.value
+  const fog = fogRef.value
+  if (!e || !fog) return
+  fogDirty = false
+  const study = ROOM_BY_KEY['study']
+  const mode: FogMode = cameraMode.value === 'overview' ? 'overview' : 'follow'
+  const fogColor =
+    getComputedStyle(document.documentElement).getPropertyValue('--surface-deep').trim() ||
+    '#101511'
+  fog.reprojectSweep({
+    camera: e.camera,
+    observer: new THREE.Vector3(study.cx + 0.4, 0, 0.6),
+    bounds: { x: study.cx - study.w / 2, z: -ROOM_D / 2, width: study.w, depth: ROOM_D },
+    floorY: study.floorY,
+    mode,
+    revealed: states().study === 'revealed',
+    fogColor,
+  })
 }
 
 onMounted(async () => {
@@ -126,7 +156,10 @@ onMounted(async () => {
   try {
     const e = new ThreeScene(container, {
       onPoster: (show) => (posterOn.value = show),
-      onAfterRender: () => doll?.update((performance.now() - clockStart) / 1000),
+      onAfterRender: () => {
+        doll?.update((performance.now() - clockStart) / 1000)
+        if (fogDirty) reprojectFogSweep()
+      },
     })
     engine.value = e
     house = buildHouse(states())
@@ -157,6 +190,7 @@ onMounted(async () => {
     }
 
     e.resize()
+    fogRef.value?.setSize(container.clientWidth, container.clientHeight, e.renderer.getPixelRatio())
     await e.compile()
     await rig.setMode(props.initialMode ?? 'overview', 'study', false)
     cameraMode.value = rig.mode
@@ -174,6 +208,7 @@ watch(
     if (!house) return
     const s = houseStates(loc)
     for (const key of Object.keys(s) as RoomKey[]) house.setRoomState(key, s[key])
+    fogDirty = true
     engine.value?.invalidate()
   },
   { deep: true },
@@ -192,6 +227,10 @@ onBeforeUnmount(() => {
 
 function onWindowResize() {
   engine.value?.resize()
+  const c = containerRef.value
+  const e = engine.value
+  if (c && e) fogRef.value?.setSize(c.clientWidth, c.clientHeight, e.renderer.getPixelRatio())
+  fogDirty = true
 }
 
 defineExpose({
@@ -221,6 +260,12 @@ defineExpose({
   roomHeightM: () => ROOM_H,
   roomWidthM: () => ROOM_BY_KEY['study'].w,
   kitPropCount: () => studyKit?.propCount ?? 0,
+  fogLosMs: () => fogRef.value?.losMs() ?? 0,
+  fogReprojectMs: () => fogRef.value?.reprojectMs() ?? 0,
+  fogPointerEventsNone: () => {
+    const c = containerRef.value?.querySelector('canvas[data-fog-overlay]') as HTMLElement | null
+    return c ? getComputedStyle(c).pointerEvents === 'none' : false
+  },
   simulateContextLoss: (ms?: number) => engine.value?.simulateContextLoss(ms),
   posterOn: () => posterOn.value,
   postDisposeInfo: () => engine.value?.afterDisposeInfo ?? lastDisposeInfo,
@@ -242,6 +287,7 @@ defineExpose({
 <template>
   <div class="dkb-stage" data-building-stage>
     <div ref="containerRef" class="dkb-canvas" data-building-canvas />
+    <FogOverlay2D ref="fogRef" />
     <div v-if="posterOn" class="dkb-poster" data-context-poster>
       <span>3D 上下文丢失 · 恢复中…</span>
     </div>

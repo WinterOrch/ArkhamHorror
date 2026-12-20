@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-cn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>WP25-5 LOS fog harness</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #101511;
+        color: #dfd5c1;
+      }
+      #stage {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+      }
+      #fog-mount {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage" data-testid="fog-stage"></div>
+    <div id="fog-mount"></div>
+    <script type="module" src="/tests/diorama-fog-harness.ts"></script>
+  </body>
+</html>

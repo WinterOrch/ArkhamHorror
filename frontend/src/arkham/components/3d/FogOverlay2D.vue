@@ -13,6 +13,8 @@
  */
 import { onBeforeUnmount, ref } from 'vue'
 import * as THREE from 'three'
+import { visibilityPolygon, insetPolygon, type Rect } from '@/arkham/components/2d/fogSweep'
+import { holeForMode, FOG_HOLE_INSET_PX, type FogMode } from './losContract'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 let ctx: CanvasRenderingContext2D | null = null
@@ -85,11 +87,89 @@ function clear(): void {
   ctx.clearRect(0, 0, cssW, cssH)
 }
 
+/* ---- WP25-5: full angular-sweep LOS + disclosure double-gate ---- */
+let lastLosMs = 0
+let lastReprojectMs = 0
+
+export interface FogSweepArgs {
+  camera: THREE.Camera
+  /** viewer world position (on the floor plane). */
+  observer: THREE.Vector3
+  /** room floor bounds in world XZ (metres). */
+  bounds: { x: number; z: number; width: number; depth: number }
+  /** occluder rects in world XZ (furniture masks; empty for the spike). */
+  occluders?: { x: number; z: number; width: number; depth: number }[]
+  floorY: number
+  mode: FogMode
+  revealed: boolean
+  fogColor: string
+}
+
+/* CPU angular-sweep visibility polygon (world XZ) -> camera reproject -> hard
+ * even-odd fog hole inset 1px. Double gate: hole iff revealed AND LOS (follow);
+ * overview = per-room revealed (full room hole, NOT LOS). NO per-frame readback
+ * (the pixel gate is a composite screenshot assertion). */
+function reprojectSweep(args: FogSweepArgs): void {
+  if (!ctx) return
+  const { camera, observer, bounds, occluders = [], floorY, mode, revealed, fogColor } = args
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.clearRect(0, 0, cssW, cssH)
+  ctx.fillStyle = fogColor
+  ctx.fillRect(0, 0, cssW, cssH)
+
+  const boundsRect: Rect = { x: bounds.x, y: bounds.z, width: bounds.width, height: bounds.depth }
+  let holeScreen: { x: number; y: number }[] | null = null
+
+  const t0 = performance.now()
+  if (mode === 'follow') {
+    const occ: Rect[] = occluders.map((o) => ({ x: o.x, y: o.z, width: o.width, height: o.depth }))
+    const poly = visibilityPolygon({ x: observer.x, y: observer.z }, boundsRect, occ)
+    lastLosMs = performance.now() - t0
+    if (holeForMode('follow', revealed, true)) {
+      holeScreen = poly.map((p) => toScreen(new THREE.Vector3(p.x, floorY, p.y), camera))
+    }
+  } else {
+    lastLosMs = 0 /* overview: no LOS sweep, per-room revealed state */
+    if (holeForMode('overview', revealed, false)) {
+      /* full room floor polygon reprojected (the whole revealed room visible). */
+      const r = boundsRect
+      const corners = [
+        new THREE.Vector3(r.x, floorY, r.y),
+        new THREE.Vector3(r.x + r.width, floorY, r.y),
+        new THREE.Vector3(r.x + r.width, floorY, r.y + r.height),
+        new THREE.Vector3(r.x, floorY, r.y + r.height),
+      ]
+      holeScreen = corners.map((v) => toScreen(v, camera))
+    }
+  }
+
+  const t1 = performance.now()
+  if (holeScreen && holeScreen.length >= 3) {
+    const inset = insetPolygon(holeScreen, FOG_HOLE_INSET_PX)
+    ctx.globalCompositeOperation = 'destination-out'
+    ctx.beginPath()
+    ctx.moveTo(inset[0].x, inset[0].y)
+    for (const p of inset.slice(1)) ctx.lineTo(p.x, p.y)
+    ctx.closePath()
+    ctx.fill()
+    ctx.globalCompositeOperation = 'source-over'
+  }
+  lastReprojectMs = performance.now() - t1
+}
+
 onBeforeUnmount(() => {
   ctx = null
 })
 
-defineExpose({ setSize, reproject, clear })
+defineExpose({
+  setSize,
+  reproject,
+  reprojectSweep,
+  clear,
+  losMs: () => lastLosMs,
+  reprojectMs: () => lastReprojectMs,
+})
 </script>
 
 <template>

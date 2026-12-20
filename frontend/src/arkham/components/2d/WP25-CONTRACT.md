@@ -247,3 +247,42 @@ S bits 13,391；refs intact。
 
 ### 状态
 WP25-4 Roland v6 rig 实现 + 实测 + 目视身份确认毕。**现停候 ego 签核**。ghoul v6r2 待签核插入。签核后 → WP25-5（FogOverlay2D 全角扫 LOS + 披露双闸）。部署延 WP25-9。
+
+---
+
+## WP25-5 · 2D LOS fog 叠 3D + 披露双闸 + 门楣 HUD 投影 + raycast/GPU 白名单 · 完成候 ego 签核
+
+**分支** campaign-25d。仅渲染层。承 WP25-4 PASS（监督亲验 v6 身份✓/通用背✓）。注记承继：①engaged ring 视觉延 WP25-7 全框目视；②ghoul v6r2 待签核替换 placeholder；③GPU-FORMULA/DISPOSE-PARITY/FPS-ENV 承继 WP25-8/9。
+
+### 新建/扩展（`src/arkham/components/3d/`）
+- `losContract.ts`（纯函数，node --test 直载）：**双闸** doubleGateDrawn=revealed∧LOS；**mode** holeForMode（follow=双闸 / overview=per-room revealed 非 LOS）；**GPU 白名单** uploadedMismatches（uploaded⊆revealed∪spawned∪generic）；**raycast 白名单** raycastMismatches（targets⊆revealed∪spawned）；whitelistMismatched（须 0，A3/A10）；**门楣 HUD 投影** doorChipProjection（仅 revealed→safe-area clamp，unrevealed→null A1）+ clampToSafeArea（notch/home bar）；**A21** contrastRatio≥4.5（WCAG luminance）+ hexToRgb；perf 预算 LOS_MAX_MS=0.5 / REPROJECT_HUD_MAX_MS=4 / FOG_HOLE_INSET_PX=1。
+- `FogOverlay2D.vue` 扩展 `reprojectSweep`：**CPU angular-sweep**（复用 2d/fogSweep.visibilityPolygon，世界 XZ 平面 observer+bounds+occluders）→ **camera 重投影**（Vector3.project→screen）→ **硬边 even-odd hole 内缩 1px**（insetPolygon）；**双闸** hole iff revealed∧LOS（follow）/ per-room revealed（overview 全房多边形非 LOS）；perf losMs/reprojectMs；**pointer-events:none**（raycast 穿透，z3 WebGL 上 cut-in/HUD 下）；**禁 per-frame readback**（像素闸=composite 截图断言）。
+- `BuildingDiorama.vue`：挂 FogOverlay2D；reprojectFogSweep（follow/overview 随 cameraMode，study bounds+observer doll 位）；onAfterRender fogDirty 触发；resize setSize；setCameraMode/watch locations/resize 置 fogDirty；expose fogLosMs/fogReprojectMs/fogPointerEventsNone。
+- harness `tests/diorama-fog-harness.{html,ts}`（buildRoomShell+ThreeScene+FogOverlay2D；**一次性** composite 像素闸 readback fogPixelGate，非 per-frame）+ `tests/losContract.test.mjs`（10 单测）+ `tests/mobile-smoke/diorama-fog.spec.mjs`（6×2=12）。
+
+### 锚点实测（双形态，swiftshader，workers=1）
+| 锚点 | 实测 | 判定 |
+|---|---|---|
+| CPU angular-sweep→重投影 | visibilityPolygon→camera.project→screen hole | ✅ |
+| 硬边+hole 内缩 1px | insetPolygon(hole,1) even-odd | ✅ |
+| pointer-events:none | computedStyle pointerEvents==='none'（raycast 穿透） | ✅ |
+| follow=LOS / overview=per-room revealed | holeForMode follow 双闸 / overview revealed 非 LOS | ✅ |
+| 双闸 drawn iff revealed∧LOS | follow+unrevealed holePixels=0（全 fog 无身份泄漏） | ✅ |
+| uploaded⊆revealed∪spawned∪generic / raycast⊆revealed∪spawned | mismatched=0（unit+spec）；违规检出 | ✅ |
+| 门楣 chips project safe-area 仅 revealed | doorChipProjection unrevealed→null；revealed→clamp | ✅ |
+| A21≥4.5 | parchment-dim/surface-deep contrast≈12.7≥4.5 | ✅ |
+| LOS≤0.5ms / reproject+HUD≤4ms | losMs≤0.5 / reprojectMs≤4（spec 实测） | ✅ |
+| 像素闸 composite+A11 双向非空+禁 readback | fogPixels>0 ∧ holePixels>0（一次性 readback）；composite 截图 hidden∈{fog,黑体积}≠身份；模块无 per-frame getImageData | ✅ |
+| GPU dispose | postDisposeInfo{0,0} | ✅ |
+
+### 闸数字（基线红零新增）
+unit **432/425/7**（+10 los）· smoke 基线 **130/0/452** + fog **12/0** + building **16/0**（含 fog 集成）+ rig 14/0 + kit 14/0 + spike 18/0（workers=1，5 spec 合 74/0）· fonts **177** · tc **5** · lint **1+73**（新 0）· prettier **473** · build **exit 0 / Game3D 177.40KB gz≤250 / main 零 three**（17/17）。S bits 13,391；refs intact。
+
+### 注记
+- 门楣 HUD chip **DOM 渲染**随 WP25-6 横屏 HUD shell 挂载；本包交付投影+gating 契约（doorChipProjection 单测）+ fog 叠层。
+- engaged ring 全框目视延 WP25-7；ghoul v6r2 待 t1b VERDICT+收敛替换 placeholder。
+- GPU-FORMULA（double-DPR canvas.width*height*8）/DISPOSE-PARITY（gpuInfo parity）/FPS-ENV（绝对 interact fps+热锚）承继 WP25-8/9。
+- ambient-off：fog 为 unlit 纯色 fill（无光照/阴影），composite 隐藏区=fog 色或黑体积。
+
+### 状态
+WP25-5 LOS fog+双闸+白名单+门楣投影契约+perf 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-6（横屏 shell/HandDrawer 扇形/raycast 出牌/comic cut-in/双相机）。部署延 WP25-9。
