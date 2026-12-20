@@ -286,3 +286,15 @@ unit **432/425/7**（+10 los）· smoke 基线 **130/0/452** + fog **12/0** + bu
 
 ### 状态
 WP25-5 LOS fog+双闸+白名单+门楣投影契约+perf 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-6（横屏 shell/HandDrawer 扇形/raycast 出牌/comic cut-in/双相机）。部署延 WP25-9。
+
+---
+
+## R-B 引擎修（kitPipeline secondary aspect-correct）+ 移交项 · 完成
+
+**裁定 R-B**：secondary **aspect-correct UV + 剪影 bbox 几何**（禁各向异性拉伸；manifest silhouetteW/H 由 t18 重注册）；±2% 以剪影投影复测。
+- `kitContract.ts`：`SecondarySilhouette{silhouetteW,silhouetteH}` / `silhouettePlaneMetrics`（几何 aspect=silhouetteW/H，widthM=heightM*aspect）/ `silhouetteProjectionOk`（±2% 剪影投影高）/ `uvAspectCorrect`（UV aspect==几何 aspect±2%，禁拉伸）/ `edgeNotGreenBleed`（A4 绿渗判定 g>r+24∧g>b+24）；`secondaryCutoutConfig` 声明 **depthWrite:true**。
+- `alphaPlane.ts`：`loadSecondaryCutout`（silhouette 几何+aspect-correct UV+**edge-extend** 2 pass 膨胀不透明色入透明 padding 防 mip 绿渗 A4+depthWrite 声明）；`insertSecondaryCutout` 改用之（silhouette 参数）。
+- 移交核：secondary **depthWrite=true** spec 断言✅；绿占位 **premul/edge-extend mip 绿渗 A4** 边缘采样 greenBleed=false✅。
+- **R-C**：kit albedo 200px/m MVP 偏差已批 **DEVIATION-WP25-ART-RES**。
+- **集成清单条件式**：wingback/bookcase/desk-lamp 待 **R-B 收敛+监督签核**后集成；**mantel 组 NOT-INTEGRATE**。
+- 闸：unit **437/430/7**(+5 R-B) · kit spec **16/0/32**(+1 R-B 双断言) · 基线 smoke 130/0/452 · fonts177 · tc5 · lint1+73 · prettier473 · build exit0/Game3D 177.40KB gz/main零three。S13,391。

@@ -12,7 +12,7 @@
  */
 import * as THREE from 'three'
 import { loadKit, type LoadedKit } from './kitLoader'
-import { loadAlphaPlane, type AlphaPlane } from './alphaPlane'
+import { loadSecondaryCutout, type AlphaPlane } from './alphaPlane'
 import type { RoomState } from './houseLayout'
 import {
   PROP_METRICS,
@@ -22,6 +22,7 @@ import {
   metricScale,
   type PropId,
   type KitPlacement,
+  type SecondarySilhouette,
 } from './kitContract'
 
 export {
@@ -37,8 +38,13 @@ export {
   metricScale,
   withinMetricTolerance,
   secondaryCutoutConfig,
+  silhouettePlaneMetrics,
+  silhouetteProjectionOk,
+  uvAspectCorrect,
+  edgeNotGreenBleed,
   type PropId,
   type KitPlacement,
+  type SecondarySilhouette,
 } from './kitContract'
 
 export interface InsertedKit {
@@ -186,17 +192,20 @@ export async function insertRoomKit(opts: InsertKitOptions): Promise<InsertedKit
   }
 }
 
-/* Secondary flat cutout prop (poster/rug) via the alphaMap plane discipline. */
+/* Secondary flat cutout prop (poster/rug) via the alphaMap plane discipline.
+ * R-B: aspect-correct silhouette geometry + UV (no anisotropic stretch),
+ * edge-extend colour (A4 mip green-bleed guard), depthWrite:true declared. */
 export async function insertSecondaryCutout(opts: {
   colorUrl: string
   maskUrl: string
   bbox: [number, number, number, number]
+  silhouette: SecondarySilhouette
   heightM: number
   position: [number, number, number]
   scene: THREE.Scene
   registerTexture?: (t: THREE.Texture) => void
 }): Promise<AlphaPlane> {
-  const plane = await loadAlphaPlane(opts)
+  const plane = await loadSecondaryCutout(opts)
   plane.mesh.position.set(...opts.position)
   return plane
 }

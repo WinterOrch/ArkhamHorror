@@ -11,6 +11,11 @@
  * KTX2/BasisU is gated post-MVP (grill answer: AVIF->RGBA8 MVP + alphaMap).
  */
 import * as THREE from 'three'
+import {
+  silhouettePlaneMetrics,
+  secondaryCutoutConfig,
+  type SecondarySilhouette,
+} from './kitContract'
 
 export interface AlphaPlaneOptions {
   colorUrl: string
@@ -57,6 +62,100 @@ function croppedTexture(
   tex.generateMipmaps = true
   tex.needsUpdate = true
   return tex
+}
+
+/* R-B: aspect-correct secondary cutout. Geometry is driven by the t18-registered
+ * silhouette bbox (silhouetteW/H), UV maps the silhouette crop aspect-correctly
+ * (no anisotropic stretch), and the colour is edge-extended into transparent
+ * padding so mip averaging cannot bleed a green placeholder background into the
+ * cutout edge (A4). depthWrite:true is the declared material contract. */
+export interface SecondaryCutoutOptions {
+  colorUrl: string
+  maskUrl: string
+  /** silhouette crop region in asset pixels [minX, minY, maxX, maxY]. */
+  bbox: [number, number, number, number]
+  /** t18-registered silhouette dimensions (drive geometry aspect). */
+  silhouette: SecondarySilhouette
+  heightM: number
+  scene: THREE.Scene
+  registerTexture?: (t: THREE.Texture) => void
+}
+
+/* Edge-extend: dilate opaque colour into transparent pixels (2 passes) so the
+ * mip chain averages silhouette-edge colour, not the green placeholder bg. */
+function edgeExtend(canvas: HTMLCanvasElement): void {
+  const ctx = canvas.getContext('2d')!
+  const { width: w, height: h } = canvas
+  const img = ctx.getImageData(0, 0, w, h)
+  const d = img.data
+  for (let pass = 0; pass < 2; pass++) {
+    const src = new Uint8ClampedArray(d)
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4
+        if (src[i + 3] > 0) continue
+        const neighbours = [
+          [x - 1, y],
+          [x + 1, y],
+          [x, y - 1],
+          [x, y + 1],
+        ]
+        for (const [nx, ny] of neighbours) {
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+          const j = (ny * w + nx) * 4
+          if (src[j + 3] > 0) {
+            d[i] = src[j]
+            d[i + 1] = src[j + 1]
+            d[i + 2] = src[j + 2]
+            break
+          }
+        }
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0)
+}
+
+export async function loadSecondaryCutout(opts: SecondaryCutoutOptions): Promise<AlphaPlane> {
+  const [colorImg, maskImg] = await Promise.all([bitmap(opts.colorUrl), bitmap(opts.maskUrl)])
+  const map = croppedTexture(colorImg, opts.bbox, true)
+  const alphaMap = croppedTexture(maskImg, opts.bbox, false)
+  colorImg.close()
+  maskImg.close()
+  /* A4: edge-extend the colour map so mip edges carry silhouette colour. */
+  edgeExtend(map.image as HTMLCanvasElement)
+  map.needsUpdate = true
+  opts.registerTexture?.(map)
+  opts.registerTexture?.(alphaMap)
+
+  const { widthM, heightM } = silhouettePlaneMetrics(opts.silhouette, opts.heightM)
+  const geo = new THREE.PlaneGeometry(widthM, heightM)
+  const cfg = secondaryCutoutConfig()
+  const mat = new THREE.MeshBasicMaterial({
+    map,
+    alphaMap,
+    alphaTest: cfg.alphaTest,
+    transparent: cfg.transparent,
+    depthWrite: cfg.depthWrite,
+    side: THREE.DoubleSide,
+  })
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.position.set(0, heightM / 2, 0)
+  opts.scene.add(mesh)
+
+  return {
+    mesh,
+    heightM,
+    widthM,
+    textures: [map, alphaMap],
+    dispose: () => {
+      opts.scene.remove(mesh)
+      geo.dispose()
+      mat.dispose()
+      map.dispose()
+      alphaMap.dispose()
+    },
+  }
 }
 
 export async function loadAlphaPlane(opts: AlphaPlaneOptions): Promise<AlphaPlane> {

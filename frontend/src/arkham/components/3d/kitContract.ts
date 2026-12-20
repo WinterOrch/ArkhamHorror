@@ -56,7 +56,49 @@ export function withinMetricTolerance(target: number, measured: number): boolean
 }
 
 /* Secondary flat prop material discipline: hard cutout via alphaMap + alphaTest,
- * no transparent-sorting pass (same as the paper-doll). */
+ * no transparent-sorting pass (same as the paper-doll). depthWrite:true is the
+ * declared contract (R-B handover: assertion-checked, not assumed). */
 export function secondaryCutoutConfig() {
   return { alphaTest: 0.5, transparent: false, depthWrite: true }
+}
+
+/* ---- R-B: aspect-correct silhouette geometry + UV (no anisotropic stretch) ----
+ * The secondary plane geometry is driven by the t18-registered silhouette bbox
+ * (silhouetteW/H), NOT a forced square nor the raw padded alpha bbox. The UV maps
+ * the silhouette crop aspect-correctly so the prop is never stretched. The +-2%
+ * metric re-measure is taken on the silhouette projection (plane height). */
+export interface SecondarySilhouette {
+  /** silhouette width in asset pixels (t18 manifest re-registration). */
+  silhouetteW: number
+  /** silhouette height in asset pixels (t18 manifest re-registration). */
+  silhouetteH: number
+}
+
+export function silhouettePlaneMetrics(s: SecondarySilhouette, heightM: number) {
+  const aspect = s.silhouetteW / s.silhouetteH
+  return { widthM: heightM * aspect, heightM, aspect }
+}
+
+/* +-2% re-measure on the silhouette projection height (same tolerance as props). */
+export function silhouetteProjectionOk(targetH: number, measuredH: number): boolean {
+  return withinMetricTolerance(targetH, measuredH)
+}
+
+/* Aspect-correct UV: the UV sub-rect aspect must match the geometry aspect within
+ * 2% so there is no anisotropic stretch. Full 0..1 UV on a silhouette crop whose
+ * aspect equals the geometry aspect is trivially correct. */
+export function uvAspectCorrect(uvW: number, uvH: number, geoW: number, geoH: number): boolean {
+  if (uvH <= 0 || geoH <= 0) return false
+  const uvAspect = uvW / uvH
+  const geoAspect = geoW / geoH
+  return Math.abs(uvAspect - geoAspect) / geoAspect <= METRIC_TOLERANCE + 1e-9
+}
+
+/* A4 green-bleed guard: a cutout edge pixel is "green-bleeding" when green is
+ * anomalously dominant over red+blue at a semi-transparent mip edge (the classic
+ * premul / edge-extend artefact on a green placeholder). Returns true if the
+ * sampled edge rgb is NOT green-dominant bleed. */
+export function edgeNotGreenBleed(r: number, g: number, b: number): boolean {
+  /* green bleed = green clearly exceeds both red and blue by a margin. */
+  return !(g > r + 24 && g > b + 24)
 }

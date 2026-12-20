@@ -74,6 +74,17 @@ test('secondary cutout: alphaMap plane, alphaTest, no transparent sort', async (
   expect(s.hasAlphaMap).toBe(true)
 })
 
+test('R-B secondary: aspect-correct silhouette geometry + UV, depthWrite, A4 no green bleed', async ({
+  page,
+}) => {
+  const s = await page.evaluate(() => window.__dioramaKit.addSecondary())
+  expect(s.depthWrite, 'depthWrite:true declared contract').toBe(true)
+  expect(s.uvCorrect, 'aspect-correct UV (no anisotropic stretch)').toBe(true)
+  expect(Math.abs(s.aspect - s.silhouetteAspect)).toBeLessThan(1e-6)
+  expect(s.silhouetteProjectionOk, '+-2% silhouette projection').toBe(true)
+  expect(s.greenBleed, 'A4 edge-extend: no mip green bleed').toBe(false)
+})
+
 test('dispose parity: GPU info back to baseline {0,0}', async ({ page }) => {
   await page.evaluate(() => window.__dioramaKit.addSecondary())
   await page.evaluate(() => window.__dioramaKit.dispose())

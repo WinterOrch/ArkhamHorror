@@ -14,6 +14,10 @@ import {
   metricScale,
   withinMetricTolerance,
   secondaryCutoutConfig,
+  silhouettePlaneMetrics,
+  silhouetteProjectionOk,
+  uvAspectCorrect,
+  edgeNotGreenBleed,
 } from '../src/arkham/components/3d/kitContract.ts'
 
 test('A1 revealed gate: only revealed rooms receive props', () => {
@@ -64,4 +68,40 @@ test('prop metrics are physical metres (desk 0.75h, bookcase 2.0h)', () => {
   assert.equal(PROP_METRICS.desk.h, 0.75)
   assert.equal(PROP_METRICS.bookcase.h, 2.0)
   assert.equal(PROP_METRICS.fireplace.h, 1.2)
+})
+
+/* ---- R-B: aspect-correct silhouette geometry + UV + A4 green-bleed guard ---- */
+test('R-B silhouette geometry: aspect-correct, no anisotropic stretch', () => {
+  const m = silhouettePlaneMetrics({ silhouetteW: 261, silhouetteH: 734 }, 1.0)
+  assert.equal(m.heightM, 1.0)
+  assert.ok(Math.abs(m.aspect - 261 / 734) < 1e-9)
+  assert.ok(Math.abs(m.widthM - 261 / 734) < 1e-9)
+  /* a wide silhouette stays wide (not forced square). */
+  const wide = silhouettePlaneMetrics({ silhouetteW: 400, silhouetteH: 100 }, 0.5)
+  assert.equal(wide.widthM, 2.0)
+})
+
+test('R-B +-2% re-measure on silhouette projection height', () => {
+  assert.equal(silhouetteProjectionOk(1.0, 1.0), true)
+  assert.equal(silhouetteProjectionOk(1.0, 1.019), true)
+  assert.equal(silhouetteProjectionOk(1.0, 1.03), false)
+})
+
+test('R-B aspect-correct UV: UV aspect matches geometry aspect (no stretch)', () => {
+  assert.equal(uvAspectCorrect(261, 734, 261 / 734, 1.0), true)
+  /* a square UV on a tall geometry would be anisotropic stretch -> rejected. */
+  assert.equal(uvAspectCorrect(1, 1, 0.35, 1.0), false)
+})
+
+test('R-B secondary material declares depthWrite:true (handover assertion)', () => {
+  const cfg = secondaryCutoutConfig()
+  assert.equal(cfg.depthWrite, true)
+  assert.equal(cfg.transparent, false)
+  assert.equal(cfg.alphaTest, 0.5)
+})
+
+test('A4 edge-extend guard: green-dominant bleed detected, normal edge passes', () => {
+  assert.equal(edgeNotGreenBleed(40, 200, 40), false) /* green bleed */
+  assert.equal(edgeNotGreenBleed(120, 110, 90), true) /* pulp ink, no bleed */
+  assert.equal(edgeNotGreenBleed(0, 0, 0), true) /* black volume */
 })
