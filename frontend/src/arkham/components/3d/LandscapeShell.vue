@@ -22,6 +22,7 @@ import { shouldMountScene, orientationOf, pwaConfig } from './landscapeContract'
 import { adjudicatePlay, raycastTargetAllowed } from './raycastPlay'
 import { isDoubleTap, pinchScale, toggleCameraMode } from './cameraGesture'
 import { isOwnPlay, type CutIn } from './cutInContract'
+import { useBeatPresenter3D } from './BeatPresenter3D'
 
 const props = withDefaults(defineProps<{ gameId: string; spectate?: boolean }>(), {
   spectate: false,
@@ -29,8 +30,16 @@ const props = withDefaults(defineProps<{ gameId: string; spectate?: boolean }>()
 
 const { t } = useI18n()
 const cards = useCardStore()
-const { game, playerId, answer, dispose } = useDioramaGame(props.gameId, props.spectate)
-onBeforeUnmount(dispose)
+const handle = useDioramaGame(props.gameId, props.spectate)
+const { game, playerId, answer, dispose } = handle
+/* WP25-7: beat presenter reuses the 2D Director zero change; mode=Combat iff
+ * spawned@focus; transport beats rebuild from the snapshot. */
+const presenter = useBeatPresenter3D(handle, { spectate: props.spectate, initialFocus: 'study' })
+const sceneMode = computed(() => presenter.sceneMode.value)
+onBeforeUnmount(() => {
+  presenter.dispose()
+  dispose()
+})
 
 /* ---- orientation gate (portrait does not mount) ---- */
 const orientation = ref(orientationOf(window.innerWidth, window.innerHeight))
@@ -151,7 +160,8 @@ function onTouchMove(ev: TouchEvent): void {
       ev.touches[0].clientX - ev.touches[1].clientX,
       ev.touches[0].clientY - ev.touches[1].clientY,
     )
-    void pinchScale(pinchStart, d) /* zoom applied to rig in WP25-7 tuning */
+    /* WP25-7: pinch real-connects the rig (focus fov zoom within [22,28]). */
+    buildingRef.value?.pinchZoom(pinchScale(pinchStart, d))
   }
 }
 </script>
@@ -170,6 +180,7 @@ function onTouchMove(ev: TouchEvent): void {
       v-else
       class="dk6-stage"
       data-scene-stage
+      :data-scene-mode="sceneMode"
       @pointerdown="onPointerDown"
       @touchstart.passive="onTouchStart"
       @touchmove.passive="onTouchMove"

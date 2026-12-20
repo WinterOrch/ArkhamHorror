@@ -41,41 +41,100 @@ const highlight = computed(() =>
 
 const dragging = ref<number | null>(null)
 const dragPos = ref({ x: 0, y: 0 })
+const handRef = ref<HTMLElement | null>(null)
 let pressTimer: ReturnType<typeof setTimeout> | null = null
 let pressStart = 0
-let longPressFired = false
+let pressPos = { x: 0, y: 0 }
+let maxMovement = 0
+let capturedEl: HTMLElement | null = null
+let capturedId = -1
 
 function isPlayable(code: string): boolean {
   return highlight.value.includes(norm(code))
 }
 
 function onPointerDown(i: number, ev: PointerEvent): void {
+  /* DEFECT-WP25-6-DRAG fix 1: capture the pointer so mouse/pen releases OUTSIDE
+   * the card still commit (touch has implicit capture; mouse/pen do not). */
+  const el = ev.currentTarget as HTMLElement
+  capturedEl = el
+  capturedId = ev.pointerId
+  try {
+    el.setPointerCapture(ev.pointerId)
+  } catch {
+    /* capture unsupported — window listeners still commit the drag. */
+  }
   dragging.value = i
   dragPos.value = { x: ev.clientX, y: ev.clientY }
   pressStart = performance.now()
-  longPressFired = false
+  pressPos = { x: ev.clientX, y: ev.clientY }
+  maxMovement = 0
+  /* Window-level listeners guarantee the drag commits even if the card-level
+   * pointerup is not delivered (slow software-rendered event path, FPS-ENV). */
+  window.addEventListener('pointermove', onPointerMove)
+  window.addEventListener('pointerup', onPointerUp)
+  window.addEventListener('pointercancel', onPointerCancel)
   const code = props.cards[i].cardCode
   pressTimer = setTimeout(() => {
     if (isLongPress(performance.now() - pressStart)) {
-      longPressFired = true
       emit('longpress', code, longPressFace())
     }
   }, 500)
 }
 
+function removeWindowListeners(): void {
+  window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerup', onPointerUp)
+  window.removeEventListener('pointercancel', onPointerCancel)
+}
+
 function onPointerMove(ev: PointerEvent): void {
   if (dragging.value === null) return
   dragPos.value = { x: ev.clientX, y: ev.clientY }
+  maxMovement = Math.max(maxMovement, Math.hypot(ev.clientX - pressPos.x, ev.clientY - pressPos.y))
+  /* A drag is not a long-press: cancel the back-face hold once the pointer moves
+   * past a small threshold (a slow software-rendered drag still commits). */
+  if (maxMovement > 8 && pressTimer) {
+    clearTimeout(pressTimer)
+    pressTimer = null
+  }
+}
+
+function releaseCapture(): void {
+  try {
+    if (capturedEl && capturedId >= 0 && capturedEl.hasPointerCapture(capturedId)) {
+      capturedEl.releasePointerCapture(capturedId)
+    }
+  } catch {
+    /* ignore */
+  }
+  capturedEl = null
+  capturedId = -1
 }
 
 function onPointerUp(ev: PointerEvent): void {
   if (pressTimer) clearTimeout(pressTimer)
+  removeWindowListeners()
+  releaseCapture()
   const i = dragging.value
   dragging.value = null
-  if (i === null || longPressFired) return
+  if (i === null) return
+  /* A drag (movement > 8px) ALWAYS commits the play, even if the 500ms hold
+   * timer fired first under slow software-rendered event delivery (FPS-ENV). */
+  if (maxMovement <= 8) return
   const code = props.cards[i].cardCode
-  const ndc = dragToNdc(ev.clientX, ev.clientY, props.stageWidth, props.baseY + 120)
+  const rect = handRef.value?.getBoundingClientRect()
+  const w = rect?.width || props.stageWidth
+  const h = rect?.height || props.baseY + 120
+  const ndc = dragToNdc(ev.clientX - (rect?.left ?? 0), ev.clientY - (rect?.top ?? 0), w, h)
   emit('play', code, ndc)
+}
+
+function onPointerCancel(): void {
+  if (pressTimer) clearTimeout(pressTimer)
+  removeWindowListeners()
+  releaseCapture()
+  dragging.value = null
 }
 
 function cardStyle(i: number) {
@@ -93,13 +152,7 @@ function cardStyle(i: number) {
 </script>
 
 <template>
-  <div
-    class="dk6-hand"
-    data-hand-drawer
-    @pointermove="onPointerMove"
-    @pointerup="onPointerUp"
-    @pointerleave="onPointerUp"
-  >
+  <div ref="handRef" class="dk6-hand" data-hand-drawer>
     <div
       v-for="(card, i) in cards"
       :key="card.cardCode + i"

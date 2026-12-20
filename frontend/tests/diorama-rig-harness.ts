@@ -4,7 +4,7 @@
  * anchors, rig motion declaration, sway>=1px, engaged ring, facedown back,
  * texture upload visibility, GPU + dispose parity. */
 import '@/styles/tokens.css'
-import { createApp, h, ref, onMounted, type Ref } from 'vue'
+import { createApp, h, ref, shallowRef, onMounted, type Ref } from 'vue'
 import * as THREE from 'three'
 import { ThreeScene } from '@/arkham/components/3d/threeScene'
 import {
@@ -18,7 +18,7 @@ import {
   type LayerName,
 } from '@/arkham/components/3d/rigContract'
 
-const engineRef: Ref<ThreeScene | null> = ref(null)
+const engineRef: Ref<ThreeScene | null> = shallowRef(null)
 const ready = ref(false)
 const error = ref<string | null>(null)
 let doll: PaperDoll | null = null
@@ -93,6 +93,15 @@ createApp(Stage).mount('#app')
   flinch: () => doll?.flinch(),
   enemyRenderHeightM: () => enemy?.renderHeightM ?? 0,
   enemySetEngaged: (on: boolean) => enemy?.setEngaged(on),
+  frameFull: () => {
+    const e = engineRef.value
+    if (!e) return
+    e.camera.position.set(0, 0.85, 7)
+    e.camera.fov = 40
+    e.camera.lookAt(0, 0.85, 0)
+    e.camera.updateProjectionMatrix()
+    e.invalidate()
+  },
   gpuInfo: () => engineRef.value?.gpuInfo() ?? null,
   infoSnapshot: () => engineRef.value?.infoSnapshot() ?? null,
   dpr: () => engineRef.value?.renderer.getPixelRatio() ?? 0,

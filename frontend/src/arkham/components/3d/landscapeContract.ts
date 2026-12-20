@@ -12,6 +12,9 @@ export const MIN_TOUCH_TARGET_PX = 44
 export const GESTURE_WINDOW_MS = 500
 export const LONG_PRESS_MS = 500
 export const DOUBLE_TAP_GAP_MS = 300
+/* WP25-7: the focus observer eye-height (~1.5m standing eye level). The camera
+ * rig focus camera sits at floorY + OBSERVER_EYE_HEIGHT_M; tuning anchor. */
+export const OBSERVER_EYE_HEIGHT_M = 1.5
 
 export type Orientation = 'landscape' | 'portrait'
 

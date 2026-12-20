@@ -14,6 +14,7 @@ import ComicCutIn from '@/arkham/components/3d/ComicCutIn.vue'
 import type { CardDef } from '@/arkham/types/CardDef'
 import type { CutIn } from '@/arkham/components/3d/cutInContract'
 import { installDioramaMessages } from '@/arkham/components/2d/dioramaMessages'
+import { adjudicatePlay } from '@/arkham/components/3d/raycastPlay'
 import '@/styles/tokens.css'
 
 const i18n = createI18n({ legacy: false, locale: 'zh-cn', fallbackLocale: 'en', messages: {} })
@@ -48,7 +49,7 @@ const app = createApp({
     return () =>
       h('div', { style: 'position:relative;width:100vw;height:100vh' }, [
         h(LandscapeShell, { gameId: 'harness-test', spectate: false }),
-        h('div', { style: 'position:absolute;inset:0', 'data-hand-mount': '' }, [
+        h('div', { style: 'position:absolute;inset:0;z-index:10', 'data-hand-mount': '' }, [
           h(HandDrawer, {
             cards: handCards,
             playableIds,
@@ -101,6 +102,12 @@ window.__dioramaLandscape = {
     )
     return rects.length ? Math.min(...rects) : 0
   },
+  stageRect: () => {
+    const r = q('[data-hand-drawer]')?.getBoundingClientRect()
+    return r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null
+  },
+  adjudicate: (code: string) => adjudicatePlay(code.replace(/^c/, ''), ['01002']),
+  sceneMode: () => q('[data-scene-stage]')?.getAttribute('data-scene-mode') ?? null,
 }
 
 declare global {

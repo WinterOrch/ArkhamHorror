@@ -242,6 +242,7 @@ defineExpose({
   cameraTransitionMs: () => rig?.lastTransitionMs ?? 0,
   setCameraMode,
   truck: (dx: number, dy: number) => rig?.truck(dx, dy),
+  pinchZoom: (scale: number) => rig?.pinchZoom(scale),
   decodedBytes: () => textures?.decodedBytes ?? 0,
   textureRoomCount: () => textures?.count ?? 0,
   textureKeys: () => textures?.keys() ?? [],

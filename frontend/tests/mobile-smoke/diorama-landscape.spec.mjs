@@ -33,7 +33,9 @@ test('landscape mounts scene-as-table + hand fan; fast highlight ONLY Playable',
   const playable = await page.evaluate(() => window.__dioramaLandscape.handPlayableCodes())
   expect(playable).toEqual(['c01002'])
   /* 44px minimum touch target. */
-  expect(await page.evaluate(() => window.__dioramaLandscape.touchTargetMin())).toBeGreaterThanOrEqual(44)
+  expect(
+    await page.evaluate(() => window.__dioramaLandscape.touchTargetMin()),
+  ).toBeGreaterThanOrEqual(44)
   await page.screenshot({
     path: `/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp25-6-shell-${testInfo.project.name}.png`,
   })
@@ -72,6 +74,68 @@ test('drag release emits play with raycast NDC', async ({ page }) => {
   expect(plays.length).toBeGreaterThanOrEqual(1)
   expect(plays[plays.length - 1].cardCode).toBe('c01002')
   expect(typeof plays[plays.length - 1].ndc.x).toBe('number')
+})
+
+test('DEFECT-WP25-6-DRAG: mouse release OUTSIDE card commits; ndc ~= drop +-0.05', async ({
+  page,
+}) => {
+  const rect = await page.evaluate(() => window.__dioramaLandscape.stageRect())
+  const card = await page.evaluate(() => window.__dioramaLandscape.handCardRects()[1])
+  const startX = card.x + card.w / 2
+  const startY = card.y + card.h / 2
+  const dropX = rect.left + rect.width * 0.5
+  const dropY = rect.top + rect.height * 0.25
+  await page.mouse.move(startX, startY)
+  await page.mouse.down()
+  await page.mouse.move(dropX, dropY, { steps: 6 })
+  await page.mouse.up()
+  const plays = await page.evaluate(() => window.__dioramaLandscape.plays())
+  expect(plays.length).toBeGreaterThanOrEqual(1)
+  const last = plays[plays.length - 1]
+  expect(last.cardCode).toBe('c01002')
+  const expX = ((dropX - rect.left) / rect.width) * 2 - 1
+  const expY = -((dropY - rect.top) / rect.height) * 2 + 1
+  expect(Math.abs(last.ndc.x - expX), `ndc.x ${last.ndc.x} ~= ${expX}`).toBeLessThanOrEqual(0.05)
+  expect(Math.abs(last.ndc.y - expY), `ndc.y ${last.ndc.y} ~= ${expY}`).toBeLessThanOrEqual(0.05)
+})
+
+test('DEFECT-WP25-6-DRAG: CDP trusted touch sequence commits play', async ({ page }) => {
+  const card = await page.evaluate(() => window.__dioramaLandscape.handCardRects()[2])
+  const rect = await page.evaluate(() => window.__dioramaLandscape.stageRect())
+  const sx = card.x + card.w / 2
+  const sy = card.y + card.h / 2
+  const dx = rect.left + rect.width * 0.6
+  const dy = rect.top + rect.height * 0.3
+  const client = await page.context().newCDPSession(page)
+  await client.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: sx, y: sy }],
+  })
+  await client.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: dx, y: dy }],
+  })
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await client.detach()
+  const plays = await page.evaluate(() => window.__dioramaLandscape.plays())
+  expect(plays.length).toBeGreaterThanOrEqual(1)
+  expect(plays[plays.length - 1].cardCode).toBe('c01003')
+})
+
+test('DEFECT-WP25-6-DRAG: accepted / rejected-bounce real adjudication', async ({ page }) => {
+  expect(await page.evaluate(() => window.__dioramaLandscape.adjudicate('c01002'))).toBe('accepted')
+  expect(await page.evaluate(() => window.__dioramaLandscape.adjudicate('c01001'))).toBe(
+    'rejected-bounce',
+  )
+  expect(await page.evaluate(() => window.__dioramaLandscape.adjudicate('c01003'))).toBe(
+    'rejected-bounce',
+  )
+})
+
+test('WP25-7 scene mode: Investigation when no spawned enemy at focus', async ({ page }) => {
+  /* harness has no live enemies -> Investigation (Combat iff spawned@focus is
+   * unit-tested in beatMapping3d.test.mjs). */
+  expect(await page.evaluate(() => window.__dioramaLandscape.sceneMode())).toBe('Investigation')
 })
 
 test('PWA manifest-only, NO service worker', async ({ page }) => {

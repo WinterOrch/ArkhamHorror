@@ -347,3 +347,41 @@ unit **448/441/7**（+11 landscape；7 预存翻译败，Doom#5597 慢测负载�
 
 ### 状态
 WP25-6 横屏 shell+fan+raycast+cut-in+手势+PWA 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-7（BeatPresenter3D+WS 出牌编排+observer tuning）。部署延 WP25-9。
+
+---
+
+## WP25-7 · BeatPresenter3D + WS 出牌编排 + DEFECT-WP25-6-DRAG 三修 + observer/pinch/engaged ring · 完成候 ego 签核
+
+**分支** campaign-25d。仅渲染层。承 WP25-6 条件 PASS（P1 drag 缺陷修闸本包）。
+
+### DEFECT-WP25-6-DRAG 三修（P1 闸）
+1. **setPointerCapture**：HandDrawer pointerdown `el.setPointerCapture(pointerId)` + up/cancel release；**并挂 window 级 pointermove/up/cancel 监听**保证 mouse/pen 拖出卡外释放必 commit（软渲染慢事件投递路径兜底，FPS-ENV）。
+2. **dragToNdc 真实 stage rect**：`handRef.getBoundingClientRect()` 宽高（**禁 baseY+120**）；release 相对 rect.left/top。
+3. **drag≠long-press 位移判定**：maxMovement>8px → drag 必 commit（压倒 500ms hold timer，修软渲染~10Hz 下 timer 与 move 竞争吞 play）；long-press timer 直接 emit back（A9）。
+4. **CDP trusted 复测**（spec）：mouse 卡外释放 ndc≈落点±0.05 ✅；`Input.dispatchTouchEvent` trusted touch 序列 commit ✅；accepted/rejected-bounce 真实裁决 ✅。
+
+### 新建（`src/arkham/components/3d/`）
+- `beatMapping3d.ts`（纯，node 直载）：**sceneMode=Combat iff spawned@焦点**（else Investigation）；beatTo3DAction（BeatKind→camera-truck/room-state/enemy-doll/engaged-ring/cut-in/fast-highlight/resync/rollback）；**enemyAsTarget**（spawned+published room→enemy-as-location 切换，A5 落点）；**isOneShot/oneShotFlashOk≥1000ms**（A15）；**spectateNeutral**（A14 无 hand/无私有 payload）；isTransport（Resync/Rollback 重建 A8/C5）；actionsForBeats。
+- `BeatPresenter3D.ts`（composable）：**复用 2D Director deriveBeats 零改**（seq C9/undo rollback C10-A8/seq-gap resync C5/replay 容忍 C11/FastWindow hold C13/披露白名单 A10-A16/hunter 落点 A5 全在纯 Director）；watch game→deriveBeats(prev,next,[],newLogRows,{mode,viewerInvestigatorId,pending,lastSeq})→beats/actions/pending/resync/rolledBack/lastSeq；sceneMode 自 enemies@focus；transport→refetch 重建；answer 通道（引擎裁决 choice index）。
+- `cameraRig.pinchZoom(scale)`：focus fov clamp[22,28]（pinch 实接 rig）；`BuildingDiorama` expose pinchZoom；`LandscapeShell` onTouchMove→buildingRef.pinchZoom(pinchScale)。
+- `landscapeContract.OBSERVER_EYE_HEIGHT_M=1.5`（observer 眼高≈1.5m；cameraRig focus 相机 y=floorY+1.5 已实现）。
+- `LandscapeShell` 接 useBeatPresenter3D（sceneMode data-scene-mode）+ presenter.dispose。
+- harness rig `frameFull()`（全框含脚底 ring）+ engineRef **shallowRef**（three 对象禁深代理 doctrine）；landscape harness sceneMode/stageRect/adjudicate 暴露。
+- `tests/beatMapping3d.test.mjs`（6 单测）+ landscape spec +3 DRAG 修闸 +1 sceneMode（9×2=18）。
+
+### 锚点（Director 零改承继 + 3D 映射单测 + 双形态 spec）
+A7-split hash live==replay（beatHash/presentationHash Director 零改）· A8 undo 清 pending 回滚（rolledBack+isTransport）· C5 gap 重同步（resync）· C11 回放容忍（mode replay）· C13① FastWindow 先解再演出 seq+skillTest 门控（hasOpenInterrupt Director 零改）· A14 tier 白名单+spectate 中性（spectateNeutral/selectResidentRooms）· A15 one-shot defer+flash≥1s（oneShotFlashOk）· A5 hunter 仅落点（enemyAsTarget published placement）· A16 预告白名单（publicView Director）· **mode=Combat iff spawned@焦点**（sceneMode 单测+spec Investigation）· enemy-as-location 切换（enemyAsTarget）。
+
+### 目视
+**engaged ring 全框**（evidence/wp25-7-engaged-ring-desktop.png）：脚底 stamp-oxide #8a3324 红橙环✅ + v6 全身脚底着地✅。**ghoul v6r3 待 t1b VERDICT+监督收敛**；t1b 未 PASS 先 enemy placeholder 跑闸（本包）。
+
+### 闸数字（基线红零新增）
+unit **454/447/7**（+6 beatMapping）· smoke 基线 **130/0/452** + landscape **18/0**（含 DRAG 三修闸）+ rig 14/0 + building 16/0 + kit 16/0 + fog 12/0 + spike 18/0（6 spec 合 94/0）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 180.87KB gz≤250 / main 零 three**（17/17）。S 13,391；refs intact；共享四组件/Game.vue/base.css 零 diff。
+
+### 注记
+- GPU-FORMULA double-DPR（canvas.width*height*8）/DISPOSE-PARITY → **WP25-8**；FPS-ENV 绝对 interact fps+热锚 → **WP25-9**（本包 drag 修已适配软渲染慢路径）。
+- ghoul v6r3 签核后替换 placeholder；engaged ring 真机全框复验 ego。
+- harness mobile emulation stage rect 与 viewport meta 矛盾（acceptance 注记）真机复验。
+
+### 状态
+WP25-7 BeatPresenter3D+DRAG 三修+observer/pinch/engaged ring 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-8（GPU-FORMULA 必修+DISPOSE-PARITY+全闸）。部署延 WP25-9。

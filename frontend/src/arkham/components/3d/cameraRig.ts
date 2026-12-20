@@ -138,6 +138,15 @@ export class CameraRig {
     this.engine.invalidate()
   }
 
+  /** WP25-7: pinch zoom in focus mode — fov scales within the low-FOV band
+   * [22,28] (zoom in narrows fov). Passive gesture; no scroll-jack. */
+  pinchZoom(scale: number) {
+    if (this.mode !== 'focus') return
+    this.camera.fov = THREE.MathUtils.clamp(FOCUS_FOV / scale, 22, 28)
+    this.camera.updateProjectionMatrix()
+    this.engine.invalidate()
+  }
+
   dispose() {
     this.tween?.kill()
     this.fovTween?.kill()
