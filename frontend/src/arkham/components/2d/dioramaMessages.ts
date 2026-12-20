@@ -28,6 +28,8 @@ export const DIORAMA_MESSAGES: Record<string, { diorama: Record<string, string> 
       switchTo2D: '2D diorama',
       optInLabel: '2D diorama (experimental)',
       optInHint: 'Opt in to the walk-through diorama presentation. Off by default.',
+      rotatePrompt: 'Rotate to landscape to enter the scene.',
+      cutInLabel: 'Result',
     },
   },
   'zh-cn': {
@@ -45,6 +47,8 @@ export const DIORAMA_MESSAGES: Record<string, { diorama: Record<string, string> 
       switchTo2D: '2D 箱庭',
       optInLabel: '2D 箱庭（实验）',
       optInHint: '启用穿行箱庭呈现，默认关闭。',
+      rotatePrompt: '旋转至横屏进入场景。',
+      cutInLabel: '结算',
     },
   },
 }

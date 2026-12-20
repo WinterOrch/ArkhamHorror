@@ -1,0 +1,110 @@
+/* WP25-6 dev/test-only harness — landscape shell orientation gate + hand drawer
+ * fan + comic cut-in. Mounts LandscapeShell (portrait gate), a presentational
+ * HandDrawer (sample CardDefs + engine Playable whitelist) and ComicCutIn
+ * (seq-gated). No live backend required for the gate / fan / cut-in anchors.
+ */
+import { createApp, h, ref } from 'vue'
+import { createPinia } from 'pinia'
+import { createRouter, createWebHistory } from 'vue-router'
+import { createI18n } from 'vue-i18n'
+import { setI18n } from '@/locales/i18n'
+import LandscapeShell from '@/arkham/components/3d/LandscapeShell.vue'
+import HandDrawer from '@/arkham/components/3d/HandDrawer.vue'
+import ComicCutIn from '@/arkham/components/3d/ComicCutIn.vue'
+import type { CardDef } from '@/arkham/types/CardDef'
+import type { CutIn } from '@/arkham/components/3d/cutInContract'
+import { installDioramaMessages } from '@/arkham/components/2d/dioramaMessages'
+import '@/styles/tokens.css'
+
+const i18n = createI18n({ legacy: false, locale: 'zh-cn', fallbackLocale: 'en', messages: {} })
+setI18n(i18n)
+installDioramaMessages()
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [{ path: '/:pathMatch(.*)*', component: { render: () => null } }],
+})
+
+function sampleDef(code: string): CardDef {
+  return {
+    cardCode: code,
+    art: code.replace(/^c/, ''),
+    cardType: 'AssetType',
+    name: { title: code, subtitle: '' },
+  } as unknown as CardDef
+}
+
+const handCards = [sampleDef('c01001'), sampleDef('c01002'), sampleDef('c01003')]
+const playableIds = ['01002'] /* engine Playable whitelist: only the middle card */
+const cutIns: CutIn[] = [
+  { seq: 3, trigger: 'result-beat' },
+  { seq: 5, trigger: 'own-play' },
+]
+const currentSeq = ref(4)
+const plays: { cardCode: string; ndc: { x: number; y: number } }[] = []
+const longPresses: { cardCode: string; face: string }[] = []
+
+const app = createApp({
+  setup() {
+    return () =>
+      h('div', { style: 'position:relative;width:100vw;height:100vh' }, [
+        h(LandscapeShell, { gameId: 'harness-test', spectate: false }),
+        h('div', { style: 'position:absolute;inset:0', 'data-hand-mount': '' }, [
+          h(HandDrawer, {
+            cards: handCards,
+            playableIds,
+            stageWidth: 844,
+            baseY: 330,
+            onPlay: (code: string, ndc: { x: number; y: number }) =>
+              plays.push({ cardCode: code, ndc }),
+            onLongpress: (code: string, face: 'back') => longPresses.push({ cardCode: code, face }),
+          }),
+        ]),
+        h(ComicCutIn, { cutIns, currentSeq: currentSeq.value, label: 'Result' }),
+      ])
+  },
+})
+app.use(createPinia())
+app.use(router)
+app.use(i18n)
+app.mount('#app')
+
+function q(sel: string): HTMLElement | null {
+  return document.querySelector(sel)
+}
+
+window.__dioramaLandscape = {
+  ready: () => true,
+  error: () => null,
+  orientation: () => q('[data-landscape-shell]')?.getAttribute('data-orientation') ?? null,
+  mountScene: () => !!q('[data-scene-stage]'),
+  rotatePromptPresent: () => !!q('[data-rotate-prompt]'),
+  sceneStagePresent: () => !!q('[data-scene-stage]'),
+  handCardCount: () => document.querySelectorAll('[data-hand-drawer] [data-card-code]').length,
+  handPlayableCodes: () =>
+    [...document.querySelectorAll('[data-hand-drawer] [data-card-code]')]
+      .filter((el) => el.getAttribute('data-playable') === 'true')
+      .map((el) => el.getAttribute('data-card-code')),
+  handCardRects: () =>
+    [...document.querySelectorAll('[data-hand-drawer] [data-card-code]')].map((el) => {
+      const r = el.getBoundingClientRect()
+      return { code: el.getAttribute('data-card-code'), x: r.x, y: r.y, w: r.width, h: r.height }
+    }),
+  cutInActiveSeq: () => q('[data-comic-cutin]')?.getAttribute('data-cutin-seq') ?? null,
+  setSeq: (n: number) => {
+    currentSeq.value = n
+  },
+  plays: () => plays,
+  longPresses: () => longPresses,
+  touchTargetMin: () => {
+    const rects = [...document.querySelectorAll('[data-hand-drawer] [data-card-code]')].map(
+      (el) => el.getBoundingClientRect().width,
+    )
+    return rects.length ? Math.min(...rects) : 0
+  },
+}
+
+declare global {
+  interface Window {
+    __dioramaLandscape?: Record<string, (...a: never[]) => unknown>
+  }
+}

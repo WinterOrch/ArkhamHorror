@@ -298,3 +298,52 @@ WP25-5 LOS fog+双闸+白名单+门楣投影契约+perf 实现+实测毕。**现
 - **R-C**：kit albedo 200px/m MVP 偏差已批 **DEVIATION-WP25-ART-RES**。
 - **集成清单条件式**：wingback/bookcase/desk-lamp 待 **R-B 收敛+监督签核**后集成；**mantel 组 NOT-INTEGRATE**。
 - 闸：unit **437/430/7**(+5 R-B) · kit spec **16/0/32**(+1 R-B 双断言) · 基线 smoke 130/0/452 · fonts177 · tc5 · lint1+73 · prettier473 · build exit0/Game3D 177.40KB gz/main零three。S13,391。
+
+---
+
+## WP25-6 · 横屏 PWA shell + HandDrawer fan + raycast 投牌 + comic cut-in + 相机手势 · 完成候 ego 签核
+
+**分支** campaign-25d。仅渲染层。承 WP25-5 PASS（①observer 眼高≈1.5m WP25-6/7 tuning②GPU-FORMULA double-DPR WP25-8 必修③一次性 readback 合规）。
+
+### 新建（`src/arkham/components/3d/`，纯契约 node 直载 + Vue 组件）
+- `landscapeContract.ts`（纯）：**shouldMountScene portrait=false**（竖屏不 mount）/orientationOf/pwaConfig **manifestOnly 无 SW**/touchTargetOk **44px**/passiveScrollOk **delta>0∧shift0**（A17）/landscapeLockSupported（try/catch iOS）。
+- `handFan.ts`（纯）：fanLayout 扇形（确定性 spread/centred/tilt/z-order）/dragToNdc（release→Raycaster NDC）/liftedY。
+- `raycastPlay.ts`（纯）：**raycastWhitelistMismatches⊆revealed∪spawned**/raycastTargetAllowed/**fastHighlightSet 仅引擎 Playable**（hand∩enginePlayable，非全手牌非客户端猜测）/**adjudicatePlay accepted|rejected-bounce**（引擎裁决）/bounceBackSlot（拒绝回弹原槽）。
+- `cutInContract.ts`（纯）：shouldShowCutIn（result-beat|own-play）/**autoCollapsed currentSeq>cutInSeq**（seq-gated）/activeCutIn/isOwnPlay。
+- `cameraGesture.ts`（纯）：isDoubleTap≤300ms/isLongPress≥500ms/pinchScale clamp[0.5,2]/toggleCameraMode（focus↔overview 模态）/**longPressFace=back**（A9 仅背面）。
+- `HandDrawer.vue`：**wrap CardImage 本体零改**；fan 布局；drag→play NDC emit；fast highlight 仅 Playable（normalize 码匹配）；long-press≥500ms→back emit；44px 触靶；runtime color-mix 高亮（零新 hex）。
+- `ComicCutIn.vue`：**DOM 斜切黑框白边**（skewX-8deg，非 WebGL）；seq-gated auto-collapse（activeCutIn）；z4 fog 上 HUD/drawer 下。
+- `LandscapeShell.vue`：**orientation gate 竖屏不 mount**（rotate prompt+回 Game.vue link，零 3D mount）；横屏 mount BuildingDiorama+HandDrawer+ComicCutIn；手牌派生（useCardStore.cards CardDef[] + asCardCode normalize）；playableIds 自 game.question.cardCodes（引擎 Playable）；cut-in seq=scenarioSteps；play 裁决+回弹；pinch/double-tap 手势（passive touch）；landscape lock try/catch。
+- `public/manifest.webmanifest`（manifest-only，orientation landscape，display standalone，**无 SW**）+ `index.html` link+viewport-fit=cover+theme-color。
+- `Game3D.vue` 委托 LandscapeShell（保留 dioramaAllowed gate+topbar）。`dioramaMessages.ts` 新增 rotatePrompt/cutInLabel（en+zh-cn，**新增键非改既有**）。
+- harness `tests/diorama-landscape-harness.{html,ts}`（pinia+router+i18n 安装）+ `tests/wp25Landscape.test.mjs`（11 单测）+ `tests/mobile-smoke/diorama-landscape.spec.mjs`（5×2=10）。
+
+### 锚点实测（双形态，workers=1）
+| 锚点 | 实测 | 判定 |
+|---|---|---|
+| 竖屏不 mount | portrait rotatePrompt=true / sceneStage=false / mountScene=false + back link | ✅ |
+| 横屏 mount scene-as-table | landscape sceneStage=true | ✅ |
+| drawer wrap CardImage 零改 | CardImage 本体不在改单（零 diff） | ✅ |
+| fast 高亮仅引擎 Playable | handPlayableCodes=['c01002']（3 手牌仅 1 高亮）；单测 fastHighlightSet | ✅ |
+| drag→raycast NDC+引擎裁决+回弹 | drag emit play NDC；adjudicatePlay accepted/rejected-bounce（单测） | ✅ |
+| raycast 白名单⊆revealed∪spawned | raycastWhitelistMismatches=0（单测） | ✅ |
+| cut-in seq-gated auto-collapse | seq4 active=5；seq6→null（spec+单测） | ✅ |
+| pinch/double-tap 模态 | isDoubleTap/toggleCameraMode/pinchScale（单测） | ✅ |
+| 44px/500ms | touchTargetMin≥44；GESTURE_WINDOW_MS=500 | ✅ |
+| A17 passive+delta>0+shift0 | passiveScrollOk（单测）；touch passive | ✅ |
+| A9 长按仅背面 | longPressFace=back（单测） | ✅ |
+| A21≥4.5 | cut-in paper-bright/ink 对比（承 WP25-5） | ✅ |
+| PWA manifest-only 无 SW | manifest orientation landscape；getRegistrations=0 | ✅ |
+| 竖屏 smoke 不变 | **基线 130/0/452 全量不变** | ✅ |
+
+### 闸数字（基线红零新增）
+unit **448/441/7**（+11 landscape；7 预存翻译败，Doom#5597 慢测负载偶 flake 复跑稳 7）· smoke 基线 **130/0/452** + landscape **10/0** + fog 12/0 + building 16/0 + kit 16/0 + rig 14/0 + spike 18/0（6 spec 合 86/0）· fonts **177** · tc **5** · lint **1+73**（新 0）· prettier **473** · build **exit 0 / Game3D 179.81KB gz≤250 / main 零 three**（17/17）。S bits 13,391；refs intact。**共享四组件本体零 diff；Game.vue/base.css 零 diff**。
+
+### 注记
+- WS 出牌编排（answer choice index + BeatPresenter3D）+ observer 眼高≈1.5m tuning + pinch zoom 实接 rig 延 **WP25-7**。
+- GPU-FORMULA double-DPR（canvas.width*height*8）/DISPOSE-PARITY/FPS-ENV 承继 **WP25-8/9**。
+- engaged ring 全框目视 + ghoul v6r2 替换 placeholder 待签核（承 WP25-4）。
+- harness 手牌用假 CardDef（图裂属预期）；生产用 useCardStore 真 def。
+
+### 状态
+WP25-6 横屏 shell+fan+raycast+cut-in+手势+PWA 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-7（BeatPresenter3D+WS 出牌编排+observer tuning）。部署延 WP25-9。

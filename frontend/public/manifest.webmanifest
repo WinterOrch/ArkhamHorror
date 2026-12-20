@@ -1,0 +1,11 @@
+{
+  "name": "Arkham Horror LCG — Scene",
+  "short_name": "Arkham Scene",
+  "description": "Landscape scene-as-table diorama for Arkham Horror: The Card Game.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101511",
+  "theme_color": "#1c1b1a"
+}

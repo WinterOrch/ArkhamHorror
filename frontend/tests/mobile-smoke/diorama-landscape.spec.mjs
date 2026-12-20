@@ -1,0 +1,90 @@
+/* WP25-6 · landscape PWA shell + hand fan + raycast play + cut-in + gestures.
+ *
+ * Anchors (ACCEPTANCE-WP25-5 裁定 + work-order §2 WP25-6), two gate forms:
+ *   portrait DOES NOT mount (rotate prompt + back link, no 3D); landscape mounts
+ *   scene-as-table; hand fan wraps CardImage (zero-diff); fast highlight ONLY
+ *   engine Playable whitelist; drag -> play emit (raycast NDC); cut-in seq-gated
+ *   auto-collapse; 44px touch target; PWA manifest-only NO service worker.
+ *   Pure-logic anchors (raycast/fast whitelist, adjudication, gestures, A17) are
+ *   in tests/wp25Landscape.test.mjs (node --test).
+ */
+import { test, expect } from '@playwright/test'
+
+const GATE_FORMS = ['landscape-844x390', 'desktop-1440x900']
+const GL_ARGS = ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
+
+test.use({ launchOptions: { args: GL_ARGS } })
+
+test.beforeEach(async ({ page }, testInfo) => {
+  test.skip(!GATE_FORMS.includes(testInfo.project.name), 'landscape runs on the two gate forms')
+  await page.goto('/tests/diorama-landscape-harness.html')
+  await page.waitForFunction(() => window.__dioramaLandscape?.ready() === true, null, {
+    timeout: 30000,
+  })
+})
+
+test('landscape mounts scene-as-table + hand fan; fast highlight ONLY Playable', async ({
+  page,
+}, testInfo) => {
+  expect(await page.evaluate(() => window.__dioramaLandscape.orientation())).toBe('landscape')
+  expect(await page.evaluate(() => window.__dioramaLandscape.sceneStagePresent())).toBe(true)
+  expect(await page.evaluate(() => window.__dioramaLandscape.handCardCount())).toBe(3)
+  /* fast highlight gated to the engine Playable whitelist (only c01002). */
+  const playable = await page.evaluate(() => window.__dioramaLandscape.handPlayableCodes())
+  expect(playable).toEqual(['c01002'])
+  /* 44px minimum touch target. */
+  expect(await page.evaluate(() => window.__dioramaLandscape.touchTargetMin())).toBeGreaterThanOrEqual(44)
+  await page.screenshot({
+    path: `/home/kumiko/arkham-horror/docs/deckbuilder-design/evidence/wp25-6-shell-${testInfo.project.name}.png`,
+  })
+})
+
+test('portrait DOES NOT mount: rotate prompt + back link, no scene', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForFunction(() => window.__dioramaLandscape.orientation() === 'portrait', null, {
+    timeout: 5000,
+  })
+  expect(await page.evaluate(() => window.__dioramaLandscape.rotatePromptPresent())).toBe(true)
+  expect(await page.evaluate(() => window.__dioramaLandscape.sceneStagePresent())).toBe(false)
+  expect(await page.evaluate(() => window.__dioramaLandscape.mountScene())).toBe(false)
+  await expect(page.locator('[data-back-to-classic]')).toBeVisible()
+})
+
+test('cut-in seq-gated auto-collapse', async ({ page }) => {
+  /* at seq 4: seq-3 collapsed, seq-5 active. */
+  expect(await page.evaluate(() => window.__dioramaLandscape.cutInActiveSeq())).toBe('5')
+  /* advance past seq 5 -> auto-collapse (no active cut-in). */
+  await page.evaluate(() => window.__dioramaLandscape.setSeq(6))
+  await page.waitForFunction(() => window.__dioramaLandscape.cutInActiveSeq() === null, null, {
+    timeout: 5000,
+  })
+})
+
+test('drag release emits play with raycast NDC', async ({ page }) => {
+  const rect = await page.evaluate(() => window.__dioramaLandscape.handCardRects()[1])
+  const cx = rect.x + rect.w / 2
+  const cy = rect.y + rect.h / 2
+  await page.mouse.move(cx, cy)
+  await page.mouse.down()
+  await page.mouse.move(cx, cy - 150, { steps: 4 })
+  await page.mouse.up()
+  const plays = await page.evaluate(() => window.__dioramaLandscape.plays())
+  expect(plays.length).toBeGreaterThanOrEqual(1)
+  expect(plays[plays.length - 1].cardCode).toBe('c01002')
+  expect(typeof plays[plays.length - 1].ndc.x).toBe('number')
+})
+
+test('PWA manifest-only, NO service worker', async ({ page }) => {
+  const manifest = await page.evaluate(async () => {
+    const r = await fetch('/manifest.webmanifest')
+    return r.json()
+  })
+  expect(manifest.orientation).toBe('landscape')
+  expect(manifest.display).toBe('standalone')
+  const swCount = await page.evaluate(async () => {
+    if (!('serviceWorker' in navigator)) return 0
+    const regs = await navigator.serviceWorker.getRegistrations()
+    return regs.length
+  })
+  expect(swCount, 'no service worker registered (manifest-only)').toBe(0)
+})
