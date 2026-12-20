@@ -193,4 +193,29 @@ export default [
       return true
     },
   },
+  {
+    /* WP25-1: the 2.5D Three.js diorama. Same opt-in gate as the 2D view; three
+     * is lazy-loaded only here, so the main bundle ships zero three bytes when
+     * the gate is OFF (DEVIATION-WP25-BUNDLE). */
+    path: '/games/:gameId/3d',
+    name: 'Game3D',
+    component: () => import('@/arkham/views/Game3D.vue'),
+    meta: { requiresAuth: true, diorama: true, title: 'Arkham Horror: 2.5D' },
+    props: true,
+    beforeEnter: (to: RouteLocationNormalized) => {
+      if (!dioramaAllowed(to.meta as Record<string, unknown>)) return `/games/${to.params.gameId}`
+      return true
+    },
+  },
+  {
+    path: '/games/:gameId/3d/spectate',
+    name: 'Game3DSpectate',
+    component: () => import('@/arkham/views/Game3D.vue'),
+    meta: { requiresAuth: true, diorama: true, title: 'Arkham Horror: 2.5D Spectate' },
+    props: (route: RouteLocationNormalized) => ({ ...route.params, spectate: true }),
+    beforeEnter: (to: RouteLocationNormalized) => {
+      if (!dioramaAllowed(to.meta as Record<string, unknown>)) return `/games/${to.params.gameId}`
+      return true
+    },
+  },
 ]
