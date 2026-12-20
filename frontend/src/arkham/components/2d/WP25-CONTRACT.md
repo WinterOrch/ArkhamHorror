@@ -14,6 +14,7 @@
 | **DEVIATION-WP25-TRANSFER** | assets≤940KB+chunk≤250→cold≤1.2MB；warm≤150KB；TTI cold≤2.5s LAN/warm≤0.8s |
 | **DEVIATION-WP25-LAYER-ORDER** | WebGL(含黑体积 in-scene opaque)→fog overlay(pointer-events:none)→cut-in→HUD safe-area→drawer/modal；2D「背板 z 高于 fog」作废改黑体积 |
 | **DEVIATION-WP25-A24** | MVP 前景-only walkBand；behind depth-correct 移 post-MVP（取代 2D ∅footprints）；feet==floorY±2px 保留 |
+| **DEVIATION-WP25-SMOKE-FLAKY** | known-flaky 白名单 = `deck-builder.spec.mjs:340`「WP6 desktop: anchored popup … hint and live flip」(desktop-1440x900)；证据 = 隔离重跑 passed + deck-builder 代码 353612e/9dd88e5 identical；此后闸 = 0 意外失败（白名单内 flaky 须隔离复跑 passed 才记绿） |
 
 **其余监督裁定（非偏差，契约）**：拓扑 poster=程序化/CSS 0 bytes（AVIF poster 仅 contextlost/竖屏兜底）；prefetch≠upload 闸保留；rig 分件 mask=t18 生图分件+监督逐件签核（procedural 几何兜底，禁全自动语义分件）；相机=单 low-FOV persp 22–28° XY-truck，拓扑=dolly-out+fov-widen 侧视横截面，shell+poster LOD 守≤2 纹理房；投牌=raycast 白名单⊆revealed∪spawned+引擎裁决+拒绝回弹；cut-in=DOM 斜切黑框白边 seq-gated；PWA=manifest-only 无 SW，landscape lock try/catch，竖屏不 mount；风格=pulp 单源+勇敢的心参考板，unlit 烘焙墨线（零 ShadowMap/后处理/运行时描边），高亮=预渲染 outline sprite toggle；零新增 hex=运行时 getComputedStyle(color-mix token)→THREE.Color，token 先加载(F3)；contextlost=preventDefault+poster+pause，restored 保留源重传≤1s 无白闪，WebGL2 地板+poster+DOM UI 降级。
 
@@ -46,27 +47,27 @@
 - BeatPresenter3D
 - 脚本 glTF kit 产线（t18）
 
-## 3. 基线一手核对（campaign-25d@353612e · 实测）
-| 闸 | 实测 | 工单载 | 判定 |
+## 3. 基线一手核对（campaign-25d@353612e · 实测 · 监督签核核定口径）
+**分支基线 commit = `353612e`**（WP25-0 台账 commit `b0b4de6`）。各闸 canonical 命令 + 核定基线：
+| 闸 | canonical 命令 | 核定基线 | 判定 |
 |---|---|---|---|
-| unit `node --test tests/*.test.mjs` | **394/387/7** | 394/387/7 | ✅ 匹配（7 既存 fail） |
-| smoke `playwright test tests/mobile-smoke` | **129 passed / 1 failed(flaky) / 452 skipped** | 124/0 | ⚠ 见注 A |
-| fonts `check:mobile-fonts` | **177 violations**（300 files, 2 exempt, 11 skipped） | 177 | ✅ 匹配 |
-| tc `vue-tsc --noEmit` | **5 errors**（CardOverlay/DeckBuilderInvestigator/InvestigatorPicker/deckBuilderInfo×2，全既存） | 5 | ✅ 匹配 |
-| lint `eslint src` | **1 error + 73 warnings** | 1+73 | ✅ 匹配 |
-| prettier `npm run format:check` | **473 files** | 475 | ⚠ 见注 B |
+| unit | `node --test tests/*.test.mjs` | **394/387/7**（7 既存 fail） | ✅ |
+| smoke | `MOBILE_SMOKE_BASE_URL=http://127.0.0.1:8089 npx playwright test tests/mobile-smoke` | **130 run / 0 非flaky失败 / 452 skipped**（全量口径@分支commit） | ✅ 注 A 核定 |
+| fonts | `node ./scripts/check-font-sizes.cjs` | **177 violations** | ✅ |
+| tc | `npx vue-tsc --noEmit -p tsconfig.json` | **5 errors**（全既存） | ✅ |
+| lint | `npx eslint src` | **1 error + 73 warnings** | ✅ |
+| prettier | `npm run format:check`（= `prettier --check "src/**/*.{ts,vue}"`） | **473 files** | ✅ 注 B 核定 |
 
-### 注 A · smoke 计数 + flaky（不静默记绿）
-- 全量实测 **130 run（129 passed + 1 failed）+ 452 skipped**；工单载 124/0，计数差 6 + 1 失败。
-- 唯一失败 = `deck-builder.spec.mjs:340` **「WP6 desktop: anchored popup … hint and live flip」**（desktop-1440x900）：`.card-overlay .card-svg` 5s 内 not visible。
-- **单独重跑 `--project=desktop-1440x900 -g "WP6 desktop"` → 1 passed** → 全量负载下**超时 flaky**，非新回归（deck-builder 代码 353612e 与 9dd88e5 identical，本包未触）。
-- 计数差 6 疑工单基线口径（项目子集/diorama spec 计法）不同；452 skipped 一致。**请监督核定 smoke 基线口径**；本包以实测 129/1(flaky)/452 如实登记，flaky 项隔离重跑绿。
+### 注 A · smoke 口径核定（监督 PASS）
+- 基线重登记为**全量口径@分支commit**：**130 run / 0 非flaky失败 / 452 skipped**。
+- WP6 desktop live-flip 登记 **DEVIATION-WP25-SMOKE-FLAKY**（白名单 test id = `deck-builder.spec.mjs:340` desktop-1440x900；证据 = 隔离重跑 passed + 代码两分支 identical）。
+- 此后闸 = **0 意外失败**；白名单内 flaky 须**隔离复跑 passed** 才记绿。
+- **124/428 系 M1 子集口径，作废**。
 
-### 注 B · prettier Δ2（不静默记绿）
-- 实测 **473**：raw glob `src/**/*.{ts,vue}` 与 canonical `npm run format:check` **同 glob 同得 473**（package.json format:check = `prettier --check "src/**/*.{ts,vue}"`，**src-only**）。
-- `.prettierignore` = dist/node_modules/coverage/.claude/harness/image-manifest.json/package-lock.json（**不含 scripts/tests**，但 glob 本就不含）。→ 监督「format:check 含 scripts/tests」假设不成立（script 实为 src-only）。
-- 工单 475 在分支基线 353612e **不可复现**。`git diff 353612e 9dd88e5 -- frontend/src` 新增 **ObjectAssembly.vue + objectLayers.ts** 两 src 文件 → **疑工单 prettier 基线取自 campaign-2d HEAD(9dd88e5) 而非分支基线 353612e**（未验证）。
-- 本包以实测 **473** 登记；Δ2 标注待监督核定口径，**非新增红**（473 为 353612e 既存基线）。
+### 注 B · prettier 口径核定（监督 PASS）
+- 基线 = **473 @分支commit**（canonical `npm run format:check`，src-only glob）。
+- **475 系 9dd88e5（+ObjectAssembly.vue/objectLayers.ts）口径，作废**。
+- 台账记：分支 commit hash + 各闸 canonical 命令 + 白名单 id（见上表）。
 
 ## 4. 红线（继承，不改）
 引擎零改 / 无 sqitch；四共享组件 body 零 diff；Game.vue/base.css 零 diff；冻结 token 零新增 hex（color-mix，例外 #8a3324）；单写者+ego 验收；DPR cap2；≤2 房驻留；披露 C1/C2；基线红零新增；13,391 skip-worktree S bits 保留；`git add --sparse`；不触 main/deckbuilder refs；docker via `sg docker`；部署延 WP25-9 签核。
