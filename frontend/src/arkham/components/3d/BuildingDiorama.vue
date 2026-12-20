@@ -13,6 +13,7 @@ import { ThreeScene } from './threeScene'
 import { buildHouse, TextureRoomManager, type HouseAssembly } from './buildingAssembly'
 import { CameraRig, type CameraMode } from './cameraRig'
 import { loadAlphaPlane, type AlphaPlane } from './alphaPlane'
+import { insertRoomKit, STUDY_KIT_MANIFEST, type InsertedKit } from './kitPipeline'
 import {
   houseStates,
   publicEdges,
@@ -40,6 +41,7 @@ let house: HouseAssembly | null = null
 let rig: CameraRig | null = null
 let textures: TextureRoomManager | null = null
 let plane: AlphaPlane | null = null
+let studyKit: InsertedKit | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
 let lastPromoteMs = 0
 let lastPromoteTotalMs = 0
@@ -142,6 +144,19 @@ onMounted(async () => {
     const study = ROOM_BY_KEY['study']
     plane.mesh.position.set(study.cx + 0.4, study.floorY + 1.7 / 2, 0.6)
 
+    /* WP25-3: era-prop kit into the revealed study (revealed-gated; placeholder
+     * kit until t18 assets pass t1c scene v5 + supervision sign-off). */
+    if (states().study === 'revealed') {
+      studyKit = await insertRoomKit({
+        url: '/diorama/kit-study-placeholder.glb',
+        state: 'revealed',
+        manifest: STUDY_KIT_MANIFEST,
+        scene: e.scene,
+        registerTexture: (t) => e.registerTexture(t),
+        origin: [study.cx, study.floorY, 0],
+      })
+    }
+
     e.resize()
     await e.compile()
     await rig.setMode(props.initialMode ?? 'overview', 'study', false)
@@ -168,6 +183,7 @@ watch(
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onWindowResize)
   evictAllTextures()
+  studyKit?.dispose()
   plane?.dispose()
   rig?.dispose()
   house?.dispose()
@@ -205,11 +221,13 @@ defineExpose({
   planeHeightM: () => plane?.heightM ?? 0,
   roomHeightM: () => ROOM_H,
   roomWidthM: () => ROOM_BY_KEY['study'].w,
+  kitPropCount: () => studyKit?.propCount ?? 0,
   simulateContextLoss: (ms?: number) => engine.value?.simulateContextLoss(ms),
   posterOn: () => posterOn.value,
   postDisposeInfo: () => engine.value?.afterDisposeInfo ?? lastDisposeInfo,
   dispose: () => {
     evictAllTextures()
+    studyKit?.dispose()
     plane?.dispose()
     rig?.dispose()
     house?.dispose()

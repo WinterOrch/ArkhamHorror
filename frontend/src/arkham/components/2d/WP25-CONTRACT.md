@@ -164,3 +164,42 @@ S bits 13,391；refs intact。证据 `evidence/wp25-2-{overview,focus}-{landscap
 
 ### 状态
 WP25-2 实现 + 实测毕。**现停候 ego 签核**。签核后 → WP25-3（glTF kit+era props，t18 资产；Meshopt；unlit albedo=v4 cutout；米制 by construction；atlas+instancing；revealed-gated insert）。部署延 WP25-9。
+
+---
+
+## WP25-3 · glTF kit + era props 代码面（placeholder 管线）· 完成候 ego 签核
+
+**分支** campaign-25d。仅渲染层。**资产插入待 t1c scene v5 PASS + 监督签核清单**；本包以 placeholder kit 跑通管线 + 闸。
+
+### 新建/扩展（`src/arkham/components/3d/`）
+- `kitContract.ts`（纯函数，无 three/无相对 import，node --test 直载）：PROP_METRICS（desk 1.4×0.75×0.7 / chair 0.5×0.9×0.5 / bookcase 1.2×2.0×0.35 / fireplace 1.5×1.2×0.4 米制）；KIT_GLB_BUDGET=150KB；STAGGER_MAX=50ms/STEP=16ms；METRIC_TOLERANCE=0.02（+1e-9 FP epsilon 消边界噪声，物理容差不变）；STUDY_KIT_MANIFEST（chair×2 instanced）；revealedGated/staggerDelay/metricScale/withinMetricTolerance/secondaryCutoutConfig。
+- `kitPipeline.ts`：`insertRoomKit`——**revealed-gated**（state!=='revealed'→props=0，A1）；fetch glb **byteLength≤150KB** 预算闸；blob URL→`loadKit`（GLTFLoader+Meshopt）；提取后 **detach kit root**（避免原点双重渲染）；**米制 by construction**（源 bbox 复测→metricScale 缩放→Y-up 世界 bbox 复测±2%）；**shared geometry+InstancedMesh**（chair×2，atlas+instancing）；**stagger≤50ms**（STEP16 间隙）；unlit 校验（全 MeshBasicMaterial）；GPU 注册+dispose。`insertSecondaryCutout`（复用 alphaPlane，**alphaMap+alphaTest0.5+transparent:false** 硬边无排序）。re-export kitContract。
+- `kitLoader.ts`（WP25-1）：GLTFLoader+MeshoptDecoder（无 Draco 独立下载）；unlit 化（非 MeshBasicMaterial→Basic）；dispose。
+- `scripts/build-placeholder-kit.mjs`：手写 glb（JSON+BIN chunk，无外依赖），4 命名盒道具米制 Y-up base y=0，**5680B≤150KB**。`public/diorama/kit-study-placeholder.glb`。
+- `BuildingDiorama.vue`：study revealed→insertRoomKit（origin=[cx,floorY,0]）；dispose 含 studyKit；expose kitPropCount。
+- harness `tests/diorama-kit-harness.{html,ts}`（revealed study + unrevealed 对照 + secondary）+ `tests/kitPipeline.test.mjs`（8 单测）+ `tests/mobile-smoke/diorama-kit.spec.mjs`（7×2=14）。
+
+### 锚点实测（双形态 landscape-844x390 + desktop-1440x900，swiftshader，workers=1）
+| 锚点 | 实测 | 判定 |
+|---|---|---|
+| A25 米制 by construction ±2% | Y-up 世界 bbox 复测 desk 0.75/bookcase 2.0/fireplace 1.2/chair 0.9 均±2% | ✅ |
+| A1 unrevealed props=0 | unrevealed-in-play 对照 propCount=0；revealed study>0 | ✅ |
+| atlas+instancing | hasInstancedMesh=true；instanceCount>propCount（chair×2） | ✅ |
+| kit glb≤150KB | 5680B | ✅ |
+| stagger≤50ms | maxGap=16ms | ✅ |
+| unlit | 全 MeshBasicMaterial（kitLoader 转换） | ✅ |
+| secondary cutout | alphaTest0.5 / transparent:false / alphaMap present | ✅ |
+| GPU 账+dispose parity | withinCap；postDisposeInfo{textures:0,geometries:0}（含 kit+secondary） | ✅ |
+
+### 闸数字（基线红零新增）
+unit **411/404/7**（+8 kit）· smoke 基线 **130/0/452** + **kit 14/0** + building 16/0 + spike 18/0（workers=1）· fonts **177** · tc **5** · lint **1+73**（新 0 错）· prettier **473** · build **exit 0 / Game3D 174.92KB gz≤250**（含 GLTFLoader+kitPipeline）· **main 零 three**（17/17）。
+S bits 13,391；refs intact。证据 `evidence/wp25-3-kit-<project>.png`（placeholder 盒道具 unlit 平涂+椅×2 instancing+米制 Y-up 着地）。
+
+### 注记
+- **placeholder baseColorFactor**（generator  baked 棕/tan）属**资产数据**（非 CSS hex 字面量；零新增 hex 约束针对 runtime token 色，roomShell/buildingAssembly 全 tokenColor）。**真 kit albedo=v4 cutout**（token 派生美术）待 t18 签核资产替换。
+- **米制 FP epsilon**：withinMetricTolerance +1e-9 仅消 0.04/2.0 边界 FP 噪声，物理±2% 不变。
+- **FOLLOWUP-WP25-DISPOSE-PARITY**：building+kit harness 均断言 postDisposeInfo{0,0}（WP25-8 补 gpuInfo 对等）。
+- 风格 QA + 签核待真资产（t1c scene v5 PASS + 监督清单）；本包代码面管线 + 闸毕。
+
+### 状态
+WP25-3 代码面实现 + 实测毕。**现停候 ego 签核**。资产插入待 t1c scene v5 PASS + 监督签核清单。签核后 → WP25-4（3D alpha 纸片人 4–5 层 rig + 敌人纸片；Roland v6 换装 charHeightPx=680→1.70m / pivot[508,1511] 须目视确认）。部署延 WP25-9。
