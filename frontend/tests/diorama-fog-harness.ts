@@ -26,7 +26,7 @@ const study = ROOM_BY_KEY['study']
 const room = buildRoomShell()
 room.group.position.x = study.cx
 scene.scene.add(room.group)
-scene.camera.position.set(study.cx, 1.4, 7)
+scene.camera.position.set(study.cx, 1.4, 12)
 scene.camera.lookAt(study.cx, 1.4, 0)
 scene.resize()
 

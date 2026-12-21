@@ -186,6 +186,20 @@ function cardStyle(i: number) {
     left 0.18s ease;
   border-radius: 6px;
 }
+/* DEFECT-WP25-CAMERA-FRAMING: CardImage .card-container is width:fit-content
+ * (max 250px) and ignores the 96px parent, rendering huge cards that cover the
+ * scene. Constrain it to the hand-card width so the fan is a small bottom drawer
+ * (CardImage body zero-diff preserved; wrapper CSS only). */
+.dk6-hand-card :deep(.card-container) {
+  width: 96px;
+  max-width: 96px;
+  margin: 0;
+}
+.dk6-hand-card :deep(.card-container .card) {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 .dk6-hand-card.dk6-playable {
   /* engine Playable fast highlight — runtime color-mix, zero new hex. */
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dk2-clue) 80%, transparent);

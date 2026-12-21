@@ -151,3 +151,36 @@ export function expandVisibilityByEyeHeight(
     y: Math.min(maxY, Math.max(bounds.y, observer.y + (p.y - observer.y) * gain)),
   }))
 }
+
+/* DEFECT-WP25-CAMERA-FRAMING: the fog visibility hole must cover the full room
+ * HEIGHT in screen space, not just the floor footprint. The floor polygon (a
+ * horizontal plane at floorY) reprojects to a thin strip at the frame bottom,
+ * leaving opaque fog over the walls/ceiling (upper ~70%). Extruding the visible
+ * region vertically (floorY..floorY+ROOM_H) and taking the convex hull of the
+ * bottom+top screen projections yields a hole that spans the whole cross-section.
+ * Monotone-chain convex hull (pure, no three). */
+export function convexHull(points: { x: number; y: number }[]): { x: number; y: number }[] {
+  const pts = points.slice().sort((a, b) => a.x - b.x || a.y - b.y)
+  if (pts.length <= 2) return pts
+  const cross = (
+    o: { x: number; y: number },
+    a: { x: number; y: number },
+    b: { x: number; y: number },
+  ) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+  const lower: { x: number; y: number }[] = []
+  for (const p of pts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0)
+      lower.pop()
+    lower.push(p)
+  }
+  const upper: { x: number; y: number }[] = []
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i]
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0)
+      upper.pop()
+    upper.push(p)
+  }
+  lower.pop()
+  upper.pop()
+  return lower.concat(upper)
+}

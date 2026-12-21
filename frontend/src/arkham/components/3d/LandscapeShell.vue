@@ -259,7 +259,7 @@ defineExpose({
         :cards="handDefs"
         :playable-ids="playableIds"
         :stage-width="844"
-        :base-y="330"
+        :base-y="310"
         @play="onPlay"
       />
       <span v-if="bouncing" class="dk6-bounce" data-bounce-back>{{ bouncing }}</span>

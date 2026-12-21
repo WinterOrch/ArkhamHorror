@@ -19,8 +19,10 @@ import {
   FOG_HOLE_INSET_PX,
   eyeHeightGain,
   expandVisibilityByEyeHeight,
+  convexHull,
   type FogMode,
 } from './losContract'
+import { HOUSE_ROOMS, ROOM_H, ROOM_D } from './houseLayout'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 let ctx: CanvasRenderingContext2D | null = null
@@ -140,20 +142,33 @@ function reprojectSweep(args: FogSweepArgs): void {
         eyeHeightGain(observer.y),
         boundsRect,
       )
-      holeScreen = expanded.map((p) => toScreen(new THREE.Vector3(p.x, floorY, p.y), camera))
+      /* DEFECT-WP25-CAMERA-FRAMING: extrude the visible floor region to the full
+       * room height (floorY..floorY+ROOM_H) so the hole spans walls+ceiling, not
+       * just the floor strip. Convex hull of bottom+top screen projections. */
+      const bottom = expanded.map((p) => toScreen(new THREE.Vector3(p.x, floorY, p.y), camera))
+      const top = expanded.map((p) =>
+        toScreen(new THREE.Vector3(p.x, floorY + ROOM_H, p.y), camera),
+      )
+      holeScreen = convexHull([...bottom, ...top])
     }
   } else {
     lastLosMs = 0 /* overview: no LOS sweep, per-room revealed state */
     if (holeForMode('overview', revealed, false)) {
-      /* full room floor polygon reprojected (the whole revealed room visible). */
-      const r = boundsRect
-      const corners = [
-        new THREE.Vector3(r.x, floorY, r.y),
-        new THREE.Vector3(r.x + r.width, floorY, r.y),
-        new THREE.Vector3(r.x + r.width, floorY, r.y + r.height),
-        new THREE.Vector3(r.x, floorY, r.y + r.height),
-      ]
-      holeScreen = corners.map((v) => toScreen(v, camera))
+      /* DEFECT-WP25-CAMERA-FRAMING: overview shows the WHOLE house cross-section
+       * (five rooms, three states + edges). The hole is the whole-house box
+       * silhouette (convex hull of the 8 projected corners); fog only obscures
+       * the background outside the house. Generic black/sealed volumes carry no
+       * identity, so disclosure is preserved (A1). */
+      const hx0 = Math.min(...HOUSE_ROOMS.map((r) => r.cx - r.w / 2))
+      const hx1 = Math.max(...HOUSE_ROOMS.map((r) => r.cx + r.w / 2))
+      const hy0 = Math.min(...HOUSE_ROOMS.map((r) => r.floorY))
+      const hy1 = Math.max(...HOUSE_ROOMS.map((r) => r.floorY + r.h))
+      const corners: { x: number; y: number }[] = []
+      for (const x of [hx0, hx1])
+        for (const y of [hy0, hy1])
+          for (const z of [0, -ROOM_D / 2])
+            corners.push(toScreen(new THREE.Vector3(x, y, z), camera))
+      holeScreen = convexHull(corners)
     }
   }
 
