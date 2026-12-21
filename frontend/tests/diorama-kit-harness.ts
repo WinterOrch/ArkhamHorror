@@ -19,6 +19,7 @@ import {
   PROP_METRICS,
   STUDY_KIT_MANIFEST,
   STUDY_PROP_METRICS,
+  STUDY_SECONDARY_MASKS,
   MANTEL_ALBEDO_SIL_W,
   MANTEL_SHELL,
   type InsertedKit,
@@ -36,6 +37,7 @@ let kit: InsertedKit | null = null
 let unrevealedKit: InsertedKit | null = null
 let studyKit: InsertedStudyKit | null = null
 let studyUnrevealed: InsertedStudyKit | null = null
+let studyDisposeInfo: { textures: number; geometries: number } | null = null
 let secondary: AlphaPlane | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
 
@@ -169,6 +171,70 @@ createApp(Stage).mount('#app')
   studyCutoutAspectCorrect: () => studyKit?.cutoutAspectCorrect ?? false,
   studySubledger: () => studyKit?.subledger ?? null,
   studyUnrevealedPropCount: () => studyUnrevealed?.propCount ?? -1,
+  /* DEFECT-WP25-KIT-ALPHA-RECT: glb secondary plane material state (alphaMap bound
+   * -> alphaTest cuts the opaque rectangle). */
+  studySecondaryInfo: () => {
+    const out: {
+      name: string
+      hasAlphaMap: boolean
+      alphaTest: number
+      transparent: boolean
+      depthWrite: boolean
+    }[] = []
+    studyKit?.group.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (m.isMesh && STUDY_SECONDARY_MASKS[m.name]) {
+        const mat = m.material as THREE.MeshBasicMaterial
+        out.push({
+          name: m.name,
+          hasAlphaMap: !!mat.alphaMap,
+          alphaTest: mat.alphaTest,
+          transparent: mat.transparent,
+          depthWrite: mat.depthWrite,
+        })
+      }
+    })
+    return out
+  },
+  /* A4: sample each glb secondary colour-map border for green-dominant bleed. */
+  studyGreenBleed: () => {
+    let bleed = false
+    studyKit?.group.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh || !STUDY_SECONDARY_MASKS[m.name]) return
+      const img = (m.material as THREE.MeshBasicMaterial).map?.image as
+        HTMLImageElement | ImageBitmap | HTMLCanvasElement | undefined
+      if (!img) return
+      const cv = document.createElement('canvas')
+      cv.width = img.width
+      cv.height = img.height
+      const cx = cv.getContext('2d')!
+      cx.drawImage(img, 0, 0)
+      const border = cx.getImageData(0, 0, cv.width, 1).data
+      for (let i = 0; i < border.length; i += 4) {
+        if (!edgeNotGreenBleed(border[i], border[i + 1], border[i + 2])) bleed = true
+      }
+    })
+    return bleed
+  },
+  studyDispose: () => {
+    studyKit?.dispose()
+    studyUnrevealed?.dispose()
+    studyKit = null
+    studyUnrevealed = null
+    studyDisposeInfo = engineRef.value?.gpuInfo() ?? null
+  },
+  studyPostDisposeInfo: () => studyDisposeInfo,
+  studyKitGroupTraverse: (fn: (o: THREE.Object3D) => void) => studyKit?.group.traverse(fn),
+  studyShellVisibleCount: () => {
+    let n = 0
+    studyKit?.group.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (m.isMesh && m.name && m.name !== 'mantel' && !STUDY_SECONDARY_MASKS[m.name] && m.visible)
+        n++
+    })
+    return n
+  },
   frameStudy: () => {
     const e = engineRef.value
     if (!e) return
@@ -177,12 +243,6 @@ createApp(Stage).mount('#app')
     e.camera.lookAt(20, 1.0, -0.5)
     e.camera.updateProjectionMatrix()
     e.invalidate()
-  },
-  studyDispose: () => {
-    studyKit?.dispose()
-    studyUnrevealed?.dispose()
-    studyKit = null
-    studyUnrevealed = null
   },
   dispose: () => {
     secondary?.dispose()

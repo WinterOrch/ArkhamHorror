@@ -165,3 +165,33 @@ test('study real kit: declared sub-ledger registered (transfer/staging/GPU/glb)'
   expect(l.decodedAlbedoStaging).toBe(4559472)
   expect(l.gpuTextureResident).toBe(802620)
 })
+
+test('KIT-ALPHA-RECT: glb secondary planes bind mask alphaMap (alphaTest cuts opaque rectangle)', async ({
+  page,
+}) => {
+  const info = await page.evaluate(() => window.__dioramaKit.studySecondaryInfo())
+  /* 7 glb-embedded secondary planes across the 3 groups. */
+  expect(info.length).toBe(7)
+  for (const s of info) {
+    expect(s.hasAlphaMap, `${s.name} alphaMap bound`).toBe(true)
+    expect(s.alphaTest, `${s.name} alphaTest 0.5`).toBe(0.5)
+    expect(s.transparent, `${s.name} transparent:false`).toBe(false)
+    expect(s.depthWrite, `${s.name} depthWrite:true`).toBe(true)
+  }
+  /* opaque glb shell volumes hidden -> no maroon/brown rectangle backgrounds. */
+  expect(await page.evaluate(() => window.__dioramaKit.studyShellVisibleCount())).toBe(0)
+})
+
+test('KIT-ALPHA-RECT: A4 no green bleed on glb secondary colour-map border', async ({ page }) => {
+  expect(await page.evaluate(() => window.__dioramaKit.studyGreenBleed())).toBe(false)
+})
+
+test('study dispose expose: studyPostDisposeInfo populated after studyDispose (gap fix)', async ({
+  page,
+}) => {
+  await page.evaluate(() => window.__dioramaKit.studyDispose())
+  const info = await page.evaluate(() => window.__dioramaKit.studyPostDisposeInfo())
+  expect(info, 'studyPostDisposeInfo not null after studyDispose').not.toBeNull()
+  expect(typeof info.textures).toBe('number')
+  expect(typeof info.geometries).toBe('number')
+})

@@ -12,7 +12,7 @@
  */
 import * as THREE from 'three'
 import { loadKit, type LoadedKit } from './kitLoader'
-import { loadSecondaryCutout, type AlphaPlane } from './alphaPlane'
+import { loadSecondaryCutout, loadCutoutMaps, type AlphaPlane } from './alphaPlane'
 import type { RoomState } from './houseLayout'
 import {
   PROP_METRICS,
@@ -27,6 +27,8 @@ import {
   STUDY_SUBLEDGER,
   MANTEL_SHELL,
   MANTEL_GROUP_CUTOUTS,
+  STUDY_SECONDARY_MASKS,
+  secondaryCutoutConfig,
   type PropId,
   type StudyPropId,
   type StudyPlacement,
@@ -62,6 +64,7 @@ export {
   MANTEL_ALBEDO_SIL_W,
   MANTEL_OVERHANG_PCT,
   MANTEL_GROUP_CUTOUTS,
+  STUDY_SECONDARY_MASKS,
   mantelOverhangOk,
   type StudyPropId,
   type StudyPlacement,
@@ -322,11 +325,53 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
       URL.revokeObjectURL(blobUrl)
     }
     loadedKits.push(kit)
+    const secondaryMeshes: THREE.Mesh[] = []
     kit.scene.traverse((obj) => {
       const mesh = obj as THREE.Mesh
-      if (mesh.isMesh && (mesh.material as THREE.Material).type !== 'MeshBasicMaterial')
-        unlit = false
+      if (!mesh.isMesh) return
+      if ((mesh.material as THREE.Material).type !== 'MeshBasicMaterial') unlit = false
+      if (STUDY_SECONDARY_MASKS[mesh.name]) {
+        secondaryMeshes.push(mesh)
+      } else {
+        /* DEFECT-WP25-KIT-ALPHA-RECT: the glb low-poly shell volumes (partner-desk,
+         * wingback-chair, bookcase, banker-lamp-base/stem/shade, inkwell) are opaque
+         * boxes whose embedded albedo has no alpha -> they render as maroon/brown
+         * rectangles behind the cutouts. Hide them in the diorama render; the
+         * silhouette-correct t18 albedo cutouts (alphaMap-bound below) provide the
+         * prop visual (black-background see-through, rectangles cleared), matching
+         * the mantel group where the procedural shell is covered by albedo cutouts.
+         * Geometry is retained for the bbox metric + dispose parity. */
+        mesh.visible = false
+      }
     })
+    /* DEFECT-WP25-KIT-ALPHA-RECT: the glb-embedded secondary albedo is opaque
+     * (no alpha) and retains a green placeholder border. Replace it with the t18
+     * SIGNOFF cutout master (albedo AVIF edge-extended A4 + mask AVIF alphaMap) so
+     * alphaTest 0.5 cuts the rectangle (black-background see-through) AND
+     * greenBleed=false. transparent:false / depthWrite:true inherited. */
+    const cutCfg = secondaryCutoutConfig()
+    for (const mesh of secondaryMeshes) {
+      const spec = STUDY_SECONDARY_MASKS[mesh.name]
+      const sil = STUDY_SILHOUETTE_R_B[spec.silhouette]
+      const [bw, bh] = sil.cutoutBboxPx
+      const { map, alphaMap } = await loadCutoutMaps(
+        `/diorama/kit-study/${spec.asset}.avif`,
+        `/diorama/kit-study/${spec.asset}-mask.avif`,
+        [0, 0, bw, bh],
+        opts.registerTexture,
+      )
+      const mat = mesh.material as THREE.MeshBasicMaterial
+      const oldMap = mat.map
+      mat.map = map
+      mat.alphaMap = alphaMap
+      mat.alphaTest = cutCfg.alphaTest
+      mat.transparent = cutCfg.transparent
+      mat.depthWrite = cutCfg.depthWrite
+      mat.side = THREE.DoubleSide
+      mat.needsUpdate = true
+      if (oldMap) disposables.push(oldMap) /* orphaned glb pal8 bake */
+      disposables.push(map, alphaMap)
+    }
     /* place the whole glb group as a unit (internal composition baked in glb). */
     opts.scene.remove(kit.scene)
     kit.scene.position.set(...pl.position)

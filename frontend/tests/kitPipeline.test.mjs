@@ -114,6 +114,11 @@ test('A4 edge-extend guard: green-dominant bleed detected, normal edge passes', 
   assert.equal(edgeNotGreenBleed(40, 200, 40), false) /* green bleed */
   assert.equal(edgeNotGreenBleed(120, 110, 90), true) /* pulp ink, no bleed */
   assert.equal(edgeNotGreenBleed(0, 0, 0), true) /* black volume */
+  assert.equal(
+    edgeNotGreenBleed(60, 85, 60),
+    true,
+  ) /* banker-lamp green shade: legitimate prop, NOT placeholder bleed */
+  assert.equal(edgeNotGreenBleed(0, 255, 0), false) /* bright green-screen placeholder: flagged */
 })
 
 /* ==== SIGNOFF-study real kit contract (t1c r5 10/10 PASS + convergence) ==== */

@@ -99,8 +99,11 @@ export function uvAspectCorrect(uvW: number, uvH: number, geoW: number, geoH: nu
  * premul / edge-extend artefact on a green placeholder). Returns true if the
  * sampled edge rgb is NOT green-dominant bleed. */
 export function edgeNotGreenBleed(r: number, g: number, b: number): boolean {
-  /* green bleed = green clearly exceeds both red and blue by a margin. */
-  return !(g > r + 24 && g > b + 24)
+  /* green bleed = the BRIGHT saturated green-screen placeholder (g>150) clearly
+   * exceeds both red and blue by a margin. Legitimate green props (e.g. the
+   * banker-lamp green glass shade ~[60,85,60], g<=92) are NOT placeholder bleed
+   * and must not be flagged (DEFECT-WP25-KIT-ALPHA-RECT refinement). */
+  return !(g > 150 && g > r + 24 && g > b + 24)
 }
 
 /* ==== SIGNOFF-study real era-prop kit (t1c r5 10/10 PASS + supervision
@@ -293,6 +296,23 @@ export const STUDY_GLB_URLS: Record<Exclude<StudyPropId, 'mantel'>, string> = {
   'desk-lamp': '/diorama/kit-study/desk-lamp.glb',
   wingback: '/diorama/kit-study/wingback-chair.glb',
   bookcase: '/diorama/kit-study/bookcase.glb',
+}
+
+/* DEFECT-WP25-KIT-ALPHA-RECT fix: the glb-embedded secondary front planes carry
+ * an OPAQUE albedo (no alpha channel) and no alphaMap was bound, so alphaTest was
+ * ineffective and the full rectangle (maroon/brown patch) rendered. Bind the t18
+ * SIGNOFF mask AVIF as alphaMap (silhouette crop) so alphaTest 0.5 cuts the
+ * rectangle -> black-background see-through. alphaTest 0.5 / transparent:false /
+ * depthWrite:true inherited (secondaryCutoutConfig). Node name -> mask asset +
+ * silhouette key (STUDY_SILHOUETTE_R_B cutoutBboxPx drives the crop). */
+export const STUDY_SECONDARY_MASKS: Record<string, { asset: string; silhouette: string }> = {
+  'partner-desk-front': { asset: 'v9-desk-nolamp', silhouette: 'desk' },
+  'banker-lamp-front': { asset: 'v8-prop-banker-lamp-front-v2', silhouette: 'lamp-front' },
+  'banker-lamp-side': { asset: 'v9-lamp-side-reink-reink', silhouette: 'lamp-side' },
+  'open-ledger': { asset: 'v9-ledger-final', silhouette: 'ledger' },
+  'inkwell-front': { asset: 'v9-obj-inkwell-reink', silhouette: 'inkwell' },
+  'wingback-front': { asset: 'v9-wingback-gen', silhouette: 'wingback' },
+  'bookcase-front': { asset: 'v4-obj-bookcase', silhouette: 'bookcase' },
 }
 
 /* Mantel overhang disclosure gate: albedo silhouetteW covers shell W within the

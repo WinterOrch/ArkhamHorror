@@ -81,6 +81,52 @@ export interface SecondaryCutoutOptions {
   registerTexture?: (t: THREE.Texture) => void
 }
 
+/* Mask-guided edge-extend: the SIGNOFF albedo AVIF is fully opaque (green-screen
+ * background, alpha 255); the separate luminance mask AVIF defines the silhouette.
+ * Seed from mask-green>128 (prop) pixels and BFS-fill every background pixel's
+ * colour RGB with the nearest prop colour, so no green survives at any border
+ * (A4 greenBleed=false). The alphaMap (mask) still cuts the background via
+ * alphaTest; only the colour RGB is neutralised for mip-edge safety. O(w*h). */
+function edgeExtendMasked(colorCanvas: HTMLCanvasElement, maskCanvas: HTMLCanvasElement): void {
+  const cctx = colorCanvas.getContext('2d')!
+  const mctx = maskCanvas.getContext('2d')!
+  const { width: w, height: h } = colorCanvas
+  const cimg = cctx.getImageData(0, 0, w, h)
+  const mimg = mctx.getImageData(0, 0, w, h)
+  const d = cimg.data
+  const md = mimg.data
+  const filled = new Uint8Array(w * h)
+  const queue: number[] = []
+  for (let p = 0; p < w * h; p++) {
+    if (md[p * 4 + 1] > 128) {
+      filled[p] = 1
+      queue.push(p)
+    }
+  }
+  let head = 0
+  while (head < queue.length) {
+    const p = queue[head++]
+    const x = p % w
+    const y = (p / w) | 0
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue
+        const nx = x + dx
+        const ny = y + dy
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+        const q = ny * w + nx
+        if (filled[q]) continue
+        filled[q] = 1
+        d[q * 4] = d[p * 4]
+        d[q * 4 + 1] = d[p * 4 + 1]
+        d[q * 4 + 2] = d[p * 4 + 2]
+        queue.push(q)
+      }
+    }
+  }
+  cctx.putImageData(cimg, 0, 0)
+}
+
 /* Edge-extend: dilate opaque colour into transparent pixels (2 passes) so the
  * mip chain averages silhouette-edge colour, not the green placeholder bg. */
 function edgeExtend(canvas: HTMLCanvasElement): void {
@@ -156,6 +202,45 @@ export async function loadSecondaryCutout(opts: SecondaryCutoutOptions): Promise
       alphaMap.dispose()
     },
   }
+}
+
+/* DEFECT-WP25-KIT-ALPHA-RECT: load a t18 SIGNOFF mask AVIF as a linear alphaMap
+ * texture cropped to the silhouette bbox. Bound to a glb-embedded secondary
+ * plane's material so alphaTest cuts the opaque rectangle (see-through). The
+ * luminance mask drives the green channel three.js alphaMap samples. */
+export async function loadAlphaMap(
+  url: string,
+  bbox: [number, number, number, number],
+  registerTexture?: (t: THREE.Texture) => void,
+): Promise<THREE.CanvasTexture> {
+  const img = await bitmap(url)
+  const tex = croppedTexture(img, bbox, false)
+  img.close()
+  registerTexture?.(tex)
+  return tex
+}
+
+/* Load the t18 SIGNOFF albedo AVIF (colour, edge-extended A4) + mask AVIF
+ * (alphaMap) cropped to the silhouette bbox. Used to replace a glb-embedded
+ * secondary plane's opaque/green-padded albedo with the green-free cutout master
+ * so alphaTest see-through holds AND greenBleed=false (the glb pal8 bake retains
+ * a green placeholder border; the AVIF master has it edge-extended away). */
+export async function loadCutoutMaps(
+  colorUrl: string,
+  maskUrl: string,
+  bbox: [number, number, number, number],
+  registerTexture?: (t: THREE.Texture) => void,
+): Promise<{ map: THREE.CanvasTexture; alphaMap: THREE.CanvasTexture }> {
+  const [colorImg, maskImg] = await Promise.all([bitmap(colorUrl), bitmap(maskUrl)])
+  const map = croppedTexture(colorImg, bbox, true)
+  const alphaMap = croppedTexture(maskImg, bbox, false)
+  colorImg.close()
+  maskImg.close()
+  edgeExtendMasked(map.image as HTMLCanvasElement, alphaMap.image as HTMLCanvasElement)
+  map.needsUpdate = true
+  registerTexture?.(map)
+  registerTexture?.(alphaMap)
+  return { map, alphaMap }
 }
 
 export async function loadAlphaPlane(opts: AlphaPlaneOptions): Promise<AlphaPlane> {
