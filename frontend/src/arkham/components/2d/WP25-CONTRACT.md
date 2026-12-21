@@ -593,3 +593,13 @@ unit **473/466/7**（+5 study contract）· smoke 基线 **130/0/452** · 3D spe
 
 ### 状态
 study kit 集成毕。**现停候 ego kit 复验**（真 albedo 目视+度量）。phase1 hallway 锁维持至 REWORK-001/002 过闸。ghoul v6r6 候 ego 3D frameEnemy 终签；Lita 待 v2 签链另令。
+
+## KIT-ALPHA-RECT 修（c97af7a，d662d16..c97af7a）
+P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复验）：
+- 根因二：①glb 内嵌 secondary front plane（7：partner-desk-front / banker-lamp-front / banker-lamp-side / open-ledger / inkwell-front / wingback-front / bookcase-front）不透明 albedo 无 alphaMap → alphaTest 失效全不透明；②glb 低模 shell 盒（partner-desk / wingback-chair / bookcase / banker-lamp-base/stem/shade / inkwell）不透明矩形底（maroon/brown 补丁）。
+- 修：①`loadCutoutMaps` 替 secondary 为 t18 SIGNOFF cutout master（albedo AVIF + mask AVIF alphaMap，silhouette crop），alphaTest 0.5 / transparent:false / depthWrite:true 承；`edgeExtendMasked` 多源 BFS（mask 绿通道>128 prop 种子）中和绿屏 placeholder RGB → greenBleed=false。②隐 glb shell 盒（visible=false，geometry 留供 bbox metric + dispose parity），silhouette-correct cutout 供 prop 视觉（承 mantel shell 被 albedo 覆 precedent）。**黑底 see-through，三组矩形清零**。
+- A4 守卫精化：`edgeNotGreenBleed` 仅报**亮饱和 placeholder 绿**（g>150 && g>r+24 && g>b+24）；固有绿 prop（银行灯绿玻璃罩 ~[60,85,60]，g≤92）豁免（unit +2 断言）。
+- studyDispose expose 缺口补：`studyPostDisposeInfo`（studyDispose 后 engine gpuInfo 快照，非泄漏）；新增 `studySecondaryInfo` / `studyGreenBleed` / `studyShellVisibleCount` / `studyKitGroupTraverse` exposes。
+- 闸：unit **473/466/7** · 3D specs **124/0/248**（kit **36/0/72**）· smoke 基线 **130/0/452** · fonts **177** · tc **5** · lint src **1+73** · prettier 改动文件净（全 474，+1 pre-existing drift 非改动文件）· build **exit 0 / Game3D-fnLbOYyX.js 183.98KB gz≤250 / main 零 three 0/17** · CARDS_VERSION pinned。S **13,391**；共享四组件 / Game.vue / base.css / DirectorQueue / fogSweep 零 diff；Roland/ghoul rig 零变。
+- evidence/wp25-study-kit-alphafix-desktop-1440x900.png（三组矩形清零，黑底 see-through）。
+- 状态：**ghoul v6r6 终签 PASS（WHITEWEDGE 闭，部署前置 ghoul 项闭）**；KIT-ALPHA-RECT 候 ego 黑底 see-through 复验 → 部署视觉签核前置闭。Lita v2 / phase1 re-ink 另链承接。
