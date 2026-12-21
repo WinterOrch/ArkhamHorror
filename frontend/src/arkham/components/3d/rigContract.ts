@@ -28,7 +28,7 @@ export const METRIC_TOLERANCE = 0.02
 export type LayerName = 'legs' | 'torso' | 'armL' | 'armR' | 'head'
 export type RigMotion = 'static' | 'breath' | 'sway' | 'locked'
 
-/* Per-character rig metric config (Roland v6 / ghoul v6r5 share the construction
+/* Per-character rig metric config (Roland v6 / ghoul v6r6 share the construction
  * math; both are 400px/m). Default config keeps Roland calls unchanged. */
 export interface RigConfig {
   groundPivotNative: readonly [number, number]
@@ -189,9 +189,13 @@ export function dollDecodedBytes(layers: RigLayer[] = ROLAND_V6_LAYERS): number 
   return layers.reduce((s, l) => s + l.decodedBytes, 0)
 }
 
-/* Ghoul Priest v6r5 — t1b VERDICT-01116-v6r5 PASS + supervision convergence
- * SIGNOFF-CHAR-01116-v6r5 (SO-2026-12-21-I). Source: t18 out/raw/chars-ghoul-proc.json
- * (version=v6r5). Anatomical 1.90m/760px registered (400px/m); hunched RENDER
+/* Ghoul Priest v6r6 — t1b VERDICT-01116-v6r6 lane PASS + supervision convergence
+ * SIGNOFF-CHAR-01116-v6r6 (final sign pending ego 3D frameEnemy visual). Source:
+ * t18 out/raw/chars-ghoul-proc.json (version=v6r6). WHITEWEDGE fix: whiteOpaque
+ * 5889px -> 8px (identity/ink highlights preserved); robe right-edge/staff gap is
+ * correct see-through to the dark background (G1 1.0 / restVsSourceXor 2px).
+ * Geometry IDENTICAL to v6r5 (asset pixels only re-cut). Anatomical 1.90m/760px
+ * registered (400px/m); hunched RENDER
  * height bbox 753px -> 1.8825m (staff-tip-inclusive), bodyRenderH 702 (bodyTop 85),
  * poseReduction 702/760 = 0.9237; groundPivotNative [536,1524] (ACCEPT-03 padded
  * frame). Rig motion: legs static / torso BREATH-ONLY / armL+head SWAY +/-2.5deg /
@@ -215,7 +219,7 @@ export const GHOUL_CONFIG: RigConfig = {
   charHeightPx: GHOUL_CHAR_HEIGHT_PX,
 }
 
-export const GHOUL_V6R5_LAYERS: RigLayer[] = [
+export const GHOUL_V6R6_LAYERS: RigLayer[] = [
   {
     name: 'legs',
     z: 1,

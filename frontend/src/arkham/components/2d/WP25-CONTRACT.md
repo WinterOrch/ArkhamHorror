@@ -540,3 +540,26 @@ ego frameEnemy（engaged+静置同见）袍右缘–杖间隙**白楔两条**（
 
 ### 状态
 WP25-9 代码/真机清单/部署准备毕。**现停候 ego + 真机签核**；WHITEWEDGE v6r6 链闭合 + 监督视觉签核 → t14 资产替换 commit → 部署纪律 F 执行。Lita L1–L5 待 t6。
+
+---
+
+## ghoul v6r6 替换 v6r5 · WHITEWEDGE 闭 · SIGNOFF-CHAR-01116-v6r6 · 候 ego 3D frameEnemy 终签
+
+**分支** campaign-25d。t1b **VERDICT-01116-v6r6 lane PASS** + 监督收敛 **SIGNOFF-CHAR-01116-v6r6**（**终签待 t14 替换后 ego 3D frameEnemy 目视**：engaged/静置/sway 极值，暗底见袍–杖透空为正确）。
+
+### WHITEWEDGE 闭合（DEFECT-CHAR-GHOUL-WHITEWEDGE）
+修前主楔 **5889px** @(317,410)-(421,681)（源同缺陷）→ 修后 **whiteOpaque 全图 8px**（主 2px @(423,760)=杖底高光，身份/墨高光保留）；**暗底目视双楔清零**，袍右缘–杖间**透空见暗底（正确 see-through）**，袍缘破布缕自然。**G1 1.0** / restVsSourceXor127 **2px≈0**（源同步修正）。全闸 G2 halo1px/碎点0 / G2b 离体0 / G3 全0 / G5 [536,1524]vs1522 / breath±1% 0/0 / worldScale 全真 / F5 上延11px / G6 K1–K7 保持（暗底+白底双域）。SC-07 批准（silhouetteLost≤0.05% advisory）；ACCEPT-05 superseded 登记。
+
+### 资产替换（几何全同 v6r5，仅像素重切）
+- proc version=**v6r6**：globalScale 0.5163 / canvas[589,791] / groundPivot[536,1524] / charHeightPx 753 / bboxRenderH 753 / bodyRenderH 702 / bodyTopScaled 85 / poseReduction 0.9237 / charTop 34 —— **与 v6r5 逐字段全同**（层 scaled/offset/pivot/decoded/corners 一致）。
+- **GHOUL_V6R5_LAYERS → GHOUL_V6R6_LAYERS**（rename，数据不变）；GHOUL_CONFIG 不变；buildGhoulDoll prefix **ghoul-v6r6-**。
+- 10 资产 public/diorama/**ghoul-v6r6-**{legs,torso,armL,armR,head}.avif + -mask.avif（源 v6-ghoul-* 11:24 重切）；**ghoul-v6r5-* 10 文件删除**。**cutout dims==proc scaled ALL MATCH**（434×374/378×524/234×586/199×752/227×290）。
+
+### 目视（evidence/wp25-ghoul-v6r6-{static,engaged,sway}-desktop.png）
+ego 3D frameEnemy：**白楔消失**，袍右缘–杖间隙**暗底透空**（正确 see-through）；K1–K7 全保持（猩红破袍及地/骨白长面具深黑眼窝/深紫 hood/佝偻/右手鹿角杖植地/左下火光+右 teal rim/pulp）；骨白爪尖+engaged ring 脚底；身份白保留；**Roland 零变**（1.70m tan trench fedora）。sway 1.38°≤2.5° / height 1.8825 / errs none。
+
+### 闸（基线红零新增）
+unit **468/461/7** · smoke 基线 **130/0/452** · rig **16/0/32**（ghoul v6r6 几何全同）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 182.11KB gz≤250（hash CWFIJfBA 同）/ main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/DirectorQueue/fogSweep 零 diff；**Roland rig 零变**。
+
+### 状态
+ghoul v6r6 替换毕，WHITEWEDGE 闭。**现停候 ego 3D frameEnemy 终签**（engaged/静置/sway 极值暗底透空）。终签 → 部署视觉签核前置闭 → 部署纪律 F 执行。study kit 集成并行（SIGNOFF-study 令）。Lita 待 v2 签链另令。

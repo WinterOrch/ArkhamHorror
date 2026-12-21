@@ -77,7 +77,7 @@ test('engaged ring + facedown generic back states', async ({ page }) => {
   expect(await page.evaluate(() => window.__dioramaRig.isFacedown())).toBe(false)
 })
 
-test('ghoul v6r5 rig: render height 1.8825m (anatomical 1.90), feet on floor, motion declaration', async ({
+test('ghoul v6r6 rig: render height 1.8825m (anatomical 1.90), feet on floor, motion declaration', async ({
   page,
 }) => {
   const h = await page.evaluate(() => window.__dioramaRig.enemyRenderHeightM())

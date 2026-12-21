@@ -15,7 +15,7 @@ import * as THREE from 'three'
 import {
   ROLAND_V6_LAYERS,
   ROLAND_CONFIG,
-  GHOUL_V6R5_LAYERS,
+  GHOUL_V6R6_LAYERS,
   GHOUL_CONFIG,
   GHOUL_RENDER_HEIGHT_M,
   layerMetricSize,
@@ -37,7 +37,7 @@ export interface PaperDollOptions {
   /** foreground walkBand depth. */
   z?: number
   assetPrefix?: string
-  /** rig layers + metric config (default Roland v6; ghoul v6r5 passes its own). */
+  /** rig layers + metric config (default Roland v6; ghoul v6r6 passes its own). */
   layers?: RigLayer[]
   config?: RigConfig
   /** declared render height override (ghoul bbox 1.8825m vs anatomical 1.90m). */
@@ -203,10 +203,11 @@ export async function buildPaperDoll(opts: PaperDollOptions): Promise<PaperDoll>
   }
 }
 
-/* Ghoul Priest v6r5 five-layer rig (SIGNOFF-CHAR-01116-v6r5). Replaces the enemy
+/* Ghoul Priest v6r6 five-layer rig (SIGNOFF-CHAR-01116-v6r6, WHITEWEDGE closed).
+ * Replaces the enemy
  * placeholder. Same pivot-hierarchy construction + motion declaration as Roland
  * (legs static / torso breath / armL+head sway / armR locked staff); metric config
- * ghoul v6r5 (400px/m, ground pivot [536,1524], declared render height 1.8825m). */
+ * ghoul v6r6 (400px/m, ground pivot [536,1524], declared render height 1.8825m). */
 export async function buildGhoulDoll(
   opts: Omit<PaperDollOptions, 'layers' | 'config' | 'heightM' | 'assetPrefix'> & {
     assetPrefix?: string
@@ -214,8 +215,8 @@ export async function buildGhoulDoll(
 ): Promise<PaperDoll> {
   return buildPaperDoll({
     ...opts,
-    assetPrefix: opts.assetPrefix ?? '/diorama/ghoul-v6r5-',
-    layers: GHOUL_V6R5_LAYERS,
+    assetPrefix: opts.assetPrefix ?? '/diorama/ghoul-v6r6-',
+    layers: GHOUL_V6R6_LAYERS,
     config: GHOUL_CONFIG,
     heightM: GHOUL_RENDER_HEIGHT_M,
   })
