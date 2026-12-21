@@ -4,29 +4,38 @@
  * Y-up re-measure +-2%, revealed-gated (unrevealed props=0), instancing, stagger
  * <=50ms, glb <=150KB, unlit, secondary cutout, GPU + dispose parity. */
 import '@/styles/tokens.css'
-import { createApp, h, ref, onMounted, type Ref } from 'vue'
+import { createApp, h, ref, shallowRef, onMounted, type Ref } from 'vue'
 import * as THREE from 'three'
 import { ThreeScene } from '@/arkham/components/3d/threeScene'
 import {
   insertRoomKit,
   insertSecondaryCutout,
+  insertStudyKit,
   withinMetricTolerance,
   uvAspectCorrect,
   edgeNotGreenBleed,
   silhouetteProjectionOk,
+  mantelOverhangOk,
   PROP_METRICS,
   STUDY_KIT_MANIFEST,
+  STUDY_PROP_METRICS,
+  MANTEL_ALBEDO_SIL_W,
+  MANTEL_SHELL,
   type InsertedKit,
+  type InsertedStudyKit,
   type PropId,
+  type StudyPropId,
 } from '@/arkham/components/3d/kitPipeline'
 import type { AlphaPlane } from '@/arkham/components/3d/alphaPlane'
 import { SPRITE_METRICS } from '@/arkham/components/2d/dioramaManifest'
 
-const engineRef: Ref<ThreeScene | null> = ref(null)
+const engineRef: Ref<ThreeScene | null> = shallowRef(null)
 const ready = ref(false)
 const error = ref<string | null>(null)
 let kit: InsertedKit | null = null
 let unrevealedKit: InsertedKit | null = null
+let studyKit: InsertedStudyKit | null = null
+let studyUnrevealed: InsertedStudyKit | null = null
 let secondary: AlphaPlane | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
 
@@ -53,6 +62,19 @@ const Stage = {
           manifest: STUDY_KIT_MANIFEST,
           scene: e.scene,
           origin: [10, 0, 0],
+        })
+        /* SIGNOFF-study real era-prop kit (separate origin, revealed). */
+        studyKit = await insertStudyKit({
+          state: 'revealed',
+          scene: e.scene,
+          registerTexture: (t) => e.registerTexture(t),
+          origin: [20, 0, 0],
+          stagger: true,
+        })
+        studyUnrevealed = await insertStudyKit({
+          state: 'unrevealed-in-play',
+          scene: e.scene,
+          origin: [40, 0, 0],
         })
         e.resize()
         await e.compile()
@@ -130,10 +152,44 @@ createApp(Stage).mount('#app')
   },
   gpuInfo: () => engineRef.value?.gpuInfo() ?? null,
   dpr: () => engineRef.value?.renderer.getPixelRatio() ?? 0,
+  /* ---- SIGNOFF-study real kit exposes ---- */
+  studyPropCount: () => studyKit?.propCount ?? 0,
+  studyGlbBytes: () => studyKit?.glbBytes ?? 0,
+  studyUnlit: () => studyKit?.unlit ?? false,
+  studyStaggerMaxGapMs: () => studyKit?.staggerMaxGapMs ?? 0,
+  studyMeasureHeightM: (p: StudyPropId) => studyKit?.measureHeightM(p) ?? 0,
+  studyMetricOk: (p: StudyPropId) =>
+    withinMetricTolerance(STUDY_PROP_METRICS[p].h, studyKit?.measureHeightM(p) ?? 0),
+  studyMantelShellHeightM: () => studyKit?.mantelShellHeightM ?? 0,
+  studyMantelShellOk: () =>
+    withinMetricTolerance(MANTEL_SHELL.h, studyKit?.mantelShellHeightM ?? 0),
+  studyMantelOverhangOk: () => mantelOverhangOk(MANTEL_ALBEDO_SIL_W, MANTEL_SHELL.w),
+  studyCutoutCount: () => studyKit?.cutoutCount ?? 0,
+  studyCutoutDepthWrite: () => studyKit?.cutoutDepthWrite ?? false,
+  studyCutoutAspectCorrect: () => studyKit?.cutoutAspectCorrect ?? false,
+  studySubledger: () => studyKit?.subledger ?? null,
+  studyUnrevealedPropCount: () => studyUnrevealed?.propCount ?? -1,
+  frameStudy: () => {
+    const e = engineRef.value
+    if (!e) return
+    e.camera.position.set(20, 1.6, 7.5)
+    e.camera.fov = 50
+    e.camera.lookAt(20, 1.0, -0.5)
+    e.camera.updateProjectionMatrix()
+    e.invalidate()
+  },
+  studyDispose: () => {
+    studyKit?.dispose()
+    studyUnrevealed?.dispose()
+    studyKit = null
+    studyUnrevealed = null
+  },
   dispose: () => {
     secondary?.dispose()
     kit?.dispose()
     unrevealedKit?.dispose()
+    studyKit?.dispose()
+    studyUnrevealed?.dispose()
     const e = engineRef.value
     e?.dispose()
     lastDisposeInfo = e?.afterDisposeInfo ?? null

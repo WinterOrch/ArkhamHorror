@@ -18,6 +18,16 @@ import {
   silhouetteProjectionOk,
   uvAspectCorrect,
   edgeNotGreenBleed,
+  STUDY_PROP_METRICS,
+  STUDY_SILHOUETTE_R_B,
+  STUDY_SUBLEDGER,
+  STUDY_SIGMA,
+  STUDY_DEVIATIONS,
+  MANTEL_SHELL,
+  MANTEL_ALBEDO_SIL_W,
+  MANTEL_OVERHANG_PCT,
+  OVERHANG_DISCLOSURE_MAX_PCT,
+  mantelOverhangOk,
 } from '../src/arkham/components/3d/kitContract.ts'
 
 test('A1 revealed gate: only revealed rooms receive props', () => {
@@ -104,4 +114,74 @@ test('A4 edge-extend guard: green-dominant bleed detected, normal edge passes', 
   assert.equal(edgeNotGreenBleed(40, 200, 40), false) /* green bleed */
   assert.equal(edgeNotGreenBleed(120, 110, 90), true) /* pulp ink, no bleed */
   assert.equal(edgeNotGreenBleed(0, 0, 0), true) /* black volume */
+})
+
+/* ==== SIGNOFF-study real kit contract (t1c r5 10/10 PASS + convergence) ==== */
+
+test('study sub-ledger: glb 97300<=150KB, transfer/staging/GPU declared', () => {
+  assert.equal(STUDY_SUBLEDGER.glbBytes, 97300)
+  assert.ok(STUDY_SUBLEDGER.glbBytes <= KIT_GLB_BUDGET_BYTES)
+  assert.equal(STUDY_SUBLEDGER.transferBytes, 228623)
+  assert.equal(STUDY_SUBLEDGER.decodedAlbedoStaging, 4559472)
+  assert.equal(STUDY_SUBLEDGER.gpuTextureResident, 802620)
+})
+
+test('study silhouetteProjectionR_B: pixel aspect == metre aspect +-2% (no anisotropic stretch)', () => {
+  for (const [name, s] of Object.entries(STUDY_SILHOUETTE_R_B)) {
+    const [bw, bh] = s.cutoutBboxPx
+    const pxAspect = bw / bh
+    const mAspect = s.silhouetteW / s.silhouetteH
+    assert.ok(
+      Math.abs(pxAspect - mAspect) / mAspect <= METRIC_TOLERANCE + 1e-9,
+      `${name} pixel vs metre aspect`,
+    )
+    /* geometry from pixel silhouette at axisMetricM height reproduces silW/H */
+    const { widthM, heightM } = silhouettePlaneMetrics(
+      { silhouetteW: bw, silhouetteH: bh },
+      s.axisMetricM,
+    )
+    if (s.registeredAxis === 'H') {
+      assert.ok(silhouetteProjectionOk(s.silhouetteH, heightM), `${name} H projection`)
+      assert.ok(uvAspectCorrect(bw, bh, widthM, heightM), `${name} UV aspect-correct`)
+    }
+  }
+})
+
+test('study mantel shell procedural W1.5 D0.25 H1.2 + overhang +6.2% <=8% disclosed', () => {
+  assert.equal(MANTEL_SHELL.w, 1.5)
+  assert.equal(MANTEL_SHELL.d, 0.25)
+  assert.equal(MANTEL_SHELL.h, 1.2)
+  assert.equal(MANTEL_ALBEDO_SIL_W, 1.5925)
+  assert.ok(mantelOverhangOk(MANTEL_ALBEDO_SIL_W, MANTEL_SHELL.w))
+  const pct = ((MANTEL_ALBEDO_SIL_W - MANTEL_SHELL.w) / MANTEL_SHELL.w) * 100
+  assert.ok(Math.abs(pct - MANTEL_OVERHANG_PCT) < 0.1) /* ~6.17 disclosed 6.2 */
+  assert.ok(pct <= OVERHANG_DISCLOSURE_MAX_PCT)
+  assert.equal(mantelOverhangOk(1.7, 1.5), false) /* +13.3% over 8% gate */
+})
+
+test('study prop metrics: desk-lamp cluster 1.20 / wingback 1.0 / bookcase 2.2 / mantel 1.2', () => {
+  assert.equal(STUDY_PROP_METRICS['desk-lamp'].h, 1.2)
+  assert.equal(STUDY_PROP_METRICS.wingback.h, 1.0)
+  assert.equal(STUDY_PROP_METRICS.bookcase.h, 2.2)
+  assert.equal(STUDY_PROP_METRICS.mantel.h, 1.2)
+})
+
+test('study sigma: inkwell PASS-by-exemption (SIGMA-MICRO), others PASS; deviations registered', () => {
+  assert.equal(STUDY_SIGMA.inkwell.status, 'INSUFFICIENT') /* micro-band exemption */
+  assert.equal(STUDY_SIGMA.inkwell.pxPerM, 400)
+  for (const k of [
+    'desk',
+    'lamp-front',
+    'lamp-side',
+    'ledger',
+    'wingback',
+    'bookcase',
+    'mantel',
+    'candlestick',
+    'portraits',
+  ]) {
+    assert.equal(STUDY_SIGMA[k].status, 'PASS', `${k} sigma PASS`)
+  }
+  assert.ok(STUDY_DEVIATIONS['DEVIATION-WP25-ART-RES'])
+  assert.ok(STUDY_DEVIATIONS['DEVIATION-WP25-SIGMA-MICRO'])
 })

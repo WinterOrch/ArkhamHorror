@@ -20,7 +20,16 @@ import {
   revealedGated,
   staggerGapMs,
   metricScale,
+  uvAspectCorrect,
+  STUDY_KIT_LAYOUT,
+  STUDY_GLB_URLS,
+  STUDY_SILHOUETTE_R_B,
+  STUDY_SUBLEDGER,
+  MANTEL_SHELL,
+  MANTEL_GROUP_CUTOUTS,
   type PropId,
+  type StudyPropId,
+  type StudyPlacement,
   type KitPlacement,
   type SecondarySilhouette,
 } from './kitContract'
@@ -42,6 +51,22 @@ export {
   silhouetteProjectionOk,
   uvAspectCorrect,
   edgeNotGreenBleed,
+  STUDY_PROP_METRICS,
+  STUDY_KIT_LAYOUT,
+  STUDY_GLB_URLS,
+  STUDY_SILHOUETTE_R_B,
+  STUDY_SUBLEDGER,
+  STUDY_SIGMA,
+  STUDY_DEVIATIONS,
+  MANTEL_SHELL,
+  MANTEL_ALBEDO_SIL_W,
+  MANTEL_OVERHANG_PCT,
+  MANTEL_GROUP_CUTOUTS,
+  mantelOverhangOk,
+  type StudyPropId,
+  type StudyPlacement,
+  type StudySilhouette,
+  type MantelCutout,
   type PropId,
   type KitPlacement,
   type SecondarySilhouette,
@@ -208,4 +233,187 @@ export async function insertSecondaryCutout(opts: {
   const plane = await loadSecondaryCutout(opts)
   plane.mesh.position.set(...opts.position)
   return plane
+}
+
+/* ==== SIGNOFF-study real era-prop kit insertion (t1c r5 10/10 PASS). ====
+ * glb x3 (desk-lamp / wingback / bookcase) render the 3D shells + their embedded
+ * silhouette-correct secondary planes (unlit, metric by construction maxDev 0.0).
+ * The mantel group shell is t14 PROCEDURAL (W1.5 D0.25 H1.2, glbBytes 0) + t18
+ * albedo cutouts (mantel-wide / candlestick x2 / over-mantel portraits) loaded via
+ * the R-B aspect-correct secondary discipline (depthWrite:true). The 10 albedo
+ * AVIF masters are delivered + retained (ART-RES: 400px/m masters, glb embeds
+ * 200px/m pal8); the declared sub-ledger is registered into the global budget. */
+export interface InsertedStudyKit {
+  propCount: number
+  glbBytes: number
+  staggerMaxGapMs: number
+  unlit: boolean
+  group: THREE.Group
+  measureHeightM: (prop: StudyPropId) => number
+  mantelShellHeightM: number
+  cutoutCount: number
+  cutoutDepthWrite: boolean
+  cutoutAspectCorrect: boolean
+  subledger: typeof STUDY_SUBLEDGER
+  dispose: () => void
+}
+
+export interface InsertStudyKitOptions {
+  state: RoomState
+  scene: THREE.Scene
+  registerTexture?: (t: THREE.Texture) => void
+  origin?: [number, number, number]
+  stagger?: boolean
+  layout?: StudyPlacement[]
+}
+
+export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<InsertedStudyKit> {
+  const origin = opts.origin ?? [0, 0, 0]
+  const layout = opts.layout ?? STUDY_KIT_LAYOUT
+  const group = new THREE.Group()
+  group.position.set(...origin)
+  const disposables: { dispose: () => void }[] = []
+  const placed: { name: StudyPropId; obj: THREE.Object3D }[] = []
+  const empty: InsertedStudyKit = {
+    propCount: 0,
+    glbBytes: 0,
+    staggerMaxGapMs: 0,
+    unlit: true,
+    group,
+    measureHeightM: () => 0,
+    mantelShellHeightM: 0,
+    cutoutCount: 0,
+    cutoutDepthWrite: true,
+    cutoutAspectCorrect: true,
+    subledger: STUDY_SUBLEDGER,
+    dispose: () => {},
+  }
+  /* A1: unrevealed / set-aside rooms get ZERO props. */
+  if (!revealedGated(opts.state)) return empty
+
+  let glbBytes = 0
+  let unlit = true
+  let maxGap = 0
+  let insertIndex = 0
+  const loadedKits: { dispose: () => void }[] = []
+
+  const stagger = async () => {
+    if (opts.stagger && insertIndex > 0) {
+      const gap = staggerGapMs()
+      maxGap = Math.max(maxGap, gap)
+      await wait(gap)
+    }
+    insertIndex++
+  }
+
+  /* glb x3 groups (mantel has no glb). */
+  for (const pl of layout) {
+    if (pl.group === 'mantel') continue
+    await stagger()
+    const url = STUDY_GLB_URLS[pl.group]
+    const resp = await fetch(url)
+    const buf = await resp.arrayBuffer()
+    glbBytes += buf.byteLength
+    const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }))
+    let kit: LoadedKit
+    try {
+      kit = await loadKit(blobUrl, opts.scene, opts.registerTexture)
+    } finally {
+      URL.revokeObjectURL(blobUrl)
+    }
+    loadedKits.push(kit)
+    kit.scene.traverse((obj) => {
+      const mesh = obj as THREE.Mesh
+      if (mesh.isMesh && (mesh.material as THREE.Material).type !== 'MeshBasicMaterial')
+        unlit = false
+    })
+    /* place the whole glb group as a unit (internal composition baked in glb). */
+    opts.scene.remove(kit.scene)
+    kit.scene.position.set(...pl.position)
+    if (pl.rotationY) kit.scene.rotation.y = pl.rotationY
+    kit.scene.name = pl.group
+    group.add(kit.scene)
+    placed.push({ name: pl.group, obj: kit.scene })
+  }
+  if (glbBytes > KIT_GLB_BUDGET_BYTES) {
+    throw new Error(`study kit glb ${glbBytes}B over ${KIT_GLB_BUDGET_BYTES}B budget`)
+  }
+
+  /* mantel group: t14 procedural shell (W1.5 D0.25 H1.2, base y=0). */
+  const mantelPl = layout.find((p) => p.group === 'mantel')
+  let mantelShellHeightM = 0
+  let cutoutCount = 0
+  let cutoutDepthWrite = true
+  let cutoutAspectCorrect = true
+  if (mantelPl) {
+    await stagger()
+    const shellGeo = new THREE.BoxGeometry(MANTEL_SHELL.w, MANTEL_SHELL.h, MANTEL_SHELL.d)
+    const shellMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x3a2f28) })
+    const shell = new THREE.Mesh(shellGeo, shellMat)
+    shell.position.set(mantelPl.position[0], MANTEL_SHELL.h / 2, mantelPl.position[2])
+    shell.name = 'mantel'
+    group.add(shell)
+    placed.push({ name: 'mantel', obj: shell })
+    disposables.push(shellGeo, shellMat)
+    mantelShellHeightM = MANTEL_SHELL.h
+
+    /* mantel-group albedo cutouts (R-B aspect-correct, depthWrite:true). */
+    for (const co of MANTEL_GROUP_CUTOUTS) {
+      const sil = STUDY_SILHOUETTE_R_B[co.silhouette]
+      const [bw, bh] = sil.cutoutBboxPx
+      const count = co.instances ?? 1
+      for (let k = 0; k < count; k++) {
+        await stagger()
+        const x = mantelPl.position[0] + co.offset[0] + k * (sil.silhouetteW + 0.1)
+        const plane = await insertSecondaryCutout({
+          colorUrl: `/diorama/kit-study/${co.asset}.avif`,
+          maskUrl: `/diorama/kit-study/${co.asset}-mask.avif`,
+          bbox: [0, 0, bw, bh],
+          /* pixel silhouette drives geometry aspect (== metre aspect, no stretch). */
+          silhouette: { silhouetteW: bw, silhouetteH: bh },
+          heightM: co.heightM,
+          position: [
+            x,
+            mantelPl.position[1] + co.offset[1] + co.heightM / 2,
+            mantelPl.position[2] + co.offset[2],
+          ],
+          scene: group as unknown as THREE.Scene,
+          registerTexture: opts.registerTexture,
+        })
+        const mat = plane.mesh.material as THREE.MeshBasicMaterial
+        if (!mat.depthWrite) cutoutDepthWrite = false
+        if (!uvAspectCorrect(bw, bh, plane.widthM, plane.heightM)) cutoutAspectCorrect = false
+        cutoutCount++
+        disposables.push(plane)
+      }
+    }
+  }
+  opts.scene.add(group)
+
+  const measureHeightM = (prop: StudyPropId): number => {
+    const p = placed.find((o) => o.name === prop)
+    if (!p) return 0
+    const box = new THREE.Box3().setFromObject(p.obj)
+    return box.max.y - box.min.y
+  }
+
+  return {
+    propCount: placed.length,
+    glbBytes,
+    staggerMaxGapMs: maxGap,
+    unlit,
+    group,
+    measureHeightM,
+    mantelShellHeightM,
+    cutoutCount,
+    cutoutDepthWrite,
+    cutoutAspectCorrect,
+    subledger: STUDY_SUBLEDGER,
+    dispose: () => {
+      opts.scene.remove(group)
+      loadedKits.forEach((k) => k.dispose())
+      disposables.forEach((d) => d.dispose())
+      placed.length = 0
+    },
+  }
 }

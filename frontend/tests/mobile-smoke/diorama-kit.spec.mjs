@@ -92,3 +92,76 @@ test('dispose parity: GPU info back to baseline {0,0}', async ({ page }) => {
   expect(info.textures).toBe(0)
   expect(info.geometries).toBe(0)
 })
+
+/* ==== SIGNOFF-study real era-prop kit (t1c r5 10/10 PASS + convergence) ==== */
+
+test('study real kit: glb x3 total 97300 <=150KB, unlit, 4 prop groups', async ({ page }) => {
+  const r = await page.evaluate(() => ({
+    glb: window.__dioramaKit.studyGlbBytes(),
+    unlit: window.__dioramaKit.studyUnlit(),
+    props: window.__dioramaKit.studyPropCount(),
+  }))
+  expect(r.glb).toBe(97300)
+  expect(r.glb).toBeLessThanOrEqual(150 * 1024)
+  expect(r.unlit, 'KHR_materials_unlit -> MeshBasicMaterial, zero post').toBe(true)
+  expect(r.props).toBe(4) /* desk-lamp / wingback / bookcase / mantel */
+})
+
+test('study real kit: metric by construction Y-up +-2% (wingback/bookcase/mantel)', async ({
+  page,
+}) => {
+  for (const p of ['wingback', 'bookcase', 'mantel']) {
+    const ok = await page.evaluate((prop) => window.__dioramaKit.studyMetricOk(prop), p)
+    expect(ok, `${p} height +-2%`).toBe(true)
+  }
+  const h = await page.evaluate(() => ({
+    wingback: window.__dioramaKit.studyMeasureHeightM('wingback'),
+    bookcase: window.__dioramaKit.studyMeasureHeightM('bookcase'),
+  }))
+  expect(h.wingback).toBeCloseTo(1.0, 2)
+  expect(h.bookcase).toBeCloseTo(2.2, 2)
+})
+
+test('study real kit: A1 unrevealed room receives ZERO props', async ({ page }) => {
+  expect(await page.evaluate(() => window.__dioramaKit.studyUnrevealedPropCount())).toBe(0)
+})
+
+test('study real kit: stagger <=50ms between inserts', async ({ page }) => {
+  const gap = await page.evaluate(() => window.__dioramaKit.studyStaggerMaxGapMs())
+  expect(gap).toBeLessThanOrEqual(50)
+})
+
+test('study real kit: mantel shell procedural W1.5 D0.25 H1.2 + overhang <=8% disclosed', async ({
+  page,
+}) => {
+  expect(await page.evaluate(() => window.__dioramaKit.studyMantelShellOk())).toBe(true)
+  expect(await page.evaluate(() => window.__dioramaKit.studyMantelShellHeightM())).toBeCloseTo(
+    1.2,
+    3,
+  )
+  /* mantel-wide albedo silW 1.5925 covers shell W1.5 -> +6.2% overhang disclosed */
+  expect(await page.evaluate(() => window.__dioramaKit.studyMantelOverhangOk())).toBe(true)
+})
+
+test('study real kit: mantel-group cutouts R-B aspect-correct + depthWrite:true', async ({
+  page,
+}) => {
+  const r = await page.evaluate(() => ({
+    count: window.__dioramaKit.studyCutoutCount(),
+    depthWrite: window.__dioramaKit.studyCutoutDepthWrite(),
+    aspect: window.__dioramaKit.studyCutoutAspectCorrect(),
+  }))
+  expect(r.count).toBe(4) /* mantel-wide x1 + candlestick x2 + portraits x1 */
+  expect(r.depthWrite, 'secondary depthWrite:true declared').toBe(true)
+  expect(r.aspect, 'silhouetteProjectionR_B aspect-correct UV, no anisotropic stretch').toBe(true)
+})
+
+test('study real kit: declared sub-ledger registered (transfer/staging/GPU/glb)', async ({
+  page,
+}) => {
+  const l = await page.evaluate(() => window.__dioramaKit.studySubledger())
+  expect(l.glbBytes).toBe(97300)
+  expect(l.transferBytes).toBe(228623)
+  expect(l.decodedAlbedoStaging).toBe(4559472)
+  expect(l.gpuTextureResident).toBe(802620)
+})

@@ -13,7 +13,7 @@ import { ThreeScene } from './threeScene'
 import { buildHouse, TextureRoomManager, type HouseAssembly } from './buildingAssembly'
 import { CameraRig, type CameraMode } from './cameraRig'
 import { buildPaperDoll, type PaperDoll } from './PaperDoll3D'
-import { insertRoomKit, STUDY_KIT_MANIFEST, type InsertedKit } from './kitPipeline'
+import { insertStudyKit, type InsertedStudyKit } from './kitPipeline'
 import { resolveRaycastTarget } from './raycastPlay'
 import { OBSERVER_EYE_HEIGHT_M } from './landscapeContract'
 import FogOverlay2D from './FogOverlay2D.vue'
@@ -48,7 +48,7 @@ let rig: CameraRig | null = null
 let textures: TextureRoomManager | null = null
 let doll: PaperDoll | null = null
 const clockStart = performance.now()
-let studyKit: InsertedKit | null = null
+let studyKit: InsertedStudyKit | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
 let lastPromoteMs = 0
 let lastPromoteTotalMs = 0
@@ -178,16 +178,16 @@ onMounted(async () => {
       position: [study.cx + 0.4, study.floorY, 0.6],
     })
 
-    /* WP25-3: era-prop kit into the revealed study (revealed-gated; placeholder
-     * kit until t18 assets pass t1c scene v5 + supervision sign-off). */
+    /* SIGNOFF-study: real era-prop kit into the revealed study (t1c r5 10/10
+     * PASS + supervision convergence). glb x3 + procedural mantel shell + t18
+     * albedo cutouts; revealed-gated (A1), unlit, metric +-2%, stagger <=50ms. */
     if (states().study === 'revealed') {
-      studyKit = await insertRoomKit({
-        url: '/diorama/kit-study-placeholder.glb',
+      studyKit = await insertStudyKit({
         state: 'revealed',
-        manifest: STUDY_KIT_MANIFEST,
         scene: e.scene,
         registerTexture: (t) => e.registerTexture(t),
         origin: [study.cx, study.floorY, 0],
+        stagger: true,
       })
     }
 
@@ -196,6 +196,10 @@ onMounted(async () => {
     await e.compile()
     await rig.setMode(props.initialMode ?? 'overview', 'study', false)
     cameraMode.value = rig.mode
+    /* Warm-up render: upload kit textures + generate mipmaps during mount so the
+     * first camera-focus tween is not stalled by first-render GPU upload (heavy
+     * under swiftshader). Keeps the first interact promote within budget. */
+    e.renderer.render(e.scene, e.camera)
     e.start()
     window.addEventListener('resize', onWindowResize)
     ready.value = true

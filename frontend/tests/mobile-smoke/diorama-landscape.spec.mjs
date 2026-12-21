@@ -141,26 +141,41 @@ test('WP25-7 scene mode: Investigation when no spawned enemy at focus', async ({
 test('WP25-8 GAMEFIX: shell ndc->target->answer (study resolved+idx / unrevealed bounce / spawned enemy)', async ({
   page,
 }) => {
+  /* desktop-1440x900 + real study kit is heavy under swiftshader (FPS-ENV); the
+   * focus-settle retries need headroom beyond the default 30s. */
+  test.setTimeout(90000)
+  /* Focus + settle: under swiftshader the heavier real study kit's first GPU
+   * upload can stall the first camera-focus tween; re-focus until the centre
+   * ray actually hits the target room (anchors unchanged). */
+  const focusSettle = async (room) => {
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate((r) => window.__dioramaLandscape.focusRoom(r), room)
+      await page.waitForTimeout(500)
+      const hit = await page.evaluate(
+        (r) => window.__dioramaLandscape.raycastHits({ x: 0, y: 0 }).includes(r),
+        room,
+      )
+      if (hit) return
+    }
+    throw new Error(`camera did not settle on ${room}`)
+  }
   await page.evaluate(() => window.__dioramaLandscape.setFixture())
   await page.waitForTimeout(300)
   // drop study (revealed) -> resolved='study' + engine answer idx>=0
-  await page.evaluate(() => window.__dioramaLandscape.focusRoom('study'))
-  await page.waitForTimeout(450)
+  await focusSettle('study')
   await page.evaluate(() => window.__dioramaLandscape.playAt('c01002', { x: 0, y: 0 }))
   expect(await page.evaluate(() => window.__dioramaLandscape.resolvedTarget())).toBe('study')
   expect(await page.evaluate(() => window.__dioramaLandscape.lastAnswerChoice())).toBe(0)
   // drop parlor (unrevealed, NO enemy) -> null + bounce, NO answer
   await page.evaluate(() => window.__dioramaLandscape.setFixture()) // reset answer record
-  await page.evaluate(() => window.__dioramaLandscape.focusRoom('parlor'))
-  await page.waitForTimeout(450)
+  await focusSettle('parlor')
   await page.evaluate(() => window.__dioramaLandscape.playAt('c01002', { x: 0, y: 0 }))
   expect(await page.evaluate(() => window.__dioramaLandscape.resolvedTarget())).toBeNull()
   expect(await page.evaluate(() => window.__dioramaLandscape.bouncingCard())).toBe('c01002')
   expect(await page.evaluate(() => window.__dioramaLandscape.lastAnswerChoice())).toBeNull()
   // drop attic (unrevealed BUT spawned-enemy room) -> enemy target + answer idx>=0
   await page.evaluate(() => window.__dioramaLandscape.setFixture())
-  await page.evaluate(() => window.__dioramaLandscape.focusRoom('attic'))
-  await page.waitForTimeout(450)
+  await focusSettle('attic')
   await page.evaluate(() => window.__dioramaLandscape.playAt('c01002', { x: 0, y: 0 }))
   expect(await page.evaluate(() => window.__dioramaLandscape.resolvedTarget())).toBe('attic')
   expect(await page.evaluate(() => window.__dioramaLandscape.lastAnswerChoice())).toBe(2)

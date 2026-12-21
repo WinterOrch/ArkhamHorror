@@ -563,3 +563,33 @@ unit **468/461/7** · smoke 基线 **130/0/452** · rig **16/0/32**（ghoul v6r6
 
 ### 状态
 ghoul v6r6 替换毕，WHITEWEDGE 闭。**现停候 ego 3D frameEnemy 终签**（engaged/静置/sway 极值暗底透空）。终签 → 部署视觉签核前置闭 → 部署纪律 F 执行。study kit 集成并行（SIGNOFF-study 令）。Lita 待 v2 签链另令。
+
+---
+
+## SIGNOFF-study 真实 era-prop kit 集成 · t1c r5 10/10 PASS + 监督收敛 · 候 ego kit 复验
+
+**分支** campaign-25d。依据 reviews/scene/SIGNOFF-study.md（t1c r5 全 PASS 10 件：desk/lamp-front/lamp-side/ledger-final/inkwell(SIGMA-MICRO exemption)/wingback/bookcase/mantel-wide/candlestick-unlit/portraits）。源 t18 out/kit/study/ledger.json（权威子账本）。**phase1 锁维持**（hallway 开产待 REWORK-001/002 re-ink 过闸）。
+
+### 资产（public/diorama/kit-study/，26 文件）
+glb×3（desk-lamp 35,728 / wingback-chair 13,316 / bookcase 48,256 = **97,300≤150KB**）+ albedo AVIF+mask×10 + master800 参考（v9-portraits-master800）+ ledger.json。**transfer 实测 228,623==ledger total✅**（miss0 无 byte diff）。staging 4,559,472 / GPU 802,620（green=0）。
+
+### 架构（study 4 组）
+desk-lamp / wingback / bookcase（glb×3 渲染 3D 壳+内嵌 silhouette-correct secondary plane，unlit KHR_materials_unlit，metric by construction maxDev 0.0）+ **mantel 组壳几何 t14 程序化**（glbBytes 0；W1.5 D0.25 H1.2）+ t18 albedo cutout（mantel-wide / candlestick×2 / over-mantel portraits）。custody：全 albedo=t18，壳几何=t14。10 AVIF masters 交付保留（ART-RES：400px/m masters，glb 内嵌 200px/m pal8）。
+
+### 代码
+- **kitContract.ts**：STUDY_PROP_METRICS（desk-lamp cluster 1.20/wingback 1.0/bookcase 2.2/mantel 1.2）/ **STUDY_SILHOUETTE_R_B**（10 件 cutoutBboxPx+silhouetteW/H+registeredAxis+axisMetricM）/ STUDY_KIT_LAYOUT / MANTEL_SHELL（W1.5D0.25H1.2）/ MANTEL_ALBEDO_SIL_W 1.5925 / MANTEL_OVERHANG_PCT 6.2（≤8% 披露）/ MANTEL_GROUP_CUTOUTS / **STUDY_SUBLEDGER**（glb97300/transfer228623/staging4559472/GPU802620）/ STUDY_SIGMA（inkwell INSUFFICIENT exemption）/ **STUDY_DEVIATIONS**（ART-RES R-C + SIGMA-MICRO R-A(ii)）/ mantelOverhangOk。
+- **kitPipeline.ts**：**insertStudyKit**（glb×3 fetch+loadKit 置组 + 程序化 mantel 壳 BoxGeometry + 3 mantel cutout insertSecondaryCutout silhouette R_B aspect-correct depthWrite:true；A1 revealed-gated；stagger≤50ms；glb≤150KB；unlit 验；子账本返回）。
+- **BuildingDiorama.vue**：placeholder insertRoomKit → **insertStudyKit live wiring**（study revealed）+ **warm-up 渲染**（compile 后预上传 kit 纹理+mipmap，避首焦点 tween stall）。
+- **kit harness**：real study kit mount（origin[20,0,0]）+ study* exposes + frameStudy + **engineRef ref→shallowRef**（ThreeScene proxy modelViewMatrix 不变量修）。
+- **kit spec**：+7 real-kit 测试（glb97300/unlit/4props/metric±2% wingback1.0 bookcase2.2 mantel1.2/A1=0/stagger/mantel 壳+overhang/cutout4 depthWrite+aspect/子账本）→ **30/0**。
+- **kitPipeline.test.mjs**：+5 study contract 单测（子账本/silhouette pixel aspect==metre±2%/mantel 壳+overhang/prop metrics/sigma exemption+deviations）→ **18/18**。
+- **landscape spec GAMEFIX**：focusSettle helper（focus+poll 中心 ray 命中目标房，retry≤4）+ test.setTimeout 90s（swiftshader desktop-1440×900 重 kit 首焦点 GPU upload stall，FPS-ENV；锚点不变 study→answer0/parlor→bounce/attic→answer2）→ **20/0**。
+
+### 目视（evidence/wp25-study-kit-desktop.png）
+**真 albedo 全件**（无绿 placeholder）：desk 绿皮革面+抽屉 / 银行灯绿罩黄铜 / open ledger / inkwell；wingback 红皮革扣簇绒椅；mantel 程序化壳+壁炉 albedo（拱口白 hearth）+ 烛台×2 + 椭圆 portraits；bookcase 木书柜书籍。silhouetteProjectionR_B aspect-correct（pixel aspect==metre aspect±2%，禁各向异性拉伸）；secondary depthWrite:true；unlit 零后处理。
+
+### 闸（基线红零新增）
+unit **473/466/7**（+5 study contract）· smoke 基线 **130/0/452** · 3D specs **118/0/236**（6 specs，kit 30/landscape 20）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 183.38KB gz≤250 / main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/DirectorQueue/fogSweep 零 diff；Roland/ghoul rig 零变。
+
+### 状态
+study kit 集成毕。**现停候 ego kit 复验**（真 albedo 目视+度量）。phase1 hallway 锁维持至 REWORK-001/002 过闸。ghoul v6r6 候 ego 3D frameEnemy 终签；Lita 待 v2 签链另令。

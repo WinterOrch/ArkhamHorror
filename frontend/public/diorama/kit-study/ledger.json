@@ -1,0 +1,531 @@
+{
+ "room": "study",
+ "groups": [
+  {
+   "group": "desk-lamp",
+   "glbBytes": 35728,
+   "nodes": [
+    {
+     "node": "partner-desk",
+     "extentsYup": [
+      1.5,
+      0.75,
+      0.8
+     ],
+     "physicalM": [
+      1.5,
+      0.75,
+      0.8
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 12
+    },
+    {
+     "node": "partner-desk-front",
+     "extentsYup": [
+      1.19,
+      0.75,
+      0.0
+     ],
+     "physicalM": [
+      1.19,
+      0.75,
+      0.0
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 2
+    },
+    {
+     "node": "banker-lamp-base",
+     "extentsYup": [
+      0.2,
+      0.04,
+      0.2
+     ],
+     "physicalM": [
+      0.2,
+      0.04,
+      0.2
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 128
+    },
+    {
+     "node": "banker-lamp-stem",
+     "extentsYup": [
+      0.04,
+      0.29,
+      0.04
+     ],
+     "physicalM": [
+      0.04,
+      0.29,
+      0.04
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 128
+    },
+    {
+     "node": "banker-lamp-shade",
+     "extentsYup": [
+      0.3,
+      0.12,
+      0.2
+     ],
+     "physicalM": [
+      0.3,
+      0.12,
+      0.2
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 12
+    },
+    {
+     "node": "banker-lamp-front",
+     "extentsYup": [
+      0.3775,
+      0.45,
+      0.0
+     ],
+     "physicalM": [
+      0.3775,
+      0.45,
+      0.0
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 2
+    },
+    {
+     "node": "banker-lamp-side",
+     "extentsYup": [
+      0.0,
+      0.45,
+      0.26
+     ],
+     "physicalM": [
+      0.0,
+      0.45,
+      0.26
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 2
+    },
+    {
+     "node": "open-ledger",
+     "extentsYup": [
+      0.25,
+      0.0,
+      0.4425
+     ],
+     "physicalM": [
+      0.25,
+      0.0,
+      0.4425
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 2
+    },
+    {
+     "node": "inkwell",
+     "extentsYup": [
+      0.04,
+      0.06,
+      0.04
+     ],
+     "physicalM": [
+      0.04,
+      0.06,
+      0.04
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 128
+    },
+    {
+     "node": "inkwell-front",
+     "extentsYup": [
+      0.04,
+      0.06,
+      0.0
+     ],
+     "physicalM": [
+      0.04,
+      0.06,
+      0.0
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 2
+    }
+   ],
+   "triangles": 418
+  },
+  {
+   "group": "wingback-chair",
+   "glbBytes": 13316,
+   "nodes": [
+    {
+     "node": "wingback-chair",
+     "extentsYup": [
+      0.75,
+      1.0,
+      0.8
+     ],
+     "physicalM": [
+      0.75,
+      1.0,
+      0.8
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 12
+    },
+    {
+     "node": "wingback-front",
+     "extentsYup": [
+      0.81,
+      1.0,
+      0.0
+     ],
+     "physicalM": [
+      0.81,
+      1.0,
+      0.0
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 2
+    }
+   ],
+   "triangles": 14
+  },
+  {
+   "group": "bookcase",
+   "glbBytes": 48256,
+   "nodes": [
+    {
+     "node": "bookcase",
+     "extentsYup": [
+      1.2,
+      2.2,
+      0.35
+     ],
+     "physicalM": [
+      1.2,
+      2.2,
+      0.35
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 12
+    },
+    {
+     "node": "bookcase-front",
+     "extentsYup": [
+      1.32,
+      2.2,
+      0.0
+     ],
+     "physicalM": [
+      1.32,
+      2.2,
+      0.0
+     ],
+     "maxDev": 0.0,
+     "pass2pct": true,
+     "tris": 2
+    }
+   ],
+   "triangles": 14
+  }
+ ],
+ "mantelGroup": {
+  "glbBytes": 0,
+  "geometry": "t14 shell procedural",
+  "albedo": "t18 F-ledger"
+ },
+ "coords": "Z-up build -> explicit Y-up export; re-measured in final glb frame",
+ "unlit": "KHR_materials_unlit all materials",
+ "alpha": "secondary MASK + doubleSided + alphaCutoff 0.5; depthWrite engine-side (t14)",
+ "draco": false,
+ "meshopt": null,
+ "studyGlbTotal": 97300,
+ "budgetPass": true,
+ "silhouetteProjectionR_B": {
+  "desk": {
+   "cutoutBboxPx": [
+    476,
+    300
+   ],
+   "silhouetteW": 1.19,
+   "silhouetteH": 0.75,
+   "registeredAxis": "H",
+   "axisMetricM": 0.75
+  },
+  "lamp-front": {
+   "cutoutBboxPx": [
+    151,
+    180
+   ],
+   "silhouetteW": 0.3775,
+   "silhouetteH": 0.45,
+   "registeredAxis": "H",
+   "axisMetricM": 0.45
+  },
+  "lamp-side": {
+   "cutoutBboxPx": [
+    104,
+    180
+   ],
+   "silhouetteW": 0.26,
+   "silhouetteH": 0.45,
+   "registeredAxis": "H",
+   "axisMetricM": 0.45
+  },
+  "ledger": {
+   "cutoutBboxPx": [
+    100,
+    177
+   ],
+   "silhouetteW": 0.25,
+   "silhouetteH": 0.4425,
+   "registeredAxis": "W",
+   "axisMetricM": 0.25
+  },
+  "inkwell": {
+   "cutoutBboxPx": [
+    16,
+    24
+   ],
+   "silhouetteW": 0.04,
+   "silhouetteH": 0.06,
+   "registeredAxis": "H",
+   "axisMetricM": 0.06
+  },
+  "wingback": {
+   "cutoutBboxPx": [
+    324,
+    400
+   ],
+   "silhouetteW": 0.81,
+   "silhouetteH": 1.0,
+   "registeredAxis": "H",
+   "axisMetricM": 1.0
+  },
+  "bookcase": {
+   "cutoutBboxPx": [
+    528,
+    880
+   ],
+   "silhouetteW": 1.32,
+   "silhouetteH": 2.2,
+   "registeredAxis": "H",
+   "axisMetricM": 2.2
+  },
+  "mantel": {
+   "cutoutBboxPx": [
+    637,
+    480
+   ],
+   "silhouetteW": 1.5925,
+   "silhouetteH": 1.2,
+   "registeredAxis": "H",
+   "axisMetricM": 1.2
+  },
+  "candlestick": {
+   "cutoutBboxPx": [
+    50,
+    100
+   ],
+   "silhouetteW": 0.125,
+   "silhouetteH": 0.25,
+   "registeredAxis": "H",
+   "axisMetricM": 0.25
+  },
+  "portraits": {
+   "cutoutBboxPx": [
+    139,
+    200
+   ],
+   "silhouetteW": 0.3475,
+   "silhouetteH": 0.5,
+   "registeredAxis": "H",
+   "axisMetricM": 0.5
+  }
+ },
+ "sigmaPerItem": {
+  "desk": {
+   "ratio": 0.2355,
+   "n": 266,
+   "status": "PASS",
+   "pxPerM": 200,
+   "json": "proposals/sigma/study-desk.json"
+  },
+  "lamp-front": {
+   "ratio": 0.23,
+   "n": 238,
+   "status": "PASS",
+   "pxPerM": 200,
+   "json": "proposals/sigma/study-lamp-front-045.json"
+  },
+  "lamp-side": {
+   "ratio": 0.2391,
+   "n": 132,
+   "status": "PASS",
+   "pxPerM": 200,
+   "json": "proposals/sigma/lamp-side-v8.json"
+  },
+  "ledger": {
+   "ratio": 0.1987,
+   "n": 834,
+   "status": "PASS",
+   "pxPerM": 400.0,
+   "json": "proposals/sigma/v9-ledger-final-400.json"
+  },
+  "inkwell": {
+   "ratio": 0.2284,
+   "n": 24,
+   "status": "INSUFFICIENT",
+   "pxPerM": 400.0,
+   "json": "proposals/sigma/v9-obj-inkwell-reink-400.json"
+  },
+  "wingback": {
+   "ratio": 0.2492,
+   "n": 495,
+   "status": "PASS",
+   "pxPerM": 200,
+   "json": "proposals/sigma/study-wingback-gen.json"
+  },
+  "bookcase": {
+   "ratio": 0.2153,
+   "n": 3907,
+   "status": "PASS",
+   "pxPerM": 200,
+   "json": "proposals/sigma/study-bookcase.json"
+  },
+  "mantel": {
+   "ratio": 0.2095,
+   "n": 565,
+   "status": "PASS",
+   "pxPerM": 200.0,
+   "json": "proposals/sigma/study-mantel-wide.json"
+  },
+  "candlestick": {
+   "ratio": 0.1375,
+   "n": 88,
+   "status": "PASS",
+   "pxPerM": 200.0,
+   "json": "proposals/sigma/study-candlestick-unlit.json"
+  },
+  "portraits": {
+   "ratio": 0.2466,
+   "n": 327,
+   "status": "PASS",
+   "pxPerM": 200.0,
+   "json": "proposals/sigma/study-portraits-reink.json"
+  }
+ },
+ "transferBytes": {
+  "v9-desk-nolamp.avif": 11680,
+  "v9-desk-nolamp-mask.avif": 2207,
+  "v8-prop-banker-lamp-front-v2.avif": 3687,
+  "v8-prop-banker-lamp-front-v2-mask.avif": 1465,
+  "v9-lamp-side-reink-reink.avif": 3763,
+  "v9-lamp-side-reink-reink-mask.avif": 1020,
+  "v9-ledger-final.avif": 1478,
+  "v9-ledger-final-mask.avif": 580,
+  "v9-obj-inkwell-reink.avif": 512,
+  "v9-obj-inkwell-reink-mask.avif": 434,
+  "v9-wingback-gen.avif": 13281,
+  "v9-wingback-gen-mask.avif": 2393,
+  "v4-obj-bookcase.avif": 52681,
+  "v4-obj-bookcase-mask.avif": 2820,
+  "v9-mantel-wide.avif": 20903,
+  "v9-mantel-wide-mask.avif": 2103,
+  "v9-candlestick-unlit.avif": 1475,
+  "v9-candlestick-unlit-mask.avif": 778,
+  "v9-obj-portraits-reink.avif": 6828,
+  "v9-obj-portraits-reink-mask.avif": 1235,
+  "desk-lamp.glb": 35728,
+  "wingback-chair.glb": 13316,
+  "bookcase.glb": 48256,
+  "total": 228623
+ },
+ "decodedAlbedoStaging": {
+  "v9-desk-nolamp-cutout.png": 571200,
+  "v8-prop-banker-lamp-front-v2-cutout.png": 108720,
+  "v9-lamp-side-reink-reink-cutout.png": 74880,
+  "v9-ledger-final-cutout.png": 70800,
+  "v9-obj-inkwell-reink-cutout.png": 1872,
+  "v9-wingback-gen-cutout.png": 518400,
+  "v4-obj-bookcase-cutout.png": 1858560,
+  "v9-mantel-wide-cutout.png": 1223040,
+  "v9-candlestick-unlit-cutout.png": 20800,
+  "v9-obj-portraits-reink-cutout.png": 111200,
+  "total": 4559472
+ },
+ "gpuTextureResident": {
+  "tex-partner-desk.png": 256,
+  "tex-partner-desk-front.png": 142800,
+  "tex-wingback-chair.png": 256,
+  "tex-banker-lamp-front.png": 27000,
+  "tex-wingback-front.png": 129600,
+  "tex-banker-lamp-stem.png": 256,
+  "tex-bookcase-front.png": 464640,
+  "tex-inkwell-front.png": 468,
+  "tex-open-ledger.png": 17600,
+  "tex-banker-lamp-base.png": 256,
+  "tex-banker-lamp-shade.png": 256,
+  "tex-inkwell.png": 256,
+  "tex-bookcase.png": 256,
+  "tex-banker-lamp-side.png": 18720,
+  "total": 802620
+ },
+ "deviations": {
+  "DEVIATION-WP25-ART-RES": "R-C approved: kit textures 200px/m MVP <=32-color pal8 (400px/m albedo masters retained); chars remain 400px/m; green placeholder REPLACED by edge-extend opaque color under alpha0 (mip-safe, t14 A4 note closed art-side)"
+ },
+ "reworkClosed": {
+  "REWORK-SCENE-008": "fireplace albedo neutral: fire/flame/glow removed (edit 20261292) + andirons/grate raster-soot continuation (blend feather); no candles/picture in albedo; sigma 0.2482 PASS",
+  "REWORK-SCENE-009": "candlestick unlit (edit 20261293): bare wick, no flame/glow; sigma 0.1375 PASS",
+  "REWORK-SCENE-010": "ledger pure-smudge: edit 20261295 + full-page horizontal motion smear R5 (header+body) -> zero letterforms at 4x; recut @W0.25 sigma 0.2128 PASS",
+  "REWORK-SCENE-007": "a-prime ACCEPTED: standing 03:22 chain v9-obj-portraits-reink restored + 8x6px head-block advisory disclosed (no identity leak); portraits-ruling.json closed",
+  "REWORK-SCENE-011": "micro-exemption approved (H<20px dual evidence); inkwell reink @400 ratio 0.2367 shipped",
+  "F3-mantel-wide": "mantel albedo redrawn cover-shell 1.5m (silW 1.5925), sigma 0.1888 PASS; supersedes fireplace-final",
+  "r5-addendum": "ledger kit plane TRUE re-export sil 0.25x0.4425 (was 0.35x0.6195); inkwell 1px pad corners all-0 + sigma reruns; pins-r5 include glb-extracted plane dims + tex corners (PROTOCOL-CLOSURE-PINS addendum); 0B qa json removed; sigma pxPerM labels corrected to 400 where applicable"
+ },
+ "reworkOpen": {},
+ "microExemption": {
+  "inkwell": "R-A(ii) APPROVED by t6: H<20px micro-band dual evidence ON FINAL BYTES (r5 final bytes 18x26 padded: @200 H13 n16 ratio 0.1925; @400 H26 n24 ratio 0.2284; reink 1/2/4/1 + 1px transparent pad corners all-0) + visual style QA; status PASS-by-exemption; sigma JSONs v9-obj-inkwell-reink-200.json + v9-obj-inkwell-reink-400.json (r5 final-bytes)"
+ },
+ "masterDeclarations": {
+  "portraits": "F4: 800px/m master = out/study/v9-portraits-master800 (277x400, preserved copy) for H0.5m; delivery = standing 03:22 chain v9-obj-portraits-reink 139x200 (400px/m) TRUE-restored under DECLARATION-INTEGRITY-01; silhouette W0.3475 x H0.5"
+ },
+ "metricReRegistrations": {
+  "open-ledger": "F2: W0.25 x H0.44 x D0.06 (supersedes 0.35w proposal); albedo recut 100x177 @400 width; sigma @400label 0.1987/834 PASS; kit plane sil 0.25x0.4425 TRUE re-exported r5",
+  "mantel": "F3: albedo redrawn wide (seed 20261299) silhouetteW 1.5925 covers shell W1.5 (shelf overhang +6.2% disclosed); shell geometry t14 W1.5 D0.25 H1.2 unchanged"
+ },
+ "protocolSigmaFinal": "PROTOCOL-SIGMA-FINAL: all sigma JSONs re-issued against FINAL delivered AVIF+mask bytes (portraits standing reink 0.2466/327, inkwell reink @200 0.1925/16 + @400 0.2284/24, ledger @0.25 @400label 0.1987/834, mantel-wide 0.2095/565); ratios/n in ledger = final-bytes reruns",
+ "integrityCorrections": {
+  "DECLARATION-INTEGRITY-01": [
+   "portraits: r3 standing bytes were the 400px reink variant (277x400), NOT 03:22 chain -> TRUE-restored 139x200 reink(3,5,10,2) 0.2466/327; master800 preserved separately",
+   "ledger: r3 cutout was 140x176 (=560px/m at W0.25, fictitious @400 claim) -> WITHDRAWN; TRUE recut 100x177 @400px/m (gen 20261300 portrait orientation + smear R4) 0.1826/192; three-source aspect: reg 0.25/0.44=0.5682 vs cutout 100/177=0.5650 (-0.56%) vs kit plane sil (0.25,0.4425) (+0.56%) all within +/-2%",
+   "inkwell: proxy diameter 0.05 -> 0.04 (silhouette W0.04); exemption text corrected to final bytes (@200 0.1925/20, @400 0.2367/23)",
+   "mantel-wide: corner alpha tails 6/3 -> cleared 16 px, corners all 0; sigma re-issued 0.2095/565",
+   "F4 silhouettes re-registered + kit TRUE re-exported (inkwell proxy 0.04 + plane sil dims)"
+  ],
+  "AUDIT-01": "proposals/qa/audit-01-phase0.json"
+ },
+ "rulings": {
+  "R-A": "inkwell measured @400 (--px-per-m 400) per approval; default 200 gate untouched; (ii) micro-exemption APPROVED",
+  "R-B": "silhouette projection registered per item; kit secondary planes re-exported at silhouetteW/H; final glb Y-up re-measure dev 0.0 all nodes; t14 aspect-correct UV consumes silhouetteProjectionR_B",
+  "R-C": "DEVIATION-WP25-ART-RES registered; green placeholder replaced pre-integration"
+ }
+}

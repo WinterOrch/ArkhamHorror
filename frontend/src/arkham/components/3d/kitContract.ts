@@ -102,3 +102,202 @@ export function edgeNotGreenBleed(r: number, g: number, b: number): boolean {
   /* green bleed = green clearly exceeds both red and blue by a margin. */
   return !(g > r + 24 && g > b + 24)
 }
+
+/* ==== SIGNOFF-study real era-prop kit (t1c r5 10/10 PASS + supervision
+ * convergence). Source: t18 out/kit/study/ledger.json (authoritative sub-ledger).
+ * study 4 groups: desk-lamp / wingback-chair / bookcase / mantel. The mantel
+ * group shell geometry is t14 PROCEDURAL (glbBytes 0); albedo custody t18.
+ * glb x3 = 97,300B <= 150KB; unlit KHR_materials_unlit; secondary MASK +
+ * doubleSided + alphaCutoff 0.5, depthWrite engine-side (t14). ==== */
+
+/* Real prop group metrics (metres, Y-up). desk-lamp is the combined desk+lamp
+ * cluster (composition top 1.20m per sign-off); wingback/bookcase single shells;
+ * mantel shell t14 procedural W1.5 D0.25 H1.2. */
+export const STUDY_PROP_METRICS = {
+  'desk-lamp': { w: 1.5, h: 1.2, d: 0.8 },
+  wingback: { w: 0.75, h: 1.0, d: 0.8 },
+  bookcase: { w: 1.2, h: 2.2, d: 0.35 },
+  mantel: { w: 1.5, h: 1.2, d: 0.25 },
+} as const
+export type StudyPropId = keyof typeof STUDY_PROP_METRICS
+
+/* Mantel shell procedural dims (t14 geometry; albedo mantel-wide t18). The
+ * mantel-wide albedo silhouetteW 1.5925 covers shell W1.5 -> shelf overhang
+ * +6.2% disclosed (<= 8% same-band disclosure gate). */
+export const MANTEL_SHELL = { w: 1.5, d: 0.25, h: 1.2 } as const
+export const MANTEL_ALBEDO_SIL_W = 1.5925
+export const MANTEL_OVERHANG_PCT = 6.2 /* (1.5925-1.5)/1.5*100 ~= 6.17 disclosed */
+export const OVERHANG_DISCLOSURE_MAX_PCT = 8
+
+/* R-B silhouette projection registered per item (ledger silhouetteProjectionR_B).
+ * silhouetteW/H are METRES (the registered physical silhouette); cutoutBboxPx is
+ * the asset-pixel crop. registeredAxis drives the metric re-measure axis. */
+export interface StudySilhouette {
+  cutoutBboxPx: [number, number]
+  silhouetteW: number
+  silhouetteH: number
+  registeredAxis: 'W' | 'H'
+  axisMetricM: number
+}
+export const STUDY_SILHOUETTE_R_B: Record<string, StudySilhouette> = {
+  desk: {
+    cutoutBboxPx: [476, 300],
+    silhouetteW: 1.19,
+    silhouetteH: 0.75,
+    registeredAxis: 'H',
+    axisMetricM: 0.75,
+  },
+  'lamp-front': {
+    cutoutBboxPx: [151, 180],
+    silhouetteW: 0.3775,
+    silhouetteH: 0.45,
+    registeredAxis: 'H',
+    axisMetricM: 0.45,
+  },
+  'lamp-side': {
+    cutoutBboxPx: [104, 180],
+    silhouetteW: 0.26,
+    silhouetteH: 0.45,
+    registeredAxis: 'H',
+    axisMetricM: 0.45,
+  },
+  ledger: {
+    cutoutBboxPx: [100, 177],
+    silhouetteW: 0.25,
+    silhouetteH: 0.4425,
+    registeredAxis: 'W',
+    axisMetricM: 0.25,
+  },
+  inkwell: {
+    cutoutBboxPx: [16, 24],
+    silhouetteW: 0.04,
+    silhouetteH: 0.06,
+    registeredAxis: 'H',
+    axisMetricM: 0.06,
+  },
+  wingback: {
+    cutoutBboxPx: [324, 400],
+    silhouetteW: 0.81,
+    silhouetteH: 1.0,
+    registeredAxis: 'H',
+    axisMetricM: 1.0,
+  },
+  bookcase: {
+    cutoutBboxPx: [528, 880],
+    silhouetteW: 1.32,
+    silhouetteH: 2.2,
+    registeredAxis: 'H',
+    axisMetricM: 2.2,
+  },
+  mantel: {
+    cutoutBboxPx: [637, 480],
+    silhouetteW: 1.5925,
+    silhouetteH: 1.2,
+    registeredAxis: 'H',
+    axisMetricM: 1.2,
+  },
+  candlestick: {
+    cutoutBboxPx: [50, 100],
+    silhouetteW: 0.125,
+    silhouetteH: 0.25,
+    registeredAxis: 'H',
+    axisMetricM: 0.25,
+  },
+  portraits: {
+    cutoutBboxPx: [139, 200],
+    silhouetteW: 0.3475,
+    silhouetteH: 0.5,
+    registeredAxis: 'H',
+    axisMetricM: 0.5,
+  },
+}
+
+/* Real study layout (t14 integration placement; glb groups placed as units, the
+ * internal node composition is baked in the glb). Mantel group on the fireplace
+ * wall; candlestick x2 + over-mantel portraits are mantel-group cutouts. */
+export interface StudyPlacement {
+  group: StudyPropId
+  position: [number, number, number]
+  rotationY?: number
+}
+export const STUDY_KIT_LAYOUT: StudyPlacement[] = [
+  { group: 'desk-lamp', position: [-1.5, 0, -1.0] },
+  { group: 'wingback', position: [-0.3, 0, 0.3] },
+  { group: 'bookcase', position: [2.2, 0, -1.6] },
+  { group: 'mantel', position: [0.4, 0, -1.8] },
+]
+
+/* Mantel-group secondary cutouts (no glb; t14 procedural shell + t18 albedo).
+ * silhouette key -> STUDY_SILHOUETTE_R_B; asset prefix under kit-study/. */
+export interface MantelCutout {
+  silhouette: string
+  asset: string
+  heightM: number
+  /** offset relative to the mantel group origin. */
+  offset: [number, number, number]
+  instances?: number
+}
+export const MANTEL_GROUP_CUTOUTS: MantelCutout[] = [
+  { silhouette: 'mantel', asset: 'v9-mantel-wide', heightM: 1.2, offset: [0, 0, 0.13] },
+  {
+    silhouette: 'candlestick',
+    asset: 'v9-candlestick-unlit',
+    heightM: 0.25,
+    offset: [-0.5, 1.2, 0.13],
+    instances: 2,
+  },
+  {
+    silhouette: 'portraits',
+    asset: 'v9-obj-portraits-reink',
+    heightM: 0.5,
+    offset: [0, 1.45, 0.13],
+  },
+]
+
+/* Declared sub-ledger (t18 ledger.json authoritative; integrated into the global
+ * budget: assets <=940KB / chunk <=250KB gz / GPU <=60MB / staging limit). */
+export const STUDY_SUBLEDGER = {
+  glbBytes: 97300,
+  transferBytes: 228623,
+  decodedAlbedoStaging: 4559472,
+  gpuTextureResident: 802620,
+} as const
+
+/* Per-item sigma (ink density) final-bytes reruns; inkwell PASS-by-exemption. */
+export const STUDY_SIGMA: Record<
+  string,
+  { ratio: number; n: number; status: string; pxPerM: number }
+> = {
+  desk: { ratio: 0.2355, n: 266, status: 'PASS', pxPerM: 200 },
+  'lamp-front': { ratio: 0.23, n: 238, status: 'PASS', pxPerM: 200 },
+  'lamp-side': { ratio: 0.2391, n: 132, status: 'PASS', pxPerM: 200 },
+  ledger: { ratio: 0.1987, n: 834, status: 'PASS', pxPerM: 400 },
+  inkwell: { ratio: 0.2284, n: 24, status: 'INSUFFICIENT', pxPerM: 400 },
+  wingback: { ratio: 0.2492, n: 495, status: 'PASS', pxPerM: 200 },
+  bookcase: { ratio: 0.2153, n: 3907, status: 'PASS', pxPerM: 200 },
+  mantel: { ratio: 0.2095, n: 565, status: 'PASS', pxPerM: 200 },
+  candlestick: { ratio: 0.1375, n: 88, status: 'PASS', pxPerM: 200 },
+  portraits: { ratio: 0.2466, n: 327, status: 'PASS', pxPerM: 200 },
+}
+
+/* Deviations registered per item (carry into the global ledger). */
+export const STUDY_DEVIATIONS = {
+  'DEVIATION-WP25-ART-RES':
+    'R-C approved: kit textures 200px/m MVP <=32-color pal8 (400px/m albedo masters retained); chars 400px/m; green placeholder REPLACED by edge-extend opaque color under alpha0 (mip-safe).',
+  'DEVIATION-WP25-SIGMA-MICRO':
+    'R-A(ii) inkwell H<20px micro-band exemption APPROVED: @200 H13 n16 ratio 0.1925 / @400 H26 n24 ratio 0.2284; PASS-by-exemption (dual evidence on final bytes + visual style QA).',
+} as const
+
+/* glb group asset URLs (the 3 signed glb). */
+export const STUDY_GLB_URLS: Record<Exclude<StudyPropId, 'mantel'>, string> = {
+  'desk-lamp': '/diorama/kit-study/desk-lamp.glb',
+  wingback: '/diorama/kit-study/wingback-chair.glb',
+  bookcase: '/diorama/kit-study/bookcase.glb',
+}
+
+/* Mantel overhang disclosure gate: albedo silhouetteW covers shell W within the
+ * same-band <=8% disclosure. */
+export function mantelOverhangOk(albedoSilW: number, shellW: number): boolean {
+  const pct = ((albedoSilW - shellW) / shellW) * 100
+  return pct >= 0 && pct <= OVERHANG_DISCLOSURE_MAX_PCT + 1e-9
+}
