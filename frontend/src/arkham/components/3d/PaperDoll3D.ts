@@ -14,6 +14,10 @@
 import * as THREE from 'three'
 import {
   ROLAND_V6_LAYERS,
+  ROLAND_CONFIG,
+  GHOUL_V6R5_LAYERS,
+  GHOUL_CONFIG,
+  GHOUL_RENDER_HEIGHT_M,
   layerMetricSize,
   layerWorldPivot,
   layerPlaneOffset,
@@ -21,6 +25,8 @@ import {
   clampSway,
   SWAY_MAX_DEG,
   type LayerName,
+  type RigConfig,
+  type RigLayer,
 } from './rigContract'
 
 export interface PaperDollOptions {
@@ -31,6 +37,11 @@ export interface PaperDollOptions {
   /** foreground walkBand depth. */
   z?: number
   assetPrefix?: string
+  /** rig layers + metric config (default Roland v6; ghoul v6r5 passes its own). */
+  layers?: RigLayer[]
+  config?: RigConfig
+  /** declared render height override (ghoul bbox 1.8825m vs anatomical 1.90m). */
+  heightM?: number
 }
 
 export interface PaperDoll {
@@ -78,6 +89,9 @@ const DEG = Math.PI / 180
 
 export async function buildPaperDoll(opts: PaperDollOptions): Promise<PaperDoll> {
   const prefix = opts.assetPrefix ?? '/diorama/roland-v6-'
+  const layers = opts.layers ?? ROLAND_V6_LAYERS
+  const cfg = opts.config ?? ROLAND_CONFIG
+  const heightM = opts.heightM ?? characterHeightM(cfg)
   const baseZ = opts.z ?? 0.6
   const root = new THREE.Group()
   const [px, py, pz] = opts.position ?? [0, 0, baseZ]
@@ -86,8 +100,8 @@ export async function buildPaperDoll(opts: PaperDollOptions): Promise<PaperDoll>
   const pivots = {} as Record<LayerName, THREE.Object3D>
   const textures: THREE.Texture[] = []
 
-  for (const layer of ROLAND_V6_LAYERS) {
-    const { w, h } = layerMetricSize(layer)
+  for (const layer of layers) {
+    const { w, h } = layerMetricSize(layer, cfg)
     const { map, alphaMap } = await layerTextures(
       `${prefix}${layer.name}.avif`,
       `${prefix}${layer.name}-mask.avif`,
@@ -105,9 +119,9 @@ export async function buildPaperDoll(opts: PaperDollOptions): Promise<PaperDoll>
     })
     const mesh = new THREE.Mesh(geo, mat)
     const pivot = new THREE.Object3D()
-    const [wpx, wpy] = layerWorldPivot(layer)
+    const [wpx, wpy] = layerWorldPivot(layer, cfg)
     pivot.position.set(wpx, wpy, layer.z * 0.004) /* depth band separation */
-    const [ox, oy] = layerPlaneOffset(layer)
+    const [ox, oy] = layerPlaneOffset(layer, cfg)
     mesh.position.set(ox, oy, 0)
     pivot.add(mesh)
     root.add(pivot)
@@ -131,10 +145,10 @@ export async function buildPaperDoll(opts: PaperDollOptions): Promise<PaperDoll>
   disposables.push(ringGeo, ringMat)
 
   /* Facedown / Unplaced generic back (no identity, A1). */
-  const backGeo = new THREE.PlaneGeometry(0.6, characterHeightM())
+  const backGeo = new THREE.PlaneGeometry(0.6, heightM)
   const backMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x1c1b1a) })
   const back = new THREE.Mesh(backGeo, backMat)
-  back.position.set(0, characterHeightM() / 2, 0.03)
+  back.position.set(0, heightM / 2, 0.03)
   back.visible = false
   root.add(back)
   disposables.push(backGeo, backMat)
@@ -160,7 +174,7 @@ export async function buildPaperDoll(opts: PaperDollOptions): Promise<PaperDoll>
 
   return {
     root,
-    heightM: characterHeightM(),
+    heightM,
     feetY: py,
     pivots,
     get swayDeg() {
@@ -187,6 +201,24 @@ export async function buildPaperDoll(opts: PaperDollOptions): Promise<PaperDoll>
       textures.forEach((t) => t.dispose())
     },
   }
+}
+
+/* Ghoul Priest v6r5 five-layer rig (SIGNOFF-CHAR-01116-v6r5). Replaces the enemy
+ * placeholder. Same pivot-hierarchy construction + motion declaration as Roland
+ * (legs static / torso breath / armL+head sway / armR locked staff); metric config
+ * ghoul v6r5 (400px/m, ground pivot [536,1524], declared render height 1.8825m). */
+export async function buildGhoulDoll(
+  opts: Omit<PaperDollOptions, 'layers' | 'config' | 'heightM' | 'assetPrefix'> & {
+    assetPrefix?: string
+  },
+): Promise<PaperDoll> {
+  return buildPaperDoll({
+    ...opts,
+    assetPrefix: opts.assetPrefix ?? '/diorama/ghoul-v6r5-',
+    layers: GHOUL_V6R5_LAYERS,
+    config: GHOUL_CONFIG,
+    heightM: GHOUL_RENDER_HEIGHT_M,
+  })
 }
 
 /* Enemy placeholder paper-doll (single plane) until ghoul v6r2 sign-off.

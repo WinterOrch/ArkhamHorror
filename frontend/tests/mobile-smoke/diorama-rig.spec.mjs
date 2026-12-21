@@ -77,10 +77,31 @@ test('engaged ring + facedown generic back states', async ({ page }) => {
   expect(await page.evaluate(() => window.__dioramaRig.isFacedown())).toBe(false)
 })
 
-test('enemy placeholder: hunched render height 1.8825m (anatomical 1.90)', async ({ page }) => {
+test('ghoul v6r5 rig: render height 1.8825m (anatomical 1.90), feet on floor, motion declaration', async ({
+  page,
+}) => {
   const h = await page.evaluate(() => window.__dioramaRig.enemyRenderHeightM())
-  expect(h).toBeCloseTo(1.8825, 4)
+  expect(h).toBeCloseTo(1.8825, 4) /* bbox 753px / 400, declared hunched render */
+  const feet = await page.evaluate(() => window.__dioramaRig.enemyFeetY())
+  expect(Math.abs(feet)).toBeLessThanOrEqual(0.005) /* A24-3D feet == floorY */
+  await page.evaluate(() => window.__dioramaRig.update(0.3))
+  const m = await page.evaluate(() => ({
+    sway: window.__dioramaRig.enemySwayDeg(),
+    armL: window.__dioramaRig.enemyPivotRotationZ('armL'),
+    head: window.__dioramaRig.enemyPivotRotationZ('head'),
+    armR: window.__dioramaRig.enemyPivotRotationZ('armR'),
+    legs: window.__dioramaRig.enemyPivotRotationZ('legs'),
+    torsoScaleY: window.__dioramaRig.enemyTorsoScaleY(),
+  }))
+  expect(Math.abs(m.sway)).toBeGreaterThan(0)
+  expect(Math.abs(m.sway)).toBeLessThanOrEqual(2.5)
+  expect(m.armL).not.toBe(0) /* armL sway */
+  expect(m.head).not.toBe(0) /* head sway */
+  expect(m.armR).toBe(0) /* armR LOCKED (antler staff planted) */
+  expect(m.legs).toBe(0) /* legs static */
+  expect(m.torsoScaleY).not.toBe(1) /* torso breath-only scale.y */
   await page.evaluate(() => window.__dioramaRig.enemySetEngaged(true))
+  expect(await page.evaluate(() => window.__dioramaRig.enemyIsEngaged())).toBe(true)
 })
 
 test('WP25-8 GPU-FORMULA: framebufferBytes == canvas.width*canvas.height*8 (no dpr^2) + sub-accounts + info parity', async ({

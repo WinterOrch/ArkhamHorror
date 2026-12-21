@@ -14,6 +14,14 @@ import {
   GHOUL_ANATOMY_HEIGHT_M,
   GHOUL_PLACEHOLDER_RENDER_HEIGHT_M,
   GHOUL_POSE_REDUCTION,
+  GHOUL_CONFIG,
+  GHOUL_V6R5_LAYERS,
+  GHOUL_RENDER_HEIGHT_M,
+  GHOUL_BODY_RENDER_H,
+  GHOUL_ANATOMY_HEIGHT_PX,
+  GHOUL_GROUND_PIVOT_NATIVE,
+  GHOUL_GLOBAL_SCALE,
+  GHOUL_CHAR_HEIGHT_PX,
   groundPivotScaled,
   layerMetricSize,
   layerWorldCenter,
@@ -102,9 +110,44 @@ test('decoded ledger: resident doll 929716B (separate from GPU)', () => {
   assert.equal(dollDecodedBytes(), 929716)
 })
 
-test('ghoul placeholder: anatomical 1.90m, hunched render 1.8825m, reduction explicit', () => {
+test('ghoul v6r5: anatomical 1.90m/760px, render bbox 1.8825m, body reduction 0.9237', () => {
   assert.equal(GHOUL_ANATOMY_HEIGHT_M, 1.9)
-  assert.equal(GHOUL_PLACEHOLDER_RENDER_HEIGHT_M, 1.8825)
-  assert.ok(Math.abs(GHOUL_POSE_REDUCTION - 1.8825 / 1.9) < 1e-9)
-  assert.ok(GHOUL_POSE_REDUCTION < 1) /* hunched renders shorter than anatomical */
+  assert.equal(GHOUL_ANATOMY_HEIGHT_PX, 760)
+  assert.equal(GHOUL_RENDER_HEIGHT_M, 1.8825) /* bbox 753px / 400 */
+  assert.equal(GHOUL_CHAR_HEIGHT_PX, 753)
+  assert.equal(characterHeightM(GHOUL_CONFIG), 1.8825)
+  assert.equal(GHOUL_PLACEHOLDER_RENDER_HEIGHT_M, 1.8825) /* alias preserved */
+  /* poseReduction = bodyRenderH 702 / anatomical 760 (NOT bbox/anatomy) */
+  assert.equal(GHOUL_BODY_RENDER_H, 702)
+  /* declared poseReduction 0.9237 is 702/760 rounded to 4dp (0.92368...) */
+  assert.ok(Math.abs(GHOUL_POSE_REDUCTION - 702 / 760) < 1e-4)
+  assert.equal(GHOUL_POSE_REDUCTION, 0.9237)
+  assert.ok(GHOUL_POSE_REDUCTION < 1) /* hunched body renders shorter */
+})
+
+test('ghoul v6r5: metric config + ground pivot + layer math (400px/m)', () => {
+  assert.equal(GHOUL_GLOBAL_SCALE, 0.5163)
+  assert.deepEqual([...GHOUL_GROUND_PIVOT_NATIVE], [536, 1524])
+  assert.equal(GHOUL_CONFIG.pxPerM, 400)
+  const [gx, gy] = groundPivotScaled(GHOUL_CONFIG)
+  assert.ok(Math.abs(gx - 536 * 0.5163) < 1e-9)
+  assert.ok(Math.abs(gy - 1524 * 0.5163) < 1e-9)
+  /* legs plane metric dims = scaled / 400 (no stretch) */
+  const legs = GHOUL_V6R5_LAYERS[0]
+  const { w, h } = layerMetricSize(legs, GHOUL_CONFIG)
+  assert.ok(Math.abs(w - 434 / 400) < 1e-9)
+  assert.ok(Math.abs(h - 374 / 400) < 1e-9)
+  /* A18 corners all zero + 5 layers + decoded ledger */
+  assert.equal(GHOUL_V6R5_LAYERS.length, 5)
+  for (const l of GHOUL_V6R5_LAYERS) assert.ok(cornersAllZero(l))
+  assert.equal(dollDecodedBytes(GHOUL_V6R5_LAYERS), 649264 + 792288 + 548496 + 598592 + 263320)
+})
+
+test('ghoul v6r5: rig motion declaration (legs static/torso breath/armL+head sway/armR locked)', () => {
+  const motion = Object.fromEntries(GHOUL_V6R5_LAYERS.map((l) => [l.name, l.motion]))
+  assert.equal(motion.legs, 'static')
+  assert.equal(motion.torso, 'breath')
+  assert.equal(motion.armL, 'sway')
+  assert.equal(motion.head, 'sway')
+  assert.equal(motion.armR, 'locked') /* antler staff planted */
 })

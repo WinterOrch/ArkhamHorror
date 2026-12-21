@@ -7,22 +7,14 @@ import '@/styles/tokens.css'
 import { createApp, h, ref, shallowRef, onMounted, type Ref } from 'vue'
 import * as THREE from 'three'
 import { ThreeScene } from '@/arkham/components/3d/threeScene'
-import {
-  buildPaperDoll,
-  buildEnemyPlaceholder,
-  type PaperDoll,
-  type EnemyDoll,
-} from '@/arkham/components/3d/PaperDoll3D'
-import {
-  GHOUL_PLACEHOLDER_RENDER_HEIGHT_M,
-  type LayerName,
-} from '@/arkham/components/3d/rigContract'
+import { buildPaperDoll, buildGhoulDoll, type PaperDoll } from '@/arkham/components/3d/PaperDoll3D'
+import { type LayerName } from '@/arkham/components/3d/rigContract'
 
 const engineRef: Ref<ThreeScene | null> = shallowRef(null)
 const ready = ref(false)
 const error = ref<string | null>(null)
 let doll: PaperDoll | null = null
-let enemy: EnemyDoll | null = null
+let enemy: PaperDoll | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
 const clockStart = performance.now()
 
@@ -47,9 +39,8 @@ const Stage = {
           registerTexture: (t) => e.registerTexture(t),
           position: [0, 0, 0.6],
         })
-        enemy = await buildEnemyPlaceholder({
+        enemy = await buildGhoulDoll({
           scene: e.scene,
-          renderHeightM: GHOUL_PLACEHOLDER_RENDER_HEIGHT_M,
           position: [1.4, 0, 0.6],
           registerTexture: (t) => e.registerTexture(t),
         })
@@ -91,14 +82,28 @@ createApp(Stage).mount('#app')
   isEngaged: () => doll?.isEngaged() ?? false,
   isFacedown: () => doll?.isFacedown() ?? false,
   flinch: () => doll?.flinch(),
-  enemyRenderHeightM: () => enemy?.renderHeightM ?? 0,
+  enemyRenderHeightM: () => enemy?.heightM ?? 0,
   enemySetEngaged: (on: boolean) => enemy?.setEngaged(on),
+  enemyFeetY: () => enemy?.feetY ?? 0,
+  enemySwayDeg: () => enemy?.swayDeg ?? 0,
+  enemyPivotRotationZ: (name: string) => enemy?.pivots[name as LayerName]?.rotation.z ?? 0,
+  enemyTorsoScaleY: () => enemy?.pivots.torso.scale.y ?? 1,
+  enemyIsEngaged: () => enemy?.isEngaged() ?? false,
   frameFull: () => {
     const e = engineRef.value
     if (!e) return
     e.camera.position.set(0, 0.85, 7)
     e.camera.fov = 40
     e.camera.lookAt(0, 0.85, 0)
+    e.camera.updateProjectionMatrix()
+    e.invalidate()
+  },
+  frameEnemy: () => {
+    const e = engineRef.value
+    if (!e) return
+    e.camera.position.set(1.4, 0.9, 6)
+    e.camera.fov = 40
+    e.camera.lookAt(1.4, 0.9, 0)
     e.camera.updateProjectionMatrix()
     e.invalidate()
   },

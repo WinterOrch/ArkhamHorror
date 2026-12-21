@@ -28,6 +28,21 @@ export const METRIC_TOLERANCE = 0.02
 export type LayerName = 'legs' | 'torso' | 'armL' | 'armR' | 'head'
 export type RigMotion = 'static' | 'breath' | 'sway' | 'locked'
 
+/* Per-character rig metric config (Roland v6 / ghoul v6r5 share the construction
+ * math; both are 400px/m). Default config keeps Roland calls unchanged. */
+export interface RigConfig {
+  groundPivotNative: readonly [number, number]
+  globalScale: number
+  pxPerM: number
+  charHeightPx: number
+}
+export const ROLAND_CONFIG: RigConfig = {
+  groundPivotNative: GROUND_PIVOT_NATIVE,
+  globalScale: GLOBAL_SCALE,
+  pxPerM: PX_PER_M,
+  charHeightPx: CHAR_HEIGHT_PX,
+}
+
 export interface RigLayer {
   name: LayerName
   z: number
@@ -109,41 +124,50 @@ export const ROLAND_V6_LAYERS: RigLayer[] = [
 ]
 
 /* Ground pivot in scaled canvas coords (padded frame, F1). */
-export function groundPivotScaled(): [number, number] {
-  return [GROUND_PIVOT_NATIVE[0] * GLOBAL_SCALE, GROUND_PIVOT_NATIVE[1] * GLOBAL_SCALE]
+export function groundPivotScaled(cfg: RigConfig = ROLAND_CONFIG): [number, number] {
+  return [cfg.groundPivotNative[0] * cfg.globalScale, cfg.groundPivotNative[1] * cfg.globalScale]
 }
 
 /* Metric plane dims (metres) for a layer — asset is at scaled resolution. */
-export function layerMetricSize(layer: RigLayer): { w: number; h: number } {
-  return { w: layer.scaled[0] / PX_PER_M, h: layer.scaled[1] / PX_PER_M }
+export function layerMetricSize(
+  layer: RigLayer,
+  cfg: RigConfig = ROLAND_CONFIG,
+): { w: number; h: number } {
+  return { w: layer.scaled[0] / cfg.pxPerM, h: layer.scaled[1] / cfg.pxPerM }
 }
 
 /* Layer centre in world space (Y-up, feet y=0, ground pivot x=0). */
-export function layerWorldCenter(layer: RigLayer): [number, number] {
-  const [gx, gy] = groundPivotScaled()
+export function layerWorldCenter(
+  layer: RigLayer,
+  cfg: RigConfig = ROLAND_CONFIG,
+): [number, number] {
+  const [gx, gy] = groundPivotScaled(cfg)
   const cx = layer.offsetScaled[0] + layer.scaled[0] / 2
   const cy = layer.offsetScaled[1] + layer.scaled[1] / 2
-  return [(cx - gx) / PX_PER_M, (gy - cy) / PX_PER_M]
+  return [(cx - gx) / cfg.pxPerM, (gy - cy) / cfg.pxPerM]
 }
 
 /* Rotation pivot in world space (the Object3D pivot origin). */
-export function layerWorldPivot(layer: RigLayer): [number, number] {
-  const [gx, gy] = groundPivotScaled()
+export function layerWorldPivot(layer: RigLayer, cfg: RigConfig = ROLAND_CONFIG): [number, number] {
+  const [gx, gy] = groundPivotScaled(cfg)
   const px = layer.offsetScaled[0] + layer.pivotScaledInLayer[0]
   const py = layer.offsetScaled[1] + layer.pivotScaledInLayer[1]
-  return [(px - gx) / PX_PER_M, (gy - py) / PX_PER_M]
+  return [(px - gx) / cfg.pxPerM, (gy - py) / cfg.pxPerM]
 }
 
 /* Plane centre relative to its pivot Object3D (so rotation is about the pivot). */
-export function layerPlaneOffset(layer: RigLayer): [number, number] {
-  const [cx, cy] = layerWorldCenter(layer)
-  const [px, py] = layerWorldPivot(layer)
+export function layerPlaneOffset(
+  layer: RigLayer,
+  cfg: RigConfig = ROLAND_CONFIG,
+): [number, number] {
+  const [cx, cy] = layerWorldCenter(layer, cfg)
+  const [px, py] = layerWorldPivot(layer, cfg)
   return [cx - px, cy - py]
 }
 
-/* Character full height in metres from the declared 680px (F2, forbid 698). */
-export function characterHeightM(): number {
-  return CHAR_HEIGHT_PX / PX_PER_M
+/* Character full height in metres from the declared charHeightPx. */
+export function characterHeightM(cfg: RigConfig = ROLAND_CONFIG): number {
+  return cfg.charHeightPx / cfg.pxPerM
 }
 
 export function withinMetricTolerance(target: number, measured: number): boolean {
@@ -165,11 +189,94 @@ export function dollDecodedBytes(layers: RigLayer[] = ROLAND_V6_LAYERS): number 
   return layers.reduce((s, l) => s + l.decodedBytes, 0)
 }
 
-/* Enemy (ghoul) placeholder declaration. Real ghoul v6 awaits t1b VERDICT +
- * supervision convergence (FEATURE-BRIEF-01116 G8 final): anatomical height
- * 1.90m registered, hunched RENDER height declared bbox with explicit pose
- * reduction factor, pivot at feet; A13-3D +-2% against the DECLARED render
- * height. Placeholder uses a single plane until the signed-off parts land. */
+/* Ghoul Priest v6r5 — t1b VERDICT-01116-v6r5 PASS + supervision convergence
+ * SIGNOFF-CHAR-01116-v6r5 (SO-2026-12-21-I). Source: t18 out/raw/chars-ghoul-proc.json
+ * (version=v6r5). Anatomical 1.90m/760px registered (400px/m); hunched RENDER
+ * height bbox 753px -> 1.8825m (staff-tip-inclusive), bodyRenderH 702 (bodyTop 85),
+ * poseReduction 702/760 = 0.9237; groundPivotNative [536,1524] (ACCEPT-03 padded
+ * frame). Rig motion: legs static / torso BREATH-ONLY / armL+head SWAY +/-2.5deg /
+ * armR LOCKED (antler staff planted). A13-3D +-2% against the DECLARED render
+ * height 1.8825m. Asset cutouts at SCALED resolution (== proc scaled). */
 export const GHOUL_ANATOMY_HEIGHT_M = 1.9
-export const GHOUL_PLACEHOLDER_RENDER_HEIGHT_M = 1.8825 /* hunched declaration */
-export const GHOUL_POSE_REDUCTION = GHOUL_PLACEHOLDER_RENDER_HEIGHT_M / GHOUL_ANATOMY_HEIGHT_M
+export const GHOUL_ANATOMY_HEIGHT_PX = 760
+export const GHOUL_GLOBAL_SCALE = 0.5163
+export const GHOUL_GROUND_PIVOT_NATIVE: readonly [number, number] = [536, 1524]
+export const GHOUL_CANVAS_SCALED: readonly [number, number] = [589, 791]
+export const GHOUL_CHAR_HEIGHT_PX = 753 /* bboxRenderH, staff-tip-inclusive */
+export const GHOUL_CHAR_TOP_SCALED = 34
+export const GHOUL_BODY_RENDER_H = 702
+export const GHOUL_BODY_TOP_SCALED = 85
+export const GHOUL_RENDER_HEIGHT_M = 1.8825 /* 753px / 400 */
+export const GHOUL_POSE_REDUCTION = 0.9237 /* bodyRenderH 702 / 760 */
+export const GHOUL_CONFIG: RigConfig = {
+  groundPivotNative: GHOUL_GROUND_PIVOT_NATIVE,
+  globalScale: GHOUL_GLOBAL_SCALE,
+  pxPerM: PX_PER_M,
+  charHeightPx: GHOUL_CHAR_HEIGHT_PX,
+}
+
+export const GHOUL_V6R5_LAYERS: RigLayer[] = [
+  {
+    name: 'legs',
+    z: 1,
+    scaled: [434, 374],
+    offsetScaled: [54, 413],
+    pivotScaledInLayer: [215, -21],
+    pivotNative: [520, 760],
+    nativeBbox: [104, 800, 946, 1525],
+    cornersAlpha: [0, 0, 0, 0],
+    decodedBytes: 649264,
+    motion: 'static',
+  },
+  {
+    name: 'torso',
+    z: 2,
+    scaled: [378, 524],
+    offsetScaled: [55, 85],
+    pivotScaledInLayer: [213, 308],
+    pivotNative: [520, 760],
+    nativeBbox: [107, 164, 838, 1180],
+    cornersAlpha: [0, 0, 0, 0],
+    decodedBytes: 792288,
+    motion: 'breath',
+  },
+  {
+    name: 'armL',
+    z: 3,
+    scaled: [234, 586],
+    offsetScaled: [55, 85],
+    pivotScaledInLayer: [115, 101],
+    pivotNative: [330, 360],
+    nativeBbox: [107, 164, 560, 1300],
+    cornersAlpha: [0, 0, 0, 0],
+    decodedBytes: 548496,
+    motion: 'sway',
+  },
+  {
+    name: 'armR',
+    z: 4,
+    scaled: [199, 752],
+    offsetScaled: [358, 34],
+    pivotScaledInLayer: [35, 214],
+    pivotNative: [760, 480],
+    nativeBbox: [693, 66, 1078, 1522],
+    cornersAlpha: [0, 0, 0, 0],
+    decodedBytes: 598592,
+    motion: 'locked',
+  },
+  {
+    name: 'head',
+    z: 5,
+    scaled: [227, 290],
+    offsetScaled: [196, 82],
+    pivotScaledInLayer: [134, 238],
+    pivotNative: [640, 620],
+    nativeBbox: [380, 164, 820, 720],
+    cornersAlpha: [0, 0, 0, 0],
+    decodedBytes: 263320,
+    motion: 'sway',
+  },
+]
+
+/* Backward-compatible alias for the prior placeholder render-height anchor. */
+export const GHOUL_PLACEHOLDER_RENDER_HEIGHT_M = GHOUL_RENDER_HEIGHT_M

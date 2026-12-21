@@ -471,3 +471,33 @@ unit **461/454/7** · smoke 基线 **130/0/452** · landscape+building **36/0/76
 
 ### 状态
 addendum-2 RAYCAST-REVEALED 修毕。**现停候 ego 复验**三案例。ghoul v6r5 替换另 commit（签核 SIGNOFF-CHAR-01116-v6r5）。
+
+---
+
+## ghoul v6r5 替换 placeholder · SIGNOFF-CHAR-01116-v6r5 · 完成候 ego 身份复验
+
+**分支** campaign-25d。t1b **VERDICT-01116-v6r5 PASS** + 监督收敛 **SIGNOFF-CHAR-01116-v6r5**（SO-2026-12-21-I）。源 t18 out/raw/chars-ghoul-proc.json（version=v6r5）。
+
+### rig 数据（rigContract.ts）
+- **RigConfig** + ROLAND_CONFIG：helpers（groundPivotScaled/layerMetricSize/layerWorldCenter/layerWorldPivot/layerPlaneOffset/characterHeightM）泛化接 cfg（默认 Roland，**Roland 行为零变**）。
+- **GHOUL_V6R5_LAYERS**（5 层 z1–5：legs/torso/armL/armR/head，scaled/offsetScaled/pivotScaledInLayer/pivotNative/nativeBbox/cornersAlpha/decodedBytes 自 proc）+ **GHOUL_CONFIG**（groundPivot[536,1524]/globalScale 0.5163/pxPerM 400/charHeightPx 753）。
+- 高度声明：anatomical **1.90m/760px**；bboxRenderH **753→1.8825m**（staff-tip-inclusive）；bodyRenderH **702**/bodyTop **85**；poseReduction **0.9237=702/760**（4dp 舍入）；charTopScaled 34。rig motion：legs static/torso **breath-only**/armL+head **sway±2.5°**/armR **locked**（鹿角杖植地）。
+- GHOUL_PLACEHOLDER_RENDER_HEIGHT_M 别名保留（=1.8825）。
+
+### 构建（PaperDoll3D.ts）
+buildPaperDoll 泛化（opts.layers/config/heightM，默认 Roland）+ **buildGhoulDoll** wrapper（ghoul-v6r5- 前缀/GHOUL_V6R5_LAYERS/GHOUL_CONFIG/heightM 1.8825）。同 Object3D pivot 层级+motion（sway armL/head、torso scale.y breath、armR/legs 锁、flinch root lean、engaged ring stamp-oxide、facedown 通用背）。
+
+### 资产
+10 文件 public/diorama/ghoul-v6r5-{legs,torso,armL,armR,head}.avif + -mask.avif（源 v6-ghoul-*，v6r5 重切）。**cutout dims == proc scaled 全 MATCH**（434×374/378×524/234×586/199×752/227×290）。
+
+### harness/spec
+rig harness buildGhoulDoll 替 placeholder（enemy:PaperDoll）+ enemyFeetY/enemySwayDeg/enemyPivotRotationZ/enemyTorsoScaleY/enemyIsEngaged + frameEnemy。rig spec ghoul 测试：height **1.8825**/feet≈0（A24）/sway≠0≤2.5°/armL+head≠0/**armR=0 锁**/legs=0/torso scale.y≠1/engaged。rigContract unit +3（metric/reduction 容差 1e-4 舍入/motion）。
+
+### 目视（evidence/wp25-ghoul-v6r5-desktop.png）
+**K1–K7 全 PASS**：猩红破袍及地/骨白长面具深黑眼窝/深紫 hood 裹颈肩/佝偻头前下/右手鹿角枝杖植地/左下火光+右缘 teal/pulp halftone；骨白爪尖；engaged ring 脚底；**D1–D9 全缺**（绿颅/尖耳/獠牙/黑袍/红 stole/骨十字/绳带/直立/裸爪脚）。五层重组无缝，较 Roland 高（1.8825>1.70）。
+
+### 闸数字（基线红零新增）
+unit **463/456/7**（+2 ghoul 净）· smoke 基线 **130/0/452** · rig **16/0/32** · fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 182.11KB gz≤250 / main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/DirectorQueue/fogSweep 零 diff；**Roland rig 行为零变**。
+
+### 状态
+ghoul v6r5 替换毕。**现停候 ego rig harness 身份复验**（K1–K7）。Lita L1–L5 队列待 t6 指令。
