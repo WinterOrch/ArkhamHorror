@@ -265,6 +265,7 @@ export interface InsertStudyKitOptions {
   state: RoomState
   scene: THREE.Scene
   registerTexture?: (t: THREE.Texture) => void
+  unregisterTexture?: (t: THREE.Texture) => void
   origin?: [number, number, number]
   stagger?: boolean
   layout?: StudyPlacement[]
@@ -277,6 +278,11 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
   group.position.set(...origin)
   const disposables: { dispose: () => void }[] = []
   const placed: { name: StudyPropId; obj: THREE.Object3D }[] = []
+  /* P2 DISPOSE-LEDGER: track every study texture so dispose can unregister it from
+   * the GPU byte ledger (synchronous textureBytes decrement on partial dispose).
+   * heightCache caches bbox dims so hidden shell geometry can be released. */
+  const studyTextures: THREE.Texture[] = []
+  const heightCache = new Map<StudyPropId, number>()
   const empty: InsertedStudyKit = {
     propCount: 0,
     glbBytes: 0,
@@ -369,8 +375,12 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
       mat.depthWrite = cutCfg.depthWrite
       mat.side = THREE.DoubleSide
       mat.needsUpdate = true
-      if (oldMap) disposables.push(oldMap) /* orphaned glb pal8 bake */
+      if (oldMap) {
+        disposables.push(oldMap) /* orphaned glb pal8 bake */
+        studyTextures.push(oldMap)
+      }
       disposables.push(map, alphaMap)
+      studyTextures.push(map, alphaMap)
     }
     /* place the whole glb group as a unit (internal composition baked in glb). */
     opts.scene.remove(kit.scene)
@@ -430,17 +440,26 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
         if (!uvAspectCorrect(bw, bh, plane.widthM, plane.heightM)) cutoutAspectCorrect = false
         cutoutCount++
         disposables.push(plane)
+        studyTextures.push(...plane.textures)
       }
     }
   }
   opts.scene.add(group)
 
-  const measureHeightM = (prop: StudyPropId): number => {
-    const p = placed.find((o) => o.name === prop)
-    if (!p) return 0
+  /* P2 DISPOSE-LEDGER: cache each group's bbox height, then release the hidden
+   * glb shell geometry (visible=false, never rendered) — bbox dims are cached so
+   * the metric survives geometry disposal. Shell geometry memory is freed at
+   * insert rather than lingering until kit dispose. */
+  for (const p of placed) {
     const box = new THREE.Box3().setFromObject(p.obj)
-    return box.max.y - box.min.y
+    heightCache.set(p.name, box.max.y - box.min.y)
   }
+  group.traverse((obj) => {
+    const mesh = obj as THREE.Mesh
+    if (mesh.isMesh && !mesh.visible && mesh.geometry) mesh.geometry.dispose()
+  })
+
+  const measureHeightM = (prop: StudyPropId): number => heightCache.get(prop) ?? 0
 
   return {
     propCount: placed.length,
@@ -458,6 +477,9 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
       opts.scene.remove(group)
       loadedKits.forEach((k) => k.dispose())
       disposables.forEach((d) => d.dispose())
+      /* P2: decrement the GPU byte ledger synchronously for every study texture. */
+      studyTextures.forEach((t) => opts.unregisterTexture?.(t))
+      studyTextures.length = 0
       placed.length = 0
     },
   }

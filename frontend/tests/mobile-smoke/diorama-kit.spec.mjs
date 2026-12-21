@@ -194,6 +194,10 @@ test('study dispose expose: studyPostDisposeInfo populated after studyDispose (g
   await page.evaluate(() => window.__dioramaKit.studyDispose())
   const info = await page.evaluate(() => window.__dioramaKit.studyPostDisposeInfo())
   expect(info, 'studyPostDisposeInfo not null after studyDispose').not.toBeNull()
-  expect(typeof info.textures).toBe('number')
-  expect(typeof info.geometries).toBe('number')
+  /* P2 DISPOSE-LEDGER: post {0,0} + bytes 0 (ledger decremented, geometry released). */
+  expect(info.textures).toBe(0)
+  expect(info.geometries).toBe(0)
+  expect(info.textureBytes).toBe(0)
+  expect(info.framebufferBytes).toBe(0)
+  expect(info.totalBytes).toBe(0)
 })

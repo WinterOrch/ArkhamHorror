@@ -186,6 +186,7 @@ onMounted(async () => {
         state: 'revealed',
         scene: e.scene,
         registerTexture: (t) => e.registerTexture(t),
+        unregisterTexture: (t) => e.unregisterTexture(t),
         origin: [study.cx, study.floorY, 0],
         stagger: true,
       })

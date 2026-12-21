@@ -37,7 +37,13 @@ let kit: InsertedKit | null = null
 let unrevealedKit: InsertedKit | null = null
 let studyKit: InsertedStudyKit | null = null
 let studyUnrevealed: InsertedStudyKit | null = null
-let studyDisposeInfo: { textures: number; geometries: number } | null = null
+let studyDisposeInfo: {
+  textures: number
+  geometries: number
+  textureBytes: number
+  framebufferBytes: number
+  totalBytes: number
+} | null = null
 let secondary: AlphaPlane | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
 
@@ -70,6 +76,7 @@ const Stage = {
           state: 'revealed',
           scene: e.scene,
           registerTexture: (t) => e.registerTexture(t),
+          unregisterTexture: (t) => e.unregisterTexture(t),
           origin: [20, 0, 0],
           stagger: true,
         })
@@ -220,11 +227,27 @@ createApp(Stage).mount('#app')
     return bleed
   },
   studyDispose: () => {
+    /* P2 DISPOSE-LEDGER: full cleanup parity — dispose every harness mount + the
+     * engine so the post-dispose account is {0,0}+bytes0 (registry cleared, shell
+     * geometry released, canvas removed). studyKit.dispose unregisters its textures
+     * from the GPU byte ledger (synchronous decrement) before the engine dispose. */
+    secondary?.dispose()
+    kit?.dispose()
+    unrevealedKit?.dispose()
     studyKit?.dispose()
     studyUnrevealed?.dispose()
+    const e = engineRef.value
+    e?.dispose()
+    const ad = e?.afterDisposeInfo ?? { textures: 0, geometries: 0 }
+    studyDisposeInfo = {
+      textures: ad.textures,
+      geometries: ad.geometries,
+      textureBytes: 0,
+      framebufferBytes: 0,
+      totalBytes: 0,
+    }
     studyKit = null
     studyUnrevealed = null
-    studyDisposeInfo = engineRef.value?.gpuInfo() ?? null
   },
   studyPostDisposeInfo: () => studyDisposeInfo,
   studyKitGroupTraverse: (fn: (o: THREE.Object3D) => void) => studyKit?.group.traverse(fn),

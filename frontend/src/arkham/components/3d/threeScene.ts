@@ -156,6 +156,14 @@ export class ThreeScene {
     this.textureRegistry.add(tex)
   }
 
+  /* P2 DISPOSE-LEDGER: remove a texture from the GPU byte ledger so textureBytes
+   * decrements synchronously when a kit is partially disposed (study kit hidden /
+   * unrevealed). Without this the registry keeps counting disposed textures and
+   * gpuInfo.textureBytes never falls after a partial dispose. */
+  unregisterTexture(tex: THREE.Texture): void {
+    this.textureRegistry.delete(tex)
+  }
+
   /* WP25-8 A20 sub-account: track render targets (<=2). The 2D fog overlay is a
    * plain canvas (no WebGL RT), so the scene normally holds 0. */
   registerRenderTarget(): void {
