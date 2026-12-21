@@ -618,3 +618,15 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - **DEVIATION-WP25-FURN-2D**（ego round-38 认纠）：c97af7a shell-hide+cutout 家具视觉偏离 U1-REV 钉死①（真 3D 家具），ego 认此前签核失误。**纠正方向（WP25-10，待提案签核）**：glb 低模壳恢复可见+绑 t18 UV albedo（真 3D）；cutout 仅角色/敌+墙挂平面件；揭示房墙/天花/地板绑 albedo 条带（study 先）；壳升级几何承 IMMERSION 提案。**待 t18 提案→t1c I1–I10→ego 收敛后实施**（恢复可见须配 UV albedo 否则矩形回归，现暂候）。
 - **DEVIATION-WP25-PRETTIER-BASELINE**：prettier 基线实为 **474**（非历报 473，系误计）；warn 集 353612e..HEAD 全同（WP25 零 drift），4efa0a6=477→353612e=474（WP19 格式化降 3）；474 皆上游预存 drift，WP25 改/新增文件全净。禁静默登记。
 - **DEVIATION-WP25-PRETTIER-BASELINE** 与 **FURN-2D** 均非静默；HOUSE-IMMERSION 壳升级包待 t18 HOUSE-IMMERSION-PROPOSAL→t1c VERDICT-IMMERSION→ego 收敛（I1–I8/I1–I10）后实施，现暂候。
+
+## 四修 PASS 闭 + WP25-10 criteria 登记（ACCEPTANCE-WP25-CAMFIX，ego round-37）
+**CAMERA-FRAMING / KIT-UV-FLIP / DISPOSE-LEDGER / PRETTIER-BASELINE 四修 PASS 闭✅**（be456bc/c4bf7f4/bc9e05b/1d06e85）。ego 全帧四视图坐实：overview face-on 整幢（study 揭示陈设+Roland／余房密封灰 X／楼板横梁）；focus study 全房正立（背墙+天花梁+地板+全道具 Roland）；fog follow hole 全房高在框（硬边像素雾仅幢外+天花带）；landscape 小 fan 框底 safe-area（4 真卡面≤86px 高、底≤390）+scene+cut-in。FULLFRAME 证据腿 6 截图+sha256 manifest 承。基线闸全绿。
+
+### WP25-10 / IMMERSION 验收 criteria（新增登记，部署视觉签核前置，待提案链）
+- **P2 KIT-LAMP-PLACEMENT**：banker lamp 悬浮桌左上方→lamp 底须==桌面 **0.75m±2%**；desk 上方 stray 白纸片悬浮→art 散纸元素须**落桌面或删**。
+- **P2 LANDSCAPE-KIT-MISSING**：landscape focus study **无陈设**（shell 路径未 insertStudyKit）→须与 building 同 kit 入框。
+- **I9** 家具真 3D（glb 壳恢复可见+绑 t18 UV albedo；cutout 仅角色/敌+墙挂平面件）承 DEVIATION-WP25-FURN-2D 纠正。
+- **I10** 揭示房墙/天花/地板绑 albedo 条带（study 先）。
+- **I1–I8** 房子语汇（屋顶/立面/楼梯跑）+封板替红 X（壳升级几何承 IMMERSION 提案；几何 t14／贴图 t18／披露三态不破）。
+- 承前：013 色晕／002 青楔／Lita 签核／全帧证据腿每包。
+- **实施序**：待 t18 HOUSE-IMMERSION-PROPOSAL→t1c VERDICT-IMMERSION（I1–I10）→ego 收敛→t14 实施。**现暂候提案链**（无提案不实施）。部署视觉签核 HOLD 承。
