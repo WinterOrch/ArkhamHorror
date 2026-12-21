@@ -65,6 +65,34 @@ test('perf: LOS <= 0.5ms, reproject+HUD <= 4ms', async ({ page }) => {
   expect(rep, `reproject ${rep}ms <= 4`).toBeLessThanOrEqual(4)
 })
 
+test('WP25-8 OBSERVER-FOG: eye-height 1.5m grows the LOS hole vs floor level', async ({ page }) => {
+  await page.evaluate(() => window.__dioramaFog.sweep('follow', true, 0))
+  const floor = await page.evaluate(() => window.__dioramaFog.fogPixelGate())
+  await page.evaluate(() => window.__dioramaFog.sweep('follow', true, 1.5))
+  const eye = await page.evaluate(() => window.__dioramaFog.fogPixelGate())
+  expect(
+    eye.holePixels,
+    `eye-height hole ${eye.holePixels} > floor ${floor.holePixels}`,
+  ).toBeGreaterThan(floor.holePixels)
+  // A11 bidirectional non-empty at eye height (fog AND hole both present)
+  expect(eye.fogPixels).toBeGreaterThan(0)
+  expect(eye.holePixels).toBeGreaterThan(0)
+})
+
+test('WP25-8 pixel gate composite: ambient-off (unlit) + A11 bidirectional partition', async ({
+  page,
+}) => {
+  // ambient-off: unlit baked ink (MeshBasicMaterial), zero scene lights
+  expect(await page.evaluate(() => window.__dioramaFog.lightCount())).toBe(0)
+  // composite A11: follow+revealed -> fog AND hole both non-empty; every pixel
+  // is either fog or hole (one-time gate readback, NOT per-frame).
+  await page.evaluate(() => window.__dioramaFog.sweep('follow', true, 1.5))
+  const g = await page.evaluate(() => window.__dioramaFog.fogPixelGate())
+  expect(g.fogPixels).toBeGreaterThan(0)
+  expect(g.holePixels).toBeGreaterThan(0)
+  expect(g.fogPixels + g.holePixels).toBe(g.total)
+})
+
 test('dispose parity: GPU info {0,0}', async ({ page }) => {
   await page.evaluate(() => window.__dioramaFog.dispose())
   const info = await page.evaluate(() => window.__dioramaFog.postDisposeInfo())

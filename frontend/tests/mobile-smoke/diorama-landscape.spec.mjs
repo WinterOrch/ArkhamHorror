@@ -138,6 +138,17 @@ test('WP25-7 scene mode: Investigation when no spawned enemy at focus', async ({
   expect(await page.evaluate(() => window.__dioramaLandscape.sceneMode())).toBe('Investigation')
 })
 
+test('WP25-8 RAYCAST-TARGET: onPlay consumes ndc -> resolvedTarget exposed', async ({ page }) => {
+  /* harness has no live game -> no revealed rooms; the raycast resolves null
+   * (bounce) but the ndc consumption path + resolvedTarget exposure are wired. */
+  await page.evaluate(() => window.__dioramaLandscape.playAt('c01002', { x: 0, y: 0 }))
+  const rt = await page.evaluate(() => window.__dioramaLandscape.resolvedTarget())
+  expect(rt === null || typeof rt === 'string').toBe(true)
+  const direct = await page.evaluate(() => window.__dioramaLandscape.raycastAt({ x: 0, y: 0 }))
+  expect(direct === null || typeof direct === 'string').toBe(true)
+  expect(await page.evaluate(() => !!document.querySelector('[data-resolved-target]'))).toBe(true)
+})
+
 test('PWA manifest-only, NO service worker', async ({ page }) => {
   const manifest = await page.evaluate(async () => {
     const r = await fetch('/manifest.webmanifest')

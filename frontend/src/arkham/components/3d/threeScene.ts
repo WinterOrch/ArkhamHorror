@@ -22,6 +22,7 @@ export const MAX_DPR = 2
 export const IDLE_INTERVAL_MS = 50 /* ~20fps, within [15,24] */
 export const GPU_HARD_CAP_BYTES = 60 * 1024 * 1024
 export const TEXTURE_SUB_CAP_BYTES = 36 * 1024 * 1024
+export const RT_SUB_CAP = 2 /* WP25-8 A20 sub-account: render targets <=2 */
 
 export type SceneMode = 'idle' | 'interact' | 'paused'
 
@@ -43,6 +44,12 @@ export interface GpuInfo {
   framebufferBytes: number
   totalBytes: number
   withinCap: boolean
+  /* WP25-8 sub-accounts (A20): render targets <=2; FB+depth band; renderer.info
+   * cross-check parity (DISPOSE-PARITY). */
+  renderTargets: number
+  fbDepthBytes: number
+  infoTextures: number
+  infoGeometries: number
 }
 
 function percentile(sorted: number[], p: number): number {
@@ -74,6 +81,7 @@ export class ThreeScene {
   private unrecovered = false
   private textureRegistry = new Set<THREE.Texture>()
   private baselineInfo: { textures: number; geometries: number } | null = null
+  private renderTargetCount = 0 /* WP25-8: tracked WebGLRenderTarget count (<=2) */
   private onPoster: (show: boolean) => void
   private onAfterRender: (() => void) | null
   private resizeObserver: ResizeObserver | null = null
@@ -146,6 +154,15 @@ export class ThreeScene {
 
   registerTexture(tex: THREE.Texture): void {
     this.textureRegistry.add(tex)
+  }
+
+  /* WP25-8 A20 sub-account: track render targets (<=2). The 2D fog overlay is a
+   * plain canvas (no WebGL RT), so the scene normally holds 0. */
+  registerRenderTarget(): void {
+    this.renderTargetCount += 1
+  }
+  releaseRenderTarget(): void {
+    this.renderTargetCount = Math.max(0, this.renderTargetCount - 1)
   }
 
   async compile(): Promise<void> {
@@ -324,11 +341,12 @@ export class ThreeScene {
       const img = tex.image as { width?: number; height?: number } | null
       if (img?.width && img?.height) textureBytes += img.width * img.height * 4 * 1.333
     }
-    const dpr = this.renderer.getPixelRatio()
     const w = this.canvas.width
     const h = this.canvas.height
-    /* colour + depth framebuffer (DPR-scaled drawing buffer). */
-    const framebufferBytes = w * h * (4 + 4) * dpr * dpr
+    /* WP25-8 GPU-FORMULA fix: canvas.width/height are ALREADY the DPR-scaled
+     * drawing buffer, so colour(4)+depth(4)=8 bytes/pixel — NO extra dpr^2
+     * (the prior formula double-counted DPR). FB+depth sub-account. */
+    const framebufferBytes = w * h * 8
     const totalBytes = textureBytes + framebufferBytes
     return {
       textures: info.memory.textures,
@@ -336,7 +354,14 @@ export class ThreeScene {
       textureBytes: Math.round(textureBytes),
       framebufferBytes: Math.round(framebufferBytes),
       totalBytes: Math.round(totalBytes),
-      withinCap: totalBytes <= GPU_HARD_CAP_BYTES && textureBytes <= TEXTURE_SUB_CAP_BYTES,
+      withinCap:
+        totalBytes <= GPU_HARD_CAP_BYTES &&
+        textureBytes <= TEXTURE_SUB_CAP_BYTES &&
+        this.renderTargetCount <= RT_SUB_CAP,
+      renderTargets: this.renderTargetCount,
+      fbDepthBytes: Math.round(framebufferBytes),
+      infoTextures: info.memory.textures,
+      infoGeometries: info.memory.geometries,
     }
   }
 
@@ -360,6 +385,7 @@ export class ThreeScene {
     })
     for (const tex of this.textureRegistry) tex.dispose()
     this.textureRegistry.clear()
+    this.renderTargetCount = 0
     this.renderer.dispose()
     this.postDisposeInfo = {
       textures: this.renderer.info.memory.textures,

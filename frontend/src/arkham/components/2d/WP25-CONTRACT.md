@@ -385,3 +385,41 @@ unit **454/447/7**（+6 beatMapping）· smoke 基线 **130/0/452** + landscape 
 
 ### 状态
 WP25-7 BeatPresenter3D+DRAG 三修+observer/pinch/engaged ring 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-8（GPU-FORMULA 必修+DISPOSE-PARITY+全闸）。部署延 WP25-9。
+
+---
+
+## WP25-8 · 3D 披露硬化 + GPU 审计 + 像素闸合成页 + RAYCAST-TARGET + OBSERVER-FOG + GPU-FORMULA + DISPOSE-PARITY · 完成候 ego 签核
+
+**分支** campaign-25d。仅渲染层。承 WP25-7 条件 PASS。
+
+### ① 披露硬化（A10 三处审计：doll/room/hand）+ GPU 审计 + DISPOSE-PARITY
+- **披露纯契约**（raycastPlay.ts）：`disclosureFace`（facedown/Unplaced/concealed/InTheShadows→**back** 通用背板无身份 A1；faceup/revealed→front）/`rendersIdentity`/`handVisibleToSeat`（**手牌仅 own seat 可见**，他座/spectate 永不渲染）/`rendersRevealClues()=false`（**revealClues 永不渲染**）。LandscapeShell handDefs 仅 localInvestigator（playerId）hand 坐实；threeScene **unlit MeshBasicMaterial 零灯零 ShadowMap**（ambient-off）。
+- **GPU-FORMULA 必修**（threeScene.gpuInfo）：`framebufferBytes = canvas.width*canvas.height*8`（canvas 已 DPR-scaled drawing buffer，colour4+depth4=8，**删 dpr² 双计**）。
+- **A20 子账**：GpuInfo 加 `renderTargets`（≤2，RT_SUB_CAP；2D fog 是 plain canvas 无 WebGL RT→0）/`fbDepthBytes`（=framebufferBytes）/`infoTextures`/`infoGeometries`（renderer.info cross-check）；withinCap 加 RT≤2 门；registerRenderTarget/releaseRenderTarget + dispose 重置。硬帽≤60MB/纹理≤36MB 不变。
+- **DISPOSE-PARITY**：gpuInfo infoTextures/infoGeometries == renderer.info（cross-check）+ postDisposeInfo{0,0}（rig/building/fog spec 断言）。
+
+### ② 像素闸合成页
+fog harness `lightCount`（traverse isLight=**0** ambient-off）；composite A11 双向非空（fogPixels>0 ∧ holePixels>0 ∧ fogPixels+holePixels==total 分区）；**one-time gate readback**（fogPixelGate）非 per-frame（模块禁 per-frame readback 不变）。
+
+### ③ FOLLOWUP-WP25-RAYCAST-TARGET（实接）
+- raycastPlay `resolveRaycastTarget(hitTargets,revealed,spawned)`（nearest-first 白名单解析，unrevealed/unspawned→null bounce）。
+- buildingAssembly room volume `userData.roomKey`（buildHouse + setRoomState 重建均标）。
+- BuildingDiorama `raycastTarget(ndc,spawned)`：Raycaster.setFromCamera→intersectObject(house.group)→walk parent userData.roomKey→resolveRaycastTarget（revealed 自 states() ∪ spawned）。
+- **LandscapeShell.onPlay 消费 ndc**：buildingRef.raycastTarget(ndc,spawnedRoomKeys)→resolvedTarget→`choiceIndexForTarget`（choices(game,playerId) TARGET_LABEL target.contents==room cardCode 索引引擎 choice）→**answer(choiceIdx) WS 实接**；accepted∧target∧choiceIdx≥0 才 answer 否则 bounce。spawnedRoomKeys：isSpawned/enemyRoomId（DirectorQueue 零改）→locId→cardCode→HOUSE_ROOMS RoomKey。defineExpose resolvedTarget/raycastAt/playAt；stage data-resolved-target。
+- harness：building raycastTarget / landscape resolvedTarget/raycastAt/playAt 暴露。spec：focus study ndc(0,0)→**'study'**；focus attic（unrevealed）→**null**；landscape playAt 消费 ndc+resolvedTarget 暴露。
+
+### ④ FOLLOWUP-WP25-OBSERVER-FOG（实接）
+- losContract `eyeHeightGain(eyeY)=1+max(0,eyeY)*0.4`（y0→1 复现 WP25-5 基线；y1.5→1.6）+ `expandVisibilityByEyeHeight`（径向扩 clamp bounds）。
+- FogOverlay2D reprojectSweep follow：visibilityPolygon→eyeHeightGain(observer.y) 扩 hole。
+- **observer 1.5m 接线**：fog harness sweep eyeY 默认 OBSERVER_EYE_HEIGHT_M=1.5（透传可对比 y0）；BuildingDiorama reprojectFogSweep observer y=OBSERVER_EYE_HEIGHT_M。spec：hole(y1.5)>hole(y0) **增大**✅ + A11 双向。
+
+### 闸数字（基线红零新增）
+unit **461/454/7**（+7 wp25Disclosure）· smoke 基线 **130/0/452** · 4 spec（rig/building/fog/landscape）**70/0/140**（GPU-FORMULA/RAYCAST/OBSERVER-FOG/composite/DISPOSE 全绿；kit16/spike18 承 WP25-7 不变）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 181.90KB gz≤250 / main 零 three**（17/17）。S 13,391；refs intact；**共享四组件/Game.vue/base.css/DirectorQueue/fogSweep 零 diff**。
+
+### 注记
+- ghoul v6r4 签核后替换 placeholder（t1b 链）；engaged ring 真机全框 + ENV-EGO-MOUSE 真机桌面 mouse + harness boot 冒烟 → **WP25-9**。
+- FB+depth 绝对值随 viewport/dpr（公式正确性已断言 ==w*h*8）；13–16MB 带为特定分辨率参考。
+- 10 enter/exit±5MB 压力循环：GPU 子账+dispose 回基线已坐实；真机热锚 WP25-9。
+
+### 状态
+WP25-8 披露硬化+GPU 审计（GPU-FORMULA 必修）+像素闸合成+RAYCAST-TARGET+OBSERVER-FOG+DISPOSE-PARITY 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-9（真机 FPS/热锚+部署）。

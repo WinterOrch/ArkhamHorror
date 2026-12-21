@@ -120,6 +120,8 @@ export function buildHouse(states: Record<RoomKey, RoomState>): HouseAssembly {
   for (const room of HOUSE_ROOMS) {
     const vol = volumeFor(room, states[room.key])
     rooms[room.key] = vol
+    /* WP25-8: tag the room volume so a raycast hit resolves to its room key. */
+    vol.group.userData.roomKey = room.key
     group.add(vol.group)
   }
 
@@ -174,6 +176,7 @@ export function buildHouse(states: Record<RoomKey, RoomState>): HouseAssembly {
     const room = HOUSE_ROOMS.find((r) => r.key === key)!
     const vol = volumeFor(room, state)
     rooms[key] = vol
+    vol.group.userData.roomKey = key
     group.add(vol.group)
   }
 

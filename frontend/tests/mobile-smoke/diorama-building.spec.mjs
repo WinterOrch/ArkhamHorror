@@ -124,6 +124,19 @@ test('promote budget: main-thread commit <= 33ms (decode off-thread, recorded)',
   expect(r.ms, `promote commit ${r.ms}ms <= 33`).toBeLessThanOrEqual(33)
 })
 
+test('WP25-8 RAYCAST-TARGET: ndc raycast resolves revealed room; unrevealed rejected', async ({
+  page,
+}) => {
+  await page.evaluate(() => window.__dioramaBuilding.setCameraMode('focus', 'study'))
+  await page.waitForTimeout(450)
+  const studyHit = await page.evaluate(() => window.__dioramaBuilding.raycastTarget({ x: 0, y: 0 }))
+  expect(studyHit, 'revealed study resolves').toBe('study')
+  await page.evaluate(() => window.__dioramaBuilding.setCameraMode('focus', 'attic'))
+  await page.waitForTimeout(450)
+  const atticHit = await page.evaluate(() => window.__dioramaBuilding.raycastTarget({ x: 0, y: 0 }))
+  expect(atticHit, 'unrevealed attic rejected (bounce)').toBeNull()
+})
+
 test('dispose: GPU info back to baseline {0,0}', async ({ page }) => {
   await page.evaluate(() => window.__dioramaBuilding.promoteRoom('study'))
   await page.evaluate(() => window.__dioramaBuilding.dispose())

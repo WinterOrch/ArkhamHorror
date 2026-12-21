@@ -9,6 +9,7 @@ import { buildRoomShell } from '@/arkham/components/3d/roomShell'
 import { ROOM_BY_KEY } from '@/arkham/components/3d/houseLayout'
 import FogOverlay2D from '@/arkham/components/3d/FogOverlay2D.vue'
 import { whitelistMismatched } from '@/arkham/components/3d/losContract'
+import { OBSERVER_EYE_HEIGHT_M } from '@/arkham/components/3d/landscapeContract'
 import '@/styles/tokens.css'
 
 interface FogApi {
@@ -45,14 +46,16 @@ function fogColor(): string {
   )
 }
 
-function sweep(mode: 'follow' | 'overview', revealed: boolean): void {
+function sweep(mode: 'follow' | 'overview', revealed: boolean, eyeY = OBSERVER_EYE_HEIGHT_M): void {
   fog = fogRef.value
   if (!fog) return
   const c = scene.renderer.domElement
   fog.setSize(c.clientWidth, c.clientHeight, scene.renderer.getPixelRatio())
   fog.reprojectSweep({
     camera: scene.camera,
-    observer: { x: study.cx, y: 0, z: 0.6 },
+    /* WP25-8 FOLLOWUP-WP25-OBSERVER-FOG: observer at standing eye-height (1.5m),
+     * not floor level — the visibility hole expands with eye height. */
+    observer: { x: study.cx, y: eyeY, z: 0.6 },
     bounds: { x: study.cx - 3, z: -2, width: 6, depth: 4 },
     floorY: 0,
     mode,
@@ -99,6 +102,13 @@ async function boot(): Promise<void> {
       whitelistMismatched(['study', 'back'], ['study'], ['study'], ['ghoul'], ['back']),
     cameraMode: () => 'focus',
     gpuInfo: () => scene.gpuInfo(),
+    lightCount: () => {
+      let n = 0
+      scene.scene.traverse((o) => {
+        if ((o as unknown as { isLight?: boolean }).isLight) n++
+      })
+      return n
+    },
     infoSnapshot: () => scene.infoSnapshot(),
     dispose: () => {
       app.unmount()

@@ -14,6 +14,8 @@ import { buildHouse, TextureRoomManager, type HouseAssembly } from './buildingAs
 import { CameraRig, type CameraMode } from './cameraRig'
 import { buildPaperDoll, type PaperDoll } from './PaperDoll3D'
 import { insertRoomKit, STUDY_KIT_MANIFEST, type InsertedKit } from './kitPipeline'
+import { resolveRaycastTarget } from './raycastPlay'
+import { OBSERVER_EYE_HEIGHT_M } from './landscapeContract'
 import FogOverlay2D from './FogOverlay2D.vue'
 import type { FogMode } from './losContract'
 import {
@@ -141,7 +143,7 @@ function reprojectFogSweep(): void {
     '#101511'
   fog.reprojectSweep({
     camera: e.camera,
-    observer: new THREE.Vector3(study.cx + 0.4, 0, 0.6),
+    observer: new THREE.Vector3(study.cx + 0.4, OBSERVER_EYE_HEIGHT_M, 0.6),
     bounds: { x: study.cx - study.w / 2, z: -ROOM_D / 2, width: study.w, depth: ROOM_D },
     floorY: study.floorY,
     mode,
@@ -233,6 +235,34 @@ function onWindowResize() {
   fogDirty = true
 }
 
+/* WP25-8 FOLLOWUP-WP25-RAYCAST-TARGET: drag-release NDC -> Raycaster through the
+ * live camera -> nearest-first room-volume hits (userData.roomKey) -> whitelist
+ * resolve (revealed union spawned). Unrevealed/unspawned hits resolve to null. */
+function raycastTarget(ndc: { x: number; y: number }, spawned: string[] = []): string | null {
+  const e = engine.value
+  if (!e || !house) return null
+  const ray = new THREE.Raycaster()
+  ray.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), e.camera)
+  const hits = ray.intersectObject(house.group, true)
+  const keys: string[] = []
+  for (const h of hits) {
+    let obj: THREE.Object3D | null = h.object
+    while (obj) {
+      const k = obj.userData.roomKey as string | undefined
+      if (k) {
+        if (!keys.includes(k)) keys.push(k)
+        break
+      }
+      obj = obj.parent
+    }
+  }
+  /* whitelist: revealed room keys (from the wire-driven house states) union
+   * spawned-enemy room keys. Unrevealed hits resolve to null (bounce). */
+  const s = states()
+  const revealed = (Object.keys(s) as RoomKey[]).filter((k) => s[k] === 'revealed')
+  return resolveRaycastTarget(keys, revealed, spawned)
+}
+
 defineExpose({
   ready: () => ready.value,
   error: () => error.value,
@@ -243,6 +273,7 @@ defineExpose({
   setCameraMode,
   truck: (dx: number, dy: number) => rig?.truck(dx, dy),
   pinchZoom: (scale: number) => rig?.pinchZoom(scale),
+  raycastTarget,
   decodedBytes: () => textures?.decodedBytes ?? 0,
   textureRoomCount: () => textures?.count ?? 0,
   textureKeys: () => textures?.keys() ?? [],

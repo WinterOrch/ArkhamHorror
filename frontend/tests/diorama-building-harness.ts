@@ -110,4 +110,6 @@ app.mount('#app')
   dispose: () => dioramaRef.value?.dispose(),
   postDisposeInfo: () => dioramaRef.value?.postDisposeInfo() ?? null,
   setLocations: (w: Wire) => (locations.value = w),
+  raycastTarget: (ndc: { x: number; y: number }, spawned: string[] = []) =>
+    dioramaRef.value?.raycastTarget(ndc, spawned) ?? null,
 }

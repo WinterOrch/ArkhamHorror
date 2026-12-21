@@ -103,6 +103,10 @@ createApp(Stage).mount('#app')
     e.invalidate()
   },
   gpuInfo: () => engineRef.value?.gpuInfo() ?? null,
+  canvasDims: () => {
+    const e = engineRef.value
+    return e ? { w: e.canvas.width, h: e.canvas.height } : null
+  },
   infoSnapshot: () => engineRef.value?.infoSnapshot() ?? null,
   dpr: () => engineRef.value?.renderer.getPixelRatio() ?? 0,
   dispose: () => {

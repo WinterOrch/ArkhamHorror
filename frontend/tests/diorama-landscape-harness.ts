@@ -41,6 +41,7 @@ const cutIns: CutIn[] = [
   { seq: 5, trigger: 'own-play' },
 ]
 const currentSeq = ref(4)
+const shellRef = ref<InstanceType<typeof LandscapeShell> | null>(null)
 const plays: { cardCode: string; ndc: { x: number; y: number } }[] = []
 const longPresses: { cardCode: string; face: string }[] = []
 
@@ -48,7 +49,7 @@ const app = createApp({
   setup() {
     return () =>
       h('div', { style: 'position:relative;width:100vw;height:100vh' }, [
-        h(LandscapeShell, { gameId: 'harness-test', spectate: false }),
+        h(LandscapeShell, { ref: shellRef, gameId: 'harness-test', spectate: false }),
         h('div', { style: 'position:absolute;inset:0;z-index:10', 'data-hand-mount': '' }, [
           h(HandDrawer, {
             cards: handCards,
@@ -108,6 +109,9 @@ window.__dioramaLandscape = {
   },
   adjudicate: (code: string) => adjudicatePlay(code.replace(/^c/, ''), ['01002']),
   sceneMode: () => q('[data-scene-stage]')?.getAttribute('data-scene-mode') ?? null,
+  resolvedTarget: () => shellRef.value?.resolvedTarget() ?? null,
+  raycastAt: (ndc: { x: number; y: number }) => shellRef.value?.raycastAt(ndc) ?? null,
+  playAt: (code: string, ndc: { x: number; y: number }) => shellRef.value?.playAt(code, ndc),
 }
 
 declare global {

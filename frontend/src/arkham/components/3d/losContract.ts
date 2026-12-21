@@ -128,3 +128,26 @@ export function doorChipProjection(
   if (!revealed) return null
   return clampToSafeArea(screenX, screenY, w, h, safe)
 }
+
+/* WP25-8 FOLLOWUP-WP25-OBSERVER-FOG: a standing observer (eye-height ~1.5m) sees
+ * a larger floor region than a floor-level observer — the visibility polygon
+ * expands radially with eye height (similar-triangle horizon gain), clamped to
+ * the room bounds. gain==1 at eyeY==0 reproduces the WP25-5 baseline hole. */
+export const EYE_HEIGHT_GAIN = 0.4
+export function eyeHeightGain(eyeY: number): number {
+  return 1 + Math.max(0, eyeY) * EYE_HEIGHT_GAIN
+}
+export function expandVisibilityByEyeHeight(
+  poly: { x: number; y: number }[],
+  observer: { x: number; y: number },
+  gain: number,
+  bounds: { x: number; y: number; width: number; height: number },
+): { x: number; y: number }[] {
+  if (gain <= 1) return poly
+  const maxX = bounds.x + bounds.width
+  const maxY = bounds.y + bounds.height
+  return poly.map((p) => ({
+    x: Math.min(maxX, Math.max(bounds.x, observer.x + (p.x - observer.x) * gain)),
+    y: Math.min(maxY, Math.max(bounds.y, observer.y + (p.y - observer.y) * gain)),
+  }))
+}

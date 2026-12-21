@@ -19,10 +19,14 @@ import BuildingDiorama from './BuildingDiorama.vue'
 import HandDrawer from './HandDrawer.vue'
 import ComicCutIn from './ComicCutIn.vue'
 import { shouldMountScene, orientationOf, pwaConfig } from './landscapeContract'
-import { adjudicatePlay, raycastTargetAllowed } from './raycastPlay'
+import { adjudicatePlay } from './raycastPlay'
 import { isDoubleTap, pinchScale, toggleCameraMode } from './cameraGesture'
 import { isOwnPlay, type CutIn } from './cutInContract'
 import { useBeatPresenter3D } from './BeatPresenter3D'
+import { HOUSE_ROOMS } from './houseLayout'
+import { isSpawned, enemyRoomId } from '@/arkham/components/2d/DirectorQueue'
+import { choices } from '@/arkham/types/Game'
+import { MessageType } from '@/arkham/types/Message'
 
 const props = withDefaults(defineProps<{ gameId: string; spectate?: boolean }>(), {
   spectate: false,
@@ -106,23 +110,55 @@ function pushCutIn(trigger: CutIn['trigger'], playPlayerId?: string): void {
 /* ---- play adjudication + bounce-back ---- */
 const bouncing = ref<string | null>(null)
 const buildingRef = ref<InstanceType<typeof BuildingDiorama> | null>(null)
-const revealedRooms = computed(() => {
+/* WP25-8 FOLLOWUP-WP25-RAYCAST-TARGET: spawned-enemy room keys (whitelist union).
+ * enemyRoomId is the wire location id -> its cardCode -> the house RoomKey. */
+const spawnedRoomKeys = computed<string[]>(() => {
   const g = game.value
   if (!g) return []
-  return Object.values(g.locations)
-    .filter((l) => (l as unknown as { revealed?: boolean }).revealed)
-    .map((l) => (l as unknown as { cardCode?: string }).cardCode ?? '')
+  const keys: string[] = []
+  for (const e of Object.values(g.enemies ?? {})) {
+    if (!isSpawned(e)) continue
+    const locId = enemyRoomId(e)
+    const cc = (g.locations[locId ?? ''] as unknown as { cardCode?: string })?.cardCode
+    const room = HOUSE_ROOMS.find((r) => r.cardCode === cc)
+    if (room && !keys.includes(room.key)) keys.push(room.key)
+  }
+  return keys
 })
-function onPlay(cardCode: string, _ndc: { x: number; y: number }): void {
-  /* raycast whitelist: the target room must be revealed (or a spawned enemy). */
-  const targetOk = revealedRooms.value.some((r) =>
-    raycastTargetAllowed(norm(r), revealedRooms.value.map(norm), []),
-  )
+
+/* The resolved raycast target (RoomKey) of the last drag-release; null when the
+ * drop hit nothing whitelisted (unrevealed / unspawned -> bounce). */
+const resolvedTarget = ref<string | null>(null)
+
+/* Map the resolved RoomKey to the engine answer choice index: the engine
+ * publishes TARGET_LABEL choices whose target contents is the room cardCode.
+ * The client never invents a choice — it indexes the engine-published list. */
+function choiceIndexForTarget(roomKey: string): number {
+  const g = game.value
+  const pid = playerId.value
+  if (!g || !pid) return -1
+  const cc = HOUSE_ROOMS.find((r) => r.key === roomKey)?.cardCode
+  const cs = choices(g, pid)
+  for (let i = 0; i < cs.length; i++) {
+    const m = cs[i] as unknown as { tag?: string; target?: { contents?: unknown } }
+    if (m.tag === MessageType.TARGET_LABEL) {
+      const contents = m.target?.contents
+      if (contents === cc || contents === roomKey) return i
+    }
+  }
+  return -1
+}
+
+function onPlay(cardCode: string, ndc: { x: number; y: number }): void {
+  /* consume the drag-release NDC: raycast the live scene -> whitelist target. */
+  const target = buildingRef.value?.raycastTarget(ndc, spawnedRoomKeys.value) ?? null
+  resolvedTarget.value = target
   const outcome = adjudicatePlay(norm(cardCode), playableIds.value)
-  if (outcome === 'accepted' && targetOk) {
+  const choiceIdx = target ? choiceIndexForTarget(target) : -1
+  if (outcome === 'accepted' && target && choiceIdx >= 0) {
     pushCutIn('own-play', playerId.value ?? undefined)
-    /* engine answer choreography (choice index) lands in WP25-7. */
-    void answer
+    /* WS answer choreography: engine adjudicates the choice index. */
+    answer(choiceIdx)
   } else {
     bouncing.value = cardCode
     setTimeout(() => (bouncing.value = null), 300)
@@ -164,6 +200,14 @@ function onTouchMove(ev: TouchEvent): void {
     buildingRef.value?.pinchZoom(pinchScale(pinchStart, d))
   }
 }
+
+/* WP25-8: expose the raycast-target consumption path for the gate harness. */
+defineExpose({
+  resolvedTarget: () => resolvedTarget.value,
+  raycastAt: (ndc: { x: number; y: number }) =>
+    buildingRef.value?.raycastTarget(ndc, spawnedRoomKeys.value) ?? null,
+  playAt: (code: string, ndc: { x: number; y: number }) => onPlay(code, ndc),
+})
 </script>
 
 <template>
@@ -181,6 +225,7 @@ function onTouchMove(ev: TouchEvent): void {
       class="dk6-stage"
       data-scene-stage
       :data-scene-mode="sceneMode"
+      :data-resolved-target="resolvedTarget ?? ''"
       @pointerdown="onPointerDown"
       @touchstart.passive="onTouchStart"
       @touchmove.passive="onTouchMove"

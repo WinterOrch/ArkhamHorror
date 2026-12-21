@@ -14,7 +14,13 @@
 import { onBeforeUnmount, ref } from 'vue'
 import * as THREE from 'three'
 import { visibilityPolygon, insetPolygon, type Rect } from '@/arkham/components/2d/fogSweep'
-import { holeForMode, FOG_HOLE_INSET_PX, type FogMode } from './losContract'
+import {
+  holeForMode,
+  FOG_HOLE_INSET_PX,
+  eyeHeightGain,
+  expandVisibilityByEyeHeight,
+  type FogMode,
+} from './losContract'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 let ctx: CanvasRenderingContext2D | null = null
@@ -127,7 +133,14 @@ function reprojectSweep(args: FogSweepArgs): void {
     const poly = visibilityPolygon({ x: observer.x, y: observer.z }, boundsRect, occ)
     lastLosMs = performance.now() - t0
     if (holeForMode('follow', revealed, true)) {
-      holeScreen = poly.map((p) => toScreen(new THREE.Vector3(p.x, floorY, p.y), camera))
+      /* WP25-8: eye-height expands the visible floor region (observer.y). */
+      const expanded = expandVisibilityByEyeHeight(
+        poly,
+        { x: observer.x, y: observer.z },
+        eyeHeightGain(observer.y),
+        boundsRect,
+      )
+      holeScreen = expanded.map((p) => toScreen(new THREE.Vector3(p.x, floorY, p.y), camera))
     }
   } else {
     lastLosMs = 0 /* overview: no LOS sweep, per-room revealed state */

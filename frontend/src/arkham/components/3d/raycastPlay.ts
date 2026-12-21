@@ -47,3 +47,41 @@ export function adjudicatePlay(cardId: string, enginePlayableIds: string[]): Pla
 export function bounceBackSlot(originalIndex: number): number {
   return originalIndex
 }
+
+/* WP25-8 FOLLOWUP-WP25-RAYCAST-TARGET: consume the drag-release NDC raycast hits
+ * (nearest-first target ids from the 3D scene) and resolve the FIRST target that
+ * is in the whitelist (revealed rooms union spawned enemies). An unrevealed /
+ * unspawned hit is rejected (null) — the play bounces back. Pure: the scene
+ * supplies hit ids; the whitelist gate stays here (node --test). */
+export function resolveRaycastTarget(
+  hitTargets: string[],
+  revealed: string[],
+  spawned: string[],
+): string | null {
+  const allowed = new Set([...revealed, ...spawned])
+  for (const t of hitTargets) {
+    if (allowed.has(t)) return t
+  }
+  return null
+}
+
+/* WP25-8 A10 disclosure hardening (three-place audit: doll / room / hand).
+ * Concealed states render the GENERIC back (no identity, A1); only face-up /
+ * revealed states render identity. */
+const CONCEALED_STATES = new Set(['facedown', 'Unplaced', 'concealed', 'InTheShadows'])
+export function disclosureFace(state: string): 'back' | 'front' {
+  return CONCEALED_STATES.has(state) ? 'back' : 'front'
+}
+export function rendersIdentity(state: string): boolean {
+  return disclosureFace(state) === 'front'
+}
+
+/* A10: a hand is visible ONLY to its own seat — other-seat hands never render.
+ * revealClues (the engine's private clue-reveal payload) is NEVER rendered in the
+ * 3D scene (it is an engine-internal resolution detail, not public state). */
+export function handVisibleToSeat(viewerId: string | null, ownerId: string): boolean {
+  return viewerId !== null && viewerId === ownerId
+}
+export function rendersRevealClues(): boolean {
+  return false
+}

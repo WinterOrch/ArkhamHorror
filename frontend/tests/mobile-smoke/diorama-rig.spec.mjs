@@ -83,6 +83,26 @@ test('enemy placeholder: hunched render height 1.8825m (anatomical 1.90)', async
   await page.evaluate(() => window.__dioramaRig.enemySetEngaged(true))
 })
 
+test('WP25-8 GPU-FORMULA: framebufferBytes == canvas.width*canvas.height*8 (no dpr^2) + sub-accounts + info parity', async ({
+  page,
+}) => {
+  const r = await page.evaluate(() => ({
+    gpu: window.__dioramaRig.gpuInfo(),
+    dims: window.__dioramaRig.canvasDims(),
+  }))
+  // MUST-fix: canvas dims are already DPR-scaled -> colour(4)+depth(4)=8, NO dpr^2
+  expect(r.gpu.framebufferBytes).toBe(r.dims.w * r.dims.h * 8)
+  expect(r.gpu.fbDepthBytes).toBe(r.gpu.framebufferBytes)
+  // A20 sub-accounts: textures <=36MB, render targets <=2, total <=60MB hard cap
+  expect(r.gpu.textureBytes).toBeLessThanOrEqual(36 * 1024 * 1024)
+  expect(r.gpu.renderTargets).toBeLessThanOrEqual(2)
+  expect(r.gpu.totalBytes).toBeLessThanOrEqual(60 * 1024 * 1024)
+  expect(r.gpu.withinCap).toBe(true)
+  // DISPOSE-PARITY cross-check: gpuInfo matches renderer.info exactly
+  expect(r.gpu.infoTextures).toBe(r.gpu.textures)
+  expect(r.gpu.infoGeometries).toBe(r.gpu.geometries)
+})
+
 test('dispose parity: GPU info back to baseline {0,0}', async ({ page }) => {
   await page.evaluate(() => window.__dioramaRig.dispose())
   const info = await page.evaluate(() => window.__dioramaRig.postDisposeInfo())
