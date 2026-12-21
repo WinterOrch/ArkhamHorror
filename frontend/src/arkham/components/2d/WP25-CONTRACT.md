@@ -603,3 +603,18 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - 闸：unit **473/466/7** · 3D specs **124/0/248**（kit **36/0/72**）· smoke 基线 **130/0/452** · fonts **177** · tc **5** · lint src **1+73** · prettier 改动文件净（全 474，+1 pre-existing drift 非改动文件）· build **exit 0 / Game3D-fnLbOYyX.js 183.98KB gz≤250 / main 零 three 0/17** · CARDS_VERSION pinned。S **13,391**；共享四组件 / Game.vue / base.css / DirectorQueue / fogSweep 零 diff；Roland/ghoul rig 零变。
 - evidence/wp25-study-kit-alphafix-desktop-1440x900.png（三组矩形清零，黑底 see-through）。
 - 状态：**ghoul v6r6 终签 PASS（WHITEWEDGE 闭，部署前置 ghoul 项闭）**；KIT-ALPHA-RECT 候 ego 黑底 see-through 复验 → 部署视觉签核前置闭。Lita v2 / phase1 re-ink 另链承接。
+
+## CAMERA-FRAMING 修 + FULLFRAME-COMP 证据腿（待 commit）
+**P1 DEFECT-WP25-CAMERA-FRAMING（系统性）代码侧闭**——根因实为 **FogOverlay2D 投影**（非相机 rig/壳 hide；cameraRig/roomShell/buildingAssembly 自 34c9ff9 核心未变，隐 fog 后 overview/focus 全帧正常坐实）：
+- 根因：fog hole＝**地板多边形**（y=floorY 水平面）投影→focus 下成底部薄条→雾遮墙/天花（上 70% 黑）；overview hole 仅 study 地板→雾遮整幢（侧棱薄片）。
+- 修：losContract `convexHull`（monotone chain 纯函数）；FogOverlay reprojectSweep **follow hole＝LOS 多边形竖直挤出 [floorY,floorY+ROOM_H] 底+顶投影凸包**（跨墙+天花+地板全房高）；**overview hole＝整幢盒八角投影凸包**（全幢五房三态+边可见，雾仅遮幢外背景；generic 黑/封板体积无身份→A1 披露承）。
+- landscape 抽屉巨卡修：CardImage `.card-container{width:fit-content;max-width:250px}` 不受父 96px 约束→HandDrawer `:deep(.card-container){width/max-width:96px;margin:0}` + `:deep(.card){width:100%;height:auto}`（CardImage body 零 diff 承）；LandscapeShell base-y 330→310（fan 框底+safe-area，卡 h≤86≤160、底≤390）。
+- fog harness 相机 z7→z12（房周留雾，A11 双向锚点不变；原 z7 紧框房→全高 hole 覆全帧 fog=0）。
+- 四视图复验：overview face-on 全幢／focus study 全房正立（背墙+天花梁+地板+全道具 Roland）／fog follow hole 在框／landscape 小 fan 框底+scene+cut-in。
+- **FULLFRAME-COMP 证据腿**：`tests/mobile-smoke/diorama-fullframe.spec.mjs`（playwright screenshot）产 **repo `frontend/evidence/fullframe/`** 6 截图（live-building-overview／live-focus-study-revealed／live-fog-follow／live-focus-study-unrevealed／live-focus-study-set-aside／live-landscape-table）+ **sha256 manifest.json**（afterAll 跨 worker 合并）。focus unrevealed/set-aside 同哈希＝皆雾覆（follow 双 gate 无 hole，披露正确）；三态体积区分见 overview。每包 commit 附全帧证据承。
+- 闸：unit473/466/7 · 3D124/0/248（fog16/kit36/landscape20）+fullframe2/0 · smoke130/0/452 · fonts177 · tc5 · lint1+73 · prettier 改文件净 · build Game3D-CAz-L44H.js184.32KB gz≤250/main零three0/17 · S13,391。
+
+## 新登记 DEVIATION
+- **DEVIATION-WP25-FURN-2D**（ego round-38 认纠）：c97af7a shell-hide+cutout 家具视觉偏离 U1-REV 钉死①（真 3D 家具），ego 认此前签核失误。**纠正方向（WP25-10，待提案签核）**：glb 低模壳恢复可见+绑 t18 UV albedo（真 3D）；cutout 仅角色/敌+墙挂平面件；揭示房墙/天花/地板绑 albedo 条带（study 先）；壳升级几何承 IMMERSION 提案。**待 t18 提案→t1c I1–I10→ego 收敛后实施**（恢复可见须配 UV albedo 否则矩形回归，现暂候）。
+- **DEVIATION-WP25-PRETTIER-BASELINE**：prettier 基线实为 **474**（非历报 473，系误计）；warn 集 353612e..HEAD 全同（WP25 零 drift），4efa0a6=477→353612e=474（WP19 格式化降 3）；474 皆上游预存 drift，WP25 改/新增文件全净。禁静默登记。
+- **DEVIATION-WP25-PRETTIER-BASELINE** 与 **FURN-2D** 均非静默；HOUSE-IMMERSION 壳升级包待 t18 HOUSE-IMMERSION-PROPOSAL→t1c VERDICT-IMMERSION→ego 收敛（I1–I8/I1–I10）后实施，现暂候。
