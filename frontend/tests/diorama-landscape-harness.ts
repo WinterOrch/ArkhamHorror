@@ -36,6 +36,45 @@ function sampleDef(code: string): CardDef {
 
 const handCards = [sampleDef('c01001'), sampleDef('c01002'), sampleDef('c01003')]
 const playableIds = ['01002'] /* engine Playable whitelist: only the middle card */
+
+/* WP25-8 addendum GAMEFIX: a PublicGame fixture so the shell-level
+ * ndc->resolvedTarget->choiceIndexForTarget->answer path is verifiable without a
+ * live backend. study+hallway revealed; attic unrevealed BUT holds a spawned
+ * enemy (enemy target via the spawned union); parlor unrevealed, no enemy
+ * (null + bounce). The engine question publishes TARGET_LABEL choices indexed
+ * by room cardCode. */
+const fixtureGame = {
+  scenarioSteps: 5,
+  locations: {
+    s: { cardCode: '01111', revealed: true }, // study revealed
+    h: { cardCode: '01112', revealed: true }, // hallway revealed
+    a: { cardCode: '01113', revealed: false }, // attic unrevealed + spawned enemy
+    p: { cardCode: '01115', revealed: false }, // parlor unrevealed, no enemy
+  },
+  investigators: {
+    inv1: {
+      playerId: 'p1',
+      hand: [
+        { tag: 'PlayerCard', contents: { cardCode: '01002' } },
+        { tag: 'PlayerCard', contents: { cardCode: '01001' } },
+      ],
+    },
+  },
+  enemies: {
+    e1: { id: 'e1', cardCode: '01003', placement: { tag: 'AtLocation', contents: 'a' } },
+  },
+  question: {
+    p1: {
+      tag: 'ChooseOne',
+      cardCodes: ['01002'],
+      choices: [
+        { tag: 'TargetLabel', target: { tag: 'LocationTarget', contents: '01111' } }, // idx0 study
+        { tag: 'TargetLabel', target: { tag: 'LocationTarget', contents: '01112' } }, // idx1 hallway
+        { tag: 'TargetLabel', target: { tag: 'LocationTarget', contents: '01113' } }, // idx2 attic enemy
+      ],
+    },
+  },
+}
 const cutIns: CutIn[] = [
   { seq: 3, trigger: 'result-beat' },
   { seq: 5, trigger: 'own-play' },
@@ -112,6 +151,10 @@ window.__dioramaLandscape = {
   resolvedTarget: () => shellRef.value?.resolvedTarget() ?? null,
   raycastAt: (ndc: { x: number; y: number }) => shellRef.value?.raycastAt(ndc) ?? null,
   playAt: (code: string, ndc: { x: number; y: number }) => shellRef.value?.playAt(code, ndc),
+  setFixture: () => shellRef.value?.setGame(fixtureGame, 'p1'),
+  focusRoom: (room: string) => shellRef.value?.focusRoom(room),
+  lastAnswerChoice: () => shellRef.value?.lastAnswerChoice() ?? null,
+  bouncingCard: () => shellRef.value?.bouncingCard() ?? null,
 }
 
 declare global {

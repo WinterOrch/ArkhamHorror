@@ -129,6 +129,9 @@ const spawnedRoomKeys = computed<string[]>(() => {
 /* The resolved raycast target (RoomKey) of the last drag-release; null when the
  * drop hit nothing whitelisted (unrevealed / unspawned -> bounce). */
 const resolvedTarget = ref<string | null>(null)
+/* WP25-8 addendum GAMEFIX: record the engine answer choice index of the last
+ * accepted play (harness verifies idx>=0 without a live socket). */
+const lastAnswerChoice = ref<number | null>(null)
 
 /* Map the resolved RoomKey to the engine answer choice index: the engine
  * publishes TARGET_LABEL choices whose target contents is the room cardCode.
@@ -158,6 +161,7 @@ function onPlay(cardCode: string, ndc: { x: number; y: number }): void {
   if (outcome === 'accepted' && target && choiceIdx >= 0) {
     pushCutIn('own-play', playerId.value ?? undefined)
     /* WS answer choreography: engine adjudicates the choice index. */
+    lastAnswerChoice.value = choiceIdx
     answer(choiceIdx)
   } else {
     bouncing.value = cardCode
@@ -207,6 +211,19 @@ defineExpose({
   raycastAt: (ndc: { x: number; y: number }) =>
     buildingRef.value?.raycastTarget(ndc, spawnedRoomKeys.value) ?? null,
   playAt: (code: string, ndc: { x: number; y: number }) => onPlay(code, ndc),
+  /* GAMEFIX hook: inject a PublicGame fixture (+ seat) so the shell-level
+   * ndc->target->answer path is verifiable without a live backend. */
+  setGame: (g: unknown, pid: string | null) => {
+    game.value = g as typeof game.value
+    playerId.value = pid
+    lastAnswerChoice.value = null
+  },
+  lastAnswerChoice: () => lastAnswerChoice.value,
+  bouncingCard: () => bouncing.value,
+  focusRoom: (room: string) => {
+    cameraMode.value = 'focus'
+    return buildingRef.value?.setCameraMode('focus', room as never)
+  },
 })
 </script>
 

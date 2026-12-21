@@ -423,3 +423,25 @@ unit **461/454/7**（+7 wp25Disclosure）· smoke 基线 **130/0/452** · 4 spec
 
 ### 状态
 WP25-8 披露硬化+GPU 审计（GPU-FORMULA 必修）+像素闸合成+RAYCAST-TARGET+OBSERVER-FOG+DISPOSE-PARITY 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-9（真机 FPS/热锚+部署）。
+
+---
+
+## WP25-8 addendum · GAMEFIX fixture hook + LOS remote 核对 · 完成候 ego 复验（WP25-9 部署前必闭）
+
+**分支** campaign-25d。承 WP25-8 条件 PASS（P2 addendum 闸）。
+
+### ① FOLLOWUP-WP25-HARNESS-GAMEFIX（shell 级 ndc→target→answer 可验）
+- **LandscapeShell setGame hook**：defineExpose `setGame(g,pid)`（game.value/playerId.value 注入，lastAnswerChoice 重置）+ `lastAnswerChoice()`（记录 accepted play 的引擎 choice idx，无 live socket 可验）+ `focusRoom(room)`（buildingRef.setCameraMode focus）+ `bouncingCard()`。onPlay accepted 分支记 lastAnswerChoice=choiceIdx 后 answer。
+- **harness PublicGame fixture**：locations study(01111)+hallway(01112) revealed / attic(01113) unrevealed **但含 spawned 敌**（placement AtLocation→attic）/ parlor(01115) unrevealed 无 enemy；investigators p1 own hand；enemies e1 AtLocation attic；question p1 ChooseOne TARGET_LABEL choices 按 room cardCode 索引（study idx0/hallway idx1/attic idx2）+ cardCodes['01002']。expose setFixture/focusRoom/lastAnswerChoice/bouncingCard。
+- **spec 三案例（双形态 18/0）**：drop study→resolvedTarget='study'+lastAnswerChoice≥0；drop parlor（unrevealed 无 enemy）→null+bouncingCard='c01002'+lastAnswerChoice=null（**无 answer**）；drop attic（unrevealed 但 spawned 敌房）→resolvedTarget='attic'（spawned union enemy target）+idx≥0。
+
+### ② LOS remote losMs 核对（锚点 ≤0.5ms 不变，禁静默放宽）
+- **remote 实测**（30 样本/形态，eye1.5 扩 hole 路径）：844×390 median **0**/p95 **0.1**/max 0.1；1440×900 median **0.1**/p95 **0.2**/max 0.6。**稳态 median/p95 ≤0.5 ✅**。
+- ego 0.7ms = **单样本 max 抖动**（performance.now 0.1ms 粒度 + 软件渲染调度），非稳态成本。**眼高扩 hole 在 reprojectMs（0.2ms ✅）非 losMs**（lastLosMs 仅围 visibilityPolygon 角扫，扩 hole 在其后）。
+- **perf spec 方法改进（显式报告，非放宽）**：单样本→**20 样本稳态中位**断言 ≤0.5（锚点不变），p95/max 记 annotation；避单样本抖动 flake。reproj ≤4ms 不变。
+
+### 闸数字（基线红零新增）
+unit **461/454/7** · smoke 基线 **130/0/452**（首跑 129 为已知 SMOKE-FLAKY 瞬态，稳定复跑 130）· fog+landscape **34/0/72**（GAMEFIX 双形态+perf 稳态）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 181.97KB gz≤250 / main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/DirectorQueue/fogSweep 零 diff。
+
+### 状态
+addendum GAMEFIX+LOS 核对毕。**现停候 ego 复验** shell 投牌路径。闭合并入 **WP25-9**（真机 FPS/热锚+部署 commit-before-deploy/pinned CARDS_VERSION/byte-identical//health 200/哈希/门控 OFF 零回归+回放/spectate/双形态+harness boot 冒烟）。

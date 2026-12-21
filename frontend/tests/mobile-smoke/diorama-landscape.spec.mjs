@@ -138,15 +138,36 @@ test('WP25-7 scene mode: Investigation when no spawned enemy at focus', async ({
   expect(await page.evaluate(() => window.__dioramaLandscape.sceneMode())).toBe('Investigation')
 })
 
-test('WP25-8 RAYCAST-TARGET: onPlay consumes ndc -> resolvedTarget exposed', async ({ page }) => {
-  /* harness has no live game -> no revealed rooms; the raycast resolves null
-   * (bounce) but the ndc consumption path + resolvedTarget exposure are wired. */
+test('WP25-8 GAMEFIX: shell ndc->target->answer (study resolved+idx / unrevealed bounce / spawned enemy)', async ({
+  page,
+}) => {
+  await page.evaluate(() => window.__dioramaLandscape.setFixture())
+  await page.waitForTimeout(300)
+  // drop study (revealed) -> resolved='study' + engine answer idx>=0
+  await page.evaluate(() => window.__dioramaLandscape.focusRoom('study'))
+  await page.waitForTimeout(450)
   await page.evaluate(() => window.__dioramaLandscape.playAt('c01002', { x: 0, y: 0 }))
-  const rt = await page.evaluate(() => window.__dioramaLandscape.resolvedTarget())
-  expect(rt === null || typeof rt === 'string').toBe(true)
-  const direct = await page.evaluate(() => window.__dioramaLandscape.raycastAt({ x: 0, y: 0 }))
-  expect(direct === null || typeof direct === 'string').toBe(true)
-  expect(await page.evaluate(() => !!document.querySelector('[data-resolved-target]'))).toBe(true)
+  expect(await page.evaluate(() => window.__dioramaLandscape.resolvedTarget())).toBe('study')
+  expect(
+    await page.evaluate(() => window.__dioramaLandscape.lastAnswerChoice()),
+  ).toBeGreaterThanOrEqual(0)
+  // drop parlor (unrevealed, NO enemy) -> null + bounce, NO answer
+  await page.evaluate(() => window.__dioramaLandscape.setFixture()) // reset answer record
+  await page.evaluate(() => window.__dioramaLandscape.focusRoom('parlor'))
+  await page.waitForTimeout(450)
+  await page.evaluate(() => window.__dioramaLandscape.playAt('c01002', { x: 0, y: 0 }))
+  expect(await page.evaluate(() => window.__dioramaLandscape.resolvedTarget())).toBeNull()
+  expect(await page.evaluate(() => window.__dioramaLandscape.bouncingCard())).toBe('c01002')
+  expect(await page.evaluate(() => window.__dioramaLandscape.lastAnswerChoice())).toBeNull()
+  // drop attic (unrevealed BUT spawned-enemy room) -> enemy target + answer idx>=0
+  await page.evaluate(() => window.__dioramaLandscape.setFixture())
+  await page.evaluate(() => window.__dioramaLandscape.focusRoom('attic'))
+  await page.waitForTimeout(450)
+  await page.evaluate(() => window.__dioramaLandscape.playAt('c01002', { x: 0, y: 0 }))
+  expect(await page.evaluate(() => window.__dioramaLandscape.resolvedTarget())).toBe('attic')
+  expect(
+    await page.evaluate(() => window.__dioramaLandscape.lastAnswerChoice()),
+  ).toBeGreaterThanOrEqual(0)
 })
 
 test('PWA manifest-only, NO service worker', async ({ page }) => {
