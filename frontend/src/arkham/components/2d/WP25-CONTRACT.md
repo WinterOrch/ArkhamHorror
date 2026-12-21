@@ -501,3 +501,42 @@ unit **463/456/7**（+2 ghoul 净）· smoke 基线 **130/0/452** · rig **16/0/
 
 ### 状态
 ghoul v6r5 替换毕。**现停候 ego rig harness 身份复验**（K1–K7）。Lita L1–L5 队列待 t6 指令。
+
+---
+
+## WP25-9 · 真机/部署准备 + 3D 回放/spectate/双形态 · 完成候 ego + 真机签核（wedge 前置）
+
+**分支** campaign-25d。ACCEPTANCE-WP25-8ADD：addendum-2+ghoul 代码/度量 **PASS**；**WHITEWEDGE P1 视觉开放** → 部署视觉签核**前置闭**（t1b/t18 v6r6 链 → 监督签 → t14 资产替换 commit）。放行代码/真机/部署**准备**；wedge 闭前**禁部署视觉签核**。
+
+### ① 真机 FPS/热锚清单（出稿报监督转用户）
+`docs/deckbuilder-design/wp25-real-device-checklist.md`（A–G + 用户设备清单建议）：
+- **A 帧率**：interact p95≥58/p99≥50/无>33ms（CPU 4× 节流）；idle rAF=0 + [15,24]fps（中位周期[42,67]ms）；既有 perf 不回退。
+- **B 热**：10min interact ≤8°C / idle5min ≤2°C / 千元机无 throttling 击穿 p95。
+- **C iOS/Safari**：heap 无持续增长 / AVIF 5 层解码 / mask luminance≥16.4 / 触摸惯性 passive / contextlost 0≤2≤1s / PWA https 安装（portrait 不 mount）。
+- **D 千元机**：CPU4× fps / GPU≤60MB 纹理≤36 RT≤2 / TTI cold≤2.5s LAN / transfer cold≤1.2MB warm≤150KB / AVIF off-thread。
+- **E ENV-EGO-MOUSE 真机桌面复验位**：mouse 卡外释放 ndc±0.05 / non-playable bounce / pen+touch 同路径 / raycast 三案例（interim 权威=t14 remote DRAG spec landscape 18/0）。
+- **F 部署纪律**（wedge 闭+签后执行）：commit before deploy / pinned CARDS_VERSION / byte-identical / 哈希 / /health200 / OFF 零回归 / harness boot 冒烟 / immutable+LAN。
+- **G 回放/spectate/双形态**（headless 可验）。
+- 设备建议：iPhone12+/iOS16+（Safari AVIF/heap/热/contextlost/PWA）+ iPhone14ProMax 932×430@2x（DPR2 GPU）+ 骁龙8/天玑9（fps/热）+ 骁龙6/天玑7（千元机节流/TTI）+ 桌面 Chrome/FF/Safari（mouse）。
+
+### ② 部署准备（已验，部署待 wedge 闭+签）
+- **byte-identical ✅**：干净 src 两次 pinned build，dist/assets **467 资产 sha256 逐字节全同**。Game3D `7a981ef4933da99d…`（182.11KB gz）/ main index `69db89ec…`（零 three）。
+- **CARDS_VERSION 钉死** 1797369506133（dist 1 occurrence）。
+- **harness boot 冒烟 6/6 ✅**：3d/building/kit/rig/fog/landscape 全 exists+ready+errs=0（vite stale graph 教训→部署门含 boot 冒烟）。
+- /health200 + OFF 零回归 + docker compose：待 wedge 闭+监督签后执行（F 纪律）。
+
+### ③ 3D 回放 hash live==replay + spectate 中性 + 双形态
+- **tests/wp25Replay.test.mjs（5/5）**：beatHash+presentationHash live==replay（Director **零改**承继）；**actionsForBeats(live)===actionsForBeats(replay)**（3D 映射 parity）；spectateNeutral(true)={handVisible:false,privatePayload:false}；isTransport Resync/Rollback；sceneMode Combat iff spawned@focus。
+- **双形态**：landscape-844×390 mount ✅ / desktop-1440×900 mount ✅ / **portrait 不 mount**（landscape spec rotate prompt+back link+mountScene=false）✅ / manifest orientation=landscape ✅。932@2 DPR2 GPU=canvas.w*h*8（GPU-FORMULA 承继，真机 DPR2 复测列清单）。
+
+### ④ ENV-EGO-MOUSE
+真机桌面 mouse 复验位 = 清单 E（mouse 卡外释放 ndc±0.05 + raycast 三案例）；interim 权威 t14 remote DRAG spec（landscape 18/0）。
+
+### ⑤ 闸（基线红零新增 + 共享零 diff）
+unit **468/461/7**（+5 wp25Replay）· smoke 基线 **130/0/452** · 3D specs **104/0/208**（6 specs）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / byte-identical / Game3D 182.11KB gz≤250 / main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/DirectorQueue/fogSweep **零 diff**；Roland rig 零变。
+
+### WHITEWEDGE 前置依赖（DEFECT-CHAR-GHOUL-WHITEWEDGE）
+ego frameEnemy（engaged+静置同见）袍右缘–杖间隙**白楔两条**（zoom y300–580）=alpha 洞露白底/inpaint 白；2D 重组目视盲区（3D 层序/pivot 偏移域）。**修令归 t1b lead+t18 产 v6r6**（层 alpha 并集 vs 源 xor map + inpaint 补叠底色 crimson/暗色禁白或补 alpha；G1≥0.999/xor≈0 复跑 + 3D ego 目视 frameEnemy engaged+静置+sway 极值）→ 监督签 → **t14 资产替换单独 commit**。G4 目视签核须含 3D rig 域（FRAMEWORK addendum t1b 出监督批）。t14 定位观察：torso/armR（杖）边界 alpha 并集洞域。
+
+### 状态
+WP25-9 代码/真机清单/部署准备毕。**现停候 ego + 真机签核**；WHITEWEDGE v6r6 链闭合 + 监督视觉签核 → t14 资产替换 commit → 部署纪律 F 执行。Lita L1–L5 待 t6。
