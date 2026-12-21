@@ -445,3 +445,29 @@ unit **461/454/7** · smoke 基线 **130/0/452**（首跑 129 为已知 SMOKE-FL
 
 ### 状态
 addendum GAMEFIX+LOS 核对毕。**现停候 ego 复验** shell 投牌路径。闭合并入 **WP25-9**（真机 FPS/热锚+部署 commit-before-deploy/pinned CARDS_VERSION/byte-identical//health 200/哈希/门控 OFF 零回归+回放/spectate/双形态+harness boot 冒烟）。
+
+---
+
+## WP25-8 addendum-2 · DEFECT-WP25-8-RAYCAST-REVEALED 修闸 · 完成候 ego 复验
+
+**分支** campaign-25d。P1 修闸（addendum 闸）。
+
+### 根因（非射线/相机/体积缺陷）
+shell revealed study/hallway **零命中**（attic spawned 4 命中）之真因：**harness PublicGame fixture investigator 缺 `name.title`** → `publicInvestigatorView`（DirectorQueue.ts，**零改**）读 `investigator.name.title` 抛 TypeError → **BeatPresenter3D watch（game 变）触发 deriveBeats 抛错 → 中断 Vue 响应式 flush → building `:locations` prop 冻结于初始 {}** → houseStates 全 **set-aside** → revealed=[] → study/hallway 被 whitelist 滤（attic 仅经 spawned union 解析）。射线本身命中所有房体积（rawHits 全✅），building harness 同组件 study✅ 因 fixture 完整。
+
+### 修
+- **fixture investigator 完整形状**：id='inv1' + **name:{title:'Roland Banks'}** + placement AtLocation + tokens{}（publicInvestigatorView 必需）；locations 加 id/label；enemy e1 加 flipped/engagedInvestigators/healthDamage/sanityDamage/exhausted（publicEnemyView 完整）。DirectorQueue **零改**。
+- BuildingDiorama `raycastHits(ndc)`（raw hit room keys，无 whitelist）自 raycastTarget 抽出 + states/raycastHits expose（验白名单滤 vs 射线 miss）；shell states/raycastHits/focusRoom passthrough。
+- spec 精确 idx：drop study→resolved='study'+**answer=0**；focusRoom parlor+落 parlor→**null+bounce='c01002'+answer=null（无 answer）**；drop attic→**'attic'+answer=2**（spawned enemy）。
+
+### 实测（修后）
+errs **none**；building locations keys ['s','h','a','p'] **传播✅**；states study/hallway **revealed**、parlor/attic unrevealed-in-play、cellar set-aside；focus study→**study** / hallway→**hallway** / attic→**attic** / parlor→**null**。landscape+building spec **36/0/76**（GAMEFIX 精确 idx 双形态）。
+
+### LOS 锚点确认
+20 样本稳态中位 **0.1ms ≤0.5 ✅**（锚点不变；eye-height 扩 hole 在 reprojMs 非 losMs）。
+
+### 闸数字（基线红零新增）
+unit **461/454/7** · smoke 基线 **130/0/452** · landscape+building **36/0/76** · fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 182.00KB gz≤250 / main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/**DirectorQueue**/fogSweep 零 diff。
+
+### 状态
+addendum-2 RAYCAST-REVEALED 修毕。**现停候 ego 复验**三案例。ghoul v6r5 替换另 commit（签核 SIGNOFF-CHAR-01116-v6r5）。

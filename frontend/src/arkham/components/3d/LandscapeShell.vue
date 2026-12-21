@@ -224,6 +224,8 @@ defineExpose({
     cameraMode.value = 'focus'
     return buildingRef.value?.setCameraMode('focus', room as never)
   },
+  states: () => buildingRef.value?.states() ?? null,
+  raycastHits: (ndc: { x: number; y: number }) => buildingRef.value?.raycastHits(ndc) ?? [],
 })
 </script>
 

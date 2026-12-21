@@ -148,9 +148,7 @@ test('WP25-8 GAMEFIX: shell ndc->target->answer (study resolved+idx / unrevealed
   await page.waitForTimeout(450)
   await page.evaluate(() => window.__dioramaLandscape.playAt('c01002', { x: 0, y: 0 }))
   expect(await page.evaluate(() => window.__dioramaLandscape.resolvedTarget())).toBe('study')
-  expect(
-    await page.evaluate(() => window.__dioramaLandscape.lastAnswerChoice()),
-  ).toBeGreaterThanOrEqual(0)
+  expect(await page.evaluate(() => window.__dioramaLandscape.lastAnswerChoice())).toBe(0)
   // drop parlor (unrevealed, NO enemy) -> null + bounce, NO answer
   await page.evaluate(() => window.__dioramaLandscape.setFixture()) // reset answer record
   await page.evaluate(() => window.__dioramaLandscape.focusRoom('parlor'))
@@ -165,9 +163,7 @@ test('WP25-8 GAMEFIX: shell ndc->target->answer (study resolved+idx / unrevealed
   await page.waitForTimeout(450)
   await page.evaluate(() => window.__dioramaLandscape.playAt('c01002', { x: 0, y: 0 }))
   expect(await page.evaluate(() => window.__dioramaLandscape.resolvedTarget())).toBe('attic')
-  expect(
-    await page.evaluate(() => window.__dioramaLandscape.lastAnswerChoice()),
-  ).toBeGreaterThanOrEqual(0)
+  expect(await page.evaluate(() => window.__dioramaLandscape.lastAnswerChoice())).toBe(2)
 })
 
 test('PWA manifest-only, NO service worker', async ({ page }) => {

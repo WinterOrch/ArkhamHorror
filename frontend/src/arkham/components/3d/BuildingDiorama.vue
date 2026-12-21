@@ -238,9 +238,9 @@ function onWindowResize() {
 /* WP25-8 FOLLOWUP-WP25-RAYCAST-TARGET: drag-release NDC -> Raycaster through the
  * live camera -> nearest-first room-volume hits (userData.roomKey) -> whitelist
  * resolve (revealed union spawned). Unrevealed/unspawned hits resolve to null. */
-function raycastTarget(ndc: { x: number; y: number }, spawned: string[] = []): string | null {
+function raycastHits(ndc: { x: number; y: number }): string[] {
   const e = engine.value
-  if (!e || !house) return null
+  if (!e || !house) return []
   const ray = new THREE.Raycaster()
   ray.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), e.camera)
   const hits = ray.intersectObject(house.group, true)
@@ -256,6 +256,11 @@ function raycastTarget(ndc: { x: number; y: number }, spawned: string[] = []): s
       obj = obj.parent
     }
   }
+  return keys
+}
+
+function raycastTarget(ndc: { x: number; y: number }, spawned: string[] = []): string | null {
+  const keys = raycastHits(ndc)
   /* whitelist: revealed room keys (from the wire-driven house states) union
    * spawned-enemy room keys. Unrevealed hits resolve to null (bounce). */
   const s = states()
@@ -274,6 +279,7 @@ defineExpose({
   truck: (dx: number, dy: number) => rig?.truck(dx, dy),
   pinchZoom: (scale: number) => rig?.pinchZoom(scale),
   raycastTarget,
+  raycastHits,
   decodedBytes: () => textures?.decodedBytes ?? 0,
   textureRoomCount: () => textures?.count ?? 0,
   textureKeys: () => textures?.keys() ?? [],

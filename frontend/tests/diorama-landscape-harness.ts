@@ -46,14 +46,21 @@ const playableIds = ['01002'] /* engine Playable whitelist: only the middle card
 const fixtureGame = {
   scenarioSteps: 5,
   locations: {
-    s: { cardCode: '01111', revealed: true }, // study revealed
-    h: { cardCode: '01112', revealed: true }, // hallway revealed
-    a: { cardCode: '01113', revealed: false }, // attic unrevealed + spawned enemy
-    p: { cardCode: '01115', revealed: false }, // parlor unrevealed, no enemy
+    s: { id: 's', cardCode: '01111', label: 'Study', revealed: true }, // study revealed
+    h: { id: 'h', cardCode: '01112', label: 'Hallway', revealed: true }, // hallway revealed
+    a: { id: 'a', cardCode: '01113', label: 'Attic', revealed: false }, // attic unrevealed + spawned enemy
+    p: { id: 'p', cardCode: '01115', label: 'Parlor', revealed: false }, // parlor unrevealed, no enemy
   },
   investigators: {
     inv1: {
+      id: 'inv1',
       playerId: 'p1',
+      /* publicInvestigatorView (DirectorQueue, zero-change) reads name.title —
+       * a complete investigator shape keeps the BeatPresenter watch from throwing
+       * and aborting the reactive flush (which froze the building locations prop). */
+      name: { title: 'Roland Banks', subtitle: '' },
+      placement: { tag: 'AtLocation', contents: 's' },
+      tokens: {},
       hand: [
         { tag: 'PlayerCard', contents: { cardCode: '01002' } },
         { tag: 'PlayerCard', contents: { cardCode: '01001' } },
@@ -61,7 +68,16 @@ const fixtureGame = {
     },
   },
   enemies: {
-    e1: { id: 'e1', cardCode: '01003', placement: { tag: 'AtLocation', contents: 'a' } },
+    e1: {
+      id: 'e1',
+      cardCode: '01003',
+      placement: { tag: 'AtLocation', contents: 'a' },
+      flipped: false,
+      engagedInvestigators: [],
+      healthDamage: 0,
+      sanityDamage: 0,
+      exhausted: false,
+    },
   },
   question: {
     p1: {
@@ -153,6 +169,8 @@ window.__dioramaLandscape = {
   playAt: (code: string, ndc: { x: number; y: number }) => shellRef.value?.playAt(code, ndc),
   setFixture: () => shellRef.value?.setGame(fixtureGame, 'p1'),
   focusRoom: (room: string) => shellRef.value?.focusRoom(room),
+  states: () => shellRef.value?.states() ?? null,
+  raycastHits: (ndc: { x: number; y: number }) => shellRef.value?.raycastHits(ndc) ?? [],
   lastAnswerChoice: () => shellRef.value?.lastAnswerChoice() ?? null,
   bouncingCard: () => shellRef.value?.bouncingCard() ?? null,
 }
