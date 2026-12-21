@@ -177,6 +177,8 @@ test('KIT-ALPHA-RECT: glb secondary planes bind mask alphaMap (alphaTest cuts op
     expect(s.alphaTest, `${s.name} alphaTest 0.5`).toBe(0.5)
     expect(s.transparent, `${s.name} transparent:false`).toBe(false)
     expect(s.depthWrite, `${s.name} depthWrite:true`).toBe(true)
+    /* DEFECT-WP25-KIT-UV-FLIP: glb UV convention needs flipY=false (upright). */
+    expect(s.flipY, `${s.name} flipY:false (glb UV upright)`).toBe(false)
   }
   /* opaque glb shell volumes hidden -> no maroon/brown rectangle backgrounds. */
   expect(await page.evaluate(() => window.__dioramaKit.studyShellVisibleCount())).toBe(0)

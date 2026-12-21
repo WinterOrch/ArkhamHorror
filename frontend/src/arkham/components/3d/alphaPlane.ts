@@ -237,7 +237,17 @@ export async function loadCutoutMaps(
   colorImg.close()
   maskImg.close()
   edgeExtendMasked(map.image as HTMLCanvasElement, alphaMap.image as HTMLCanvasElement)
+  /* DEFECT-WP25-KIT-UV-FLIP: the glb-embedded secondary planes use glTF UV
+   * convention (bottom vertex y=min -> V=1, top vertex y=max -> V=0). A default
+   * flipY=true CanvasTexture maps V=1 to the image TOP, putting the image top at
+   * the plane bottom (vertical flip: desk green-top below drawers, wingback back
+   * under seat). flipY=false maps V=1 to the image BOTTOM -> upright. The mantel
+   * procedural cutouts (loadSecondaryCutout) keep flipY=true (their PlaneGeometry
+   * UV is top->V=1); only these glb-bound maps are flipped. */
+  map.flipY = false
+  alphaMap.flipY = false
   map.needsUpdate = true
+  alphaMap.needsUpdate = true
   registerTexture?.(map)
   registerTexture?.(alphaMap)
   return { map, alphaMap }

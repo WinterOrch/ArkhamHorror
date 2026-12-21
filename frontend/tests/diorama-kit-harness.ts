@@ -180,6 +180,7 @@ createApp(Stage).mount('#app')
       alphaTest: number
       transparent: boolean
       depthWrite: boolean
+      flipY: boolean
     }[] = []
     studyKit?.group.traverse((o) => {
       const m = o as THREE.Mesh
@@ -191,6 +192,7 @@ createApp(Stage).mount('#app')
           alphaTest: mat.alphaTest,
           transparent: mat.transparent,
           depthWrite: mat.depthWrite,
+          flipY: mat.map?.flipY ?? true,
         })
       }
     })
