@@ -37,6 +37,91 @@ export interface RoomShell {
   dispose: () => void
 }
 
+/* WP25-10 ④ (I10 study wall/ceiling/floor albedo, D9 t18 strips). The study
+ * shell binds baked RGB albedo: wainscot lower 0.90m + wallpaper field upper
+ * 1.90m on the three inner wall faces, plaster ceiling, ink-line floor. Other
+ * rooms keep the generic color-mix shell (unrevealed = black volume, C1/E).
+ * Strips are 3.00m-wide tileable @200 (wallpaper/wainscot) / @100 half-res
+ * (ceiling/floor); per-plane UV scaling tiles them to the surface metres with a
+ * SINGLE shared RepeatWrapping texture per type (no clones -> gpuInfo counts each
+ * once via the texture registry). Textures are owned by the loader caller. */
+export interface StudyAlbedo {
+  wallpaper: THREE.Texture
+  wainscot: THREE.Texture
+  ceiling: THREE.Texture
+  floor: THREE.Texture
+  dispose: () => void
+}
+
+export const STUDY_ALBEDO_URLS = {
+  wallpaper: '/diorama/study-albedo/wallpaper.png',
+  wainscot: '/diorama/study-albedo/wainscot.png',
+  ceiling: '/diorama/study-albedo/ceiling.png',
+  floor: '/diorama/study-albedo/floor.png',
+} as const
+
+/* strip physical width/height in metres (single source for UV tiling). */
+const STRIP_W = 3.0
+const WAINSCOT_H = 0.9
+const WALLPAPER_H = 1.9
+const CEIL_STRIP_H = 1.5
+
+export async function loadStudyAlbedo(
+  registerTexture: (t: THREE.Texture) => void,
+  unregisterTexture: (t: THREE.Texture) => void,
+): Promise<StudyAlbedo> {
+  const loader = new THREE.TextureLoader()
+  const load = (url: string): Promise<THREE.Texture> =>
+    new Promise((resolve, reject) => {
+      loader.load(
+        url,
+        (t) => {
+          t.wrapS = THREE.RepeatWrapping
+          t.wrapT = THREE.RepeatWrapping
+          t.colorSpace = THREE.SRGBColorSpace
+          t.flipY = true
+          registerTexture(t)
+          resolve(t)
+        },
+        undefined,
+        reject,
+      )
+    })
+  const [wallpaper, wainscot, ceiling, floor] = await Promise.all([
+    load(STUDY_ALBEDO_URLS.wallpaper),
+    load(STUDY_ALBEDO_URLS.wainscot),
+    load(STUDY_ALBEDO_URLS.ceiling),
+    load(STUDY_ALBEDO_URLS.floor),
+  ])
+  const all = [wallpaper, wainscot, ceiling, floor]
+  return {
+    wallpaper,
+    wainscot,
+    ceiling,
+    floor,
+    dispose: () =>
+      all.forEach((t) => {
+        unregisterTexture(t)
+        t.dispose()
+      }),
+  }
+}
+
+/* A plane whose UVs are scaled to tile a 3.00m strip across the surface metres. */
+function albedoPlane(
+  w: number,
+  h: number,
+  rx: number,
+  ry: number,
+  mat: THREE.Material,
+): THREE.Mesh {
+  const g = new THREE.PlaneGeometry(w, h)
+  const uv = g.attributes.uv as THREE.BufferAttribute
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rx, uv.getY(i) * ry)
+  uv.needsUpdate = true
+  return new THREE.Mesh(g, mat)
+}
+
 function box(
   w: number,
   h: number,
@@ -50,7 +135,7 @@ function box(
   return g
 }
 
-export function buildRoomShell(): RoomShell {
+export function buildRoomShell(albedo?: StudyAlbedo): RoomShell {
   const { width: W, depth: D, height: H } = ROOM_METRES
   const group = new THREE.Group()
   const disposables: { dispose: () => void }[] = []
@@ -100,6 +185,63 @@ export function buildRoomShell(): RoomShell {
   const edges = new THREE.LineSegments(edgeGeo, edgeMat)
   group.add(edges)
   disposables.push(edgeGeo, edgeMat)
+
+  /* WP25-10 ④: study albedo overlay (wainscot + wallpaper wall bands, plaster
+   * ceiling, ink-line floor) on the inner faces. Generic color-mix shell stays
+   * behind as the thickness/edge cue. */
+  if (albedo) {
+    const inset = T / 2 + 0.004
+    const wainMat = new THREE.MeshBasicMaterial({ map: albedo.wainscot })
+    const wallMat = new THREE.MeshBasicMaterial({ map: albedo.wallpaper })
+    const ceilMat = new THREE.MeshBasicMaterial({ map: albedo.ceiling })
+    const flrMat = new THREE.MeshBasicMaterial({ map: albedo.floor })
+    const rxW = W / STRIP_W
+    const rxD = D / STRIP_W
+    const ryWall = 1 /* strip height == band height -> no vertical stretch */
+    const ryCeil = D / CEIL_STRIP_H
+    const planes: THREE.Mesh[] = []
+    const add = (m: THREE.Mesh): void => {
+      group.add(m)
+      planes.push(m)
+      disposables.push(m.geometry)
+    }
+    /* back wall (inner face z = -D/2 + inset, facing +z) */
+    const bw = albedoPlane(W, WAINSCOT_H, rxW, ryWall, wainMat)
+    bw.position.set(0, WAINSCOT_H / 2, -D / 2 + inset)
+    add(bw)
+    const bp = albedoPlane(W, WALLPAPER_H, rxW, ryWall, wallMat)
+    bp.position.set(0, WAINSCOT_H + WALLPAPER_H / 2, -D / 2 + inset)
+    add(bp)
+    /* left wall (inner face x = -W/2 + inset, facing +x) */
+    const lw = albedoPlane(D, WAINSCOT_H, rxD, ryWall, wainMat)
+    lw.rotation.y = Math.PI / 2
+    lw.position.set(-W / 2 + inset, WAINSCOT_H / 2, 0)
+    add(lw)
+    const lp = albedoPlane(D, WALLPAPER_H, rxD, ryWall, wallMat)
+    lp.rotation.y = Math.PI / 2
+    lp.position.set(-W / 2 + inset, WAINSCOT_H + WALLPAPER_H / 2, 0)
+    add(lp)
+    /* right wall (inner face x = W/2 - inset, facing -x) */
+    const rw = albedoPlane(D, WAINSCOT_H, rxD, ryWall, wainMat)
+    rw.rotation.y = -Math.PI / 2
+    rw.position.set(W / 2 - inset, WAINSCOT_H / 2, 0)
+    add(rw)
+    const rp = albedoPlane(D, WALLPAPER_H, rxD, ryWall, wallMat)
+    rp.rotation.y = -Math.PI / 2
+    rp.position.set(W / 2 - inset, WAINSCOT_H + WALLPAPER_H / 2, 0)
+    add(rp)
+    /* ceiling (y = H - 0.004, facing down) */
+    const ce = albedoPlane(W, D, rxW, ryCeil, ceilMat)
+    ce.rotation.x = Math.PI / 2
+    ce.position.set(0, H - 0.004, 0)
+    add(ce)
+    /* floor (y = 0.003, facing up; overlays the generic floor colour) */
+    const fl = albedoPlane(W, D, rxW, ryCeil, flrMat)
+    fl.rotation.x = -Math.PI / 2
+    fl.position.set(0, 0.003, 0)
+    add(fl)
+    disposables.push(wainMat, wallMat, ceilMat, flrMat)
+  }
 
   return {
     group,

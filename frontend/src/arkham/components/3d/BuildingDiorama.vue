@@ -11,6 +11,7 @@ import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import * as THREE from 'three'
 import { ThreeScene } from './threeScene'
 import { buildHouse, TextureRoomManager, type HouseAssembly } from './buildingAssembly'
+import { loadStudyAlbedo, type StudyAlbedo } from './roomShell'
 import { CameraRig, type CameraMode } from './cameraRig'
 import { buildPaperDoll, type PaperDoll } from './PaperDoll3D'
 import { insertStudyKit, type InsertedStudyKit } from './kitPipeline'
@@ -49,6 +50,9 @@ let textures: TextureRoomManager | null = null
 let doll: PaperDoll | null = null
 const clockStart = performance.now()
 let studyKit: InsertedStudyKit | null = null
+/* WP25-10 ④: study wall/ceiling/floor albedo (D9 strips), owned here so the
+ * textures persist across study room-state rebuilds (setRoomState). */
+let studyAlbedo: StudyAlbedo | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
 let lastPromoteMs = 0
 let lastPromoteTotalMs = 0
@@ -152,6 +156,33 @@ function reprojectFogSweep(): void {
   })
 }
 
+/* WP25-10 ⑦ (DEFECT-WP25-16 LANDSCAPE-KIT-MISSING): the study kit insert is
+ * reactive to the revealed state, not a one-shot at mount. The landscape shell
+ * sets its game fixture post-mount (setGame), so the study becomes revealed
+ * AFTER onMounted; the locations watch must insert the kit then, parity with the
+ * building harness path (which has locations at mount). A1 revealed-gate kept. */
+let kitMounting = false
+async function mountStudyKit(): Promise<void> {
+  const e = engine.value
+  if (!e || studyKit || kitMounting) return
+  if (states().study !== 'revealed') return
+  kitMounting = true
+  try {
+    const study = ROOM_BY_KEY['study']
+    studyKit = await insertStudyKit({
+      state: 'revealed',
+      scene: e.scene,
+      registerTexture: (t) => e.registerTexture(t),
+      unregisterTexture: (t) => e.unregisterTexture(t),
+      origin: [study.cx, study.floorY, 0],
+      stagger: true,
+    })
+    e.invalidate()
+  } finally {
+    kitMounting = false
+  }
+}
+
 onMounted(async () => {
   const container = containerRef.value
   if (!container) return
@@ -164,7 +195,14 @@ onMounted(async () => {
       },
     })
     engine.value = e
-    house = buildHouse(states())
+    /* WP25-10 ④ (I10): study wall/ceiling/floor albedo, revealed-gated (A1). */
+    if (states().study === 'revealed') {
+      studyAlbedo = await loadStudyAlbedo(
+        (t) => e.registerTexture(t),
+        (t) => e.unregisterTexture(t),
+      )
+    }
+    house = buildHouse(states(), studyAlbedo ?? undefined)
     e.scene.add(house.group)
     textures = new TextureRoomManager((t) => e.registerTexture(t))
     rig = new CameraRig(e.camera, e)
@@ -180,17 +218,9 @@ onMounted(async () => {
 
     /* SIGNOFF-study: real era-prop kit into the revealed study (t1c r5 10/10
      * PASS + supervision convergence). glb x3 + procedural mantel shell + t18
-     * albedo cutouts; revealed-gated (A1), unlit, metric +-2%, stagger <=50ms. */
-    if (states().study === 'revealed') {
-      studyKit = await insertStudyKit({
-        state: 'revealed',
-        scene: e.scene,
-        registerTexture: (t) => e.registerTexture(t),
-        unregisterTexture: (t) => e.unregisterTexture(t),
-        origin: [study.cx, study.floorY, 0],
-        stagger: true,
-      })
-    }
+     * albedo cutouts; revealed-gated (A1), unlit, metric +-2%, stagger <=50ms.
+     * WP25-10 ⑦: reactive insert (also re-triggered by the locations watch). */
+    await mountStudyKit()
 
     e.resize()
     fogRef.value?.setSize(container.clientWidth, container.clientHeight, e.renderer.getPixelRatio())
@@ -215,6 +245,8 @@ watch(
     if (!house) return
     const s = houseStates(loc)
     for (const key of Object.keys(s) as RoomKey[]) house.setRoomState(key, s[key])
+    /* WP25-10 ⑦: study revealed post-mount (landscape setGame) -> insert kit. */
+    if (s.study === 'revealed') void mountStudyKit()
     fogDirty = true
     engine.value?.invalidate()
   },
@@ -225,6 +257,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onWindowResize)
   evictAllTextures()
   studyKit?.dispose()
+  studyAlbedo?.dispose()
   doll?.dispose()
   rig?.dispose()
   house?.dispose()
@@ -300,6 +333,10 @@ defineExpose({
   resetMetrics: () => engine.value?.resetMetrics(),
   dpr: () => engine.value?.renderer.getPixelRatio() ?? 0,
   planeHeightM: () => doll?.heightM ?? 0,
+  /* TEST-ONLY (SC-14① staging): expose the live scene so the harness can insert
+   * the pinned lita PaperDoll at the study seat. Inert accessor — production
+   * rendering is unchanged (no staging param -> no lita insert). */
+  stagingScene: () => engine.value,
   roomHeightM: () => ROOM_H,
   roomWidthM: () => ROOM_BY_KEY['study'].w,
   kitPropCount: () => studyKit?.propCount ?? 0,

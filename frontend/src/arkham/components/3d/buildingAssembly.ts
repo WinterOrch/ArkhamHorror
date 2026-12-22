@@ -12,7 +12,7 @@
  */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { buildRoomShell, tokenColor } from './roomShell'
+import { buildRoomShell, tokenColor, type StudyAlbedo } from './roomShell'
 import { HOUSE_ROOMS, SLAB_T, type HouseRoom, type RoomKey, type RoomState } from './houseLayout'
 
 const ROOM_D_MAX = Math.max(...HOUSE_ROOMS.map((r) => r.d))
@@ -91,14 +91,16 @@ function sealedVolume(room: HouseRoom): RoomVolume {
   }
 }
 
-function revealedVolume(room: HouseRoom): RoomVolume {
-  const shell = buildRoomShell()
+function revealedVolume(room: HouseRoom, studyAlbedo?: StudyAlbedo): RoomVolume {
+  /* WP25-10 ④: only the study binds the D9 wall/ceiling/floor albedo; other
+   * revealed rooms keep the generic color-mix shell. */
+  const shell = buildRoomShell(room.key === 'study' ? studyAlbedo : undefined)
   shell.group.position.set(room.cx, room.floorY, 0)
   return { key: room.key, state: 'revealed', group: shell.group, dispose: shell.dispose }
 }
 
-function volumeFor(room: HouseRoom, state: RoomState): RoomVolume {
-  if (state === 'revealed') return revealedVolume(room)
+function volumeFor(room: HouseRoom, state: RoomState, studyAlbedo?: StudyAlbedo): RoomVolume {
+  if (state === 'revealed') return revealedVolume(room, studyAlbedo)
   if (state === 'unrevealed-in-play') return blackVolume(room)
   return sealedVolume(room)
 }
@@ -112,13 +114,16 @@ export interface HouseAssembly {
   dispose: () => void
 }
 
-export function buildHouse(states: Record<RoomKey, RoomState>): HouseAssembly {
+export function buildHouse(
+  states: Record<RoomKey, RoomState>,
+  studyAlbedo?: StudyAlbedo,
+): HouseAssembly {
   const group = new THREE.Group()
   const disposables: { dispose: () => void }[] = []
   const rooms = {} as Record<RoomKey, RoomVolume>
 
   for (const room of HOUSE_ROOMS) {
-    const vol = volumeFor(room, states[room.key])
+    const vol = volumeFor(room, states[room.key], studyAlbedo)
     rooms[room.key] = vol
     /* WP25-8: tag the room volume so a raycast hit resolves to its room key. */
     vol.group.userData.roomKey = room.key
@@ -174,7 +179,7 @@ export function buildHouse(states: Record<RoomKey, RoomState>): HouseAssembly {
     group.remove(old.group)
     old.dispose()
     const room = HOUSE_ROOMS.find((r) => r.key === key)!
-    const vol = volumeFor(room, state)
+    const vol = volumeFor(room, state, studyAlbedo)
     rooms[key] = vol
     vol.group.userData.roomKey = key
     group.add(vol.group)

@@ -225,6 +225,8 @@ defineExpose({
     return buildingRef.value?.setCameraMode('focus', room as never)
   },
   states: () => buildingRef.value?.states() ?? null,
+  /* TEST-ONLY (SC-14① staging): delegate the building scene for the lita insert. */
+  stagingScene: () => buildingRef.value?.stagingScene() ?? null,
   raycastHits: (ndc: { x: number; y: number }) => buildingRef.value?.raycastHits(ndc) ?? [],
 })
 </script>
