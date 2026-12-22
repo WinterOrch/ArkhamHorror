@@ -1,6 +1,6 @@
 {
  "summary": {
-  "glbTotalBytes": 128188,
+  "glbTotalBytes": 92352,
   "glbBudgetOk": true,
   "decodedStagingBytes": 3744192,
   "stagingBudgetOk": true,
@@ -9,7 +9,7 @@
  "report": [
   {
    "file": "desk-lamp.glb",
-   "bytes": 47556,
+   "bytes": 43180,
    "nodes": {
     "partner-desk": {
      "atlas": "desk",
@@ -288,7 +288,7 @@
   },
   {
    "file": "wingback-chair.glb",
-   "bytes": 35276,
+   "bytes": 22312,
    "nodes": {
     "wingback-chair": {
      "atlas": "wingback",
@@ -475,7 +475,7 @@
   },
   {
    "file": "bookcase.glb",
-   "bytes": 45356,
+   "bytes": 26860,
    "nodes": {
     "bookcase": {
      "atlas": "bookcase",

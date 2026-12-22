@@ -10,7 +10,13 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import * as THREE from 'three'
 import { ThreeScene } from './threeScene'
-import { buildHouse, TextureRoomManager, type HouseAssembly } from './buildingAssembly'
+import {
+  buildHouse,
+  loadShellStrips,
+  TextureRoomManager,
+  type HouseAssembly,
+  type ShellStrips,
+} from './buildingAssembly'
 import { loadStudyAlbedo, type StudyAlbedo } from './roomShell'
 import { CameraRig, type CameraMode } from './cameraRig'
 import { buildPaperDoll, type PaperDoll } from './PaperDoll3D'
@@ -53,6 +59,7 @@ let studyKit: InsertedStudyKit | null = null
 /* WP25-10 ④: study wall/ceiling/floor albedo (D9 strips), owned here so the
  * textures persist across study room-state rebuilds (setRoomState). */
 let studyAlbedo: StudyAlbedo | null = null
+let shellStrips: ShellStrips | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
 let lastPromoteMs = 0
 let lastPromoteTotalMs = 0
@@ -205,7 +212,13 @@ onMounted(async () => {
         (t) => e.unregisterTexture(t),
       )
     }
-    house = buildHouse(states(), studyAlbedo ?? undefined)
+    /* WP25-10 ②③: half-res shell strips (roof/facade/clapboard/seal) bind the
+     * procedural shell upgrade; loaded for overview + focus (static assembly). */
+    shellStrips = await loadShellStrips(
+      (t) => e.registerTexture(t),
+      (t) => e.unregisterTexture(t),
+    )
+    house = buildHouse(states(), studyAlbedo ?? undefined, shellStrips ?? undefined)
     e.scene.add(house.group)
     textures = new TextureRoomManager((t) => e.registerTexture(t))
     rig = new CameraRig(e.camera, e)
@@ -262,6 +275,7 @@ onBeforeUnmount(() => {
   evictAllTextures()
   studyKit?.dispose()
   studyAlbedo?.dispose()
+  shellStrips?.dispose()
   doll?.dispose()
   rig?.dispose()
   house?.dispose()
@@ -398,10 +412,14 @@ defineExpose({
   inset: 0;
   z-index: 5;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
+  padding-bottom: 12px;
   color: var(--parchment-dim);
-  background: var(--surface-deep);
+  /* WP25-10 ③⑤: overview render bake 844x390 (true derivation, decoded 0;
+   * static CSS background, no runtime 3D decode). C1 cross-check t1g. */
+  background: var(--surface-deep) url('/diorama/poster-overview-844x390.png') center / cover
+    no-repeat;
   font-size: 14px;
 }
 .dkb-error {

@@ -123,10 +123,10 @@ test('A4 edge-extend guard: green-dominant bleed detected, normal edge passes', 
 
 /* ==== SIGNOFF-study real kit contract (t1c r5 10/10 PASS + convergence) ==== */
 
-test('study sub-ledger: glb 128188<=150KB, transfer/staging/GPU declared (WP25-10 ①② true-3D)', () => {
-  assert.equal(STUDY_SUBLEDGER.glbBytes, 128188)
+test('study sub-ledger: glb 92352<=150KB, transfer/staging/GPU declared (WP25-10 ①② true-3D)', () => {
+  assert.equal(STUDY_SUBLEDGER.glbBytes, 92352)
   assert.ok(STUDY_SUBLEDGER.glbBytes <= KIT_GLB_BUDGET_BYTES)
-  assert.equal(STUDY_SUBLEDGER.transferBytes, 161510)
+  assert.equal(STUDY_SUBLEDGER.transferBytes, 125674)
   assert.equal(STUDY_SUBLEDGER.decodedAlbedoStaging, 3744192)
   assert.equal(STUDY_SUBLEDGER.gpuTextureResident, 4991008)
 })

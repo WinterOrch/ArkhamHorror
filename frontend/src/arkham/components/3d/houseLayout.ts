@@ -41,6 +41,30 @@ export const ROOM_H = 2.8
 export const ROOM_D = 4
 export const SLAB_T = 0.2 /* floor slab thickness (m) */
 
+/* WP25-10 ② shell geometry upgrade v2 (t6 registration, single source; ±2%):
+ * pitched gable roof over the attic, clapboard facade + corner boards + water
+ * table, cornice + slab trim, baseboard + picture rail, the hallway stair, the
+ * chimney, public window openings, and the boarded seal + wax ring (replaces
+ * the diagonal red-X stripes). Clear height 2.80m; cellar clear height 2.20m. */
+export const SHELL = {
+  roofAngleDeg: 35,
+  roofRise: 2.1 /* ridge rise above the eave (m) */,
+  ridgeDatum: 6.35 /* ridge height above ground (m), registered facade datum */,
+  roofSlope: 4.03 /* rafter slope length (m) */,
+  facadeW: 6.35 /* gable facade width incl. overhang (m) */,
+  cornice: 0.15 /* cornice projection (m) */,
+  slabTrim: 0.25 /* floor-slab trim thickness (m) */,
+  baseboard: 0.12 /* baseboard height (m) */,
+  railH: 0.9 /* picture rail height (m) */,
+  stairRun: 4.0 /* stair total run (m), single source */,
+  stairSteps: 16,
+  stairRise: 2.8 /* stair total rise (m) = one storey */,
+  chimneyBase: 4.55 /* chimney base height (m) */,
+  chimneyTop: 5.75 /* chimney cap height (m) */,
+  clearH: 2.8 /* room clear height (m) */,
+  cellarH: 2.2 /* cellar clear height (m) */,
+} as const
+
 const GROUND = 0
 const UPPER = ROOM_H + SLAB_T
 const LOWER = -(ROOM_H + SLAB_T)
