@@ -1,0 +1,32 @@
+{
+ "version": "lane-edit-v2",
+ "char": "lita",
+ "bodyTopScaled": 76,
+ "hairTopScaled": 76,
+ "headTopScaled": 31,
+ "headAlphaTopScaled": 76,
+ "crownScaled": [
+  301,
+  76
+ ],
+ "crownAlpha": 255,
+ "offbodyPts": [],
+ "crownIsHairTop": true,
+ "hipIsPivot": true,
+ "denseGe8": true,
+ "declaredArcScaled": 669.9,
+ "declaredDevPct": 1.51,
+ "laneInnerChordScaled": 660.1,
+ "laneBackEdgeProxyScaled": 958.6,
+ "declaredVsLaneDevPct": 1.48,
+ "arcPlausible": true,
+ "monoY": true,
+ "maxHorizontalSegNative": 38,
+ "horizontalLe40": true,
+ "footPointNative": [
+  380,
+  1509
+ ],
+ "footIsContact": true,
+ "spineMorphPass": true
+}

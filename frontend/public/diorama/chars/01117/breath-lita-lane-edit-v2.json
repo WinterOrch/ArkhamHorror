@@ -1,0 +1,12 @@
+{
+ "1.01": {
+  "interiorHolePx": 0,
+  "junctionNotchPx": 0,
+  "silhouetteLostPx": 144
+ },
+ "0.99": {
+  "interiorHolePx": 0,
+  "junctionNotchPx": 0,
+  "silhouetteLostPx": 3
+ }
+}

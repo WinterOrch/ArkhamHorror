@@ -1,101 +1,153 @@
 {
   "char": "lita",
   "card": "01117",
-  "version": "v6r3",
-  "source": "lane-edit pinned (pins-lita-lane-edit 23 keys, REPORT-54)",
+  "version": "lane-edit-v3",
+  "source": "lane-edit-v3 pinned (36 keys, VERDICT-01117-v6r4 SC-15 zero-regression; armR sway +/-2.5 R11)",
   "assetPrefix": "/diorama/chars/01117/v1-lita-",
   "files": {
-    "dual-dark.png": {
-      "bytes": 307093,
-      "sha256": "9958f3aec2e0b160cc7cc37d82263bfe0ce49d34b7f57c06a2dfd2373cd1f04e"
+    "chars-lita-proc.json": {
+      "bytes": 9628,
+      "sha256": "141f80abc5781e429bc3e8dd8ded65a6049345b0fea058c653d030f2d24ae9dc"
+    },
+    "v1-lita-legs.scaled.raw": {
+      "bytes": 225896,
+      "sha256": "19de296f69fa0777984a552ea3fba1564493fd86a5282604941e44600a144d4a"
+    },
+    "v1-lita-legs.avif": {
+      "bytes": 18546,
+      "sha256": "50dddb21087ac3af754cd5f8f035e08b7deb8f93955b1d858cb4301c17530cc3"
+    },
+    "v1-lita-legs-mask.avif": {
+      "bytes": 792,
+      "sha256": "bc9caed7f553f8d199b6dbb5d979663e1567d72665226f70a8f90ed50d59afa7"
+    },
+    "v1-lita-legs-cutout.png": {
+      "bytes": 53949,
+      "sha256": "f306b62fc8b43c33b120bc225f0b84417a2451b8f83c1915e3a78033591d1ea2"
+    },
+    "v1-lita-torso.scaled.raw": {
+      "bytes": 810960,
+      "sha256": "4af861fb054a7e6a4989e69659635448af773da6004d6b7a1775a53c6f00d0da"
+    },
+    "v1-lita-torso.avif": {
+      "bytes": 70213,
+      "sha256": "f381811aa1d0232e5d52ca241d26d317f80224d41b10b0bc0421425f461f882e"
+    },
+    "v1-lita-torso-mask.avif": {
+      "bytes": 2720,
+      "sha256": "32ade526852dae3d72649e563a71292d83d276f8eb73d92c2929665050e8c53a"
+    },
+    "v1-lita-torso-cutout.png": {
+      "bytes": 184230,
+      "sha256": "3adc39bba3f7a150163b58b0eb45b70f770aa18c5fd577e8ee475036773d3b68"
+    },
+    "v1-lita-armL.scaled.raw": {
+      "bytes": 187044,
+      "sha256": "ff62beb67af95d0d3fbd979b0287789d0975e470558dec7c5734aed144cf4526"
+    },
+    "v1-lita-armL.avif": {
+      "bytes": 21323,
+      "sha256": "fda134c47b5b14e420f66047389a75398609887de99b7eeca45251561fd23740"
+    },
+    "v1-lita-armL-mask.avif": {
+      "bytes": 829,
+      "sha256": "6bc41ee113f3be100fef84f0f35bbab1e46bd07ddde32313ce9b3b86ee81e123"
+    },
+    "v1-lita-armL-cutout.png": {
+      "bytes": 53450,
+      "sha256": "2cf04cb27559ed07ee3346ba01b0198246a625bc0188242a133754ed312c571e"
+    },
+    "v1-lita-armR.scaled.raw": {
+      "bytes": 83108,
+      "sha256": "6063236aab26bb62ad0fdb0b0380ec5decdef700c907b233b9792360be16e7af"
+    },
+    "v1-lita-armR.avif": {
+      "bytes": 10603,
+      "sha256": "cdc28b68cd7a87b4d9554283f1ce8ed96845582edb010737d21c5b188795fbd8"
+    },
+    "v1-lita-armR-mask.avif": {
+      "bytes": 445,
+      "sha256": "b5ed4b900cddc4510aa0157c428f2c7d8d6f777f0600bf7520bfe1a51bceeb99"
+    },
+    "v1-lita-armR-cutout.png": {
+      "bytes": 29041,
+      "sha256": "f6ef5f8cee3f934e32f7f8c132c4b5df83fcd0ff6b591dfe446cc5b6568a82ad"
+    },
+    "v1-lita-head.scaled.raw": {
+      "bytes": 155040,
+      "sha256": "37d9d3f9416b80b5f8b67a4802df8c1074466328b2ae9f71a78abefa79107dda"
+    },
+    "v1-lita-head.avif": {
+      "bytes": 19112,
+      "sha256": "c21f1073bf162dc516bb2c6d6f8420bc6b932d021c93f6754b547d8e7b764e4b"
+    },
+    "v1-lita-head-mask.avif": {
+      "bytes": 715,
+      "sha256": "75b3698c4173ad96a826cb8e3499b7925246f4d3233eb60af94398d7303707c2"
+    },
+    "v1-lita-head-cutout.png": {
+      "bytes": 52531,
+      "sha256": "a77f9bd7acf32714633a756d6d2f77bba1313fdf1c1ea1cfa357fa3823ae2c9c"
+    },
+    "reassembled.raw": {
+      "bytes": 1656120,
+      "sha256": "9d6277ad34e93f9bd6fc0b5acb7bfe9d29d5632aa677afbdee443c596ca32728"
+    },
+    "reassembled.png": {
+      "bytes": 318278,
+      "sha256": "c21a96fcf847bfdf120fba711ffe4e00b8b951b4d1fd49bc4c66239943029a95"
+    },
+    "sway-preview.raw": {
+      "bytes": 1656120,
+      "sha256": "34d064302fffb021b0bd60c765eb7343026cb378aa2a215ea028ed23aac2a34b"
+    },
+    "sway-preview.png": {
+      "bytes": 320793,
+      "sha256": "6aaf7cd02b1d191f296c29404c61b477fd1d656a4ec290e31505e911e42045b0"
     },
     "dual-white.png": {
       "bytes": 314257,
       "sha256": "ea794860b101f380d7d5c3b886e74547dee238ae98938077e5fd7e4c7352154b"
     },
-    "reassembled.png": {
-      "bytes": 318278,
-      "sha256": "c21a96fcf847bfdf120fba711ffe4e00b8b951b4d1fd49bc4c66239943029a95"
+    "dual-dark.png": {
+      "bytes": 307093,
+      "sha256": "9958f3aec2e0b160cc7cc37d82263bfe0ce49d34b7f57c06a2dfd2373cd1f04e"
     },
     "sway-extreme-v1-lita-armL.png": {
       "bytes": 320840,
       "sha256": "b4ead1db4b0ef4e41baa9f800f8aeb6a4b551e9e7439d6950689bcbe9685c6a0"
     },
     "sway-extreme-v1-lita-armR.png": {
-      "bytes": 316016,
-      "sha256": "5a887aa5b372cac631084fd427ed7b752c86f02571a0aac40fff04edc5e49d86"
+      "bytes": 317471,
+      "sha256": "c2c004b0c92ba751e6f33bc990ffa573bbd6a5b7ab900082979017868bd52511"
     },
     "sway-extreme-v1-lita-head.png": {
-      "bytes": 317715,
-      "sha256": "ef374a1a2de98d2fdeec2390e94e3d00be1ec4e35469b92139817f17fb8dfd44"
+      "bytes": 317716,
+      "sha256": "e05c89c95cf8832f88a662ddedcd2194f5c2a98ef2fa91d3f326eee4119bc95d"
     },
-    "sway-preview.png": {
-      "bytes": 320899,
-      "sha256": "ec9b7b7d619f93fe60b8012ed8f3d1a886d542b1225865823c874974b37d52aa"
+    "metrics-lane-edit-v2.json": {
+      "bytes": 19558,
+      "sha256": "c1fc2523f4ef0133cda6b8639f5015289ef189532e2e97178a3aebc77ef98065"
     },
-    "v1-lita-armL-cutout.png": {
-      "bytes": 53450,
-      "sha256": "2cf04cb27559ed07ee3346ba01b0198246a625bc0188242a133754ed312c571e"
+    "breath-lita-lane-edit-v2.json": {
+      "bytes": 176,
+      "sha256": "b84482cc08b988bfb18b6b2a14d89f9837e62dc26a2c9489a1a8115ff3b1e07c"
     },
-    "v1-lita-armL-mask.avif": {
-      "bytes": 811,
-      "sha256": "52754e5dd100fe6c843f6bf4cba6f2ca40c3541d2e3e1bc3950cca59348dd6a3"
+    "envelope-lita-lane-edit-v2.json": {
+      "bytes": 365,
+      "sha256": "89b0de6728f8414cd61dd486be16bc7dc1b7891e49a7182d5c22d752baec057d"
     },
-    "v1-lita-armL.avif": {
-      "bytes": 21323,
-      "sha256": "fda134c47b5b14e420f66047389a75398609887de99b7eeca45251561fd23740"
+    "exec-diff-lita-lane-edit.json": {
+      "bytes": 923,
+      "sha256": "de489377160bf20bc002d77575cb441a00d384ba76e0328587db8de026131889"
     },
-    "v1-lita-armR-cutout.png": {
-      "bytes": 28110,
-      "sha256": "479af3e379b83418b7b9e91c67f7605712ac41558938dcf7ff48e99abbe86a9b"
+    "pins-lita-lane-edit.json": {
+      "bytes": 2185,
+      "sha256": "bab5840e9676f2bb1547c3aff6b0fe5d4164028be1d135120b8d0af9464695e2"
     },
-    "v1-lita-armR-mask.avif": {
-      "bytes": 430,
-      "sha256": "b5656c535f7f9a8651a528279bb21e71d639d29d5e47bb6dc6e23b8246ca201d"
-    },
-    "v1-lita-armR.avif": {
-      "bytes": 10247,
-      "sha256": "8154541b4a95d08040b5544e561faa7ec75418f4db43da8323663a7ec0c28818"
-    },
-    "v1-lita-head-cutout.png": {
-      "bytes": 52531,
-      "sha256": "a77f9bd7acf32714633a756d6d2f77bba1313fdf1c1ea1cfa357fa3823ae2c9c"
-    },
-    "v1-lita-head-mask.avif": {
-      "bytes": 706,
-      "sha256": "b717910ec18df15ba53536973a7be61eb903e886d003e480307e610955d5a7d0"
-    },
-    "v1-lita-head.avif": {
-      "bytes": 19112,
-      "sha256": "c21f1073bf162dc516bb2c6d6f8420bc6b932d021c93f6754b547d8e7b764e4b"
-    },
-    "v1-lita-legs-cutout.png": {
-      "bytes": 53949,
-      "sha256": "f306b62fc8b43c33b120bc225f0b84417a2451b8f83c1915e3a78033591d1ea2"
-    },
-    "v1-lita-legs-mask.avif": {
-      "bytes": 783,
-      "sha256": "a734acdd8f30d0d427b78a546473cf9dd7c899e25f16fdec1041507bed4dd9e7"
-    },
-    "v1-lita-legs.avif": {
-      "bytes": 18546,
-      "sha256": "50dddb21087ac3af754cd5f8f035e08b7deb8f93955b1d858cb4301c17530cc3"
-    },
-    "v1-lita-torso-cutout.png": {
-      "bytes": 181595,
-      "sha256": "42711d42996c436fc22ebca260f4e9513cff8df702e619e3dc438ba782da4c4a"
-    },
-    "v1-lita-torso-mask.avif": {
-      "bytes": 2631,
-      "sha256": "ca5aac64d5b513500409a623ce6f93e55f9fa675101c38c877575b9b2c07c5f0"
-    },
-    "v1-lita-torso.avif": {
-      "bytes": 69170,
-      "sha256": "5e71dd1605f7e0b9fc9778088e04171499463b91c785e7a4d8d98dbf7c58cce1"
-    },
-    "chars-lita-proc.json": {
-      "bytes": 9508,
-      "sha256": "f41b673c7bca599813ba5786d0b7ffcc4c180b25a873d6b4eac66b37072a8d29"
+    "polyline-lita-lane-edit-v2.json": {
+      "bytes": 614,
+      "sha256": "d6ae840c5ceb71685efa532600f8eec8708c06c16b472182f56ee238b402ae06"
     }
   }
 }

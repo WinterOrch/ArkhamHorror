@@ -285,8 +285,12 @@ export const GHOUL_V6R6_LAYERS: RigLayer[] = [
 /* Backward-compatible alias for the prior placeholder render-height anchor. */
 export const GHOUL_PLACEHOLDER_RENDER_HEIGHT_M = GHOUL_RENDER_HEIGHT_M
 
-/* Lita Chantler v6r3 five-layer rig (VERDICT-01117-v6r3 PASS + REPORT-54 t18
- * full-chain confirmation; lane-edit-v2 pinned bytes, public/diorama/chars/01117/).
+/* Lita Chantler five-layer rig (VERDICT-01117-v6r3 PASS + REPORT-54 t18
+ * full-chain confirmation; lane-edit-v3 pinned bytes, t1b VERDICT-01117-v6r4
+ * supplemental PASS / SC-15 zero-regression, public/diorama/chars/01117/).
+ * v3 integration (R11): armR sway restored +/-2.5deg; masks re-derived binary
+ * lossless from cutout alpha (DEVIATION-WP25-LITA-V3-MASK-LOSSY); armR plane
+ * spans the padded 79x263 texture (DEVIATION-WP25-LITA-V3-ARMR-GEOM).
  * Metric config from the lane proc: 400px/m, ground pivot [557,1510], declared
  * render height 706px/400 = 1.765m (anatomical 1.65m, poseReduction 1.0). Motion:
  * legs static / torso breath / armL+armR+head sway (lita armR SWAYS, unlike
@@ -340,13 +344,20 @@ export const LITA_V6R3_LAYERS: RigLayer[] = [
   {
     name: 'armR',
     z: 4,
-    scaled: [58, 260],
-    offsetScaled: [338, 191],
-    pivotScaledInLayer: [14, 8],
+    /* lane-edit-v3: armR cutout carries a transparent sway pad (content bbox
+     * [11,2,68,261] in a 79x263 frame = pad L11/T2/R11/B2). The plane spans the
+     * FULL padded texture so the +/-2.5deg sway (R11) has rotation headroom;
+     * offset/pivot shift by the pad so the content + world pivot [352,199]
+     * (pivotNative [724,409]) stay anchored exactly as v6r3. The pinned
+     * manifest layerPlacement still labels the stale content bbox [58,260]
+     * (DEVIATION-WP25-LITA-V3-ARMR-GEOM, reported to t6/t1b). */
+    scaled: [79, 263],
+    offsetScaled: [327, 189],
+    pivotScaledInLayer: [25, 10],
     pivotNative: [724, 409],
-    nativeBbox: [697, 395, 812, 925],
+    nativeBbox: [672, 388, 834, 929],
     cornersAlpha: [0, 0, 0, 0],
-    decodedBytes: 60320,
+    decodedBytes: 83108,
     motion: 'sway',
   },
   {

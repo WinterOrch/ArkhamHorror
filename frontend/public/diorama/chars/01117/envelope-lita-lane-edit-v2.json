@@ -1,0 +1,32 @@
+{
+ "char": "lita",
+ "version": "lane-edit-v2",
+ "pivotScaled": [
+  208.8,
+  192.3
+ ],
+ "flamePx": 4853,
+ "flameBboxRest": [
+  115,
+  29,
+  223,
+  120
+ ],
+ "requiredCanvasBounds": [
+  109,
+  26,
+  232,
+  125
+ ],
+ "procCanvasBounds": [
+  104,
+  22,
+  246,
+  348
+ ],
+ "leftPass": true,
+ "topPass": true,
+ "rightPass": true,
+ "bottomPass": true,
+ "envelopePass": true
+}

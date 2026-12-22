@@ -162,10 +162,13 @@ export async function buildPaperDoll(opts: PaperDollOptions): Promise<PaperDoll>
   let flinchUntil = 0
   let engaged = false
   let facedown = false
-  const swayLayers: LayerName[] = ['armL', 'head']
+  /* SPEC v1.1 R11: sway layers derived from the rig motion declaration (not
+   * hardcoded). Roland/ghoul armR motion 'locked' -> armL+head only (zero change);
+   * lita armR motion 'sway' -> armL+armR+head sway +/-2.5deg (R11 restore). */
+  const swayLayers = layers.filter((l) => l.motion === 'sway').map((l) => l.name)
 
   const update = (t: number) => {
-    /* idle micro-sway +/-2.5deg on armL + head (armR locked, legs static). */
+    /* idle micro-sway +/-2.5deg on the declared sway layers (motion-driven). */
     swayDeg = clampSway(Math.sin(t * 1.1) * SWAY_MAX_DEG)
     for (const name of swayLayers) pivots[name].rotation.z = swayDeg * DEG
     /* torso breath-only: subtle scale.y, no rotation. */

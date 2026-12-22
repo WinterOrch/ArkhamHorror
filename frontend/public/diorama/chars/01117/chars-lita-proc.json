@@ -1,7 +1,7 @@
 {
  "char": "lita",
  "card": "01117",
- "version": "lane-edit-v2",
+ "version": "lane-edit-v3",
  "canvas": [
   555,
   746
@@ -191,16 +191,16 @@
     925
    ],
    "scaled": [
-    58,
-    260
+    79,
+    263
    ],
    "offsetScaled": [
-    338,
-    191
+    328,
+    190
    ],
    "pivotScaledInLayer": [
-    14,
-    8
+    24,
+    9
    ],
    "cornersAlpha": [
     0,
@@ -327,6 +327,15 @@
   "dual-white.png": "5a7c62840263b42eb4b053a3a1cafd8b9db1179f45bff53b42646cbec00854b8",
   "dual-dark.png": "9028f75b6fe706f92439bffc77e3c97775754eb09e01168ecd6714c88e544880"
  },
- "exportCustody": "lane (CHAR-EXPORT-CUSTODY SO-AD); blend v2 proper-over single source",
- "armLPadded": true
+ "exportCustody": "lane (CHAR-EXPORT-CUSTODY SO-AD; v1.1 \u00a715 SO-AR); alpha-lock; blend v1 max SC-13",
+ "armLPadded": true,
+ "armRPadded": true,
+ "rigAngles": {
+  "armL": 2.5,
+  "armR": [
+   -2.5,
+   2.5
+  ],
+  "head": 2.5
+ }
 }

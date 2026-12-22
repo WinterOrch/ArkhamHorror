@@ -1,0 +1,42 @@
+{
+ "char": "lita",
+ "prev": "reexport",
+ "new": "lane-edit",
+ "assetKeys": 27,
+ "changedAssets": [
+  "dual-dark.png",
+  "dual-white.png",
+  "reassembled.png",
+  "sway-extreme-v1-lita-armL.png",
+  "sway-extreme-v1-lita-armR.png",
+  "sway-extreme-v1-lita-head.png",
+  "sway-preview.png",
+  "v1-lita-armL-cutout.png",
+  "v1-lita-armL-mask.avif",
+  "v1-lita-armL.avif",
+  "v1-lita-armR-mask.avif",
+  "v1-lita-armR.avif",
+  "v1-lita-head-cutout.png",
+  "v1-lita-head-mask.avif",
+  "v1-lita-head.avif",
+  "v1-lita-legs-mask.avif",
+  "v1-lita-legs.avif",
+  "v1-lita-torso-cutout.png",
+  "v1-lita-torso-mask.avif",
+  "v1-lita-torso.avif",
+  "view-focus.png",
+  "view-fog.png",
+  "view-landscape.png",
+  "view-overview.png"
+ ],
+ "procChanged": true,
+ "procOnlyRetag": false,
+ "missingKeys": [
+  "view-focus.png",
+  "view-fog.png",
+  "view-landscape.png",
+  "view-overview.png"
+ ],
+ "execDiffPass": true,
+ "autoFailZeroDiff": false
+}

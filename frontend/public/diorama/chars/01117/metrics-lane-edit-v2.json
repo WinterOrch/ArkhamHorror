@@ -1,0 +1,1472 @@
+{
+ "lita": {
+  "char": "lita",
+  "canvas": [
+   555,
+   746
+  ],
+  "layers": {
+   "v1-lita-legs": {
+    "cornersAlpha": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fringe": {
+     "haloThicknessPx": 1,
+     "ring1Px": 677,
+     "connectedLobePx": 0,
+     "detachedSpecks": [],
+     "detachedSpeckCount": 0,
+     "specksAlphaGt8": 0,
+     "pass": true
+    },
+    "pivotNative": [
+     570,
+     650
+    ],
+    "nativeBbox": [
+     296,
+     1134,
+     909,
+     1510
+    ]
+   },
+   "v1-lita-torso": {
+    "cornersAlpha": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fringe": {
+     "haloThicknessPx": 1,
+     "ring1Px": 2219,
+     "connectedLobePx": 0,
+     "detachedSpecks": [],
+     "detachedSpeckCount": 0,
+     "specksAlphaGt8": 0,
+     "pass": true
+    },
+    "pivotNative": [
+     570,
+     650
+    ],
+    "nativeBbox": [
+     236,
+     60,
+     909,
+     1334
+    ]
+   },
+   "v1-lita-armL": {
+    "cornersAlpha": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fringe": {
+     "haloThicknessPx": 1,
+     "ring1Px": 975,
+     "connectedLobePx": 0,
+     "detachedSpecks": [],
+     "detachedSpeckCount": 0,
+     "specksAlphaGt8": 0,
+     "pass": true
+    },
+    "pivotNative": [
+     429,
+     395
+    ],
+    "nativeBbox": [
+     236,
+     60,
+     505,
+     715
+    ]
+   },
+   "v1-lita-armR": {
+    "cornersAlpha": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fringe": {
+     "haloThicknessPx": 1,
+     "ring1Px": 223,
+     "connectedLobePx": 0,
+     "detachedSpecks": [],
+     "detachedSpeckCount": 0,
+     "specksAlphaGt8": 0,
+     "pass": true
+    },
+    "pivotNative": [
+     724,
+     409
+    ],
+    "nativeBbox": [
+     697,
+     395,
+     812,
+     925
+    ]
+   },
+   "v1-lita-head": {
+    "cornersAlpha": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fringe": {
+     "haloThicknessPx": 1,
+     "ring1Px": 839,
+     "connectedLobePx": 0,
+     "detachedSpecks": [],
+     "detachedSpeckCount": 0,
+     "specksAlphaGt8": 0,
+     "pass": true
+    },
+    "pivotNative": [
+     590,
+     375
+    ],
+    "nativeBbox": [
+     380,
+     71,
+     766,
+     480
+    ]
+   }
+  },
+  "reassembly": {
+   "alphaIoU_gt127": 0.9999,
+   "alphaIoU_gt0": 1.0,
+   "restOpaquePx": 120437,
+   "sourceOpaquePx": 120435,
+   "restVsSourceXor127Px": 13,
+   "restCrackComponents": [
+    {
+     "px": 5,
+     "bbox": [
+      138,
+      135,
+      141,
+      137
+     ]
+    },
+    {
+     "px": 4,
+     "bbox": [
+      129,
+      124,
+      131,
+      125
+     ]
+    },
+    {
+     "px": 2,
+     "bbox": [
+      227,
+      191,
+      228,
+      191
+     ]
+    },
+    {
+     "px": 1,
+     "bbox": [
+      272,
+      47,
+      272,
+      47
+     ]
+    },
+    {
+     "px": 1,
+     "bbox": [
+      314,
+      212,
+      314,
+      212
+     ]
+    }
+   ]
+  },
+  "sway": {
+   "interiorHolePx": 1231,
+   "holeComponents": [
+    {
+     "px": 1229,
+     "bbox": [
+      339,
+      237,
+      348,
+      449
+     ]
+    },
+    {
+     "px": 2,
+     "bbox": [
+      379,
+      450,
+      380,
+      450
+     ]
+    }
+   ],
+   "junctionNotchPx": 1231,
+   "junctionComponents": [
+    {
+     "px": 1229,
+     "bbox": [
+      339,
+      237,
+      348,
+      449
+     ]
+    },
+    {
+     "px": 2,
+     "bbox": [
+      379,
+      450,
+      380,
+      450
+     ]
+    }
+   ],
+   "junctionScopedHolePx": 0,
+   "junctionScopedHoleComps": [],
+   "junctionScopedNotchPx": 0,
+   "junctionScopedNotchComps": [],
+   "silhouetteLostPx": 1452
+  },
+  "g2b": {
+   "reassembledDetached": [],
+   "layerDetached": [
+    {
+     "v1-lita-torso": [
+      {
+       "px": 1625,
+       "bbox": [
+        0,
+        0,
+        108,
+        122
+       ]
+      },
+      {
+       "px": 690,
+       "bbox": [
+        187,
+        47,
+        273,
+        294
+       ]
+      },
+      {
+       "px": 419,
+       "bbox": [
+        111,
+        67,
+        156,
+        162
+       ]
+      },
+      {
+       "px": 316,
+       "bbox": [
+        241,
+        546,
+        326,
+        619
+       ]
+      },
+      {
+       "px": 313,
+       "bbox": [
+        178,
+        83,
+        210,
+        115
+       ]
+      },
+      {
+       "px": 285,
+       "bbox": [
+        22,
+        175,
+        111,
+        302
+       ]
+      },
+      {
+       "px": 208,
+       "bbox": [
+        196,
+        101,
+        213,
+        128
+       ]
+      },
+      {
+       "px": 205,
+       "bbox": [
+        51,
+        108,
+        109,
+        198
+       ]
+      },
+      {
+       "px": 164,
+       "bbox": [
+        31,
+        124,
+        52,
+        173
+       ]
+      },
+      {
+       "px": 120,
+       "bbox": [
+        249,
+        379,
+        256,
+        410
+       ]
+      },
+      {
+       "px": 116,
+       "bbox": [
+        29,
+        551,
+        66,
+        619
+       ]
+      },
+      {
+       "px": 115,
+       "bbox": [
+        37,
+        171,
+        50,
+        190
+       ]
+      },
+      {
+       "px": 70,
+       "bbox": [
+        200,
+        575,
+        212,
+        619
+       ]
+      },
+      {
+       "px": 63,
+       "bbox": [
+        19,
+        41,
+        32,
+        54
+       ]
+      },
+      {
+       "px": 56,
+       "bbox": [
+        66,
+        152,
+        71,
+        168
+       ]
+      },
+      {
+       "px": 48,
+       "bbox": [
+        107,
+        586,
+        139,
+        601
+       ]
+      },
+      {
+       "px": 42,
+       "bbox": [
+        158,
+        47,
+        185,
+        65
+       ]
+      },
+      {
+       "px": 39,
+       "bbox": [
+        205,
+        133,
+        217,
+        149
+       ]
+      },
+      {
+       "px": 25,
+       "bbox": [
+        49,
+        159,
+        55,
+        167
+       ]
+      },
+      {
+       "px": 25,
+       "bbox": [
+        34,
+        171,
+        41,
+        179
+       ]
+      },
+      {
+       "px": 24,
+       "bbox": [
+        183,
+        126,
+        187,
+        135
+       ]
+      },
+      {
+       "px": 19,
+       "bbox": [
+        101,
+        603,
+        106,
+        619
+       ]
+      },
+      {
+       "px": 17,
+       "bbox": [
+        55,
+        18,
+        60,
+        23
+       ]
+      },
+      {
+       "px": 16,
+       "bbox": [
+        45,
+        30,
+        50,
+        36
+       ]
+      },
+      {
+       "px": 13,
+       "bbox": [
+        173,
+        119,
+        176,
+        124
+       ]
+      },
+      {
+       "px": 10,
+       "bbox": [
+        54,
+        30,
+        57,
+        33
+       ]
+      },
+      {
+       "px": 10,
+       "bbox": [
+        73,
+        30,
+        75,
+        33
+       ]
+      },
+      {
+       "px": 9,
+       "bbox": [
+        198,
+        99,
+        200,
+        102
+       ]
+      },
+      {
+       "px": 9,
+       "bbox": [
+        258,
+        387,
+        261,
+        389
+       ]
+      },
+      {
+       "px": 8,
+       "bbox": [
+        51,
+        188,
+        53,
+        190
+       ]
+      },
+      {
+       "px": 8,
+       "bbox": [
+        268,
+        381,
+        269,
+        384
+       ]
+      },
+      {
+       "px": 7,
+       "bbox": [
+        136,
+        156,
+        139,
+        157
+       ]
+      },
+      {
+       "px": 7,
+       "bbox": [
+        56,
+        176,
+        58,
+        178
+       ]
+      },
+      {
+       "px": 6,
+       "bbox": [
+        227,
+        109,
+        228,
+        112
+       ]
+      },
+      {
+       "px": 6,
+       "bbox": [
+        225,
+        117,
+        226,
+        120
+       ]
+      },
+      {
+       "px": 6,
+       "bbox": [
+        180,
+        121,
+        182,
+        125
+       ]
+      },
+      {
+       "px": 6,
+       "bbox": [
+        56,
+        162,
+        59,
+        163
+       ]
+      },
+      {
+       "px": 6,
+       "bbox": [
+        73,
+        163,
+        74,
+        165
+       ]
+      },
+      {
+       "px": 6,
+       "bbox": [
+        246,
+        384,
+        248,
+        386
+       ]
+      },
+      {
+       "px": 5,
+       "bbox": [
+        170,
+        116,
+        171,
+        118
+       ]
+      },
+      {
+       "px": 5,
+       "bbox": [
+        43,
+        193,
+        44,
+        195
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        27,
+        53,
+        28,
+        54
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        15,
+        59,
+        16,
+        60
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        230,
+        100,
+        231,
+        101
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        176,
+        112,
+        177,
+        113
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        178,
+        134,
+        179,
+        135
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        193,
+        143,
+        194,
+        144
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        171,
+        153,
+        172,
+        154
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        35,
+        170,
+        36,
+        171
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        52,
+        173,
+        53,
+        174
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        250,
+        374,
+        251,
+        375
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        266,
+        390,
+        267,
+        392
+       ]
+      },
+      {
+       "px": 4,
+       "bbox": [
+        258,
+        391,
+        259,
+        392
+       ]
+      },
+      {
+       "px": 3,
+       "bbox": [
+        31,
+        48,
+        32,
+        49
+       ]
+      },
+      {
+       "px": 3,
+       "bbox": [
+        34,
+        91,
+        35,
+        92
+       ]
+      },
+      {
+       "px": 3,
+       "bbox": [
+        216,
+        118,
+        217,
+        119
+       ]
+      },
+      {
+       "px": 3,
+       "bbox": [
+        193,
+        127,
+        194,
+        128
+       ]
+      },
+      {
+       "px": 3,
+       "bbox": [
+        189,
+        129,
+        190,
+        130
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "footAnchor": {
+   "footLineNativeY": 1508,
+   "contactSpanNativeX": [
+    308,
+    799
+   ],
+   "groundPivotNativeDeclared": [
+    557,
+    1510
+   ],
+   "pass": true,
+   "declaredPivots": {
+    "v1-lita-legs": [
+     570,
+     650
+    ],
+    "v1-lita-torso": [
+     570,
+     650
+    ],
+    "v1-lita-armL": [
+     429,
+     395
+    ],
+    "v1-lita-armR": [
+     724,
+     409
+    ],
+    "v1-lita-head": [
+     590,
+     375
+    ]
+   }
+  },
+  "sourcePlacement": {
+   "unionBboxNative": [
+    236,
+    60,
+    909,
+    1510
+   ],
+   "offsetScaled": [
+    115,
+    29
+   ],
+   "scaled": [
+    328,
+    706
+   ]
+  },
+  "worldScale": {
+   "renderHeightPxMeasured": 706,
+   "charTopScaledMeasured": 29,
+   "declared": {
+    "charHeightPx": 706,
+    "charTopScaled": 29,
+    "renderHeightPx": null,
+    "poseReductionFactor": 1.0,
+    "anatomicalHeightPx": 660,
+    "anatomicalHeightM": 1.65,
+    "anatomicalPolylineNative": [
+     [
+      619,
+      156
+     ],
+     [
+      590,
+      375
+     ],
+     [
+      570,
+      650
+     ],
+     [
+      532,
+      822
+     ],
+     [
+      494,
+      994
+     ],
+     [
+      456,
+      1165
+     ],
+     [
+      418,
+      1337
+     ],
+     [
+      380,
+      1509
+     ]
+    ]
+   },
+   "polylineScaledLength": 669.9,
+   "checks": {
+    "charHeight_vs_renderH": true,
+    "charTop_vs_measured": true,
+    "canvasH_vs_declared": true,
+    "anatomicalPolyline_vs_registered": true,
+    "polyline_onbody": true,
+    "polyline_crown_is_hairtop": true,
+    "polyline_hip_is_pivot": true,
+    "dense_arc_vs_anatomical": true,
+    "bodyRenderH_vs_declared": true,
+    "bboxRenderH_vs_declared": true,
+    "reduction_is_body_over_anatomical": true,
+    "A13_bodyH_vs_anat_x_reduction": true,
+    "anatM_px_consistency": true
+   },
+   "denseArcScaled": 669.9,
+   "offbodyPts": [],
+   "bodyRenderHMeasured": 659,
+   "hairTopScaled": 76,
+   "bodyTopScaledMeasured": 76
+  },
+  "ledger": {
+   "transferBytes": 45300,
+   "decodedBytes": 1422988,
+   "filesComplete": true
+  },
+  "gates": {
+   "G1": {
+    "value": 0.9999,
+    "secondary_gt0": 1.0,
+    "pass": true,
+    "deviation": "DEVIATION-WP25-LITA-COMPOSITE (SO-AB): lita xor<=1000 lane straight-blend"
+   },
+   "G2": {
+    "value": {
+     "haloThicknessPx": 1,
+     "specksAlphaGt8": 0
+    },
+    "pass": true
+   },
+   "G3": {
+    "bad": [],
+    "pass": true
+   },
+   "G2b": {
+    "reassembledDetached": [],
+    "layerDetachedInfo": [
+     {
+      "v1-lita-torso": [
+       {
+        "px": 1625,
+        "bbox": [
+         0,
+         0,
+         108,
+         122
+        ]
+       },
+       {
+        "px": 690,
+        "bbox": [
+         187,
+         47,
+         273,
+         294
+        ]
+       },
+       {
+        "px": 419,
+        "bbox": [
+         111,
+         67,
+         156,
+         162
+        ]
+       },
+       {
+        "px": 316,
+        "bbox": [
+         241,
+         546,
+         326,
+         619
+        ]
+       },
+       {
+        "px": 313,
+        "bbox": [
+         178,
+         83,
+         210,
+         115
+        ]
+       },
+       {
+        "px": 285,
+        "bbox": [
+         22,
+         175,
+         111,
+         302
+        ]
+       },
+       {
+        "px": 208,
+        "bbox": [
+         196,
+         101,
+         213,
+         128
+        ]
+       },
+       {
+        "px": 205,
+        "bbox": [
+         51,
+         108,
+         109,
+         198
+        ]
+       },
+       {
+        "px": 164,
+        "bbox": [
+         31,
+         124,
+         52,
+         173
+        ]
+       },
+       {
+        "px": 120,
+        "bbox": [
+         249,
+         379,
+         256,
+         410
+        ]
+       },
+       {
+        "px": 116,
+        "bbox": [
+         29,
+         551,
+         66,
+         619
+        ]
+       },
+       {
+        "px": 115,
+        "bbox": [
+         37,
+         171,
+         50,
+         190
+        ]
+       },
+       {
+        "px": 70,
+        "bbox": [
+         200,
+         575,
+         212,
+         619
+        ]
+       },
+       {
+        "px": 63,
+        "bbox": [
+         19,
+         41,
+         32,
+         54
+        ]
+       },
+       {
+        "px": 56,
+        "bbox": [
+         66,
+         152,
+         71,
+         168
+        ]
+       },
+       {
+        "px": 48,
+        "bbox": [
+         107,
+         586,
+         139,
+         601
+        ]
+       },
+       {
+        "px": 42,
+        "bbox": [
+         158,
+         47,
+         185,
+         65
+        ]
+       },
+       {
+        "px": 39,
+        "bbox": [
+         205,
+         133,
+         217,
+         149
+        ]
+       },
+       {
+        "px": 25,
+        "bbox": [
+         49,
+         159,
+         55,
+         167
+        ]
+       },
+       {
+        "px": 25,
+        "bbox": [
+         34,
+         171,
+         41,
+         179
+        ]
+       },
+       {
+        "px": 24,
+        "bbox": [
+         183,
+         126,
+         187,
+         135
+        ]
+       },
+       {
+        "px": 19,
+        "bbox": [
+         101,
+         603,
+         106,
+         619
+        ]
+       },
+       {
+        "px": 17,
+        "bbox": [
+         55,
+         18,
+         60,
+         23
+        ]
+       },
+       {
+        "px": 16,
+        "bbox": [
+         45,
+         30,
+         50,
+         36
+        ]
+       },
+       {
+        "px": 13,
+        "bbox": [
+         173,
+         119,
+         176,
+         124
+        ]
+       },
+       {
+        "px": 10,
+        "bbox": [
+         54,
+         30,
+         57,
+         33
+        ]
+       },
+       {
+        "px": 10,
+        "bbox": [
+         73,
+         30,
+         75,
+         33
+        ]
+       },
+       {
+        "px": 9,
+        "bbox": [
+         198,
+         99,
+         200,
+         102
+        ]
+       },
+       {
+        "px": 9,
+        "bbox": [
+         258,
+         387,
+         261,
+         389
+        ]
+       },
+       {
+        "px": 8,
+        "bbox": [
+         51,
+         188,
+         53,
+         190
+        ]
+       },
+       {
+        "px": 8,
+        "bbox": [
+         268,
+         381,
+         269,
+         384
+        ]
+       },
+       {
+        "px": 7,
+        "bbox": [
+         136,
+         156,
+         139,
+         157
+        ]
+       },
+       {
+        "px": 7,
+        "bbox": [
+         56,
+         176,
+         58,
+         178
+        ]
+       },
+       {
+        "px": 6,
+        "bbox": [
+         227,
+         109,
+         228,
+         112
+        ]
+       },
+       {
+        "px": 6,
+        "bbox": [
+         225,
+         117,
+         226,
+         120
+        ]
+       },
+       {
+        "px": 6,
+        "bbox": [
+         180,
+         121,
+         182,
+         125
+        ]
+       },
+       {
+        "px": 6,
+        "bbox": [
+         56,
+         162,
+         59,
+         163
+        ]
+       },
+       {
+        "px": 6,
+        "bbox": [
+         73,
+         163,
+         74,
+         165
+        ]
+       },
+       {
+        "px": 6,
+        "bbox": [
+         246,
+         384,
+         248,
+         386
+        ]
+       },
+       {
+        "px": 5,
+        "bbox": [
+         170,
+         116,
+         171,
+         118
+        ]
+       },
+       {
+        "px": 5,
+        "bbox": [
+         43,
+         193,
+         44,
+         195
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         27,
+         53,
+         28,
+         54
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         15,
+         59,
+         16,
+         60
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         230,
+         100,
+         231,
+         101
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         176,
+         112,
+         177,
+         113
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         178,
+         134,
+         179,
+         135
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         193,
+         143,
+         194,
+         144
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         171,
+         153,
+         172,
+         154
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         35,
+         170,
+         36,
+         171
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         52,
+         173,
+         53,
+         174
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         250,
+         374,
+         251,
+         375
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         266,
+         390,
+         267,
+         392
+        ]
+       },
+       {
+        "px": 4,
+        "bbox": [
+         258,
+         391,
+         259,
+         392
+        ]
+       },
+       {
+        "px": 3,
+        "bbox": [
+         31,
+         48,
+         32,
+         49
+        ]
+       },
+       {
+        "px": 3,
+        "bbox": [
+         34,
+         91,
+         35,
+         92
+        ]
+       },
+       {
+        "px": 3,
+        "bbox": [
+         216,
+         118,
+         217,
+         119
+        ]
+       },
+       {
+        "px": 3,
+        "bbox": [
+         193,
+         127,
+         194,
+         128
+        ]
+       },
+       {
+        "px": 3,
+        "bbox": [
+         189,
+         129,
+         190,
+         130
+        ]
+       }
+      ]
+     }
+    ],
+    "pass": true
+   },
+   "G4": {
+    "interiorHolePx": 0,
+    "junctionNotchPx": 0,
+    "globalInfoHoles": 1231,
+    "globalInfoNotch": 1231,
+    "pass": true
+   },
+   "G5": {
+    "pass": true,
+    "declared": [
+     557,
+     1510
+    ],
+    "measuredFootY": 1508
+   },
+   "G6": "manual per-feature tick vs signed brief",
+   "G7": {
+    "pass": true
+   }
+  }
+ }
+}
