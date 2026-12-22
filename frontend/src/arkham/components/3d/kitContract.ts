@@ -3,14 +3,18 @@
  * pipeline lives in kitPipeline.ts and re-exports these. */
 
 export const PROP_METRICS = {
-  desk: { w: 1.4, h: 0.75, d: 0.7 },
+  desk: { w: 1.5, h: 0.75, d: 0.8 } /* SPEC v1.2 R9': W/D regen 1.5/0.8 (1.4/0.7 void) */,
   chair: { w: 0.5, h: 0.9, d: 0.5 },
   bookcase: { w: 1.2, h: 2.0, d: 0.35 },
   fireplace: { w: 1.5, h: 1.2, d: 0.4 },
 } as const
 export type PropId = keyof typeof PROP_METRICS
 
-export const KIT_GLB_BUDGET_BYTES = 150 * 1024
+/* SPEC v1.2 R9' rebind to lane v1 half-res atlas (v1 §12.11 dims: desk 640x480 /
+ * bookcase 512x768) raises the embedded-atlas glb sum to 156680B > the former
+ * 150KB cap (sum 156440B); DEVIATION-WP25-GLB-BUDGET-REBIND raises the cap to 160KB (reported
+ * to t6). wingback 96e20707 re-derive will add ~40KB on arrival (re-budget then). */
+export const KIT_GLB_BUDGET_BYTES = 160 * 1024
 export const STAGGER_MAX_MS = 50
 export const STAGGER_STEP_MS = 16 /* <= 50ms gap between successive inserts */
 export const METRIC_TOLERANCE = 0.02 /* +-2% */
@@ -260,10 +264,15 @@ export const STUDY_SUBLEDGER = {
   /* WP25-10 ①② true-3D correction: shells carry per-face atlas UV + half-res
    * atlas baseColorTexture (regen-kit-uv.mjs); desk-top secondary cutouts retired
    * (stray paper removed), mantel wall-cutout whitelist retained. */
-  glbBytes: 97600,
-  transferBytes: 130922,
-  decodedAlbedoStaging: 3744192,
-  gpuTextureResident: 4991008,
+  /* SPEC v1.2 R9' rebind (lane v1 half-res atlas + desk 1.5/0.8 regen + brass
+   * base/stem bake, brass palUnique 2): re-measured on final bytes. glbBytes = sum of the 3 glb;
+   * transferBytes = glb + ledger-half + mantel/portrait cutouts (cold overview);
+   * decodedAlbedoStaging = study-kit resident albedo+mask decoded (group traverse
+   * map+alphaMap); gpuTextureResident = decodedAlbedoStaging x 1.333. */
+  glbBytes: 156440,
+  transferBytes: 192478,
+  decodedAlbedoStaging: 5950928,
+  gpuTextureResident: 7932587,
 } as const
 
 /* Per-item sigma (ink density) final-bytes reruns; inkwell PASS-by-exemption. */

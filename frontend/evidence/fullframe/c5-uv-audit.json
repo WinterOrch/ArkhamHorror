@@ -1,15 +1,15 @@
 {
  "summary": {
-  "glbTotalBytes": 97600,
+  "glbTotalBytes": 156440,
   "glbBudgetOk": true,
-  "decodedStagingBytes": 3744192,
+  "decodedStagingBytes": 5950928,
   "stagingBudgetOk": true,
   "allUvCellOk": true
  },
  "report": [
   {
    "file": "desk-lamp.glb",
-   "bytes": 41508,
+   "bytes": 66128,
    "nodes": {
     "partner-desk": {
      "atlas": "desk",
@@ -24,7 +24,7 @@
      }
     },
     "banker-lamp-base": {
-     "atlas": "lamp",
+     "atlas": "brass",
      "kind": "cyl32",
      "uvCellOk": true,
      "faces": {
@@ -47,7 +47,7 @@
      }
     },
     "banker-lamp-stem": {
-     "atlas": "lamp",
+     "atlas": "brass",
      "kind": "cyl32",
      "uvCellOk": true,
      "faces": {
@@ -137,7 +137,7 @@
   },
   {
    "file": "bookcase.glb",
-   "bytes": 33776,
+   "bytes": 67996,
    "nodes": {
     "bookcase": {
      "atlas": "bookcase",

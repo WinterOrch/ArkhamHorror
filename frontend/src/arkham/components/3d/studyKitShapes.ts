@@ -157,8 +157,15 @@ export function buildWingbackVisual(material: THREE.Material): AuthoredProp {
     [0.04, 0.32],
     [0, 0.26],
   ]
+  /* SPEC v1.2 R9' mirror symmetry: the right arm/wing previously reused the +x
+   * profile, flaring OUTWARD to +0.46 while the left stayed inward (-0.14) ->
+   * runtime W 0.835 vs registered 0.75 (+11.3%). Mirror the right profile inward
+   * (negate x, reverse winding) so both arms/wings are +/- symmetric within the
+   * 0.75 back panel; runtime W = 0.75 +/-2%. */
+  const mirrorX = (p: [number, number][]): [number, number][] =>
+    p.map(([x, y]) => [-x, y] as [number, number]).reverse()
   add('wingArmL', extrudeProfile(armProfile, 0.66), -0.3, 0.43, 0.07)
-  add('wingArmR', extrudeProfile(armProfile, 0.66), 0.3, 0.43, 0.07)
+  add('wingArmR', extrudeProfile(mirrorX(armProfile), 0.66), 0.3, 0.43, 0.07)
   /* forward wings (curved plates). */
   const wingProfile: [number, number][] = [
     [0, 0],
@@ -168,7 +175,7 @@ export function buildWingbackVisual(material: THREE.Material): AuthoredProp {
     [0, 0.3],
   ]
   add('wingWingL', extrudeProfile(wingProfile, 0.3), -0.3, 0.5, -0.18)
-  add('wingWingR', extrudeProfile(wingProfile, 0.3), 0.3, 0.5, -0.18)
+  add('wingWingR', extrudeProfile(mirrorX(wingProfile), 0.3), 0.3, 0.5, -0.18)
   const collisionProxy = collisionBox(0.76, 1.0, 0.8, 0.5)
   const contactShadow = contactShadowDisc(0.45, 0.45)
   group.add(collisionProxy, contactShadow)

@@ -27,8 +27,8 @@ const KIT = path.join(ROOT, 'public/diorama/kit-study')
  * (removed/whitelisted at runtime by kitPipeline ②); only shells get atlas UV. */
 const SHELL_ATLAS = {
   'partner-desk': 'desk',
-  'banker-lamp-base': 'lamp',
-  'banker-lamp-stem': 'lamp',
+  'banker-lamp-base': 'brass' /* R9': baked brass baseColorTexture (was plain factor) */,
+  'banker-lamp-stem': 'brass',
   'banker-lamp-shade': 'lamp',
   inkwell: 'inkwell',
   'wingback-chair': 'wingback',
@@ -46,13 +46,17 @@ const SECONDARY_NAMES = new Set([
   'wingback-front',
   'bookcase-front',
 ])
+/* SPEC v1.2 R9': public atlas == lane v1 batch sha (ART-DERIVE half-res, v1 §12.11
+ * dims). wingback stays 256x256 until the 96e20707 master re-derive signs off.
+ * brass = R9' baked base/stem baseColorTexture (64x64, pal8 brass + ink rings). */
 const ATLAS_DIMS = {
-  desk: [320, 240],
+  desk: [640, 480],
   wingback: [256, 256],
-  bookcase: [256, 384],
-  lamp: [128, 64],
-  ledger: [50, 88],
+  bookcase: [512, 768],
+  lamp: [256, 128],
+  ledger: [100, 177],
   inkwell: [8, 12],
+  brass: [64, 64],
 }
 
 function readGlb(file) {
@@ -343,10 +347,12 @@ function lowPolyShape(nm, atlasKey, origPos) {
   switch (nm) {
     case 'partner-desk':
       /* kneehole desk: top slab + two drawer pedestals (centre kneehole gap). */
+      /* SPEC v1.2 R9': desk W/D regen 1.5/0.8 (1.4/0.7 void); pedestals shift to
+       * +/-0.52 so the outer edge stays inside the 1.5 top slab. */
       return mergeParts([
-        boxPart(1.4, 0.06, 0.7, 0, 0.72, 0, atlasKey),
-        boxPart(0.42, 0.69, 0.65, -0.47, 0.345, 0, atlasKey),
-        boxPart(0.42, 0.69, 0.65, 0.47, 0.345, 0, atlasKey),
+        boxPart(1.5, 0.06, 0.8, 0, 0.72, 0, atlasKey),
+        boxPart(0.42, 0.69, 0.7, -0.52, 0.345, 0, atlasKey),
+        boxPart(0.42, 0.69, 0.7, 0.52, 0.345, 0, atlasKey),
       ])
     case 'wingback-chair':
       /* recognisable wingback: tall button-tufted back (rise 1.0) + pronounced
@@ -533,22 +539,14 @@ function processGlb(file, auditOnly) {
      * the lamp stem AND base are solid brass (pal8 [132,98,39]) — no atlas map
      * (the green glass is reserved for the dome shade). */
     const matIdx = newMaterials.length
-    const brassStem = nm === 'banker-lamp-stem' || nm === 'banker-lamp-base'
-    /* glTF baseColorFactor is LINEAR; pal8 brass [132,98,39] is sRGB, so convert
-     * sRGB->linear to render the exact pal8 brass (not a lightened #bea76d). */
-    const srgb2lin = (c) => {
-      c /= 255
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-    }
+    /* SPEC v1.2 R9': ALL shells (incl. lamp base/stem) carry a baked
+     * baseColorTexture; the former plain-brass baseColorFactor gap is closed
+     * (base/stem sample the baked brass atlas-brass-half.png). */
     newMaterials.push({
       name: nm,
       pbrMetallicRoughness: {
-        ...(brassStem
-          ? { baseColorFactor: [srgb2lin(132), srgb2lin(98), srgb2lin(39), 1] }
-          : {
-              baseColorTexture: { index: atlasTex[atlasKey], texCoord: 0 },
-              baseColorFactor: [1, 1, 1, 1],
-            }),
+        baseColorTexture: { index: atlasTex[atlasKey], texCoord: 0 },
+        baseColorFactor: [1, 1, 1, 1],
         metallicFactor: 0,
         roughnessFactor: 1,
       },

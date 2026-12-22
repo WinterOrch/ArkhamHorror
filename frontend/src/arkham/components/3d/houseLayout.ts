@@ -48,9 +48,14 @@ export const SLAB_T = 0.25 /* floor slab thickness (m), SPEC v1.1 R4 */
  * the diagonal red-X stripes). Clear height 2.80m; cellar clear height 2.20m. */
 export const SHELL = {
   roofAngleDeg: 35,
-  roofRise: 2.1 /* ridge rise above the eave (m) */,
-  ridgeDatum: 6.35 /* ridge height above ground (m), registered facade datum */,
-  roofSlope: 3.66 /* rafter slope length = sqrt(3.00^2+2.10^2) (SPEC v1.1 R1; 4.03 void) */,
+  /* SPEC v1.2 R1': half-span is an INDEPENDENT constant = (ROOM_D 4.0 + 2x cornice
+   * 0.15)/2 = 2.15 (FORBIDDEN to derive from facadeW; 3.00/9.00 void). rise =
+   * 2.15xtan35 = 1.5054; slope = 2.15/cos35 = 2.6246 (3.66/4.03 void); ridge =
+   * eave 4.25 + rise = 5.7554 (6.35 void). UV divisor = slope 2.6246 / per-bay 6.00. */
+  roofHalfSpan: 2.15 /* (ROOM_D + 2x cornice)/2, independent of facadeW (R1') */,
+  roofRise: 1.5054 /* ridge rise above the eave = 2.15xtan35 (R1') */,
+  ridgeDatum: 5.7554 /* ridge height = eave 4.25 + rise 1.5054 (R1'; 6.35 void) */,
+  roofSlope: 2.6246 /* rafter slope = 2.15/cos35 (R1'; 3.66/4.03 void) */,
   facadeW: 18.0 /* facade width = 3 bay x ROOM_W 6.00 (SPEC v1.1 R2); roof plan = +2x0.15 = 18.30 */,
   cornice: 0.15 /* cornice projection (m) */,
   slabTrim: 0.25 /* floor-slab trim thickness (m) */,
@@ -60,7 +65,7 @@ export const SHELL = {
   stairSteps: 16,
   stairRise: 2.8 /* stair total rise (m) = one storey */,
   chimneyBase: 2.1 /* chimney base height (m), SPEC v1 §12.3 */,
-  chimneyTop: 6.65 /* chimney cap = ridge 6.35 + 0.30 (SPEC v1 §12.3) */,
+  chimneyTop: 6.0554 /* chimney cap = ridge 5.7554 + 0.30 (R5'; 6.65 void), H 3.9554 */,
   clearH: 2.8 /* room clear height (m) */,
   cellarH: 2.2 /* cellar clear height (m) */,
 } as const
@@ -83,7 +88,8 @@ export const WALL_PLACEMENTS = {
 const GROUND = 0
 const UPPER = ROOM_H + SLAB_T /* attic floor 3.05 (SPEC v1.1 R4) */
 /* SPEC v1.1 R4: cellar clear 2.20 / floor -2.45 (ceiling at slab bottom -0.25);
- * attic kneewall 1.20 (3.05..4.25 eave) / centre clear 3.30 (kneewall + rise). */
+ * attic kneewall 1.20 (3.05..4.25 eave) / centre clear 2.7054 (kneewall + rise
+ * 1.5054, SPEC v1.2 R4'; 3.30 void). */
 const CELLAR_FLOOR = -2.45
 const ATTIC_KNEEWALL = 1.2
 

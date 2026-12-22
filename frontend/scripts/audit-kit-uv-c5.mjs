@@ -1,5 +1,5 @@
 /* WP25-10 C5 audit (DEVIATION-WP25-UV-01): per-node uv⊆cell + texel density +
- * glb <=150KB/room + decoded staging <=32MB. Reads the regenerated kit-study glb
+ * glb <=160KB/room (R9' rebind) + decoded staging <=32MB. Reads the regenerated kit-study glb
  * shells (regen-kit-uv.mjs ①) and verifies each box face's UV lies inside its
  * assigned 3x2 atlas cell (front/back/top row0; bottom/left/right row1), and each
  * cyl32 wrap UV lies in [0,1]. Hand-written glb IO, zero external deps. */
@@ -10,20 +10,22 @@ const KIT = path.resolve('public/diorama/kit-study')
 const GLBS = ['desk-lamp.glb', 'wingback-chair.glb', 'bookcase.glb']
 const ATLAS = {
   'partner-desk': 'desk',
-  'banker-lamp-base': 'lamp',
-  'banker-lamp-stem': 'lamp',
+  'banker-lamp-base': 'brass',
+  'banker-lamp-stem': 'brass',
   'banker-lamp-shade': 'lamp',
   inkwell: 'inkwell',
   'wingback-chair': 'wingback',
   bookcase: 'bookcase',
 }
+/* SPEC v1.2 R9': lane v1 half-res atlas dims (v1 §12.11); brass = baked base/stem. */
 const ATLAS_DIMS = {
-  desk: [320, 240],
+  desk: [640, 480],
   wingback: [256, 256],
-  bookcase: [256, 384],
-  lamp: [128, 64],
-  ledger: [50, 88],
+  bookcase: [512, 768],
+  lamp: [256, 128],
+  ledger: [100, 177],
   inkwell: [8, 12],
+  brass: [64, 64],
 }
 /* face -> cell (col,row) for the 3x2 box atlas contract. */
 const FACE_CELL = {
@@ -186,10 +188,10 @@ for (const file of GLBS) {
   }
   report.push({ file, bytes: buf.length, nodes })
 }
-const staging = 3744192 /* measured decoded staging (atlas + mantel cutouts) */
+const staging = 5950928 /* R9' re-measured study-kit resident albedo+mask decoded (traverse map+alphaMap) */
 const summary = {
   glbTotalBytes: totalGlb,
-  glbBudgetOk: totalGlb <= 150 * 1024,
+  glbBudgetOk: totalGlb <= 160 * 1024,
   decodedStagingBytes: staging,
   stagingBudgetOk: staging <= 32 * 1024 * 1024,
   allUvCellOk: report.every((f) => Object.values(f.nodes).every((n) => n.uvCellOk)),

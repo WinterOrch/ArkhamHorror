@@ -21,12 +21,12 @@ test.beforeEach(async ({ page }, testInfo) => {
   await page.waitForFunction(() => window.__dioramaKit?.ready() === true, null, { timeout: 30000 })
 })
 
-test('boot: kit loads unlit, glb <=150KB, GPU within cap', async ({ page }, testInfo) => {
+test('boot: kit loads unlit, glb <=160KB, GPU within cap', async ({ page }, testInfo) => {
   expect(await page.evaluate(() => window.__dioramaKit.error())).toBeNull()
   expect(await page.evaluate(() => window.__dioramaKit.propCount())).toBeGreaterThan(0)
   expect(await page.evaluate(() => window.__dioramaKit.unlit())).toBe(true)
   const glb = await page.evaluate(() => window.__dioramaKit.glbBytes())
-  expect(glb, `glb ${glb}B <= 150KB`).toBeLessThanOrEqual(150 * 1024)
+  expect(glb, `glb ${glb}B <= 160KB`).toBeLessThanOrEqual(160 * 1024)
   const gpu = await page.evaluate(() => window.__dioramaKit.gpuInfo())
   expect(gpu.withinCap, `GPU ${gpu.totalBytes} <= 60MB`).toBe(true)
   await page.screenshot({
@@ -95,14 +95,16 @@ test('dispose parity: GPU info back to baseline {0,0}', async ({ page }) => {
 
 /* ==== SIGNOFF-study real era-prop kit (t1c r5 10/10 PASS + convergence) ==== */
 
-test('study real kit: glb x3 total 97600 <=150KB, unlit, 4 prop groups', async ({ page }) => {
+test('study real kit: glb x3 total 156440 <=160KB (R9 rebind), unlit, 4 prop groups', async ({
+  page,
+}) => {
   const r = await page.evaluate(() => ({
     glb: window.__dioramaKit.studyGlbBytes(),
     unlit: window.__dioramaKit.studyUnlit(),
     props: window.__dioramaKit.studyPropCount(),
   }))
-  expect(r.glb).toBe(97600)
-  expect(r.glb).toBeLessThanOrEqual(150 * 1024)
+  expect(r.glb).toBe(156440)
+  expect(r.glb).toBeLessThanOrEqual(160 * 1024)
   expect(r.unlit, 'KHR_materials_unlit -> MeshBasicMaterial, zero post').toBe(true)
   expect(r.props).toBe(4) /* desk-lamp / wingback / bookcase / mantel */
 })
@@ -160,10 +162,10 @@ test('study real kit: declared sub-ledger registered (transfer/staging/GPU/glb)'
   page,
 }) => {
   const l = await page.evaluate(() => window.__dioramaKit.studySubledger())
-  expect(l.glbBytes).toBe(97600)
-  expect(l.transferBytes).toBe(130922)
-  expect(l.decodedAlbedoStaging).toBe(3744192)
-  expect(l.gpuTextureResident).toBe(4991008)
+  expect(l.glbBytes).toBe(156440)
+  expect(l.transferBytes).toBe(192478)
+  expect(l.decodedAlbedoStaging).toBe(5950928)
+  expect(l.gpuTextureResident).toBe(7932587)
 })
 
 test('WP25-10 ② true-3D: glb shells visible with atlas map, desk-top secondary cutouts retired', async ({
@@ -214,11 +216,10 @@ test('WP25-10 ② true-3D: glb shells visible with atlas map, desk-top secondary
   )
   expect(glbShells.length).toBe(12)
   for (const s of glbShells) {
-    /* D6 LAMP-STEM: the lamp stem AND base are solid brass (pal8), no atlas
-     * map; every other shell binds its atlas map. */
-    expect(s.hasMap, `${s.name} atlas map bound`).toBe(
-      s.name !== 'banker-lamp-stem' && s.name !== 'banker-lamp-base',
-    )
+    /* SPEC v1.2 R9' (supersedes D6 plain-brass): ALL 12 shells bind a baked
+     * baseColorTexture; the lamp base/stem now sample the baked brass atlas
+     * (atlas-brass-half.png), closing the plain-colour gap. */
+    expect(s.hasMap, `${s.name} atlas map bound`).toBe(true)
     expect(s.transparent, `${s.name} opaque`).toBe(false)
   }
 })

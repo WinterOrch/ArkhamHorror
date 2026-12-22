@@ -283,17 +283,20 @@ export function buildHouse(
    * 2.80) and public window openings. Procedural trim carries zero decoded
    * bytes; roof / clapboard / facade bind the t18 half-res strips. */
   const attic = HOUSE_ROOMS.find((r) => r.key === 'attic')!
-  const ridgeY = SHELL.ridgeDatum /* 6.35m registered facade/ridge datum */
+  const ridgeY = SHELL.ridgeDatum /* 5.7554m registered facade/ridge datum (R1') */
   const eaveY = ridgeY - SHELL.roofRise /* 4.25m eave */
-  /* SPEC v1.1 R1/R2 roof single source: facadeW = 3 bay x ROOM_W 6.00 = 18.00;
-   * plan span = facadeW + 2x cornice 0.15 = 18.30; rise 2.10 / 35deg / half-span
-   * 3.00 / slope 3.66 (=sqrt(3^2+2.1^2); 4.03 void). Ridge runs along X (the
-   * full facade); the two shingle slopes face +/-Z so the front camera reads the
-   * shingles; gable triangles face +/-X (clapboard). */
+  /* SPEC v1.2 R1' roof single source: half-span = (ROOM_D 4.0 + 2x cornice 0.15)/2
+   * = 2.15 INDEPENDENT constant (FORBIDDEN facadeW derivation; 3.00/9.00 void);
+   * rise 1.5054 / 35deg / slope 2.6246 (=2.15/cos35; 3.66/4.03 void); ridge =
+   * eave 4.25 + rise = 5.7554. facadeW = 3 bay x ROOM_W 6.00 = 18.00; plan span =
+   * facadeW + 2x cornice = 18.30. Ridge runs along X (the full facade); the two
+   * shingle slopes face +/-Z so the front camera reads shingles; gable triangles
+   * face +/-X (clapboard). UV divisor = slope 2.6246 / per-bay 6.00 (roof-bay
+   * strip 600x262). */
   const facadeWidth = SHELL.facadeW /* 18.00 full three-bay facade */
   const roofW = facadeWidth + 2 * SHELL.cornice /* 18.30 plan span (X ridge) */
-  const halfDepth = facadeWidth / 2 /* 3.00 slope half-span (Z) */
-  const slopeLen = Math.sqrt(halfDepth ** 2 + SHELL.roofRise ** 2) /* 3.66 */
+  const halfDepth = SHELL.roofHalfSpan /* 2.15 slope half-span (Z), independent (R1') */
+  const slopeLen = SHELL.roofSlope /* 2.6246 = 2.15/cos35 (R1') */
   const slopeAng = Math.atan2(SHELL.roofRise, halfDepth) /* 35deg */
   const roofColor = tokenColor('color-mix(in srgb, var(--surface-panel) 70%, var(--ink))')
   for (const s of [-1, 1]) {
@@ -305,7 +308,7 @@ export function buildHouse(
       const mat = new THREE.MeshBasicMaterial({ map: strips.roof })
       const uv = g.attributes.uv as THREE.BufferAttribute
       for (let i = 0; i < uv.count; i++)
-        uv.setXY(i, uv.getX(i) * (roofW / 6.35), uv.getY(i) * (slopeLen / 4.03))
+        uv.setXY(i, uv.getX(i) * (roofW / 6.0), uv.getY(i) * (slopeLen / 2.6246))
       uv.needsUpdate = true
       m = new THREE.Mesh(g, mat)
       disposables.push(mat)
@@ -335,9 +338,9 @@ export function buildHouse(
     group.add(gable)
   }
   disposables.push(gableGeo, gableMat)
-  /* SPEC v1 §12.3 chimney: base y2.10 / height 4.55 / cap 6.65 (=ridge+0.30),
-   * piercing the front (+Z) roof slope; local roof clearance >= 0.15. */
-  const chimH = SHELL.chimneyTop - SHELL.chimneyBase /* 4.55 */
+  /* SPEC v1.2 R5' chimney: base y2.10 / height 3.9554 / cap 6.0554 (=ridge
+   * 5.7554+0.30), piercing the front (+Z) roof slope; local clearance >= 0.15. */
+  const chimH = SHELL.chimneyTop - SHELL.chimneyBase /* 3.9554 (R5') */
   const chimGeo = box(0.5, chimH, 0.5, attic.cx + 1.0, SHELL.chimneyBase + chimH / 2, 1.5)
   const chimMat = new THREE.MeshBasicMaterial({
     color: tokenColor('color-mix(in srgb, var(--stamp-oxide) 45%, var(--surface-panel))'),
