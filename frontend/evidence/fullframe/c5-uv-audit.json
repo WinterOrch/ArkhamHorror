@@ -1,6 +1,6 @@
 {
  "summary": {
-  "glbTotalBytes": 95296,
+  "glbTotalBytes": 97600,
   "glbBudgetOk": true,
   "decodedStagingBytes": 3744192,
   "stagingBudgetOk": true,
@@ -137,7 +137,7 @@
   },
   {
    "file": "bookcase.glb",
-   "bytes": 31472,
+   "bytes": 33776,
    "nodes": {
     "bookcase": {
      "atlas": "bookcase",
@@ -146,7 +146,7 @@
      "faces": {
       "lowpoly": {
        "inside": true,
-       "verts": 180,
+       "verts": 252,
        "bad": 0
       }
      }

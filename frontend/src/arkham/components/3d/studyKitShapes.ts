@@ -255,7 +255,7 @@ export function buildInstancedBooks(material: THREE.Material): {
   dispose: () => void
 } {
   const geo = new THREE.BoxGeometry(0.045, 0.3, 0.22)
-  const shelves = [0.55, 1.05, 1.55]
+  const shelves = [0.42, 0.82, 1.22, 1.62] /* 5 shelf boards (R8); books on lower 4 */
   const perShelf = 12
   const count = shelves.length * perShelf
   const mesh = new THREE.InstancedMesh(geo, material, count)

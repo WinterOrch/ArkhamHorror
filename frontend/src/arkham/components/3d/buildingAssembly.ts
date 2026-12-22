@@ -259,14 +259,13 @@ export function buildHouse(
   const attic = HOUSE_ROOMS.find((r) => r.key === 'attic')!
   const ridgeY = SHELL.ridgeDatum /* 6.35m registered facade/ridge datum */
   const eaveY = ridgeY - SHELL.roofRise /* 4.25m eave */
-  /* SPEC v1 §12.1 roof single source: plan span 6.30 = facade width 6.00 +
-   * 2x cornice 0.15; rise 2.10 / 35deg / half-span 3.00 (tan35x3.00=2.10).
-   * Ridge runs along X (the facade width); the two shingle slopes face +/-Z so
-   * the front camera reads the shingles; gable triangles face +/-X (clapboard).
-   * The roofed facade bay is 6.00m wide centred on the attic (cx 0); the 6.65
-   * overhang third source is rejected. */
-  const facadeWidth = 6.0
-  const roofW = facadeWidth + 2 * SHELL.cornice /* 6.30 plan span (X ridge) */
+  /* SPEC v1.1 R1/R2 roof single source: facadeW = 3 bay x ROOM_W 6.00 = 18.00;
+   * plan span = facadeW + 2x cornice 0.15 = 18.30; rise 2.10 / 35deg / half-span
+   * 3.00 / slope 3.66 (=sqrt(3^2+2.1^2); 4.03 void). Ridge runs along X (the
+   * full facade); the two shingle slopes face +/-Z so the front camera reads the
+   * shingles; gable triangles face +/-X (clapboard). */
+  const facadeWidth = SHELL.facadeW /* 18.00 full three-bay facade */
+  const roofW = facadeWidth + 2 * SHELL.cornice /* 18.30 plan span (X ridge) */
   const halfDepth = facadeWidth / 2 /* 3.00 slope half-span (Z) */
   const slopeLen = Math.sqrt(halfDepth ** 2 + SHELL.roofRise ** 2) /* 3.66 */
   const slopeAng = Math.atan2(SHELL.roofRise, halfDepth) /* 35deg */

@@ -263,8 +263,8 @@ export const STUDY_SUBLEDGER = {
   /* WP25-10 ①② true-3D correction: shells carry per-face atlas UV + half-res
    * atlas baseColorTexture (regen-kit-uv.mjs); desk-top secondary cutouts retired
    * (stray paper removed), mantel wall-cutout whitelist retained. */
-  glbBytes: 95296,
-  transferBytes: 128618,
+  glbBytes: 97600,
+  transferBytes: 130922,
   decodedAlbedoStaging: 3744192,
   gpuTextureResident: 4991008,
 } as const

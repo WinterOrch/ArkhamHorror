@@ -360,13 +360,15 @@ function lowPolyShape(nm, atlasKey, origPos) {
         boxPart(0.16, 0.5, 0.3, 0.3, 0.75, -0.18, atlasKey),
       ])
     case 'bookcase':
-      /* frame + cornice + shelf recesses (bbox height 2.2m incl. cornice). */
+      /* frame + cornice + 5 shelf recesses (SPEC v1.1 R8; bbox height 2.2m). */
       return mergeParts([
         boxPart(1.2, 2.08, 0.35, 0, 1.04, 0, atlasKey),
         boxPart(1.3, 0.12, 0.42, 0, 2.14, 0, atlasKey),
-        boxPart(1.1, 0.04, 0.3, 0, 0.5, 0.03, atlasKey),
-        boxPart(1.1, 0.04, 0.3, 0, 1.0, 0.03, atlasKey),
-        boxPart(1.1, 0.04, 0.3, 0, 1.5, 0.03, atlasKey),
+        boxPart(1.1, 0.04, 0.3, 0, 0.4, 0.03, atlasKey),
+        boxPart(1.1, 0.04, 0.3, 0, 0.8, 0.03, atlasKey),
+        boxPart(1.1, 0.04, 0.3, 0, 1.2, 0.03, atlasKey),
+        boxPart(1.1, 0.04, 0.3, 0, 1.6, 0.03, atlasKey),
+        boxPart(1.1, 0.04, 0.3, 0, 2.0, 0.03, atlasKey),
       ])
     case 'banker-lamp-shade': {
       /* dome shade centred on the original shade bbox. */

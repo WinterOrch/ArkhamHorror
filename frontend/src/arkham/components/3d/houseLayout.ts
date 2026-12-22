@@ -39,7 +39,7 @@ export interface HouseRoom {
 export const ROOM_W = 6
 export const ROOM_H = 2.8
 export const ROOM_D = 4
-export const SLAB_T = 0.2 /* floor slab thickness (m) */
+export const SLAB_T = 0.25 /* floor slab thickness (m), SPEC v1.1 R4 */
 
 /* WP25-10 ② shell geometry upgrade v2 (t6 registration, single source; ±2%):
  * pitched gable roof over the attic, clapboard facade + corner boards + water
@@ -50,8 +50,8 @@ export const SHELL = {
   roofAngleDeg: 35,
   roofRise: 2.1 /* ridge rise above the eave (m) */,
   ridgeDatum: 6.35 /* ridge height above ground (m), registered facade datum */,
-  roofSlope: 4.03 /* rafter slope length (m) */,
-  facadeW: 6.3 /* roof plan span = facade 6.00 + 2x cornice 0.15 (SPEC v1 §12.1) */,
+  roofSlope: 3.66 /* rafter slope length = sqrt(3.00^2+2.10^2) (SPEC v1.1 R1; 4.03 void) */,
+  facadeW: 18.0 /* facade width = 3 bay x ROOM_W 6.00 (SPEC v1.1 R2); roof plan = +2x0.15 = 18.30 */,
   cornice: 0.15 /* cornice projection (m) */,
   slabTrim: 0.25 /* floor-slab trim thickness (m) */,
   baseboard: 0.12 /* baseboard height (m) */,
@@ -73,7 +73,7 @@ export const WALL_PLACEMENTS = {
   wallZ: -ROOM_D / 2 /* back-wall plane */,
   stripDepth: 0.025 /* wall-attached trim depth (D3: 0.02-0.03m) */,
   window: { w: 0.9, h: 1.2, y: 1.5 /* centre height above floor */ },
-  door: { w: 0.95, h: 2.0, y: 1.0 },
+  door: { w: 0.9, h: 2.0, y: 1.0 /* SPEC v1.1 R6: door W 0.90 */ },
   /* per-room window x offsets from room cx (public setup). */
   windowX: { study: -1.6, hallway: 1.6, parlor: 1.6, attic: 0 } as Record<string, number>,
   /* hallway door on the back wall (hub). */
@@ -81,8 +81,11 @@ export const WALL_PLACEMENTS = {
 } as const
 
 const GROUND = 0
-const UPPER = ROOM_H + SLAB_T
-const LOWER = -(ROOM_H + SLAB_T)
+const UPPER = ROOM_H + SLAB_T /* attic floor 3.05 (SPEC v1.1 R4) */
+/* SPEC v1.1 R4: cellar clear 2.20 / floor -2.45 (ceiling at slab bottom -0.25);
+ * attic kneewall 1.20 (3.05..4.25 eave) / centre clear 3.30 (kneewall + rise). */
+const CELLAR_FLOOR = -2.45
+const ATTIC_KNEEWALL = 1.2
 
 export const HOUSE_ROOMS: HouseRoom[] = [
   {
@@ -126,7 +129,7 @@ export const HOUSE_ROOMS: HouseRoom[] = [
     cx: 0,
     floorY: UPPER,
     w: ROOM_W,
-    h: ROOM_H,
+    h: ATTIC_KNEEWALL,
     d: ROOM_D,
   },
   {
@@ -135,9 +138,9 @@ export const HOUSE_ROOMS: HouseRoom[] = [
     label: 'Cellar',
     symbol: 'Plus',
     cx: 0,
-    floorY: LOWER,
+    floorY: CELLAR_FLOOR,
     w: ROOM_W,
-    h: ROOM_H,
+    h: SHELL.cellarH,
     d: ROOM_D,
   },
 ]
