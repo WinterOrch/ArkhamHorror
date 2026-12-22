@@ -37,6 +37,17 @@ export interface RoomShell {
   dispose: () => void
 }
 
+/* SPEC v1.1 R7: a true window/door opening cut into the back wall (x/y relative
+ * to the room centre / floor; w/h metres). kind 'window' gets a cheap glass pane;
+ * 'door' is an open doorway. */
+export interface WallOpening {
+  x: number
+  y: number
+  w: number
+  h: number
+  kind: 'window' | 'door'
+}
+
 /* WP25-10 ④ (I10 study wall/ceiling/floor albedo, D9 t18 strips). The study
  * shell binds baked RGB albedo: wainscot lower 0.90m + wallpaper field upper
  * 1.90m on the three inner wall faces, plaster ceiling, ink-line floor. Other
@@ -131,6 +142,38 @@ function albedoPlane(
   return new THREE.Mesh(g, mat)
 }
 
+/* SPEC v1.1 R7: an albedo plane (local 0..w x 0..h) with rectangular holes cut
+ * for wall openings; ShapeGeometry UVs (= local position) scaled to tile. */
+function albedoHoledPlane(
+  w: number,
+  h: number,
+  holes: { x: number; y: number; w: number; h: number }[],
+  rx: number,
+  ry: number,
+  mat: THREE.Material,
+): THREE.Mesh {
+  const shape = new THREE.Shape()
+  shape.moveTo(0, 0)
+  shape.lineTo(w, 0)
+  shape.lineTo(w, h)
+  shape.lineTo(0, h)
+  shape.closePath()
+  for (const o of holes) {
+    const p = new THREE.Path()
+    p.moveTo(o.x, o.y)
+    p.lineTo(o.x + o.w, o.y)
+    p.lineTo(o.x + o.w, o.y + o.h)
+    p.lineTo(o.x, o.y + o.h)
+    p.closePath()
+    shape.holes.push(p)
+  }
+  const g = new THREE.ShapeGeometry(shape)
+  const uv = g.attributes.uv as THREE.BufferAttribute
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rx, uv.getY(i) * ry)
+  uv.needsUpdate = true
+  return new THREE.Mesh(g, mat)
+}
+
 function box(
   w: number,
   h: number,
@@ -144,7 +187,7 @@ function box(
   return g
 }
 
-export function buildRoomShell(albedo?: StudyAlbedo): RoomShell {
+export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = []): RoomShell {
   const { width: W, depth: D, height: H } = ROOM_METRES
   const group = new THREE.Group()
   const disposables: { dispose: () => void }[] = []
@@ -153,11 +196,11 @@ export function buildRoomShell(albedo?: StudyAlbedo): RoomShell {
   const floorColor = tokenColor('color-mix(in srgb, var(--surface-panel) 70%, var(--ink))')
   const beamColor = tokenColor('color-mix(in srgb, var(--ink) 80%, var(--surface-deep))')
 
-  /* Floor + back wall + two side walls merged into one static geometry. */
+  /* Floor + two side walls merged into one static geometry. SPEC v1.1 R7: the
+   * back wall is built separately as a Shape with true window/door holes. */
   const T = 0.12 /* slab thickness (floor-plate thickness cue) */
   const parts: THREE.BufferGeometry[] = [
     box(W, T, D, 0, -T / 2, 0) /* floor slab, top at y=0 */,
-    box(W, H, T, 0, H / 2, -D / 2) /* back wall */,
     box(T, H, D, -W / 2, H / 2, 0) /* left wall */,
     box(T, H, D, W / 2, H / 2, 0) /* right wall */,
   ]
@@ -167,6 +210,45 @@ export function buildRoomShell(albedo?: StudyAlbedo): RoomShell {
   const shell = new THREE.Mesh(shellGeo, shellMat)
   group.add(shell)
   disposables.push(shellGeo, shellMat)
+
+  /* Back wall with true openings (R7): Shape W x H with rectangular holes,
+   * extruded to thickness T, centred on z = -D/2. */
+  const wallShape = new THREE.Shape()
+  wallShape.moveTo(-W / 2, 0)
+  wallShape.lineTo(W / 2, 0)
+  wallShape.lineTo(W / 2, H)
+  wallShape.lineTo(-W / 2, H)
+  wallShape.closePath()
+  for (const o of openings) {
+    const hole = new THREE.Path()
+    hole.moveTo(o.x - o.w / 2, o.y - o.h / 2)
+    hole.lineTo(o.x + o.w / 2, o.y - o.h / 2)
+    hole.lineTo(o.x + o.w / 2, o.y + o.h / 2)
+    hole.lineTo(o.x - o.w / 2, o.y + o.h / 2)
+    hole.closePath()
+    wallShape.holes.push(hole)
+  }
+  const backGeo = new THREE.ExtrudeGeometry(wallShape, { depth: T, bevelEnabled: false })
+  backGeo.translate(0, 0, -D / 2 - T / 2)
+  const back = new THREE.Mesh(backGeo, shellMat)
+  group.add(back)
+  disposables.push(backGeo)
+  /* cheap glass pane in each window opening (R7); door = open doorway. */
+  const glassMat = new THREE.MeshBasicMaterial({
+    color: tokenColor('color-mix(in srgb, var(--surface-deep) 70%, var(--warm-dim))'),
+    transparent: true,
+    opacity: 0.5,
+    depthWrite: false,
+  })
+  for (const o of openings) {
+    if (o.kind !== 'window') continue
+    const gg = new THREE.PlaneGeometry(o.w, o.h)
+    const glass = new THREE.Mesh(gg, glassMat)
+    glass.position.set(o.x, o.y, -D / 2)
+    group.add(glass)
+    disposables.push(gg)
+  }
+  disposables.push(glassMat)
 
   /* Floor surface (separate colour) + ceiling beams. */
   const floorGeo = new THREE.PlaneGeometry(W, D)
@@ -224,12 +306,20 @@ export function buildRoomShell(albedo?: StudyAlbedo): RoomShell {
       planes.push(m)
       disposables.push(m.geometry)
     }
-    /* back wall (inner face z = -D/2 + inset, facing +z) */
+    /* back wall (inner face z = -D/2 + inset, facing +z). R7: wallpaper carries
+     * true window holes; wainscot (0..0.9) sits below the window sill (0.9). */
     const bw = albedoPlane(W, WAINSCOT_H, rxWainW, ryWall, wainMat)
     bw.position.set(0, WAINSCOT_H / 2, -D / 2 + inset)
     add(bw)
-    const bp = albedoPlane(W, WALLPAPER_H, rxWallW, ryWall, wallMat)
-    bp.position.set(0, WAINSCOT_H + WALLPAPER_H / 2, -D / 2 + inset)
+    const wallHoles: { x: number; y: number; w: number; h: number }[] = []
+    for (const o of openings) {
+      if (o.kind !== 'window') continue
+      const hy0 = Math.max(0, o.y - o.h / 2 - WAINSCOT_H)
+      const hy1 = Math.min(WALLPAPER_H, o.y + o.h / 2 - WAINSCOT_H)
+      if (hy1 > hy0) wallHoles.push({ x: o.x - o.w / 2 + W / 2, y: hy0, w: o.w, h: hy1 - hy0 })
+    }
+    const bp = albedoHoledPlane(W, WALLPAPER_H, wallHoles, rxWallW, ryWall, wallMat)
+    bp.position.set(-W / 2, WAINSCOT_H, -D / 2 + inset)
     add(bp)
     /* left wall (inner face x = -W/2 + inset, facing +x) */
     const lw = albedoPlane(D, WAINSCOT_H, rxWainD, ryWall, wainMat)

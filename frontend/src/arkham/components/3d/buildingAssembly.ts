@@ -12,7 +12,7 @@
  */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { buildRoomShell, tokenColor, type StudyAlbedo } from './roomShell'
+import { buildRoomShell, tokenColor, type StudyAlbedo, type WallOpening } from './roomShell'
 import {
   HOUSE_ROOMS,
   SLAB_T,
@@ -181,10 +181,36 @@ function sealedVolume(room: HouseRoom, strips?: ShellStrips): RoomVolume {
   }
 }
 
+/* SPEC v1.1 R7: true window/door openings for a revealed room (WALL_PLACEMENTS
+ * single source; x from room cx, y from floor). Cellar has no public window. */
+function openingsFor(room: HouseRoom): WallOpening[] {
+  const out: WallOpening[] = []
+  if (room.key === 'cellar') return out
+  const wx = WALL_PLACEMENTS.windowX[room.key]
+  if (wx !== undefined)
+    out.push({
+      x: wx,
+      y: WALL_PLACEMENTS.window.y,
+      w: WALL_PLACEMENTS.window.w,
+      h: WALL_PLACEMENTS.window.h,
+      kind: 'window',
+    })
+  const dx = WALL_PLACEMENTS.doorX[room.key]
+  if (dx !== undefined)
+    out.push({
+      x: dx,
+      y: WALL_PLACEMENTS.door.y,
+      w: WALL_PLACEMENTS.door.w,
+      h: WALL_PLACEMENTS.door.h,
+      kind: 'door',
+    })
+  return out
+}
+
 function revealedVolume(room: HouseRoom, studyAlbedo?: StudyAlbedo): RoomVolume {
   /* WP25-10 ④: only the study binds the D9 wall/ceiling/floor albedo; other
-   * revealed rooms keep the generic color-mix shell. */
-  const shell = buildRoomShell(room.key === 'study' ? studyAlbedo : undefined)
+   * revealed rooms keep the generic color-mix shell. R7: true openings + glass. */
+  const shell = buildRoomShell(room.key === 'study' ? studyAlbedo : undefined, openingsFor(room))
   shell.group.position.set(room.cx, room.floorY, 0)
   return { key: room.key, state: 'revealed', group: shell.group, dispose: shell.dispose }
 }
@@ -336,25 +362,36 @@ export function buildHouse(
   })
   const wz = WALL_PLACEMENTS.wallZ + WALL_PLACEMENTS.stripDepth / 2 + 0.06
   for (const room of HOUSE_ROOMS) {
-    const baseGeo = box(
-      room.w,
-      SHELL.baseboard,
-      WALL_PLACEMENTS.stripDepth,
-      room.cx,
-      room.floorY + SHELL.baseboard / 2,
-      wz,
-    )
-    const railGeo = box(
-      room.w,
-      0.06,
-      WALL_PLACEMENTS.stripDepth,
-      room.cx,
-      room.floorY + SHELL.railH,
-      wz,
-    )
-    group.add(new THREE.Mesh(baseGeo, trimMat2))
-    group.add(new THREE.Mesh(railGeo, trimMat2))
-    disposables.push(baseGeo, railGeo)
+    /* SPEC v1.1 R7/A2: rail strip breaks at window x±0.40 / door x±0.45 (per
+     * bay); baseboard breaks at the doorway (door x±0.45). Emit segments. */
+    const x0 = room.cx - room.w / 2
+    const x1 = room.cx + room.w / 2
+    const wx = WALL_PLACEMENTS.windowX[room.key]
+    const dx = WALL_PLACEMENTS.doorX[room.key]
+    const railBreaks: [number, number][] = []
+    if (wx !== undefined) railBreaks.push([room.cx + wx - 0.4, room.cx + wx + 0.4])
+    if (dx !== undefined) railBreaks.push([room.cx + dx - 0.45, room.cx + dx + 0.45])
+    const baseBreaks: [number, number][] =
+      dx !== undefined ? [[room.cx + dx - 0.45, room.cx + dx + 0.45]] : []
+    const emit = (y: number, h: number, breaks: [number, number][]) => {
+      const bs = breaks.slice().sort((a, b) => a[0] - b[0])
+      let cur = x0
+      for (const [b0, b1] of bs) {
+        if (b0 > cur) {
+          const g = box(b0 - cur, h, WALL_PLACEMENTS.stripDepth, (cur + b0) / 2, y, wz)
+          group.add(new THREE.Mesh(g, trimMat2))
+          disposables.push(g)
+        }
+        cur = Math.max(cur, b1)
+      }
+      if (x1 > cur) {
+        const g = box(x1 - cur, h, WALL_PLACEMENTS.stripDepth, (cur + x1) / 2, y, wz)
+        group.add(new THREE.Mesh(g, trimMat2))
+        disposables.push(g)
+      }
+    }
+    emit(room.floorY + SHELL.baseboard / 2, SHELL.baseboard, baseBreaks)
+    emit(room.floorY + SHELL.railH, 0.06, railBreaks)
   }
   const waterGeo = box(spanW + 0.4, 0.18, WALL_PLACEMENTS.stripDepth, midX, 0.09, wz)
   group.add(new THREE.Mesh(waterGeo, trimMat2))
