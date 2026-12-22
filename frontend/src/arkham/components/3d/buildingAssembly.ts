@@ -334,9 +334,10 @@ export function buildHouse(
   disposables.push(corniceMat)
   /* D3 RAIL-BEAM: baseboard (0.12) / picture rail (0.90) / water table are
    * wall-attached strips on the back-wall plane (depth 0.025m), per room —
-   * never beams crossing the room volume. */
+   * never beams crossing the room volume. P2: pal8 wood/ink tone (ink + oxide
+   * red-brown), not the previous gray (ink + warm-dim). */
   const trimMat2 = new THREE.MeshBasicMaterial({
-    color: tokenColor('color-mix(in srgb, var(--ink) 55%, var(--warm-dim))'),
+    color: tokenColor('color-mix(in srgb, var(--ink) 60%, var(--stamp-oxide) 40%)'),
   })
   const wz = WALL_PLACEMENTS.wallZ + WALL_PLACEMENTS.stripDepth / 2 + 0.06
   for (const room of HOUSE_ROOMS) {

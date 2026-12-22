@@ -306,8 +306,10 @@ function mergeParts(parts) {
   }
   return { P, N, UV, idx: undefined, faces: { parts: parts.length } }
 }
-/* Dome lamp shade: upper hemisphere, side wrap UV u∈[0,0.75] (teal glass atlas). */
-function domeShade(cx, cy, cz, r, atlasKey) {
+/* Dome lamp shade: upper hemisphere, side wrap UV u∈[0,0.75] (teal glass atlas).
+ * h = dome rise (m) separate from r = equator radius so the composition top
+ * matches the registered desk-lamp height (1.20m) within +-2%. */
+function domeShade(cx, cy, cz, r, h, atlasKey) {
   const rings = 6,
     segs = 16
   const P = [],
@@ -316,14 +318,14 @@ function domeShade(cx, cy, cz, r, atlasKey) {
     idx = []
   for (let ri = 0; ri <= rings; ri++) {
     const phi = (ri / rings) * (Math.PI / 2) // 0 equator -> pi/2 pole
-    const y = cy + r * Math.sin(phi)
+    const y = cy + h * Math.sin(phi)
     const rr = r * Math.cos(phi)
     for (let si = 0; si <= segs; si++) {
       const theta = (si / segs) * 2 * Math.PI
       const x = cx + rr * Math.cos(theta)
       const z = cz + rr * Math.sin(theta)
       P.push([x, y, z])
-      N.push(norm([x - cx, y - cy, z - cz]))
+      N.push(norm([x - cx, (y - cy) * (r / h), z - cz]))
       /* pole verts (radial < r*0.3) map to the cap disc centre (u∈[0.75,1]);
        * ring verts use the side wrap u∈[0,0.75] (C5 cyl wrap/cap contract). */
       UV.push(rr < r * 0.3 ? [0.875, 0.5] : [(si / segs) * 0.75, Math.sin(phi)])
@@ -347,14 +349,15 @@ function lowPolyShape(nm, atlasKey, origPos) {
         boxPart(0.42, 0.69, 0.65, 0.47, 0.345, 0, atlasKey),
       ])
     case 'wingback-chair':
-      /* back + seat cushion + two arms + two wings (bbox height 1.0m). */
+      /* recognisable wingback: tall button-tufted back (rise 1.0) + pronounced
+       * forward wings + rolled arms + thick seat cushion (bbox height 1.0m). */
       return mergeParts([
-        boxPart(0.75, 1.0, 0.12, 0, 0.5, -0.34, atlasKey),
-        boxPart(0.65, 0.18, 0.6, 0, 0.42, 0.05, atlasKey),
-        boxPart(0.12, 0.35, 0.65, -0.315, 0.6, 0.02, atlasKey),
-        boxPart(0.12, 0.35, 0.65, 0.315, 0.6, 0.02, atlasKey),
-        boxPart(0.12, 0.45, 0.2, -0.315, 0.775, -0.24, atlasKey),
-        boxPart(0.12, 0.45, 0.2, 0.315, 0.775, -0.24, atlasKey),
+        boxPart(0.75, 1.0, 0.14, 0, 0.5, -0.33, atlasKey),
+        boxPart(0.6, 0.2, 0.6, 0, 0.43, 0.08, atlasKey),
+        boxPart(0.16, 0.32, 0.66, -0.3, 0.59, 0.07, atlasKey),
+        boxPart(0.16, 0.32, 0.66, 0.3, 0.59, 0.07, atlasKey),
+        boxPart(0.16, 0.5, 0.3, -0.3, 0.75, -0.18, atlasKey),
+        boxPart(0.16, 0.5, 0.3, 0.3, 0.75, -0.18, atlasKey),
       ])
     case 'bookcase':
       /* frame + cornice + shelf recesses (bbox height 2.2m incl. cornice). */
@@ -377,7 +380,8 @@ function lowPolyShape(nm, atlasKey, origPos) {
       const cx = (mn[0] + mx[0]) / 2,
         cz = (mn[2] + mx[2]) / 2
       const r = Math.max(mx[0] - cx, mx[2] - cz) || 0.18
-      return domeShade(cx, mn[1], cz, r, atlasKey)
+      /* composition top 1.20m registered (STUDY_PROP_METRICS desk-lamp h1.2). */
+      return domeShade(cx, mn[1], cz, r, 1.2 - mn[1], atlasKey)
     }
     default:
       return null
@@ -528,11 +532,17 @@ function processGlb(file, auditOnly) {
      * (the green glass is reserved for the dome shade). */
     const matIdx = newMaterials.length
     const brassStem = nm === 'banker-lamp-stem' || nm === 'banker-lamp-base'
+    /* glTF baseColorFactor is LINEAR; pal8 brass [132,98,39] is sRGB, so convert
+     * sRGB->linear to render the exact pal8 brass (not a lightened #bea76d). */
+    const srgb2lin = (c) => {
+      c /= 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    }
     newMaterials.push({
       name: nm,
       pbrMetallicRoughness: {
         ...(brassStem
-          ? { baseColorFactor: [132 / 255, 98 / 255, 39 / 255, 1] }
+          ? { baseColorFactor: [srgb2lin(132), srgb2lin(98), srgb2lin(39), 1] }
           : {
               baseColorTexture: { index: atlasTex[atlasKey], texCoord: 0 },
               baseColorFactor: [1, 1, 1, 1],
