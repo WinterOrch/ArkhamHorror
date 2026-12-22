@@ -80,9 +80,35 @@ for (const file of GLBS) {
     const atlasKey = ATLAS[node.name]
     const [aw, ah] = ATLAS_DIMS[atlasKey]
     const isBox = pos.length === 36
+    /* D1 low-poly composite (multiple box parts, vert count a multiple of 36):
+     * verify each vertex UV lies inside ANY of the six cell content regions. */
+    const isLowPoly = pos.length > 36 && pos.length % 36 === 0
     let ok = true
     const faces = {}
-    if (isBox) {
+    if (isLowPoly) {
+      const G = 4,
+        cw = aw / 3,
+        ch = ah / 2
+      const cells = []
+      for (let col = 0; col < 3; col++)
+        for (let row = 0; row < 2; row++)
+          cells.push([
+            (col * cw + G) / aw,
+            ((col + 1) * cw - G) / aw,
+            (row * ch + G) / ah,
+            ((row + 1) * ch - G) / ah,
+          ])
+      let bad = 0
+      for (const [u, v] of uv) {
+        const inside = cells.some(
+          ([u0, u1, v0, v1]) =>
+            u >= u0 - 1e-6 && u <= u1 + 1e-6 && v >= v0 - 1e-6 && v <= v1 + 1e-6,
+        )
+        if (!inside) bad++
+      }
+      if (bad) ok = false
+      faces.lowpoly = { inside: bad === 0, verts: pos.length, bad }
+    } else if (isBox) {
       /* group the 36 verts into 6 faces by normal; verify each face uv⊆cell. */
       for (let i = 0; i < pos.length; i++) {
         const f = faceOfNormal(nrm[i])
@@ -151,7 +177,12 @@ for (const file of GLBS) {
       faces.wrap = { inside: wrapOk, verts: wrapN, uRange: [0, 0.75] }
       faces.cap = { inside: capOk, verts: capN, uRange: [0.75, 1] }
     }
-    nodes[node.name] = { atlas: atlasKey, kind: isBox ? 'box' : 'cyl32', uvCellOk: ok, faces }
+    nodes[node.name] = {
+      atlas: atlasKey,
+      kind: isLowPoly ? 'lowpoly' : isBox ? 'box' : 'cyl32',
+      uvCellOk: ok,
+      faces,
+    }
   }
   report.push({ file, bytes: buf.length, nodes })
 }

@@ -17,7 +17,9 @@ import {
   HOUSE_ROOMS,
   SLAB_T,
   SHELL,
+  WALL_PLACEMENTS,
   ROOM_D,
+  ROOM_W,
   type HouseRoom,
   type RoomKey,
   type RoomState,
@@ -205,6 +207,10 @@ export interface HouseAssembly {
   /* procedural assembly carries no decoded image bytes. */
   decodedBytes: number
   setRoomState: (key: RoomKey, state: RoomState) => void
+  /* D4 FLOOR/WALL-BIND: the landscape shell reveals the study POST-mount
+   * (setGame fixture); the albedo/strips load after buildHouse, so the assembly
+   * must accept them later and rebuild the study room shell with the bake. */
+  setStudyAlbedo: (albedo?: StudyAlbedo, strips?: ShellStrips) => void
   dispose: () => void
 }
 
@@ -216,9 +222,12 @@ export function buildHouse(
   const group = new THREE.Group()
   const disposables: { dispose: () => void }[] = []
   const rooms = {} as Record<RoomKey, RoomVolume>
+  /* mutable refs so setStudyAlbedo (post-mount landscape reveal) rebinds. */
+  let albedoRef = studyAlbedo
+  let stripsRef = strips
 
   for (const room of HOUSE_ROOMS) {
-    const vol = volumeFor(room, states[room.key], studyAlbedo, strips)
+    const vol = volumeFor(room, states[room.key], albedoRef, stripsRef)
     rooms[room.key] = vol
     /* WP25-8: tag the room volume so a raycast hit resolves to its room key. */
     vol.group.userData.roomKey = room.key
@@ -251,22 +260,32 @@ export function buildHouse(
   const attic = HOUSE_ROOMS.find((r) => r.key === 'attic')!
   const ridgeY = SHELL.ridgeDatum /* 6.35m registered facade/ridge datum */
   const eaveY = ridgeY - SHELL.roofRise /* 4.25m eave */
-  const halfSpan = SHELL.facadeW / 2
-  const slopeLen = Math.hypot(halfSpan, SHELL.roofRise)
-  const slopeAng = Math.atan2(SHELL.roofRise, halfSpan)
-  const roofD = ROOM_D + 0.5
+  /* D5 ROOF-SPAN: ridge runs along X (horizontal) across the FULL facade; the
+   * two shingle slopes face +/-Z so the camera reads the roof art (shingles),
+   * not a cream gable. Rafter slope 4.03 / rise 2.10 -> half-depth
+   * sqrt(4.03^2-2.10^2)=3.44m (overhangs the 4m room depth). Cornice 0.15.
+   * DEVIATION-WP25-ROOF-SPAN: the facade is 3 ground-floor bays x ROOM_W(6m) =
+   * 18m (study cx-6 / hallway 0 / parlor +6); the order's 6.00m is the per-bay
+   * figure. The roof spans the full 18m facade so no bay is left roofless. */
+  const groundRooms = HOUSE_ROOMS.filter((r) => r.floorY === 0)
+  const roofW =
+    Math.max(...groundRooms.map((r) => r.cx)) -
+    Math.min(...groundRooms.map((r) => r.cx)) +
+    ROOM_W /* full facade width (m) */
+  const halfDepth = Math.sqrt(SHELL.roofSlope ** 2 - SHELL.roofRise ** 2)
+  const slopeLenZ = SHELL.roofSlope
+  const slopeAngZ = Math.atan2(SHELL.roofRise, halfDepth)
   const roofColor = tokenColor('color-mix(in srgb, var(--surface-panel) 70%, var(--ink))')
-  /* two sloped roof planes (ridge runs along Z depth). */
   for (const s of [-1, 1]) {
-    const g = new THREE.BoxGeometry(slopeLen, 0.12, roofD)
-    g.rotateZ(-s * slopeAng)
-    g.translate(attic.cx + (s * halfSpan) / 2, eaveY + SHELL.roofRise / 2, 0)
+    const g = new THREE.BoxGeometry(roofW + 0.3, 0.12, slopeLenZ)
+    g.rotateX(s * slopeAngZ)
+    g.translate(attic.cx, eaveY + SHELL.roofRise / 2, (s * halfDepth) / 2)
     let m: THREE.Mesh
     if (strips) {
       const mat = new THREE.MeshBasicMaterial({ map: strips.roof })
       const uv = g.attributes.uv as THREE.BufferAttribute
       for (let i = 0; i < uv.count; i++)
-        uv.setXY(i, uv.getX(i) * (slopeLen / 6.35), uv.getY(i) * (roofD / 4.03))
+        uv.setXY(i, uv.getX(i) * ((roofW + 0.3) / 6.35), uv.getY(i) * (slopeLenZ / 4.03))
       uv.needsUpdate = true
       m = new THREE.Mesh(g, mat)
       disposables.push(mat)
@@ -277,10 +296,10 @@ export function buildHouse(
     group.add(m)
     disposables.push(g)
   }
-  /* gable end triangle (front) — clapboard facade. */
+  /* gable end triangles (+/-X) — clapboard facade. */
   const gableShape = new THREE.Shape()
-  gableShape.moveTo(-halfSpan, 0)
-  gableShape.lineTo(halfSpan, 0)
+  gableShape.moveTo(-halfDepth, 0)
+  gableShape.lineTo(halfDepth, 0)
   gableShape.lineTo(0, SHELL.roofRise)
   gableShape.closePath()
   const gableGeo = new THREE.ShapeGeometry(gableShape)
@@ -289,9 +308,12 @@ export function buildHouse(
     : new THREE.MeshBasicMaterial({
         color: tokenColor('color-mix(in srgb, var(--parchment-dim) 60%, var(--warm-dim))'),
       })
-  const gable = new THREE.Mesh(gableGeo, gableMat)
-  gable.position.set(attic.cx, eaveY, ROOM_D / 2 + 0.26)
-  group.add(gable)
+  for (const s of [-1, 1]) {
+    const gable = new THREE.Mesh(gableGeo, gableMat)
+    gable.rotation.y = Math.PI / 2
+    gable.position.set(attic.cx + (s * roofW) / 2, eaveY, 0)
+    group.add(gable)
+  }
   disposables.push(gableGeo, gableMat)
   /* chimney (base 4.55 / cap 5.75) on the right roof slope. */
   const chimH = SHELL.chimneyTop - SHELL.chimneyBase
@@ -301,32 +323,46 @@ export function buildHouse(
   })
   group.add(new THREE.Mesh(chimGeo, chimMat))
   disposables.push(chimGeo, chimMat)
-  /* cornice band at the eave (projection 0.15) + water table at ground line. */
+  /* cornice bands at the front/back eave (projection 0.15). */
   const trimColor = tokenColor('color-mix(in srgb, var(--parchment-dim) 70%, var(--warm-dim))')
-  const corniceGeo = box(SHELL.facadeW + 0.3, SHELL.cornice, ROOM_D + 0.6, attic.cx, eaveY, 0)
   const corniceMat = new THREE.MeshBasicMaterial({ color: trimColor })
-  group.add(new THREE.Mesh(corniceGeo, corniceMat))
-  disposables.push(corniceGeo, corniceMat)
-  const waterGeo = box(spanW + 0.4, 0.18, ROOM_D_MAX + 0.5, midX, 0.09, 0)
-  const waterMat = new THREE.MeshBasicMaterial({ color: trimColor })
-  group.add(new THREE.Mesh(waterGeo, waterMat))
-  disposables.push(waterGeo, waterMat)
-  /* baseboard (0.12) + picture rail (0.90) on the ground-floor front face. */
-  const baseGeo = box(
-    spanW + 0.4,
-    SHELL.baseboard,
-    0.06,
-    midX,
-    SHELL.baseboard / 2,
-    ROOM_D / 2 + 0.08,
-  )
-  const railGeo = box(spanW + 0.4, 0.06, 0.06, midX, SHELL.railH, ROOM_D / 2 + 0.08)
+  for (const s of [-1, 1]) {
+    const corniceGeo = box(roofW + 0.4, SHELL.cornice, 0.2, attic.cx, eaveY, s * halfDepth)
+    group.add(new THREE.Mesh(corniceGeo, corniceMat))
+    disposables.push(corniceGeo)
+  }
+  disposables.push(corniceMat)
+  /* D3 RAIL-BEAM: baseboard (0.12) / picture rail (0.90) / water table are
+   * wall-attached strips on the back-wall plane (depth 0.025m), per room —
+   * never beams crossing the room volume. */
   const trimMat2 = new THREE.MeshBasicMaterial({
     color: tokenColor('color-mix(in srgb, var(--ink) 55%, var(--warm-dim))'),
   })
-  group.add(new THREE.Mesh(baseGeo, trimMat2))
-  group.add(new THREE.Mesh(railGeo, trimMat2))
-  disposables.push(baseGeo, railGeo, trimMat2)
+  const wz = WALL_PLACEMENTS.wallZ + WALL_PLACEMENTS.stripDepth / 2 + 0.06
+  for (const room of HOUSE_ROOMS) {
+    const baseGeo = box(
+      room.w,
+      SHELL.baseboard,
+      WALL_PLACEMENTS.stripDepth,
+      room.cx,
+      room.floorY + SHELL.baseboard / 2,
+      wz,
+    )
+    const railGeo = box(
+      room.w,
+      0.06,
+      WALL_PLACEMENTS.stripDepth,
+      room.cx,
+      room.floorY + SHELL.railH,
+      wz,
+    )
+    group.add(new THREE.Mesh(baseGeo, trimMat2))
+    group.add(new THREE.Mesh(railGeo, trimMat2))
+    disposables.push(baseGeo, railGeo)
+  }
+  const waterGeo = box(spanW + 0.4, 0.18, WALL_PLACEMENTS.stripDepth, midX, 0.09, wz)
+  group.add(new THREE.Mesh(waterGeo, trimMat2))
+  disposables.push(waterGeo, trimMat2)
   /* hallway stair: single source run 4.00 / 16 steps / rise 2.80. */
   const hallway = HOUSE_ROOMS.find((r) => r.key === 'hallway')!
   const stepRun = SHELL.stairRun / SHELL.stairSteps
@@ -344,19 +380,27 @@ export function buildHouse(
   })
   group.add(new THREE.Mesh(stairGeo, stairMat))
   disposables.push(stairGeo, stairMat)
-  /* public window openings (setup): ink frames on the facade, ground + upper. */
+  /* D2 FRAME-PLACEMENT: public window + door openings ON the back-wall plane
+   * (WALL_PLACEMENTS single source), never floating in the room volume. Ink
+   * frames flush with the back wall (z = -ROOM_D/2). */
   const winColor = tokenColor('color-mix(in srgb, var(--ink) 80%, black)')
   const winParts: THREE.BufferGeometry[] = []
-  const winW = 0.9
-  const winH = 1.2
+  const { window: win, door } = WALL_PLACEMENTS
+  const frameZ = WALL_PLACEMENTS.wallZ + 0.07
+  const ft = 0.1 /* frame member thickness */
+  const fd = 0.06 /* frame depth (flush wall trim) */
+  const addFrame = (cx: number, cy: number, w: number, h: number) => {
+    winParts.push(box(w + ft, ft, fd, cx, cy + h / 2, frameZ))
+    winParts.push(box(w + ft, ft, fd, cx, cy - h / 2, frameZ))
+    winParts.push(box(ft, h, fd, cx - w / 2, cy, frameZ))
+    winParts.push(box(ft, h, fd, cx + w / 2, cy, frameZ))
+  }
   for (const room of HOUSE_ROOMS) {
     if (room.key === 'cellar') continue
-    const wy = room.floorY + 1.5
-    const wz = room.d / 2 + 0.09
-    winParts.push(box(winW + 0.12, 0.1, 0.08, room.cx, wy + winH / 2, wz))
-    winParts.push(box(winW + 0.12, 0.1, 0.08, room.cx, wy - winH / 2, wz))
-    winParts.push(box(0.1, winH, 0.08, room.cx - winW / 2, wy, wz))
-    winParts.push(box(0.1, winH, 0.08, room.cx + winW / 2, wy, wz))
+    const wx = WALL_PLACEMENTS.windowX[room.key]
+    if (wx !== undefined) addFrame(room.cx + wx, room.floorY + win.y, win.w, win.h)
+    const dx = WALL_PLACEMENTS.doorX[room.key]
+    if (dx !== undefined) addFrame(room.cx + dx, room.floorY + door.y, door.w, door.h)
   }
   const winGeo = mergeGeometries(winParts, false)
   winParts.forEach((g) => g.dispose())
@@ -391,7 +435,7 @@ export function buildHouse(
     group.remove(old.group)
     old.dispose()
     const room = HOUSE_ROOMS.find((r) => r.key === key)!
-    const vol = volumeFor(room, state, studyAlbedo, strips)
+    const vol = volumeFor(room, state, albedoRef, stripsRef)
     rooms[key] = vol
     vol.group.userData.roomKey = key
     group.add(vol.group)
@@ -402,6 +446,10 @@ export function buildHouse(
     rooms,
     decodedBytes: 0,
     setRoomState,
+    setStudyAlbedo: (albedo?: StudyAlbedo, strips?: ShellStrips) => {
+      albedoRef = albedo
+      stripsRef = strips
+    },
     dispose: () => {
       Object.values(rooms).forEach((r) => r.dispose())
       disposables.forEach((d) => d.dispose())

@@ -258,9 +258,21 @@ onMounted(async () => {
 
 watch(
   () => props.locations,
-  (loc) => {
+  async (loc) => {
     if (!house) return
     const s = houseStates(loc)
+    /* D4 FLOOR/WALL-BIND: the landscape shell reveals the study POST-mount
+     * (setGame fixture), so the albedo was not loaded at mount. Load it here
+     * and rebind the assembly BEFORE the room-state rebuild so the study shell
+     * carries the wall/floor/ceiling bake (building + landscape parity). */
+    if (s.study === 'revealed' && !studyAlbedo && engine.value) {
+      const e = engine.value
+      studyAlbedo = await loadStudyAlbedo(
+        (t) => e.registerTexture(t),
+        (t) => e.unregisterTexture(t),
+      )
+      house.setStudyAlbedo(studyAlbedo ?? undefined, shellStrips ?? undefined)
+    }
     for (const key of Object.keys(s) as RoomKey[]) house.setRoomState(key, s[key])
     /* WP25-10 ⑦: study revealed post-mount (landscape setGame) -> insert kit. */
     if (s.study === 'revealed') void mountStudyKit()

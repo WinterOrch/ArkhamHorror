@@ -65,6 +65,21 @@ export const SHELL = {
   cellarH: 2.2 /* cellar clear height (m) */,
 } as const
 
+/* WP25-10 D2 FRAME-PLACEMENT single source (t14 supplies, t1g registers): door
+ * and window openings sit ON the back-wall plane (z = -ROOM_D/2), never floating
+ * in the room volume. Offsets are public setup geometry (x from room cx, y from
+ * floorY). The back wall is the solid wall of the cross-section (front open). */
+export const WALL_PLACEMENTS = {
+  wallZ: -ROOM_D / 2 /* back-wall plane */,
+  stripDepth: 0.025 /* wall-attached trim depth (D3: 0.02-0.03m) */,
+  window: { w: 0.9, h: 1.2, y: 1.5 /* centre height above floor */ },
+  door: { w: 0.95, h: 2.0, y: 1.0 },
+  /* per-room window x offsets from room cx (public setup). */
+  windowX: { study: -1.6, hallway: 1.6, parlor: 1.6, attic: 0 } as Record<string, number>,
+  /* hallway door on the back wall (hub). */
+  doorX: { hallway: -1.6 } as Record<string, number>,
+} as const
+
 const GROUND = 0
 const UPPER = ROOM_H + SLAB_T
 const LOWER = -(ROOM_H + SLAB_T)

@@ -28,6 +28,7 @@ import {
   type StudyPropId,
 } from '@/arkham/components/3d/kitPipeline'
 import type { AlphaPlane } from '@/arkham/components/3d/alphaPlane'
+import { buildRoomShell, loadStudyAlbedo } from '@/arkham/components/3d/roomShell'
 import { SPRITE_METRICS } from '@/arkham/components/2d/dioramaManifest'
 
 const engineRef: Ref<ThreeScene | null> = shallowRef(null)
@@ -46,6 +47,7 @@ let studyDisposeInfo: {
 } | null = null
 let secondary: AlphaPlane | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
+let kitShellDispose: (() => void) | null = null
 
 const Stage = {
   setup() {
@@ -85,6 +87,20 @@ const Stage = {
           scene: e.scene,
           origin: [40, 0, 0],
         })
+        /* WP25-10 D4 FLOOR/WALL-BIND: the revealed study kit path binds the
+         * floor/wall/ceiling bake (roomShell albedo) so the kit sits in a
+         * textured room, not a plain black void (study revealed-gated). */
+        const studyAlbedo = await loadStudyAlbedo(
+          (t) => e.registerTexture(t),
+          (t) => e.unregisterTexture(t),
+        )
+        const studyShell = buildRoomShell(studyAlbedo)
+        studyShell.group.position.set(20, 0, 0)
+        e.scene.add(studyShell.group)
+        kitShellDispose = () => {
+          studyShell.dispose()
+          studyAlbedo.dispose()
+        }
         e.resize()
         await e.compile()
         e.start()
@@ -236,6 +252,8 @@ createApp(Stage).mount('#app')
     unrevealedKit?.dispose()
     studyKit?.dispose()
     studyUnrevealed?.dispose()
+    kitShellDispose?.()
+    kitShellDispose = null
     const e = engineRef.value
     e?.dispose()
     const ad = e?.afterDisposeInfo ?? { textures: 0, geometries: 0 }

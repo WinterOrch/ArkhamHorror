@@ -250,6 +250,140 @@ function f32Buf2(arrs) {
   return b
 }
 
+/* WP25-10 D1 KIT-SHAPE (U1-REV pinned: low-poly recognisable kit, NOT 8-vert box
+ * proxies). Each prop is a composite of low-poly box parts (desk kneehole +
+ * drawer pedestals; wingback back/wings/arms/seat; bookcase frame/shelves/cornice)
+ * plus a dome lamp shade; every part face maps to its atlas cell (pixel-cell
+ * gutter-inset). Metres follow PROP_METRICS / STUDY_PROP_METRICS (+-2%). */
+function boxPart(w, h, d, x, y, z, atlasKey) {
+  const x0 = x - w / 2,
+    x1 = x + w / 2,
+    y0 = y - h / 2,
+    y1 = y + h / 2,
+    z0 = z - d / 2,
+    z1 = z + d / 2
+  const pos = [
+    [x0, y0, z1],
+    [x1, y0, z1],
+    [x1, y1, z1],
+    [x0, y1, z1], // front +Z
+    [x1, y0, z0],
+    [x0, y0, z0],
+    [x0, y1, z0],
+    [x1, y1, z0], // back -Z
+    [x0, y1, z1],
+    [x1, y1, z1],
+    [x1, y1, z0],
+    [x0, y1, z0], // top +Y
+    [x0, y0, z0],
+    [x1, y0, z0],
+    [x1, y0, z1],
+    [x0, y0, z1], // bottom -Y
+    [x1, y0, z1],
+    [x1, y0, z0],
+    [x1, y1, z0],
+    [x1, y1, z1], // right +X
+    [x0, y0, z0],
+    [x0, y0, z1],
+    [x0, y1, z1],
+    [x0, y1, z0], // left -X
+  ]
+  const idx = []
+  for (let f = 0; f < 6; f++) {
+    const b = f * 4
+    idx.push(b, b + 1, b + 2, b, b + 2, b + 3)
+  }
+  return regenBox(pos, idx, atlasKey)
+}
+function mergeParts(parts) {
+  const P = [],
+    N = [],
+    UV = []
+  for (const p of parts) {
+    P.push(...p.P)
+    N.push(...p.N)
+    UV.push(...p.UV)
+  }
+  return { P, N, UV, idx: undefined, faces: { parts: parts.length } }
+}
+/* Dome lamp shade: upper hemisphere, side wrap UV u∈[0,0.75] (teal glass atlas). */
+function domeShade(cx, cy, cz, r, atlasKey) {
+  const rings = 6,
+    segs = 16
+  const P = [],
+    N = [],
+    UV = [],
+    idx = []
+  for (let ri = 0; ri <= rings; ri++) {
+    const phi = (ri / rings) * (Math.PI / 2) // 0 equator -> pi/2 pole
+    const y = cy + r * Math.sin(phi)
+    const rr = r * Math.cos(phi)
+    for (let si = 0; si <= segs; si++) {
+      const theta = (si / segs) * 2 * Math.PI
+      const x = cx + rr * Math.cos(theta)
+      const z = cz + rr * Math.sin(theta)
+      P.push([x, y, z])
+      N.push(norm([x - cx, y - cy, z - cz]))
+      /* pole verts (radial < r*0.3) map to the cap disc centre (u∈[0.75,1]);
+       * ring verts use the side wrap u∈[0,0.75] (C5 cyl wrap/cap contract). */
+      UV.push(rr < r * 0.3 ? [0.875, 0.5] : [(si / segs) * 0.75, Math.sin(phi)])
+    }
+  }
+  for (let ri = 0; ri < rings; ri++)
+    for (let si = 0; si < segs; si++) {
+      const a = ri * (segs + 1) + si,
+        b = a + segs + 1
+      idx.push(a, b, a + 1, a + 1, b, b + 1)
+    }
+  return { P, N, UV, idx, faces: { dome: 1 } }
+}
+function lowPolyShape(nm, atlasKey, origPos) {
+  switch (nm) {
+    case 'partner-desk':
+      /* kneehole desk: top slab + two drawer pedestals (centre kneehole gap). */
+      return mergeParts([
+        boxPart(1.4, 0.06, 0.7, 0, 0.72, 0, atlasKey),
+        boxPart(0.42, 0.69, 0.65, -0.47, 0.345, 0, atlasKey),
+        boxPart(0.42, 0.69, 0.65, 0.47, 0.345, 0, atlasKey),
+      ])
+    case 'wingback-chair':
+      /* back + seat cushion + two arms + two wings (bbox height 1.0m). */
+      return mergeParts([
+        boxPart(0.75, 1.0, 0.12, 0, 0.5, -0.34, atlasKey),
+        boxPart(0.65, 0.18, 0.6, 0, 0.42, 0.05, atlasKey),
+        boxPart(0.12, 0.35, 0.65, -0.315, 0.6, 0.02, atlasKey),
+        boxPart(0.12, 0.35, 0.65, 0.315, 0.6, 0.02, atlasKey),
+        boxPart(0.12, 0.45, 0.2, -0.315, 0.775, -0.24, atlasKey),
+        boxPart(0.12, 0.45, 0.2, 0.315, 0.775, -0.24, atlasKey),
+      ])
+    case 'bookcase':
+      /* frame + cornice + shelf recesses (bbox height 2.2m incl. cornice). */
+      return mergeParts([
+        boxPart(1.2, 2.08, 0.35, 0, 1.04, 0, atlasKey),
+        boxPart(1.3, 0.12, 0.42, 0, 2.14, 0, atlasKey),
+        boxPart(1.1, 0.04, 0.3, 0, 0.5, 0.03, atlasKey),
+        boxPart(1.1, 0.04, 0.3, 0, 1.0, 0.03, atlasKey),
+        boxPart(1.1, 0.04, 0.3, 0, 1.5, 0.03, atlasKey),
+      ])
+    case 'banker-lamp-shade': {
+      /* dome shade centred on the original shade bbox. */
+      const mn = [Infinity, Infinity, Infinity],
+        mx = [-Infinity, -Infinity, -Infinity]
+      for (const p of origPos)
+        for (let k = 0; k < 3; k++) {
+          mn[k] = Math.min(mn[k], p[k])
+          mx[k] = Math.max(mx[k], p[k])
+        }
+      const cx = (mn[0] + mx[0]) / 2,
+        cz = (mn[2] + mx[2]) / 2
+      const r = Math.max(mx[0] - cx, mx[2] - cz) || 0.18
+      return domeShade(cx, mn[1], cz, r, atlasKey)
+    }
+    default:
+      return null
+  }
+}
+
 function processGlb(file, auditOnly) {
   const { json, bin } = readGlb(file)
   const name = path.basename(file)
@@ -334,9 +468,13 @@ function processGlb(file, auditOnly) {
       isCyl && prim.attributes.NORMAL !== undefined
         ? readVec3(bin, json, prim.attributes.NORMAL)
         : null
-    const g = isCyl
-      ? regenCyl(pos, idx, nrm || pos.map(() => [0, 1, 0]), atlasKey)
-      : regenBox(pos, idx, atlasKey)
+    /* D1: low-poly recognisable shape replaces the 8-vert box proxy. */
+    const lp = lowPolyShape(nm, atlasKey, pos)
+    const g =
+      lp ||
+      (isCyl
+        ? regenCyl(pos, idx, nrm || pos.map(() => [0, 1, 0]), atlasKey)
+        : regenBox(pos, idx, atlasKey))
     const addAcc = (buf, type, count) => {
       const byteOffset = appendChunk(buf)
       const bvIdx = newBufferViews.length
@@ -375,7 +513,7 @@ function processGlb(file, auditOnly) {
     }
     report.nodes[nm] = {
       atlas: atlasKey,
-      kind: isCyl ? 'cyl32' : 'box',
+      kind: lp ? 'lowpoly' : isCyl ? 'cyl32' : 'box',
       verts: g.P.length,
       faces: g.faces,
       uv: {
@@ -385,13 +523,20 @@ function processGlb(file, auditOnly) {
         vMax: +vMax.toFixed(4),
       },
     }
-    /* material: atlas baseColorTexture, unlit-friendly white factor. */
+    /* material: atlas baseColorTexture, unlit-friendly white factor. D6:
+     * the lamp stem AND base are solid brass (pal8 [132,98,39]) — no atlas map
+     * (the green glass is reserved for the dome shade). */
     const matIdx = newMaterials.length
+    const brassStem = nm === 'banker-lamp-stem' || nm === 'banker-lamp-base'
     newMaterials.push({
       name: nm,
       pbrMetallicRoughness: {
-        baseColorTexture: { index: atlasTex[atlasKey], texCoord: 0 },
-        baseColorFactor: [1, 1, 1, 1],
+        ...(brassStem
+          ? { baseColorFactor: [132 / 255, 98 / 255, 39 / 255, 1] }
+          : {
+              baseColorTexture: { index: atlasTex[atlasKey], texCoord: 0 },
+              baseColorFactor: [1, 1, 1, 1],
+            }),
         metallicFactor: 0,
         roughnessFactor: 1,
       },
