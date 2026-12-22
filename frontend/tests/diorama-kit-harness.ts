@@ -281,6 +281,9 @@ createApp(Stage).mount('#app')
         m.name !== 'contactShadow' &&
         m.name !== 'bookSpines' &&
         m.name !== 'drawerKnobs' &&
+        m.name !== 'candlestick' &&
+        m.name !== 'candle' &&
+        m.name !== 'ledgerProxy' &&
         !STUDY_SECONDARY_MASKS[m.name] &&
         m.visible
       )

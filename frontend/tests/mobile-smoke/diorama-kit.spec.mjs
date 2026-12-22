@@ -151,7 +151,7 @@ test('study real kit: mantel-group cutouts R-B aspect-correct + depthWrite:true'
     depthWrite: window.__dioramaKit.studyCutoutDepthWrite(),
     aspect: window.__dioramaKit.studyCutoutAspectCorrect(),
   }))
-  expect(r.count).toBe(4) /* mantel-wide x1 + candlestick x2 + portraits x1 */
+  expect(r.count).toBe(2) /* mantel-wide x1 + portraits x1 (candlestick x2 now 3D UV proxy, R8) */
   expect(r.depthWrite, 'secondary depthWrite:true declared').toBe(true)
   expect(r.aspect, 'silhouetteProjectionR_B aspect-correct UV, no anisotropic stretch').toBe(true)
 })

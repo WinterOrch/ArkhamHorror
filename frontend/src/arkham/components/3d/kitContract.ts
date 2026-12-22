@@ -243,13 +243,6 @@ export interface MantelCutout {
 export const MANTEL_GROUP_CUTOUTS: MantelCutout[] = [
   { silhouette: 'mantel', asset: 'v9-mantel-wide', heightM: 1.2, offset: [0, 0, 0.13] },
   {
-    silhouette: 'candlestick',
-    asset: 'v9-candlestick-unlit',
-    heightM: 0.25,
-    offset: [-0.5, 1.2, 0.13],
-    instances: 2,
-  },
-  {
     silhouette: 'portraits',
     asset: 'v9-obj-portraits-reink',
     heightM: 0.5,
@@ -312,7 +305,6 @@ export const STUDY_SECONDARY_MASKS: Record<string, { asset: string; silhouette: 
   'partner-desk-front': { asset: 'v9-desk-nolamp', silhouette: 'desk' },
   'banker-lamp-front': { asset: 'v8-prop-banker-lamp-front-v2', silhouette: 'lamp-front' },
   'banker-lamp-side': { asset: 'v9-lamp-side-reink-reink', silhouette: 'lamp-side' },
-  'open-ledger': { asset: 'v9-ledger-final', silhouette: 'ledger' },
   'inkwell-front': { asset: 'v9-obj-inkwell-reink', silhouette: 'inkwell' },
   'wingback-front': { asset: 'v9-wingback-gen', silhouette: 'wingback' },
   'bookcase-front': { asset: 'v4-obj-bookcase', silhouette: 'bookcase' },

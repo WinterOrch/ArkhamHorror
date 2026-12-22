@@ -18,6 +18,8 @@ import {
   buildLampShadeVisual,
   buildInstancedBooks,
   buildInstancedKnobs,
+  buildCandlestickVisual,
+  buildLedgerProxy,
   addContactShadow,
   type AuthoredProp,
 } from './studyKitShapes'
@@ -313,6 +315,9 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
   /* model-recipes ③④ instanced repeated detail + contact-shadow discs. */
   const instancedDetails: { dispose: () => void }[] = []
   const contactShadows: { dispose: () => void }[] = []
+  /* SPEC v1.1 R8: candlestick / ledger 3D UV proxies (not 2D cutouts). */
+  const candlestickVisuals: { dispose: () => void }[] = []
+  const ledgerProxies: { dispose: () => void }[] = []
   const focusTextures = new Map<string, THREE.Texture>()
   let focusActive = false
   const empty: InsertedStudyKit = {
@@ -452,6 +457,31 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
     deskGroup.add(knobs.mesh)
     instancedDetails.push(knobs)
     contactShadows.push(addContactShadow(deskGroup, 0.8, 0.45))
+    /* SPEC v1.1 R8: ledger 3D UV proxy on the desk top (atlas-mapped thin box). */
+    const ledgerTex = await new Promise<THREE.Texture>((resolve, reject) => {
+      new THREE.TextureLoader().load(
+        '/diorama/kit-study/atlas-ledger-half.png',
+        (t) => {
+          t.flipY = true
+          t.colorSpace = THREE.SRGBColorSpace
+          opts.registerTexture?.(t)
+          resolve(t)
+        },
+        undefined,
+        reject,
+      )
+    })
+    const ledger = buildLedgerProxy(ledgerTex)
+    ledger.mesh.position.set(0.3, 0.78, 0.1)
+    deskGroup.add(ledger.mesh)
+    studyTextures.push(ledgerTex)
+    ledgerProxies.push({
+      dispose: () => {
+        ledger.dispose()
+        ;(ledger.mesh.material as THREE.Material).dispose()
+        ledgerTex.dispose()
+      },
+    })
   }
   const bookGroup = placed.find((p) => p.name === 'bookcase')?.obj
   if (bookGroup) {
@@ -483,6 +513,19 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
     placed.push({ name: 'mantel', obj: shell })
     disposables.push(shellGeo, shellMat)
     mantelShellHeightM = MANTEL_SHELL.h
+
+    /* SPEC v1.1 R8: candlestick x2 = 3D UV proxies on the mantel shelf (top y1.2),
+     * replacing the retired 2D cutouts (offset [-0.5,1.2,0.13], spacing 0.225). */
+    for (let k = 0; k < 2; k++) {
+      const cs = buildCandlestickVisual()
+      cs.group.position.set(
+        mantelPl.position[0] - 0.5 + k * 0.225,
+        MANTEL_SHELL.h,
+        mantelPl.position[2] + 0.13,
+      )
+      group.add(cs.group)
+      candlestickVisuals.push(cs)
+    }
 
     /* mantel-group albedo cutouts (R-B aspect-correct, depthWrite:true). */
     for (const co of MANTEL_GROUP_CUTOUTS) {
@@ -595,6 +638,8 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
       authoredShapes.forEach((a) => a.dispose())
       instancedDetails.forEach((d) => d.dispose())
       contactShadows.forEach((d) => d.dispose())
+      candlestickVisuals.forEach((d) => d.dispose())
+      ledgerProxies.forEach((d) => d.dispose())
       disposables.forEach((d) => d.dispose())
       /* P2: decrement the GPU byte ledger synchronously for every study texture. */
       studyTextures.forEach((t) => opts.unregisterTexture?.(t))

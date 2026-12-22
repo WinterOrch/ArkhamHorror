@@ -316,3 +316,64 @@ export function addContactShadow(
     },
   }
 }
+
+/* SPEC v1.1 R8: candlestick = 3D UV proxy (NOT a 2D cutout). A turned brass
+ * candlestick (LatheGeometry profile: base disc / stem / bobèche) + a cream wax
+ * candle cylinder; composition height 0.25m (STUDY_SILHOUETTE_R_B candlestick).
+ * Named child meshes; self-contained materials (pal8 brass / cream tokens). */
+export function buildCandlestickVisual(): { group: THREE.Group; dispose: () => void } {
+  const group = new THREE.Group()
+  group.name = 'candlestick-group'
+  const brass = new THREE.MeshBasicMaterial({
+    color: tokenColor('color-mix(in srgb, var(--stamp-oxide) 30%, var(--warm-muted))'),
+  })
+  const pts: THREE.Vector2[] = [
+    new THREE.Vector2(0.05, 0),
+    new THREE.Vector2(0.05, 0.02),
+    new THREE.Vector2(0.022, 0.035),
+    new THREE.Vector2(0.015, 0.05),
+    new THREE.Vector2(0.015, 0.12),
+    new THREE.Vector2(0.04, 0.135),
+    new THREE.Vector2(0.04, 0.15),
+    new THREE.Vector2(0.02, 0.15),
+  ]
+  const lathe = new THREE.LatheGeometry(pts, 16)
+  const stem = new THREE.Mesh(lathe, brass)
+  stem.name = 'candlestick'
+  group.add(stem)
+  const waxMat = new THREE.MeshBasicMaterial({ color: tokenColor('var(--parchment)') })
+  const candleGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.1, 12)
+  const candle = new THREE.Mesh(candleGeo, waxMat)
+  candle.name = 'candle'
+  candle.position.y = 0.2 /* 0.15 socket + 0.05 half-candle -> top 0.25 */
+  group.add(candle)
+  return {
+    group,
+    dispose: () => {
+      lathe.dispose()
+      candleGeo.dispose()
+      brass.dispose()
+      waxMat.dispose()
+    },
+  }
+}
+
+/* SPEC v1.1 R8: ledger = 3D UV proxy (thin open-book box on the desk top, atlas
+ * mapped on the top face), replacing the retired 2D secondary cutout. W 0.25m
+ * (STUDY_SILHOUETTE_R_B ledger registeredAxis W). */
+export function buildLedgerProxy(texture: THREE.Texture): {
+  mesh: THREE.Mesh
+  dispose: () => void
+} {
+  /* open book: two leaves slightly pitched, approximated by a thin box W0.25 x
+   * H0.06 x D0.18; the ledger atlas maps the top face (UV-01 single cell). */
+  const geo = new THREE.BoxGeometry(0.25, 0.06, 0.18)
+  const uv = geo.attributes.uv as THREE.BufferAttribute
+  /* box face order: +x,-x,+y,-y,+z,-z; map +y (top, verts 8..11) to full atlas. */
+  for (let i = 8; i < 12; i++) uv.setXY(i, uv.getX(i), uv.getY(i))
+  uv.needsUpdate = true
+  const mat = new THREE.MeshBasicMaterial({ map: texture })
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.name = 'ledgerProxy'
+  return { mesh, dispose: () => geo.dispose() }
+}
