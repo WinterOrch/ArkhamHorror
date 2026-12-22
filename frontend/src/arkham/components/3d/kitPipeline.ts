@@ -12,7 +12,7 @@
  */
 import * as THREE from 'three'
 import { loadKit, type LoadedKit } from './kitLoader'
-import { loadSecondaryCutout, loadCutoutMaps, type AlphaPlane } from './alphaPlane'
+import { loadSecondaryCutout, type AlphaPlane } from './alphaPlane'
 import type { RoomState } from './houseLayout'
 import {
   PROP_METRICS,
@@ -27,8 +27,6 @@ import {
   STUDY_SUBLEDGER,
   MANTEL_SHELL,
   MANTEL_GROUP_CUTOUTS,
-  STUDY_SECONDARY_MASKS,
-  secondaryCutoutConfig,
   type PropId,
   type StudyPropId,
   type StudyPlacement,
@@ -331,57 +329,25 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
       URL.revokeObjectURL(blobUrl)
     }
     loadedKits.push(kit)
-    const secondaryMeshes: THREE.Mesh[] = []
+    /* WP25-10 ② (DEVIATION-WP25-FURN-2D correction): the glb shells now carry
+     * per-face atlas UV (regen-kit-uv.mjs ①) + half-res atlas baseColorTexture.
+     * Render them TRUE-3D opaque (visible) — the FURN-2D shell-hide + desk-top
+     * secondary cutout planes are retired (removed from the glb by regen). Only
+     * the wall-mounted mantel cutouts (portraits/candlestick whitelist) remain,
+     * inserted procedurally below. kitLoader's unlit conversion preserves the
+     * atlas map on a MeshBasicMaterial (transparent:false, opaque). */
     kit.scene.traverse((obj) => {
       const mesh = obj as THREE.Mesh
       if (!mesh.isMesh) return
-      if ((mesh.material as THREE.Material).type !== 'MeshBasicMaterial') unlit = false
-      if (STUDY_SECONDARY_MASKS[mesh.name]) {
-        secondaryMeshes.push(mesh)
-      } else {
-        /* DEFECT-WP25-KIT-ALPHA-RECT: the glb low-poly shell volumes (partner-desk,
-         * wingback-chair, bookcase, banker-lamp-base/stem/shade, inkwell) are opaque
-         * boxes whose embedded albedo has no alpha -> they render as maroon/brown
-         * rectangles behind the cutouts. Hide them in the diorama render; the
-         * silhouette-correct t18 albedo cutouts (alphaMap-bound below) provide the
-         * prop visual (black-background see-through, rectangles cleared), matching
-         * the mantel group where the procedural shell is covered by albedo cutouts.
-         * Geometry is retained for the bbox metric + dispose parity. */
-        mesh.visible = false
+      const mat = mesh.material as THREE.MeshBasicMaterial
+      if (mat.type !== 'MeshBasicMaterial') unlit = false
+      /* track the atlas map for dispose GPU-ledger unregister + disposal (kitLoader
+       * registers it but its dispose only frees geometry/material, not textures). */
+      if (mat.map && !studyTextures.includes(mat.map)) {
+        studyTextures.push(mat.map)
+        disposables.push(mat.map)
       }
     })
-    /* DEFECT-WP25-KIT-ALPHA-RECT: the glb-embedded secondary albedo is opaque
-     * (no alpha) and retains a green placeholder border. Replace it with the t18
-     * SIGNOFF cutout master (albedo AVIF edge-extended A4 + mask AVIF alphaMap) so
-     * alphaTest 0.5 cuts the rectangle (black-background see-through) AND
-     * greenBleed=false. transparent:false / depthWrite:true inherited. */
-    const cutCfg = secondaryCutoutConfig()
-    for (const mesh of secondaryMeshes) {
-      const spec = STUDY_SECONDARY_MASKS[mesh.name]
-      const sil = STUDY_SILHOUETTE_R_B[spec.silhouette]
-      const [bw, bh] = sil.cutoutBboxPx
-      const { map, alphaMap } = await loadCutoutMaps(
-        `/diorama/kit-study/${spec.asset}.avif`,
-        `/diorama/kit-study/${spec.asset}-mask.avif`,
-        [0, 0, bw, bh],
-        opts.registerTexture,
-      )
-      const mat = mesh.material as THREE.MeshBasicMaterial
-      const oldMap = mat.map
-      mat.map = map
-      mat.alphaMap = alphaMap
-      mat.alphaTest = cutCfg.alphaTest
-      mat.transparent = cutCfg.transparent
-      mat.depthWrite = cutCfg.depthWrite
-      mat.side = THREE.DoubleSide
-      mat.needsUpdate = true
-      if (oldMap) {
-        disposables.push(oldMap) /* orphaned glb pal8 bake */
-        studyTextures.push(oldMap)
-      }
-      disposables.push(map, alphaMap)
-      studyTextures.push(map, alphaMap)
-    }
     /* place the whole glb group as a unit (internal composition baked in glb). */
     opts.scene.remove(kit.scene)
     kit.scene.position.set(...pl.position)
@@ -446,18 +412,13 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
   }
   opts.scene.add(group)
 
-  /* P2 DISPOSE-LEDGER: cache each group's bbox height, then release the hidden
-   * glb shell geometry (visible=false, never rendered) — bbox dims are cached so
-   * the metric survives geometry disposal. Shell geometry memory is freed at
-   * insert rather than lingering until kit dispose. */
+  /* P2 DISPOSE-LEDGER: cache each group's bbox height for the metric. WP25-10 ②:
+   * the glb shells are now TRUE-3D visible (atlas UV), so their geometry is retained
+   * (no hidden-shell release); the bbox metric survives until kit dispose. */
   for (const p of placed) {
     const box = new THREE.Box3().setFromObject(p.obj)
     heightCache.set(p.name, box.max.y - box.min.y)
   }
-  group.traverse((obj) => {
-    const mesh = obj as THREE.Mesh
-    if (mesh.isMesh && !mesh.visible && mesh.geometry) mesh.geometry.dispose()
-  })
 
   const measureHeightM = (prop: StudyPropId): number => heightCache.get(prop) ?? 0
 

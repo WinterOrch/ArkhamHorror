@@ -93,16 +93,40 @@ function makeBox(w, h, d) {
   ]
   const positions = []
   const normals = []
+  const uvs = []
   const indices = []
+  /* UV-01 3x2 box atlas cell per face (col,row): front/back/top row0,
+   * bottom/left/right row1. glTF flipY=false (v=0 at image top). */
+  const FACE_CELL = [
+    [2, 1], // +X right
+    [1, 1], // -X left
+    [2, 0], // +Y top
+    [0, 1], // -Y bottom
+    [0, 0], // +Z front
+    [1, 0], // -Z back
+  ]
   faces.forEach((f, fi) => {
     const base = fi * 4
-    for (const v of f.v) {
-      positions.push(...v)
+    const [col, row] = FACE_CELL[fi]
+    const uMin = col / 3,
+      uMax = (col + 1) / 3
+    const vMin = row * 0.5,
+      vMax = (row + 1) * 0.5
+    /* face v order [bl,br,tr,tl] -> uv [（uMin,vMax),(uMax,vMax),(uMax,vMin),(uMin,vMin)] */
+    const corners = [
+      [uMin, vMax],
+      [uMax, vMax],
+      [uMax, vMin],
+      [uMin, vMin],
+    ]
+    for (let k = 0; k < f.v.length; k++) {
+      positions.push(...f.v[k])
       normals.push(...f.n)
+      uvs.push(...corners[k])
     }
     indices.push(base, base + 1, base + 2, base, base + 2, base + 3)
   })
-  return { positions, normals, indices }
+  return { positions, normals, uvs, indices }
 }
 
 const props = Object.entries(PROP_METRICS).map(([name, m]) => ({
@@ -130,15 +154,19 @@ const colors = {
 props.forEach((p, i) => {
   const pos = Float32Array.from(p.positions)
   const nor = Float32Array.from(p.normals)
+  const uv = Float32Array.from(p.uvs)
   const idx = Uint16Array.from(p.indices)
   const posBytes = pos.byteLength
   const norBytes = nor.byteLength
+  const uvBytes = uv.byteLength
   const idxBytes = idx.byteLength
   const bvBase = bufferViews.length
   bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: posBytes, target: 34962 })
   offset += posBytes + pad(posBytes)
   bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: norBytes, target: 34962 })
   offset += norBytes + pad(norBytes)
+  bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: uvBytes, target: 34962 })
+  offset += uvBytes + pad(uvBytes)
   bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: idxBytes, target: 34963 })
   offset += idxBytes + pad(idxBytes)
   const accBase = accessors.length
@@ -163,7 +191,13 @@ props.forEach((p, i) => {
     count: nor.length / 3,
     type: 'VEC3',
   })
-  accessors.push({ bufferView: bvBase + 2, componentType: 5123, count: idx.length, type: 'SCALAR' })
+  accessors.push({
+    bufferView: bvBase + 2,
+    componentType: 5126,
+    count: uv.length / 2,
+    type: 'VEC2',
+  })
+  accessors.push({ bufferView: bvBase + 3, componentType: 5123, count: idx.length, type: 'SCALAR' })
   materials.push({
     name: `${p.name}-mat`,
     pbrMetallicRoughness: {
@@ -175,7 +209,11 @@ props.forEach((p, i) => {
   meshes.push({
     name: p.name,
     primitives: [
-      { attributes: { POSITION: accBase, NORMAL: accBase + 1 }, indices: accBase + 2, material: i },
+      {
+        attributes: { POSITION: accBase, NORMAL: accBase + 1, TEXCOORD_0: accBase + 2 },
+        indices: accBase + 3,
+        material: i,
+      },
     ],
   })
   nodes.push({ name: p.name, mesh: i })
@@ -184,6 +222,8 @@ props.forEach((p, i) => {
     Buffer.alloc(pad(posBytes)),
     Buffer.from(nor.buffer),
     Buffer.alloc(pad(norBytes)),
+    Buffer.from(uv.buffer),
+    Buffer.alloc(pad(uvBytes)),
     Buffer.from(idx.buffer),
     Buffer.alloc(pad(idxBytes)),
   )

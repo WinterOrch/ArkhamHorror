@@ -260,10 +260,13 @@ export const MANTEL_GROUP_CUTOUTS: MantelCutout[] = [
 /* Declared sub-ledger (t18 ledger.json authoritative; integrated into the global
  * budget: assets <=940KB / chunk <=250KB gz / GPU <=60MB / staging limit). */
 export const STUDY_SUBLEDGER = {
-  glbBytes: 97300,
-  transferBytes: 228623,
-  decodedAlbedoStaging: 4559472,
-  gpuTextureResident: 802620,
+  /* WP25-10 ①② true-3D correction: shells carry per-face atlas UV + half-res
+   * atlas baseColorTexture (regen-kit-uv.mjs); desk-top secondary cutouts retired
+   * (stray paper removed), mantel wall-cutout whitelist retained. */
+  glbBytes: 128892,
+  transferBytes: 162214,
+  decodedAlbedoStaging: 3744192,
+  gpuTextureResident: 4991008,
 } as const
 
 /* Per-item sigma (ink density) final-bytes reruns; inkwell PASS-by-exemption. */

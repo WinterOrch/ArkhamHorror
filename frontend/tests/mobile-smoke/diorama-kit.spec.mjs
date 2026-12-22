@@ -95,13 +95,13 @@ test('dispose parity: GPU info back to baseline {0,0}', async ({ page }) => {
 
 /* ==== SIGNOFF-study real era-prop kit (t1c r5 10/10 PASS + convergence) ==== */
 
-test('study real kit: glb x3 total 97300 <=150KB, unlit, 4 prop groups', async ({ page }) => {
+test('study real kit: glb x3 total 128892 <=150KB, unlit, 4 prop groups', async ({ page }) => {
   const r = await page.evaluate(() => ({
     glb: window.__dioramaKit.studyGlbBytes(),
     unlit: window.__dioramaKit.studyUnlit(),
     props: window.__dioramaKit.studyPropCount(),
   }))
-  expect(r.glb).toBe(97300)
+  expect(r.glb).toBe(128892)
   expect(r.glb).toBeLessThanOrEqual(150 * 1024)
   expect(r.unlit, 'KHR_materials_unlit -> MeshBasicMaterial, zero post').toBe(true)
   expect(r.props).toBe(4) /* desk-lamp / wingback / bookcase / mantel */
@@ -160,28 +160,51 @@ test('study real kit: declared sub-ledger registered (transfer/staging/GPU/glb)'
   page,
 }) => {
   const l = await page.evaluate(() => window.__dioramaKit.studySubledger())
-  expect(l.glbBytes).toBe(97300)
-  expect(l.transferBytes).toBe(228623)
-  expect(l.decodedAlbedoStaging).toBe(4559472)
-  expect(l.gpuTextureResident).toBe(802620)
+  expect(l.glbBytes).toBe(128892)
+  expect(l.transferBytes).toBe(162214)
+  expect(l.decodedAlbedoStaging).toBe(3744192)
+  expect(l.gpuTextureResident).toBe(4991008)
 })
 
-test('KIT-ALPHA-RECT: glb secondary planes bind mask alphaMap (alphaTest cuts opaque rectangle)', async ({
+test('WP25-10 ② true-3D: glb shells visible with atlas map, desk-top secondary cutouts retired', async ({
   page,
 }) => {
+  /* DEVIATION-WP25-FURN-2D correction: the FURN-2D shell-hide + desk-top secondary
+   * cutout planes are retired; the glb shells render TRUE-3D opaque with per-face
+   * atlas UV + half-res atlas baseColorTexture (regen-kit-uv.mjs ①). */
   const info = await page.evaluate(() => window.__dioramaKit.studySecondaryInfo())
-  /* 7 glb-embedded secondary planes across the 3 groups. */
-  expect(info.length).toBe(7)
-  for (const s of info) {
-    expect(s.hasAlphaMap, `${s.name} alphaMap bound`).toBe(true)
-    expect(s.alphaTest, `${s.name} alphaTest 0.5`).toBe(0.5)
-    expect(s.transparent, `${s.name} transparent:false`).toBe(false)
-    expect(s.depthWrite, `${s.name} depthWrite:true`).toBe(true)
-    /* DEFECT-WP25-KIT-UV-FLIP: glb UV convention needs flipY=false (upright). */
-    expect(s.flipY, `${s.name} flipY:false (glb UV upright)`).toBe(false)
+  expect(info.length, 'desk-top secondary cutouts retired from glb').toBe(0)
+  expect(
+    await page.evaluate(() => window.__dioramaKit.studyShellVisibleCount()),
+    '7 true-3D shells visible (desk/lamp-base/stem/shade/inkwell/wingback/bookcase)',
+  ).toBe(7)
+  /* every visible shell carries an atlas map, opaque (transparent:false). */
+  const shells = await page.evaluate(() => {
+    const out = []
+    window.__dioramaKit.studyKitGroupTraverse((o) => {
+      const m = o.material
+      if (o.isMesh && m && m.visible !== false && o.visible) {
+        out.push({ name: o.name, hasMap: !!m.map, transparent: m.transparent })
+      }
+    })
+    return out
+  })
+  const glbShells = shells.filter((s) =>
+    [
+      'partner-desk',
+      'banker-lamp-base',
+      'banker-lamp-stem',
+      'banker-lamp-shade',
+      'inkwell',
+      'wingback-chair',
+      'bookcase',
+    ].includes(s.name),
+  )
+  expect(glbShells.length).toBe(7)
+  for (const s of glbShells) {
+    expect(s.hasMap, `${s.name} atlas map bound`).toBe(true)
+    expect(s.transparent, `${s.name} opaque`).toBe(false)
   }
-  /* opaque glb shell volumes hidden -> no maroon/brown rectangle backgrounds. */
-  expect(await page.evaluate(() => window.__dioramaKit.studyShellVisibleCount())).toBe(0)
 })
 
 test('KIT-ALPHA-RECT: A4 no green bleed on glb secondary colour-map border', async ({ page }) => {

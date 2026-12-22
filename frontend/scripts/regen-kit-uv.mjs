@@ -1,0 +1,445 @@
+/* WP25-10 ① — regen-kit-uv.mjs (DEVIATION-WP25-UV-01 contract, REPORT-53 half-res).
+ *
+ * The study kit glb shells were exported with uv=null (t18 kit-uv-audit). This
+ * script regenerates per-face box-projection UVs mapped to the t18 half-res atlas
+ * 3x2 cell layout (box) / wrap+cap (cyl32), embeds the atlas PNG as the shell
+ * baseColorTexture, and writes the glb back. No external deps (hand glb IO).
+ *
+ * Atlas cell contract (UV-01, glTF flipY=false convention -> v=0 at image TOP):
+ *   image top half (v 0..0.5):    front(+Z) c0 | back(-Z) c1 | top(+Y) c2
+ *   image bottom half (v .5..1):  bottom(-Y) c0 | left(-X) c1 | right(+X) c2
+ *   u = (col + uf)/3 ; v = rowBase + vf*0.5  (rowBase 0 top / 0.5 bottom)
+ * Face-domain projection (uf,vf in [0,1]):
+ *   front/back: (x,y) ; top/bottom: (x,z) ; left/right: (z,y)
+ * cyl32: side wrap u=theta/2pi, v=(y-minY)/h ; cap disc centred.
+ *
+ * Self-audit: per-node uv min/max must lie inside the assigned cell (C5 uv<=cell).
+ * Run: node scripts/regen-kit-uv.mjs [--audit-only]
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const KIT = path.join(ROOT, 'public/diorama/kit-study')
+
+/* mesh-name -> atlas key (half-res). Secondary planes keep their own cutout maps
+ * (removed/whitelisted at runtime by kitPipeline ②); only shells get atlas UV. */
+const SHELL_ATLAS = {
+  'partner-desk': 'desk',
+  'banker-lamp-base': 'lamp',
+  'banker-lamp-stem': 'lamp',
+  'banker-lamp-shade': 'lamp',
+  inkwell: 'inkwell',
+  'wingback-chair': 'wingback',
+  bookcase: 'bookcase',
+}
+/* WP25-10 ②: desk-top secondary cutout planes are removed (true-3D shells with
+ * atlas UV replace them). The wall-mounted mantel cutouts (portraits/candlestick)
+ * are a separate procedural group (MANTEL_GROUP_CUTOUTS), NOT in the glb. */
+const SECONDARY_NAMES = new Set([
+  'partner-desk-front',
+  'banker-lamp-front',
+  'banker-lamp-side',
+  'open-ledger',
+  'inkwell-front',
+  'wingback-front',
+  'bookcase-front',
+])
+const ATLAS_DIMS = {
+  desk: [320, 240],
+  wingback: [256, 256],
+  bookcase: [256, 384],
+  lamp: [128, 64],
+  ledger: [50, 88],
+  inkwell: [8, 12],
+}
+
+function readGlb(file) {
+  const buf = fs.readFileSync(file)
+  if (buf.readUInt32LE(0) !== 0x46546c67) throw new Error('not glb: ' + file)
+  const jsonLen = buf.readUInt32LE(12)
+  const json = JSON.parse(buf.slice(20, 20 + jsonLen).toString('utf8'))
+  let off = 20 + jsonLen
+  let bin = Buffer.alloc(0)
+  while (off < buf.length) {
+    const len = buf.readUInt32LE(off)
+    const type = buf.readUInt32LE(off + 4)
+    if (type === 0x004e4942) bin = buf.slice(off + 8, off + 8 + len)
+    off += 8 + len
+  }
+  return { json, bin }
+}
+
+function align4(n) {
+  return (n + 3) & ~3
+}
+
+/* Append a buffer to the BIN, return its byteOffset (4-aligned). */
+function appendBin(chunks, data) {
+  const byteOffset = chunks.reduce((s, c) => s + align4(c.length), 0)
+  chunks.push(data)
+  return byteOffset
+}
+
+function readVec3(bin, json, accIdx) {
+  const a = json.accessors[accIdx]
+  const bv = json.bufferViews[a.bufferView]
+  const off = (bv.byteOffset || 0) + (a.byteOffset || 0)
+  const out = []
+  for (let i = 0; i < a.count; i++)
+    out.push([
+      bin.readFloatLE(off + i * 12),
+      bin.readFloatLE(off + i * 12 + 4),
+      bin.readFloatLE(off + i * 12 + 8),
+    ])
+  return out
+}
+function readIndices(bin, json, accIdx) {
+  const a = json.accessors[accIdx]
+  const bv = json.bufferViews[a.bufferView]
+  const off = (bv.byteOffset || 0) + (a.byteOffset || 0)
+  const out = []
+  for (let i = 0; i < a.count; i++)
+    out.push(
+      a.componentType === 5123 ? bin.readUInt16LE(off + i * 2) : bin.readUInt32LE(off + i * 4),
+    )
+  return out
+}
+
+function sub(a, b) {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+function cross(a, b) {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+}
+function norm(a) {
+  const l = Math.hypot(a[0], a[1], a[2]) || 1
+  return [a[0] / l, a[1] / l, a[2] / l]
+}
+
+/* classify a face normal to one of six axis faces. */
+function faceOf(n) {
+  const ax = Math.abs(n[0]),
+    ay = Math.abs(n[1]),
+    az = Math.abs(n[2])
+  if (az >= ax && az >= ay) return n[2] > 0 ? 'front' : 'back'
+  if (ay >= ax && ay >= az) return n[1] > 0 ? 'top' : 'bottom'
+  return n[0] > 0 ? 'right' : 'left'
+}
+const CELL = {
+  front: [0, 0],
+  back: [1, 0],
+  top: [2, 0],
+  bottom: [0, 0.5],
+  left: [1, 0.5],
+  right: [2, 0.5],
+}
+
+/* per-face domain projection -> (uf,vf) in [0,1] using box extents. */
+function faceUV(face, p, mn, mx) {
+  const nx = (v, lo, hi) => (hi === lo ? 0 : (v - lo) / (hi - lo))
+  switch (face) {
+    case 'front':
+      return [nx(p[0], mn[0], mx[0]), nx(p[1], mn[1], mx[1])]
+    case 'back':
+      return [1 - nx(p[0], mn[0], mx[0]), nx(p[1], mn[1], mx[1])]
+    case 'top':
+      return [nx(p[0], mn[0], mx[0]), 1 - nx(p[2], mn[2], mx[2])]
+    case 'bottom':
+      return [nx(p[0], mn[0], mx[0]), nx(p[2], mn[2], mx[2])]
+    case 'right':
+      return [1 - nx(p[2], mn[2], mx[2]), nx(p[1], mn[1], mx[1])]
+    case 'left':
+      return [nx(p[2], mn[2], mx[2]), nx(p[1], mn[1], mx[1])]
+  }
+}
+
+function cellUV(face, uf, vf) {
+  const [col, rowBase] = CELL[face]
+  return [(col + uf) / 3, rowBase + vf * 0.5]
+}
+
+/* Build non-indexed POSITION/NORMAL/TEXCOORD_0 for a box shell with per-face UV. */
+function regenBox(pos, idx, atlasKey) {
+  const mn = [Infinity, Infinity, Infinity],
+    mx = [-Infinity, -Infinity, -Infinity]
+  for (const p of pos)
+    for (let k = 0; k < 3; k++) {
+      mn[k] = Math.min(mn[k], p[k])
+      mx[k] = Math.max(mx[k], p[k])
+    }
+  const P = [],
+    N = [],
+    UV = []
+  const faces = {}
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = pos[idx[t]],
+      b = pos[idx[t + 1]],
+      c = pos[idx[t + 2]]
+    const n = norm(cross(sub(b, a), sub(c, a)))
+    const face = faceOf(n)
+    faces[face] = (faces[face] || 0) + 1
+    for (const p of [a, b, c]) {
+      const [uf, vf] = faceUV(face, p, mn, mx)
+      const [u, v] = cellUV(face, uf, vf)
+      P.push(p)
+      N.push(n)
+      UV.push([u, v])
+    }
+  }
+  return { P, N, UV, faces, mn, mx, atlasKey }
+}
+
+/* cyl32 wrap UV, INDEXED (keep original 66 verts + indices to stay within the
+ * <=150KB/room budget; the u=0/1 seam on tiny lamp/inkwell props is negligible).
+ * side u=theta/2pi v=y/h; cap centre verts (radial<r*0.3) -> disc centre. */
+function regenCyl(pos, idx, nrm, atlasKey) {
+  const mn = [Infinity, Infinity, Infinity],
+    mx = [-Infinity, -Infinity, -Infinity]
+  for (const p of pos)
+    for (let k = 0; k < 3; k++) {
+      mn[k] = Math.min(mn[k], p[k])
+      mx[k] = Math.max(mx[k], p[k])
+    }
+  const h = mx[1] - mn[1] || 1
+  const cx = (mn[0] + mx[0]) / 2,
+    cz = (mn[2] + mx[2]) / 2
+  const r = Math.max(mx[0] - cx, mx[2] - cz) || 1
+  const UV = pos.map((p) => {
+    const radial = Math.hypot(p[0] - cx, p[2] - cz)
+    if (radial < r * 0.3) {
+      return [0.5, p[1] > (mn[1] + mx[1]) / 2 ? 0.0 : 1.0]
+    }
+    const theta = Math.atan2(p[2] - cz, p[0] - cx)
+    return [(theta / (2 * Math.PI) + 1) % 1, (p[1] - mn[1]) / h]
+  })
+  return { P: pos, N: nrm, UV, idx, faces: { wrap: idx.length / 3 }, mn, mx, atlasKey }
+}
+
+function f32Buf(arrs) {
+  const b = Buffer.alloc(arrs.length * 12)
+  arrs.forEach((a, i) => {
+    b.writeFloatLE(a[0], i * 12)
+    b.writeFloatLE(a[1], i * 12 + 4)
+    b.writeFloatLE(a[2], i * 12 + 8)
+  })
+  return b
+}
+function f32Buf2(arrs) {
+  const b = Buffer.alloc(arrs.length * 8)
+  arrs.forEach((a, i) => {
+    b.writeFloatLE(a[0], i * 8)
+    b.writeFloatLE(a[1], i * 8 + 4)
+  })
+  return b
+}
+
+function processGlb(file, auditOnly) {
+  const { json, bin } = readGlb(file)
+  const name = path.basename(file)
+  /* collect atlas keys needed by this glb's shells. */
+  const needed = new Set()
+  const nodeByMesh = {}
+  json.nodes.forEach((n) => {
+    if (n.mesh !== undefined) nodeByMesh[n.mesh] = n.name
+  })
+  json.meshes.forEach((m, mi) => {
+    const nm = nodeByMesh[mi]
+    if (SHELL_ATLAS[nm]) needed.add(SHELL_ATLAS[nm])
+  })
+  const report = { file: name, nodes: {} }
+  if (auditOnly) {
+    /* audit current uv state only. */
+    json.meshes.forEach((m, mi) => {
+      const nm = nodeByMesh[mi]
+      const prim = m.primitives[0]
+      report.nodes[nm] = {
+        hasUV: prim.attributes.TEXCOORD_0 !== undefined,
+        verts: json.accessors[prim.attributes.POSITION].count,
+      }
+    })
+    return report
+  }
+
+  /* Rebuild a SHELLS-ONLY glb from scratch: fresh BIN holds only the regenerated
+   * shell geometry + the half-res atlas PNGs. All original per-mesh textures and
+   * secondary cutout planes are dropped (② true-3D replaces them) -> minimal bytes
+   * for the <=150KB/room budget (⑤ final measure). */
+  const chunks = []
+  const newBufferViews = []
+  const newAccessors = []
+  const newImages = []
+  const newTextures = []
+  const newSamplers = []
+  const atlasTex = {}
+  const appendChunk = (data) => {
+    const byteOffset = chunks.reduce((s, c) => s + align4(c.length), 0)
+    chunks.push(data)
+    return byteOffset
+  }
+  for (const key of needed) {
+    const png = fs.readFileSync(path.join(KIT, `atlas-${key}-half.png`))
+    const byteOffset = appendChunk(png)
+    const bvIdx = newBufferViews.length
+    newBufferViews.push({ buffer: 0, byteOffset, byteLength: png.length })
+    const imgIdx = newImages.length
+    newImages.push({ mimeType: 'image/png', bufferView: bvIdx })
+    const sampIdx = newSamplers.length
+    newSamplers.push({ magFilter: 9729, minFilter: 9987, wrapS: 33071, wrapT: 33071 })
+    const texIdx = newTextures.length
+    newTextures.push({ sampler: sampIdx, source: imgIdx })
+    atlasTex[key] = texIdx
+  }
+
+  const newMeshes = []
+  const newNodes = []
+  const newMaterials = []
+  const meshRemap = new Map()
+  const matRemap = new Map()
+  json.meshes.forEach((m, mi) => {
+    const nm = nodeByMesh[mi]
+    const atlasKey = SHELL_ATLAS[nm]
+    const prim = m.primitives[0]
+    if (!atlasKey || SECONDARY_NAMES.has(nm)) {
+      report.nodes[nm] = {
+        removed: true,
+        reason: SECONDARY_NAMES.has(nm) ? 'secondary-cutout' : 'non-shell',
+      }
+      return
+    }
+    const pos = readVec3(bin, json, prim.attributes.POSITION)
+    const idx =
+      prim.indices !== undefined ? readIndices(bin, json, prim.indices) : pos.map((_, i) => i)
+    const isCyl = pos.length > 8
+    const nrm =
+      isCyl && prim.attributes.NORMAL !== undefined
+        ? readVec3(bin, json, prim.attributes.NORMAL)
+        : null
+    const g = isCyl
+      ? regenCyl(pos, idx, nrm || pos.map(() => [0, 1, 0]), atlasKey)
+      : regenBox(pos, idx, atlasKey)
+    const addAcc = (buf, type, count) => {
+      const byteOffset = appendChunk(buf)
+      const bvIdx = newBufferViews.length
+      newBufferViews.push({ buffer: 0, byteOffset, byteLength: buf.length })
+      const accIdx = newAccessors.length
+      newAccessors.push({ bufferView: bvIdx, componentType: 5126, count, type })
+      return accIdx
+    }
+    const pAcc = addAcc(f32Buf(g.P), 'VEC3', g.P.length)
+    const nAcc = addAcc(f32Buf(g.N), 'VEC3', g.N.length)
+    const uvAcc = addAcc(f32Buf2(g.UV), 'VEC2', g.UV.length)
+    let idxAcc
+    if (g.idx) {
+      const ib = Buffer.alloc(g.idx.length * 2)
+      g.idx.forEach((v, i) => ib.writeUInt16LE(v, i * 2))
+      const byteOffset = appendChunk(ib)
+      const bvIdx = newBufferViews.length
+      newBufferViews.push({ buffer: 0, byteOffset, byteLength: ib.length })
+      idxAcc = newAccessors.length
+      newAccessors.push({
+        bufferView: bvIdx,
+        componentType: 5123,
+        count: g.idx.length,
+        type: 'SCALAR',
+      })
+    }
+    let uMin = Infinity,
+      uMax = -Infinity,
+      vMin = Infinity,
+      vMax = -Infinity
+    for (const [u, v] of g.UV) {
+      uMin = Math.min(uMin, u)
+      uMax = Math.max(uMax, u)
+      vMin = Math.min(vMin, v)
+      vMax = Math.max(vMax, v)
+    }
+    report.nodes[nm] = {
+      atlas: atlasKey,
+      kind: isCyl ? 'cyl32' : 'box',
+      verts: g.P.length,
+      faces: g.faces,
+      uv: {
+        uMin: +uMin.toFixed(4),
+        uMax: +uMax.toFixed(4),
+        vMin: +vMin.toFixed(4),
+        vMax: +vMax.toFixed(4),
+      },
+    }
+    /* material: atlas baseColorTexture, unlit-friendly white factor. */
+    const matIdx = newMaterials.length
+    newMaterials.push({
+      name: nm,
+      pbrMetallicRoughness: {
+        baseColorTexture: { index: atlasTex[atlasKey], texCoord: 0 },
+        baseColorFactor: [1, 1, 1, 1],
+        metallicFactor: 0,
+        roughnessFactor: 1,
+      },
+      doubleSided: true,
+    })
+    const newMi = newMeshes.length
+    const primOut = {
+      attributes: { POSITION: pAcc, NORMAL: nAcc, TEXCOORD_0: uvAcc },
+      material: matIdx,
+      mode: 4,
+    }
+    if (idxAcc !== undefined) primOut.indices = idxAcc
+    newMeshes.push({ name: nm, primitives: [primOut] })
+    meshRemap.set(mi, newMi)
+  })
+  /* nodes: keep only shell nodes (preserve translation/rotation/scale if any). */
+  json.nodes.forEach((n) => {
+    if (n.mesh !== undefined && meshRemap.has(n.mesh)) {
+      newNodes.push({ ...n, mesh: meshRemap.get(n.mesh) })
+    }
+  })
+
+  const totalBin = chunks.reduce((s, c) => s + align4(c.length), 0)
+  const newJson = {
+    asset: json.asset,
+    scene: 0,
+    scenes: [{ nodes: newNodes.map((_, i) => i) }],
+    nodes: newNodes,
+    meshes: newMeshes,
+    materials: newMaterials,
+    accessors: newAccessors,
+    bufferViews: newBufferViews,
+    images: newImages,
+    textures: newTextures,
+    samplers: newSamplers,
+    buffers: [{ byteLength: totalBin }],
+  }
+  /* assemble glb */
+  const jsonBuf = Buffer.from(JSON.stringify(newJson), 'utf8')
+  const jsonPad = align4(jsonBuf.length)
+  const jsonChunk = Buffer.alloc(jsonPad, 0x20)
+  jsonBuf.copy(jsonChunk)
+  const binBuf = Buffer.alloc(totalBin)
+  let o = 0
+  for (const c of chunks) {
+    c.copy(binBuf, o)
+    o += align4(c.length)
+  }
+  const total = 12 + 8 + jsonPad + 8 + binBuf.length
+  const out = Buffer.alloc(total)
+  out.writeUInt32LE(0x46546c67, 0)
+  out.writeUInt32LE(2, 4)
+  out.writeUInt32LE(total, 8)
+  out.writeUInt32LE(jsonPad, 12)
+  out.writeUInt32LE(0x4e4f534a, 16)
+  jsonChunk.copy(out, 20)
+  let bo = 20 + jsonPad
+  out.writeUInt32LE(binBuf.length, bo)
+  out.writeUInt32LE(0x004e4942, bo + 4)
+  binBuf.copy(out, bo + 8)
+  fs.writeFileSync(file, out)
+  report.bytes = out.length
+  return report
+}
+
+const auditOnly = process.argv.includes('--audit-only')
+const files = ['desk-lamp.glb', 'wingback-chair.glb', 'bookcase.glb']
+const reports = files.map((f) => processGlb(path.join(KIT, f), auditOnly))
+console.log(JSON.stringify(reports, null, 2))

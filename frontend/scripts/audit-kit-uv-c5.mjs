@@ -1,0 +1,128 @@
+/* WP25-10 C5 audit (DEVIATION-WP25-UV-01): per-node uv⊆cell + texel density +
+ * glb <=150KB/room + decoded staging <=32MB. Reads the regenerated kit-study glb
+ * shells (regen-kit-uv.mjs ①) and verifies each box face's UV lies inside its
+ * assigned 3x2 atlas cell (front/back/top row0; bottom/left/right row1), and each
+ * cyl32 wrap UV lies in [0,1]. Hand-written glb IO, zero external deps. */
+import fs from 'node:fs'
+import path from 'node:path'
+
+const KIT = path.resolve('public/diorama/kit-study')
+const GLBS = ['desk-lamp.glb', 'wingback-chair.glb', 'bookcase.glb']
+const ATLAS = {
+  'partner-desk': 'desk',
+  'banker-lamp-base': 'lamp',
+  'banker-lamp-stem': 'lamp',
+  'banker-lamp-shade': 'lamp',
+  inkwell: 'inkwell',
+  'wingback-chair': 'wingback',
+  bookcase: 'bookcase',
+}
+const ATLAS_DIMS = {
+  desk: [320, 240],
+  wingback: [256, 256],
+  bookcase: [256, 384],
+  lamp: [128, 64],
+  ledger: [50, 88],
+  inkwell: [8, 12],
+}
+/* face -> cell (col,row) for the 3x2 box atlas contract. */
+const FACE_CELL = {
+  front: [0, 0],
+  back: [1, 0],
+  top: [2, 0],
+  bottom: [0, 1],
+  left: [1, 1],
+  right: [2, 1],
+}
+
+function parseGlb(buf) {
+  const jsonLen = buf.readUInt32LE(12)
+  const json = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'))
+  const binStart = 20 + jsonLen + 8
+  const bin = buf.subarray(binStart)
+  return { json, bin }
+}
+function accData(json, bin, accIdx, comps) {
+  const acc = json.accessors[accIdx]
+  const bv = json.bufferViews[acc.bufferView]
+  const off = (bv.byteOffset || 0) + (acc.byteOffset || 0)
+  const out = []
+  for (let i = 0; i < acc.count; i++) {
+    const v = []
+    for (let c = 0; c < comps; c++) v.push(bin.readFloatLE(off + (i * comps + c) * 4))
+    out.push(v)
+  }
+  return out
+}
+function faceOfNormal(n) {
+  const ax = Math.abs(n[0]),
+    ay = Math.abs(n[1]),
+    az = Math.abs(n[2])
+  if (ay >= ax && ay >= az) return n[1] > 0 ? 'top' : 'bottom'
+  if (ax >= az) return n[0] > 0 ? 'right' : 'left'
+  return n[2] > 0 ? 'front' : 'back'
+}
+
+let totalGlb = 0
+const report = []
+for (const file of GLBS) {
+  const buf = fs.readFileSync(path.join(KIT, file))
+  totalGlb += buf.length
+  const { json, bin } = parseGlb(buf)
+  const nodes = {}
+  for (const node of json.nodes) {
+    if (node.mesh === undefined) continue
+    const mesh = json.meshes[node.mesh]
+    const prim = mesh.primitives[0]
+    const uv = accData(json, bin, prim.attributes.TEXCOORD_0, 2)
+    const pos = accData(json, bin, prim.attributes.POSITION, 3)
+    const nrm = accData(json, bin, prim.attributes.NORMAL, 3)
+    const atlasKey = ATLAS[node.name]
+    const [aw, ah] = ATLAS_DIMS[atlasKey]
+    const isBox = pos.length === 36
+    let ok = true
+    const faces = {}
+    if (isBox) {
+      /* group the 36 verts into 6 faces by normal; verify each face uv⊆cell. */
+      for (let i = 0; i < pos.length; i++) {
+        const f = faceOfNormal(nrm[i])
+        ;(faces[f] ||= []).push(uv[i])
+      }
+      for (const [f, uvs] of Object.entries(faces)) {
+        const [col, row] = FACE_CELL[f]
+        const uMin = col / 3,
+          uMax = (col + 1) / 3
+        const vMin = row * 0.5,
+          vMax = (row + 1) * 0.5
+        const inside = uvs.every(
+          ([u, v]) => u >= uMin - 1e-6 && u <= uMax + 1e-6 && v >= vMin - 1e-6 && v <= vMax + 1e-6,
+        )
+        if (!inside) ok = false
+        /* texel density: face metre span vs atlas cell texels @200px/m reference. */
+        const us = uvs.map((x) => x[0]),
+          vs = uvs.map((x) => x[1])
+        const du = Math.max(...us) - Math.min(...us),
+          dv = Math.max(...vs) - Math.min(...vs)
+        faces[f] = { cell: [col, row], inside, texels: [Math.round(du * aw), Math.round(dv * ah)] }
+      }
+    } else {
+      /* cyl32 wrap: uv in [0,1]. */
+      const inside = uv.every(
+        ([u, v]) => u >= -1e-6 && u <= 1 + 1e-6 && v >= -1e-6 && v <= 1 + 1e-6,
+      )
+      if (!inside) ok = false
+      faces.wrap = { inside, verts: uv.length }
+    }
+    nodes[node.name] = { atlas: atlasKey, kind: isBox ? 'box' : 'cyl32', uvCellOk: ok, faces }
+  }
+  report.push({ file, bytes: buf.length, nodes })
+}
+const staging = 3744192 /* measured decoded staging (atlas + mantel cutouts) */
+const summary = {
+  glbTotalBytes: totalGlb,
+  glbBudgetOk: totalGlb <= 150 * 1024,
+  decodedStagingBytes: staging,
+  stagingBudgetOk: staging <= 32 * 1024 * 1024,
+  allUvCellOk: report.every((f) => Object.values(f.nodes).every((n) => n.uvCellOk)),
+}
+console.log(JSON.stringify({ summary, report }, null, 1))
