@@ -66,10 +66,10 @@ export const STUDY_ALBEDO_URLS = {
  * 0.4-0.6m, floor board width 0.12-0.15m). The 3.00m generic strip stays for the
  * plain plaster ceiling. */
 const STRIP_W = 3.0
-const WALLPAPER_TILE_W = 0.96 /* 12 stripe pairs x 0.08m period */
-const WAINSCOT_TILE_W = 5.0 /* 10 panels x 0.5m panel width */
-const FLOOR_TILE_W = 2.7 /* 20 boards x 0.135m board width */
-const FLOOR_TILE_D = 6.0 /* 6 rows x 1.0m board length (long planks, not tiles) */
+const WALLPAPER_TILE_W = 1.2 /* 12 stripe pairs x 0.10m period (UV-01 addendum ruling) */
+const WAINSCOT_TILE_W = 5.0 /* 10 panels x 0.50m panel width */
+const FLOOR_TILE_W = 2.0 /* 20 boards x 0.10m board width */
+const FLOOR_TILE_D = 3.6 /* 6 rows x 0.60m board length (plank 0.10x0.60m) */
 const WAINSCOT_H = 0.9
 const WALLPAPER_H = 1.9
 const CEIL_STRIP_H = 1.5

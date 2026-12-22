@@ -155,9 +155,20 @@ function faceUV(face, p, mn, mx) {
   }
 }
 
-function cellUV(face, uf, vf) {
+/* UV-01 addendum ② pixel-cell mapping: the face UV maps to the cell CONTENT
+ * region, inset by the atlas gutter (4px half-res) so the black cell separator
+ * is never sampled (gutter not in uv; clears the 8 gutter violations). */
+const GUTTER_PX = 4
+function cellUV(face, uf, vf, aw, ah) {
   const [col, rowBase] = CELL[face]
-  return [(col + uf) / 3, rowBase + vf * 0.5]
+  const row = rowBase === 0 ? 0 : 1
+  const cw = aw / 3,
+    ch = ah / 2
+  const uMin = (col * cw + GUTTER_PX) / aw,
+    uMax = ((col + 1) * cw - GUTTER_PX) / aw
+  const vMin = (row * ch + GUTTER_PX) / ah,
+    vMax = ((row + 1) * ch - GUTTER_PX) / ah
+  return [uMin + uf * (uMax - uMin), vMin + vf * (vMax - vMin)]
 }
 
 /* Build non-indexed POSITION/NORMAL/TEXCOORD_0 for a box shell with per-face UV. */
@@ -173,6 +184,7 @@ function regenBox(pos, idx, atlasKey) {
     N = [],
     UV = []
   const faces = {}
+  const [aw, ah] = ATLAS_DIMS[atlasKey]
   for (let t = 0; t < idx.length; t += 3) {
     const a = pos[idx[t]],
       b = pos[idx[t + 1]],
@@ -182,7 +194,7 @@ function regenBox(pos, idx, atlasKey) {
     faces[face] = (faces[face] || 0) + 1
     for (const p of [a, b, c]) {
       const [uf, vf] = faceUV(face, p, mn, mx)
-      const [u, v] = cellUV(face, uf, vf)
+      const [u, v] = cellUV(face, uf, vf, aw, ah)
       P.push(p)
       N.push(n)
       UV.push([u, v])
@@ -209,10 +221,13 @@ function regenCyl(pos, idx, nrm, atlasKey) {
   const UV = pos.map((p) => {
     const radial = Math.hypot(p[0] - cx, p[2] - cz)
     if (radial < r * 0.3) {
-      return [0.5, p[1] > (mn[1] + mx[1]) / 2 ? 0.0 : 1.0]
+      /* UV-01 addendum ①: cap disc centre -> u∈[0.75,1] region (t18 lamp atlas
+       * disc at right); centre (0.875, 0.5). Cap rim verts share the side wrap. */
+      return [0.875, 0.5]
     }
     const theta = Math.atan2(p[2] - cz, p[0] - cx)
-    return [(theta / (2 * Math.PI) + 1) % 1, (p[1] - mn[1]) / h]
+    /* side wrap -> u∈[0,0.75] (t18 lamp atlas wrap region, left 3/4). */
+    return [((theta / (2 * Math.PI) + 1) % 1) * 0.75, (p[1] - mn[1]) / h]
   })
   return { P: pos, N: nrm, UV, idx, faces: { wrap: idx.length / 3 }, mn, mx, atlasKey }
 }

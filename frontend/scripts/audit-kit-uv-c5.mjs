@@ -90,10 +90,14 @@ for (const file of GLBS) {
       }
       for (const [f, uvs] of Object.entries(faces)) {
         const [col, row] = FACE_CELL[f]
-        const uMin = col / 3,
-          uMax = (col + 1) / 3
-        const vMin = row * 0.5,
-          vMax = (row + 1) * 0.5
+        /* UV-01 addendum ② pixel-cell content bounds (gutter 4px inset). */
+        const G = 4,
+          cw = aw / 3,
+          ch = ah / 2
+        const uMin = (col * cw + G) / aw,
+          uMax = ((col + 1) * cw - G) / aw
+        const vMin = (row * ch + G) / ah,
+          vMax = ((row + 1) * ch - G) / ah
         const inside = uvs.every(
           ([u, v]) => u >= uMin - 1e-6 && u <= uMax + 1e-6 && v >= vMin - 1e-6 && v <= vMax + 1e-6,
         )
@@ -116,12 +120,36 @@ for (const file of GLBS) {
         }
       }
     } else {
-      /* cyl32 wrap: uv in [0,1]. */
-      const inside = uv.every(
-        ([u, v]) => u >= -1e-6 && u <= 1 + 1e-6 && v >= -1e-6 && v <= 1 + 1e-6,
-      )
-      if (!inside) ok = false
-      faces.wrap = { inside, verts: uv.length }
+      /* UV-01 addendum ① cyl32: side wrap u∈[0,0.75], cap disc u∈[0.75,1]
+       * (t18 lamp atlas layout). Classify verts by radial distance. */
+      const mn = [Infinity, Infinity, Infinity],
+        mx = [-Infinity, -Infinity, -Infinity]
+      for (const p of pos)
+        for (let k = 0; k < 3; k++) {
+          mn[k] = Math.min(mn[k], p[k])
+          mx[k] = Math.max(mx[k], p[k])
+        }
+      const cx = (mn[0] + mx[0]) / 2,
+        cz = (mn[2] + mx[2]) / 2
+      const r = Math.max(mx[0] - cx, mx[2] - cz) || 1
+      let wrapOk = true,
+        capOk = true,
+        wrapN = 0,
+        capN = 0
+      for (let i = 0; i < pos.length; i++) {
+        const radial = Math.hypot(pos[i][0] - cx, pos[i][2] - cz)
+        const [u, v] = uv[i]
+        if (radial < r * 0.3) {
+          capN++
+          if (u < 0.75 - 1e-6 || u > 1 + 1e-6 || v < -1e-6 || v > 1 + 1e-6) capOk = false
+        } else {
+          wrapN++
+          if (u < -1e-6 || u > 0.75 + 1e-6 || v < -1e-6 || v > 1 + 1e-6) wrapOk = false
+        }
+      }
+      if (!wrapOk || !capOk) ok = false
+      faces.wrap = { inside: wrapOk, verts: wrapN, uRange: [0, 0.75] }
+      faces.cap = { inside: capOk, verts: capN, uRange: [0.75, 1] }
     }
     nodes[node.name] = { atlas: atlasKey, kind: isBox ? 'box' : 'cyl32', uvCellOk: ok, faces }
   }
