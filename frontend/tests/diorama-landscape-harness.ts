@@ -16,6 +16,14 @@ import type { CutIn } from '@/arkham/components/3d/cutInContract'
 import { installDioramaMessages } from '@/arkham/components/2d/dioramaMessages'
 import { adjudicatePlay } from '@/arkham/components/3d/raycastPlay'
 import '@/styles/tokens.css'
+import { ROOM_BY_KEY } from '@/arkham/components/3d/houseLayout'
+import type { PaperDoll } from '@/arkham/components/3d/PaperDoll3D'
+import {
+  STAGING,
+  insertLitaStagingDoll,
+  litaStagingInfo,
+  setStagingBg,
+} from './diorama-staging-lita'
 
 const i18n = createI18n({ legacy: false, locale: 'zh-cn', fallbackLocale: 'en', messages: {} })
 setI18n(i18n)
@@ -125,6 +133,28 @@ app.use(router)
 app.use(i18n)
 app.mount('#app')
 
+/* TEST-ONLY (SC-14①): ?staging=lita-lane inserts the pinned lita PaperDoll at the
+ * study seat for the landscape-composition re-shoot. Production unchanged. */
+let stagingDoll: PaperDoll | null = null
+async function bootStaging(): Promise<void> {
+  if (STAGING !== 'lita-lane') return
+  let engine = null
+  for (let i = 0; i < 600; i++) {
+    engine = shellRef.value?.stagingScene() ?? null
+    if (engine) break
+    await new Promise((r) => setTimeout(r, 50))
+  }
+  if (!engine) return
+  const study = ROOM_BY_KEY['study']
+  stagingDoll = await insertLitaStagingDoll({
+    scene: engine.scene,
+    registerTexture: (t) => engine.registerTexture(t),
+    position: [study.cx - 0.6, study.floorY, 0.7],
+  })
+  engine.invalidate()
+}
+void bootStaging()
+
 function q(sel: string): HTMLElement | null {
   return document.querySelector(sel)
 }
@@ -173,6 +203,10 @@ window.__dioramaLandscape = {
   raycastHits: (ndc: { x: number; y: number }) => shellRef.value?.raycastHits(ndc) ?? [],
   lastAnswerChoice: () => shellRef.value?.lastAnswerChoice() ?? null,
   bouncingCard: () => shellRef.value?.bouncingCard() ?? null,
+  stagingMode: () => STAGING,
+  litaStagingInfo: () => litaStagingInfo(),
+  stagingDollHeightM: () => stagingDoll?.heightM ?? 0,
+  setStagingBg: (hex: string) => setStagingBg(shellRef.value?.stagingScene() ?? null, hex),
 }
 
 declare global {

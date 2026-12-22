@@ -7,6 +7,14 @@ import '@/styles/tokens.css'
 import { createApp, h, ref, type Ref } from 'vue'
 import BuildingDiorama from '@/arkham/components/3d/BuildingDiorama.vue'
 import fixture from './fixtures/diorama/gathering-replay.json'
+import { ROOM_BY_KEY } from '@/arkham/components/3d/houseLayout'
+import type { PaperDoll } from '@/arkham/components/3d/PaperDoll3D'
+import {
+  STAGING,
+  insertLitaStagingDoll,
+  litaStagingInfo,
+  setStagingBg,
+} from './diorama-staging-lita'
 
 type Wire = Record<string, { cardCode: string; revealed: boolean; connectedLocations?: string[] }>
 const step10 = fixture.replay.find((s) => s.replayStep === 10) as { game: { locations: Wire } }
@@ -78,6 +86,27 @@ const Controls = {
 const app = createApp(Controls)
 app.mount('#app')
 
+/* TEST-ONLY (SC-14①): ?staging=lita-lane inserts the pinned lita PaperDoll at the
+ * study spawn/observer seat for the four-composition-view re-shoot. Production
+ * (no staging param) is unchanged. Neutral build pose; motion lane = rig harness. */
+let stagingDoll: PaperDoll | null = null
+async function bootStaging(): Promise<void> {
+  if (STAGING !== 'lita-lane') return
+  for (let i = 0; i < 600 && !(dioramaRef.value?.ready() ?? false); i++) {
+    await new Promise((r) => setTimeout(r, 50))
+  }
+  const engine = dioramaRef.value?.stagingScene()
+  if (!engine) return
+  const study = ROOM_BY_KEY['study']
+  stagingDoll = await insertLitaStagingDoll({
+    scene: engine.scene,
+    registerTexture: (t) => engine.registerTexture(t),
+    position: [study.cx - 0.6, study.floorY, 0.7],
+  })
+  engine.invalidate()
+}
+void bootStaging()
+
 ;(window as unknown as Record<string, unknown>).__dioramaBuilding = {
   ready: () => dioramaRef.value?.ready() ?? false,
   error: () => dioramaRef.value?.error() ?? null,
@@ -112,4 +141,8 @@ app.mount('#app')
   setLocations: (w: Wire) => (locations.value = w),
   raycastTarget: (ndc: { x: number; y: number }, spawned: string[] = []) =>
     dioramaRef.value?.raycastTarget(ndc, spawned) ?? null,
+  stagingMode: () => STAGING,
+  litaStagingInfo: () => litaStagingInfo(),
+  stagingDollHeightM: () => stagingDoll?.heightM ?? 0,
+  setStagingBg: (hex: string) => setStagingBg(dioramaRef.value?.stagingScene() ?? null, hex),
 }

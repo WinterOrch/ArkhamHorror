@@ -1,0 +1,324 @@
+{
+ "char": "lita",
+ "version": "lane-edit-v2",
+ "purpose": "t14 staging pinned lane-edit bytes (SO-AH); sha per file; composite single source v1 max (SC-13)",
+ "compositeSingleSource": "v1 max-alpha blend (SC-13)",
+ "canvas": [
+  555,
+  746
+ ],
+ "globalScale": 0.48673,
+ "layerPlacement": {
+  "v1-lita-legs": {
+   "offsetScaled": [
+    142,
+    550
+   ],
+   "scaled": [
+    302,
+    187
+   ],
+   "z": 1,
+   "pivotScaledInLayer": [
+    135,
+    -234
+   ]
+  },
+  "v1-lita-torso": {
+   "offsetScaled": [
+    115,
+    29
+   ],
+   "scaled": [
+    327,
+    620
+   ],
+   "z": 2,
+   "pivotScaledInLayer": [
+    163,
+    287
+   ]
+  },
+  "v1-lita-armL": {
+   "offsetScaled": [
+    104,
+    22
+   ],
+   "scaled": [
+    143,
+    327
+   ],
+   "z": 3,
+   "pivotScaledInLayer": [
+    105,
+    170
+   ]
+  },
+  "v1-lita-armR": {
+   "offsetScaled": [
+    338,
+    191
+   ],
+   "scaled": [
+    58,
+    260
+   ],
+   "z": 4,
+   "pivotScaledInLayer": [
+    14,
+    8
+   ]
+  },
+  "v1-lita-head": {
+   "offsetScaled": [
+    184,
+    31
+   ],
+   "scaled": [
+    190,
+    204
+   ],
+   "z": 5,
+   "pivotScaledInLayer": [
+    103,
+    152
+   ]
+  }
+ },
+ "rigAngles": {
+  "swayPreview": {
+   "v1-lita-armL": 2.5,
+   "v1-lita-armR": -2.5,
+   "v1-lita-head": 2.5
+  },
+  "extremes": {
+   "v1-lita-armL": -2.5,
+   "v1-lita-armR": 2.5,
+   "v1-lita-head": -2.5
+  }
+ },
+ "files": [
+  {
+   "originalPath": "out/raw/chars-lita-proc.json",
+   "pinnedPath": "out/lane-pinned/lita/chars-lita-proc.json",
+   "sha256": "f41b673c7bca599813ba5786d0b7ffcc4c180b25a873d6b4eac66b37072a8d29",
+   "bytes": 9508
+  },
+  {
+   "originalPath": "out/raw/v1-lita-legs.scaled.raw",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-legs.scaled.raw",
+   "sha256": "19de296f69fa0777984a552ea3fba1564493fd86a5282604941e44600a144d4a",
+   "bytes": 225896
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-legs.avif",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-legs.avif",
+   "sha256": "50dddb21087ac3af754cd5f8f035e08b7deb8f93955b1d858cb4301c17530cc3",
+   "bytes": 18546
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-legs-mask.avif",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-legs-mask.avif",
+   "sha256": "a734acdd8f30d0d427b78a546473cf9dd7c899e25f16fdec1041507bed4dd9e7",
+   "bytes": 783
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-legs-cutout.png",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-legs-cutout.png",
+   "sha256": "f306b62fc8b43c33b120bc225f0b84417a2451b8f83c1915e3a78033591d1ea2",
+   "bytes": 53949
+  },
+  {
+   "originalPath": "out/raw/v1-lita-torso.scaled.raw",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-torso.scaled.raw",
+   "sha256": "df71b30d0694d4c28339b0691292490c97b93373f795b7246ee46a78acf85083",
+   "bytes": 810960
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-torso.avif",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-torso.avif",
+   "sha256": "5e71dd1605f7e0b9fc9778088e04171499463b91c785e7a4d8d98dbf7c58cce1",
+   "bytes": 69170
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-torso-mask.avif",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-torso-mask.avif",
+   "sha256": "ca5aac64d5b513500409a623ce6f93e55f9fa675101c38c877575b9b2c07c5f0",
+   "bytes": 2631
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-torso-cutout.png",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-torso-cutout.png",
+   "sha256": "42711d42996c436fc22ebca260f4e9513cff8df702e619e3dc438ba782da4c4a",
+   "bytes": 181595
+  },
+  {
+   "originalPath": "out/raw/v1-lita-armL.scaled.raw",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-armL.scaled.raw",
+   "sha256": "ff62beb67af95d0d3fbd979b0287789d0975e470558dec7c5734aed144cf4526",
+   "bytes": 187044
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-armL.avif",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-armL.avif",
+   "sha256": "fda134c47b5b14e420f66047389a75398609887de99b7eeca45251561fd23740",
+   "bytes": 21323
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-armL-mask.avif",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-armL-mask.avif",
+   "sha256": "52754e5dd100fe6c843f6bf4cba6f2ca40c3541d2e3e1bc3950cca59348dd6a3",
+   "bytes": 811
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-armL-cutout.png",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-armL-cutout.png",
+   "sha256": "2cf04cb27559ed07ee3346ba01b0198246a625bc0188242a133754ed312c571e",
+   "bytes": 53450
+  },
+  {
+   "originalPath": "out/raw/v1-lita-armR.scaled.raw",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-armR.scaled.raw",
+   "sha256": "5b49834df5fa2047d5f34638e8936132c94442d55b6e8028d858ea58bc70bdcf",
+   "bytes": 60320
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-armR.avif",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-armR.avif",
+   "sha256": "8154541b4a95d08040b5544e561faa7ec75418f4db43da8323663a7ec0c28818",
+   "bytes": 10247
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-armR-mask.avif",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-armR-mask.avif",
+   "sha256": "b5656c535f7f9a8651a528279bb21e71d639d29d5e47bb6dc6e23b8246ca201d",
+   "bytes": 430
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-armR-cutout.png",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-armR-cutout.png",
+   "sha256": "479af3e379b83418b7b9e91c67f7605712ac41558938dcf7ff48e99abbe86a9b",
+   "bytes": 28110
+  },
+  {
+   "originalPath": "out/raw/v1-lita-head.scaled.raw",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-head.scaled.raw",
+   "sha256": "37d9d3f9416b80b5f8b67a4802df8c1074466328b2ae9f71a78abefa79107dda",
+   "bytes": 155040
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-head.avif",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-head.avif",
+   "sha256": "c21f1073bf162dc516bb2c6d6f8420bc6b932d021c93f6754b547d8e7b764e4b",
+   "bytes": 19112
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-head-mask.avif",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-head-mask.avif",
+   "sha256": "b717910ec18df15ba53536973a7be61eb903e886d003e480307e610955d5a7d0",
+   "bytes": 706
+  },
+  {
+   "originalPath": "out/chars/lita/v1-lita-head-cutout.png",
+   "pinnedPath": "out/lane-pinned/lita/v1-lita-head-cutout.png",
+   "sha256": "a77f9bd7acf32714633a756d6d2f77bba1313fdf1c1ea1cfa357fa3823ae2c9c",
+   "bytes": 52531
+  },
+  {
+   "originalPath": "out/chars/lita/reassembled.raw",
+   "pinnedPath": "out/lane-pinned/lita/reassembled.raw",
+   "sha256": "9d6277ad34e93f9bd6fc0b5acb7bfe9d29d5632aa677afbdee443c596ca32728",
+   "bytes": 1656120
+  },
+  {
+   "originalPath": "out/chars/lita/reassembled.png",
+   "pinnedPath": "out/lane-pinned/lita/reassembled.png",
+   "sha256": "c21a96fcf847bfdf120fba711ffe4e00b8b951b4d1fd49bc4c66239943029a95",
+   "bytes": 318278
+  },
+  {
+   "originalPath": "out/chars/lita/sway-preview.raw",
+   "pinnedPath": "out/lane-pinned/lita/sway-preview.raw",
+   "sha256": "daa9e36f91935fea0aacb446d50e67a8bc82e8f8a8a8d948e0064948a46080ea",
+   "bytes": 1656120
+  },
+  {
+   "originalPath": "out/chars/lita/sway-preview.png",
+   "pinnedPath": "out/lane-pinned/lita/sway-preview.png",
+   "sha256": "ec9b7b7d619f93fe60b8012ed8f3d1a886d542b1225865823c874974b37d52aa",
+   "bytes": 320899
+  },
+  {
+   "originalPath": "out/chars/lita/dual-white.png",
+   "pinnedPath": "out/lane-pinned/lita/dual-white.png",
+   "sha256": "ea794860b101f380d7d5c3b886e74547dee238ae98938077e5fd7e4c7352154b",
+   "bytes": 314257
+  },
+  {
+   "originalPath": "out/chars/lita/dual-dark.png",
+   "pinnedPath": "out/lane-pinned/lita/dual-dark.png",
+   "sha256": "9958f3aec2e0b160cc7cc37d82263bfe0ce49d34b7f57c06a2dfd2373cd1f04e",
+   "bytes": 307093
+  },
+  {
+   "originalPath": "out/chars/lita/sway-extreme-v1-lita-armL.png",
+   "pinnedPath": "out/lane-pinned/lita/sway-extreme-v1-lita-armL.png",
+   "sha256": "b4ead1db4b0ef4e41baa9f800f8aeb6a4b551e9e7439d6950689bcbe9685c6a0",
+   "bytes": 320840
+  },
+  {
+   "originalPath": "out/chars/lita/sway-extreme-v1-lita-armR.png",
+   "pinnedPath": "out/lane-pinned/lita/sway-extreme-v1-lita-armR.png",
+   "sha256": "5a887aa5b372cac631084fd427ed7b752c86f02571a0aac40fff04edc5e49d86",
+   "bytes": 316016
+  },
+  {
+   "originalPath": "out/chars/lita/sway-extreme-v1-lita-head.png",
+   "pinnedPath": "out/lane-pinned/lita/sway-extreme-v1-lita-head.png",
+   "sha256": "ef374a1a2de98d2fdeec2390e94e3d00be1ec4e35469b92139817f17fb8dfd44",
+   "bytes": 317715
+  },
+  {
+   "originalPath": "reviews/char/evidence/metrics-lane-edit-v2.json",
+   "pinnedPath": "out/lane-pinned/lita/metrics-lane-edit-v2.json",
+   "sha256": "c1fc2523f4ef0133cda6b8639f5015289ef189532e2e97178a3aebc77ef98065",
+   "bytes": 19558,
+   "kind": "evidence"
+  },
+  {
+   "originalPath": "reviews/char/evidence/breath-lita-lane-edit-v2.json",
+   "pinnedPath": "out/lane-pinned/lita/breath-lita-lane-edit-v2.json",
+   "sha256": "b84482cc08b988bfb18b6b2a14d89f9837e62dc26a2c9489a1a8115ff3b1e07c",
+   "bytes": 176,
+   "kind": "evidence"
+  },
+  {
+   "originalPath": "reviews/char/evidence/envelope-lita-lane-edit-v2.json",
+   "pinnedPath": "out/lane-pinned/lita/envelope-lita-lane-edit-v2.json",
+   "sha256": "89b0de6728f8414cd61dd486be16bc7dc1b7891e49a7182d5c22d752baec057d",
+   "bytes": 365,
+   "kind": "evidence"
+  },
+  {
+   "originalPath": "reviews/char/evidence/exec-diff-lita-lane-edit.json",
+   "pinnedPath": "out/lane-pinned/lita/exec-diff-lita-lane-edit.json",
+   "sha256": "de489377160bf20bc002d77575cb441a00d384ba76e0328587db8de026131889",
+   "bytes": 923,
+   "kind": "evidence"
+  },
+  {
+   "originalPath": "reviews/char/evidence/pins-lita-lane-edit.json",
+   "pinnedPath": "out/lane-pinned/lita/pins-lita-lane-edit.json",
+   "sha256": "54decf54b93ffa8edf4065d8637f0056ba023edd31915d01f2032762c7daf358",
+   "bytes": 2185,
+   "kind": "evidence"
+  },
+  {
+   "originalPath": "reviews/char/evidence/polyline-lita-lane-edit-v2.json",
+   "pinnedPath": "out/lane-pinned/lita/polyline-lita-lane-edit-v2.json",
+   "sha256": "d6ae840c5ceb71685efa532600f8eec8708c06c16b472182f56ee238b402ae06",
+   "bytes": 614,
+   "kind": "evidence"
+  }
+ ]
+}

@@ -284,3 +284,81 @@ export const GHOUL_V6R6_LAYERS: RigLayer[] = [
 
 /* Backward-compatible alias for the prior placeholder render-height anchor. */
 export const GHOUL_PLACEHOLDER_RENDER_HEIGHT_M = GHOUL_RENDER_HEIGHT_M
+
+/* Lita Chantler v6r3 five-layer rig (VERDICT-01117-v6r3 PASS + REPORT-54 t18
+ * full-chain confirmation; lane-edit-v2 pinned bytes, public/diorama/chars/01117/).
+ * Metric config from the lane proc: 400px/m, ground pivot [557,1510], declared
+ * render height 706px/400 = 1.765m (anatomical 1.65m, poseReduction 1.0). Motion:
+ * legs static / torso breath / armL+armR+head sway (lita armR SWAYS, unlike
+ * Roland/ghoul armR LOCKED); torch+flame rigid on armL (D5). */
+export const LITA_RENDER_HEIGHT_M = 1.765 /* 706px / 400 */
+
+export const LITA_CONFIG: RigConfig = {
+  groundPivotNative: [557, 1510],
+  globalScale: 0.48673,
+  pxPerM: PX_PER_M,
+  charHeightPx: 706,
+}
+
+export const LITA_V6R3_LAYERS: RigLayer[] = [
+  {
+    name: 'legs',
+    z: 1,
+    scaled: [302, 187],
+    offsetScaled: [142, 550],
+    pivotScaledInLayer: [135, -234],
+    pivotNative: [570, 650],
+    nativeBbox: [296, 1134, 909, 1510],
+    cornersAlpha: [0, 0, 0, 0],
+    decodedBytes: 225896,
+    motion: 'static',
+  },
+  {
+    name: 'torso',
+    z: 2,
+    scaled: [327, 620],
+    offsetScaled: [115, 29],
+    pivotScaledInLayer: [163, 287],
+    pivotNative: [570, 650],
+    nativeBbox: [236, 60, 909, 1334],
+    cornersAlpha: [0, 0, 0, 0],
+    decodedBytes: 810960,
+    motion: 'breath',
+  },
+  {
+    name: 'armL',
+    z: 3,
+    scaled: [143, 327],
+    offsetScaled: [104, 22],
+    pivotScaledInLayer: [105, 170],
+    pivotNative: [429, 395],
+    nativeBbox: [236, 60, 505, 715],
+    cornersAlpha: [0, 0, 0, 0],
+    decodedBytes: 170772,
+    motion: 'sway',
+  },
+  {
+    name: 'armR',
+    z: 4,
+    scaled: [58, 260],
+    offsetScaled: [338, 191],
+    pivotScaledInLayer: [14, 8],
+    pivotNative: [724, 409],
+    nativeBbox: [697, 395, 812, 925],
+    cornersAlpha: [0, 0, 0, 0],
+    decodedBytes: 60320,
+    motion: 'sway',
+  },
+  {
+    name: 'head',
+    z: 5,
+    scaled: [190, 204],
+    offsetScaled: [184, 31],
+    pivotScaledInLayer: [103, 152],
+    pivotNative: [590, 375],
+    nativeBbox: [380, 71, 766, 480],
+    cornersAlpha: [0, 0, 0, 0],
+    decodedBytes: 155040,
+    motion: 'sway',
+  },
+]

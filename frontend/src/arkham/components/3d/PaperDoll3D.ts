@@ -18,6 +18,9 @@ import {
   GHOUL_V6R6_LAYERS,
   GHOUL_CONFIG,
   GHOUL_RENDER_HEIGHT_M,
+  LITA_V6R3_LAYERS,
+  LITA_CONFIG,
+  LITA_RENDER_HEIGHT_M,
   layerMetricSize,
   layerWorldPivot,
   layerPlaneOffset,
@@ -219,6 +222,24 @@ export async function buildGhoulDoll(
     layers: GHOUL_V6R6_LAYERS,
     config: GHOUL_CONFIG,
     heightM: GHOUL_RENDER_HEIGHT_M,
+  })
+}
+
+/* Lita Chantler v6r3 five-layer rig (VERDICT-01117-v6r3 PASS + REPORT-54 t18
+ * full-chain confirmation). Production path loads the lane-edit-v2 pinned bytes
+ * from public/diorama/chars/01117/ (sha-verified copy of the t1b lane pins).
+ * Roland/ghoul defaults are unchanged; lita is opt-in via this builder. */
+export async function buildLitaDoll(
+  opts: Omit<PaperDollOptions, 'layers' | 'config' | 'heightM' | 'assetPrefix'> & {
+    assetPrefix?: string
+  },
+): Promise<PaperDoll> {
+  return buildPaperDoll({
+    ...opts,
+    assetPrefix: opts.assetPrefix ?? '/diorama/chars/01117/lita-v6r3-',
+    layers: LITA_V6R3_LAYERS,
+    config: LITA_CONFIG,
+    heightM: LITA_RENDER_HEIGHT_M,
   })
 }
 

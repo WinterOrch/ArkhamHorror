@@ -7,8 +7,63 @@ import '@/styles/tokens.css'
 import { createApp, h, ref, shallowRef, onMounted, type Ref } from 'vue'
 import * as THREE from 'three'
 import { ThreeScene } from '@/arkham/components/3d/threeScene'
-import { buildPaperDoll, buildGhoulDoll, type PaperDoll } from '@/arkham/components/3d/PaperDoll3D'
-import { type LayerName } from '@/arkham/components/3d/rigContract'
+import {
+  buildPaperDoll,
+  buildGhoulDoll,
+  buildLitaDoll,
+  type PaperDoll,
+} from '@/arkham/components/3d/PaperDoll3D'
+import {
+  PX_PER_M,
+  type LayerName,
+  type RigConfig,
+  type RigLayer,
+  type RigMotion,
+} from '@/arkham/components/3d/rigContract'
+import litaProc from './fixtures/diorama/chars-lita-proc.json'
+
+/* TEST-ONLY staging (t6 staging-source ruling): ?staging=lita-lane loads the t1b
+ * pinned lane-edit lita bytes from /tests-staging/lita-lane/ (sha-verified copy of
+ * ~/diorama-art/out/lane-pinned/lita/). Production public/diorama is NEVER touched;
+ * the lita integration commit stays deferred until v6r3 PASS + ego convergence.
+ * Rig geometry comes from the lane-edit-v2 proc fixture; rig motion per proc.rig
+ * (lita armR SWAYS, unlike Roland/ghoul armR LOCKED). */
+const STAGING = new URLSearchParams(location.search).get('staging')
+/* TEST-ONLY production-path verification (v6r3): ?char=lita builds the default
+ * doll via buildLitaDoll from public/diorama/chars/01117/ (production assets,
+ * NOT staging). Roland remains the no-param default (zero behavior change). */
+const CHAR = new URLSearchParams(location.search).get('char')
+const LITA_MOTION: Record<LayerName, RigMotion> = {
+  legs: 'static',
+  torso: 'breath',
+  armL: 'sway',
+  armR: 'sway',
+  head: 'sway',
+}
+function litaStagingRig(): { config: RigConfig; layers: RigLayer[]; heightM: number } {
+  const config: RigConfig = {
+    groundPivotNative: litaProc.groundPivotNative as [number, number],
+    globalScale: litaProc.globalScale,
+    pxPerM: PX_PER_M,
+    charHeightPx: litaProc.charHeightPx,
+  }
+  const layers: RigLayer[] = litaProc.layers.map((l) => {
+    const name = l.name.replace(/^v1-lita-/, '') as LayerName
+    return {
+      name,
+      z: l.z,
+      scaled: l.scaled as [number, number],
+      offsetScaled: l.offsetScaled as [number, number],
+      pivotScaledInLayer: l.pivotScaledInLayer as [number, number],
+      pivotNative: l.pivotNative as [number, number],
+      nativeBbox: l.nativeBbox as [number, number, number, number],
+      cornersAlpha: l.cornersAlpha as [number, number, number, number],
+      decodedBytes: l.decodedBytes,
+      motion: LITA_MOTION[name],
+    }
+  })
+  return { config, layers, heightM: litaProc.charHeightPx / PX_PER_M }
+}
 
 const engineRef: Ref<ThreeScene | null> = shallowRef(null)
 const ready = ref(false)
@@ -34,11 +89,31 @@ const Stage = {
         /* frame the doll: camera looks at character mid-height. */
         e.camera.position.set(0, 1.0, 4)
         e.camera.lookAt(0, 0.85, 0)
-        doll = await buildPaperDoll({
-          scene: e.scene,
-          registerTexture: (t) => e.registerTexture(t),
-          position: [0, 0, 0.6],
-        })
+        if (STAGING === 'lita-lane') {
+          const rig = litaStagingRig()
+          doll = await buildPaperDoll({
+            scene: e.scene,
+            registerTexture: (t) => e.registerTexture(t),
+            position: [0, 0, 0.6],
+            assetPrefix: '/tests-staging/lita-lane/lita-lane-',
+            layers: rig.layers,
+            config: rig.config,
+            heightM: rig.heightM,
+          })
+        } else if (CHAR === 'lita') {
+          /* production path: lita v6r3 from public/diorama/chars/01117/. */
+          doll = await buildLitaDoll({
+            scene: e.scene,
+            registerTexture: (t) => e.registerTexture(t),
+            position: [0, 0, 0.6],
+          })
+        } else {
+          doll = await buildPaperDoll({
+            scene: e.scene,
+            registerTexture: (t) => e.registerTexture(t),
+            position: [0, 0, 0.6],
+          })
+        }
         enemy = await buildGhoulDoll({
           scene: e.scene,
           position: [1.4, 0, 0.6],
@@ -61,6 +136,28 @@ createApp(Stage).mount('#app')
 ;(window as unknown as Record<string, unknown>).__dioramaRig = {
   ready: () => ready.value,
   error: () => error.value,
+  stagingMode: () => STAGING,
+  charMode: () => CHAR,
+  /** test-only dual-domain re-shoot: set scene background (white/dark) for lita
+   * (dark coat) visibility; runtime colour param, no baked token. */
+  setStagingBg: (hex: string) => {
+    const e = engineRef.value
+    if (!e) return
+    e.scene.background = new THREE.Color(hex)
+    e.invalidate()
+  },
+  litaStagingInfo: () =>
+    STAGING === 'lita-lane'
+      ? {
+          version: litaProc.version,
+          card: litaProc.card,
+          assetPrefix: '/tests-staging/lita-lane/lita-lane-',
+          charHeightPx: litaProc.charHeightPx,
+          heightM: litaProc.charHeightPx / PX_PER_M,
+          globalScale: litaProc.globalScale,
+          groundPivotNative: litaProc.groundPivotNative,
+        }
+      : null,
   heightM: () => doll?.heightM ?? 0,
   feetY: () => doll?.feetY ?? -1,
   /** re-measured world-space bbox of the whole doll (Y-up). */

@@ -11,6 +11,13 @@ import FogOverlay2D from '@/arkham/components/3d/FogOverlay2D.vue'
 import { whitelistMismatched } from '@/arkham/components/3d/losContract'
 import { OBSERVER_EYE_HEIGHT_M } from '@/arkham/components/3d/landscapeContract'
 import '@/styles/tokens.css'
+import type { PaperDoll } from '@/arkham/components/3d/PaperDoll3D'
+import {
+  STAGING,
+  insertLitaStagingDoll,
+  litaStagingInfo,
+  setStagingBg,
+} from './diorama-staging-lita'
 
 interface FogApi {
   setSize(w: number, h: number, r: number): void
@@ -89,6 +96,15 @@ function pointerEventsNone(): boolean {
 async function boot(): Promise<void> {
   await scene.compile()
   sweep('follow', true)
+  /* TEST-ONLY (SC-14①): ?staging=lita-lane inserts the pinned lita PaperDoll at
+   * the study seat for the fog-composition re-shoot. Production unchanged. */
+  if (STAGING === 'lita-lane') {
+    stagingDoll = await insertLitaStagingDoll({
+      scene: scene.scene,
+      registerTexture: (t) => scene.registerTexture(t),
+      position: [study.cx - 0.6, 0, 0.7],
+    })
+  }
   scene.start()
   window.__dioramaFog = {
     ready: () => true,
@@ -116,8 +132,13 @@ async function boot(): Promise<void> {
       scene.dispose()
     },
     postDisposeInfo: () => scene.afterDisposeInfo,
+    stagingMode: () => STAGING,
+    litaStagingInfo: () => litaStagingInfo(),
+    stagingDollHeightM: () => stagingDoll?.heightM ?? 0,
+    setStagingBg: (hex: string) => setStagingBg(scene, hex),
   }
 }
+let stagingDoll: PaperDoll | null = null
 void boot()
 
 declare global {

@@ -1,0 +1,66 @@
+{
+  "version": "lane-edit-v2",
+  "source": "t1b turn43 luminance-solid mask refresh (SO-AH/SC-13)",
+  "files": {
+    "lita-lane-legs.avif": {
+      "bytes": 18546,
+      "sha256": "50dddb21087ac3af754cd5f8f035e08b7deb8f93955b1d858cb4301c17530cc3",
+      "sourcePin": "50dddb21087ac3af754cd5f8f035e08b7deb8f93955b1d858cb4301c17530cc3",
+      "pinMatch": true
+    },
+    "lita-lane-legs-mask.avif": {
+      "bytes": 783,
+      "sha256": "a734acdd8f30d0d427b78a546473cf9dd7c899e25f16fdec1041507bed4dd9e7",
+      "sourcePin": "a734acdd8f30d0d427b78a546473cf9dd7c899e25f16fdec1041507bed4dd9e7",
+      "pinMatch": true
+    },
+    "lita-lane-torso.avif": {
+      "bytes": 69170,
+      "sha256": "5e71dd1605f7e0b9fc9778088e04171499463b91c785e7a4d8d98dbf7c58cce1",
+      "sourcePin": "5e71dd1605f7e0b9fc9778088e04171499463b91c785e7a4d8d98dbf7c58cce1",
+      "pinMatch": true
+    },
+    "lita-lane-torso-mask.avif": {
+      "bytes": 2631,
+      "sha256": "ca5aac64d5b513500409a623ce6f93e55f9fa675101c38c877575b9b2c07c5f0",
+      "sourcePin": "ca5aac64d5b513500409a623ce6f93e55f9fa675101c38c877575b9b2c07c5f0",
+      "pinMatch": true
+    },
+    "lita-lane-armL.avif": {
+      "bytes": 21323,
+      "sha256": "fda134c47b5b14e420f66047389a75398609887de99b7eeca45251561fd23740",
+      "sourcePin": "fda134c47b5b14e420f66047389a75398609887de99b7eeca45251561fd23740",
+      "pinMatch": true
+    },
+    "lita-lane-armL-mask.avif": {
+      "bytes": 811,
+      "sha256": "52754e5dd100fe6c843f6bf4cba6f2ca40c3541d2e3e1bc3950cca59348dd6a3",
+      "sourcePin": "52754e5dd100fe6c843f6bf4cba6f2ca40c3541d2e3e1bc3950cca59348dd6a3",
+      "pinMatch": true
+    },
+    "lita-lane-armR.avif": {
+      "bytes": 10247,
+      "sha256": "8154541b4a95d08040b5544e561faa7ec75418f4db43da8323663a7ec0c28818",
+      "sourcePin": "8154541b4a95d08040b5544e561faa7ec75418f4db43da8323663a7ec0c28818",
+      "pinMatch": true
+    },
+    "lita-lane-armR-mask.avif": {
+      "bytes": 430,
+      "sha256": "b5656c535f7f9a8651a528279bb21e71d639d29d5e47bb6dc6e23b8246ca201d",
+      "sourcePin": "b5656c535f7f9a8651a528279bb21e71d639d29d5e47bb6dc6e23b8246ca201d",
+      "pinMatch": true
+    },
+    "lita-lane-head.avif": {
+      "bytes": 19112,
+      "sha256": "c21f1073bf162dc516bb2c6d6f8420bc6b932d021c93f6754b547d8e7b764e4b",
+      "sourcePin": "c21f1073bf162dc516bb2c6d6f8420bc6b932d021c93f6754b547d8e7b764e4b",
+      "pinMatch": true
+    },
+    "lita-lane-head-mask.avif": {
+      "bytes": 706,
+      "sha256": "b717910ec18df15ba53536973a7be61eb903e886d003e480307e610955d5a7d0",
+      "sourcePin": "b717910ec18df15ba53536973a7be61eb903e886d003e480307e610955d5a7d0",
+      "pinMatch": true
+    }
+  }
+}
