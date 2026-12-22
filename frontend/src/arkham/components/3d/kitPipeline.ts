@@ -73,6 +73,20 @@ export {
   type SecondarySilhouette,
 } from './kitContract'
 
+/* WP25-10 ⑤ D6 full-res focus residency (DEFECT-WP25-ATLAS-MISMAP): the glb embeds
+ * the half-res atlas (overview budget); at focus the shells swap to the signed-off
+ * full-res atlas (wood grain / green leather top / red leather tufting) so material
+ * detail reads correctly. mesh name -> full-res atlas key (focus/atlas-<key>.png). */
+const FOCUS_MESH_KEY: Record<string, string> = {
+  'partner-desk': 'desk',
+  'banker-lamp-base': 'lamp',
+  'banker-lamp-stem': 'lamp',
+  'banker-lamp-shade': 'lamp',
+  inkwell: 'inkwell',
+  'wingback-chair': 'wingback',
+  bookcase: 'bookcase',
+}
+
 export interface InsertedKit {
   propCount: number
   instanceCount: number
@@ -256,6 +270,7 @@ export interface InsertedStudyKit {
   cutoutDepthWrite: boolean
   cutoutAspectCorrect: boolean
   subledger: typeof STUDY_SUBLEDGER
+  setFocusResidency: (focus: boolean) => Promise<void>
   dispose: () => void
 }
 
@@ -281,6 +296,11 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
    * heightCache caches bbox dims so hidden shell geometry can be released. */
   const studyTextures: THREE.Texture[] = []
   const heightCache = new Map<StudyPropId, number>()
+  /* D6 focus residency: shell meshes (name->atlas key) + their embedded half-res
+   * map, and the lazily-loaded full-res focus textures (key->texture). */
+  const shellMeshes: { mesh: THREE.Mesh; key: string; halfMap: THREE.Texture | null }[] = []
+  const focusTextures = new Map<string, THREE.Texture>()
+  let focusActive = false
   const empty: InsertedStudyKit = {
     propCount: 0,
     glbBytes: 0,
@@ -293,6 +313,7 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
     cutoutDepthWrite: true,
     cutoutAspectCorrect: true,
     subledger: STUDY_SUBLEDGER,
+    setFocusResidency: async () => {},
     dispose: () => {},
   }
   /* A1: unrevealed / set-aside rooms get ZERO props. */
@@ -347,6 +368,8 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
         studyTextures.push(mat.map)
         disposables.push(mat.map)
       }
+      const focusKey = FOCUS_MESH_KEY[mesh.name]
+      if (focusKey) shellMeshes.push({ mesh, key: focusKey, halfMap: mat.map ?? null })
     })
     /* place the whole glb group as a unit (internal composition baked in glb). */
     opts.scene.remove(kit.scene)
@@ -422,6 +445,54 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
 
   const measureHeightM = (prop: StudyPropId): number => heightCache.get(prop) ?? 0
 
+  /* D6 full-res focus residency: swap shell maps to the signed-off full-res atlas
+   * at focus (material detail), revert to the embedded half-res at overview. */
+  const loadFocusTexture = (key: string): Promise<THREE.Texture> =>
+    new Promise((resolve, reject) => {
+      new THREE.TextureLoader().load(
+        `/diorama/kit-study/focus/atlas-${key}.png`,
+        (t) => {
+          t.flipY = false /* glTF UV convention (matches regen per-face UV) */
+          t.colorSpace = THREE.SRGBColorSpace
+          resolve(t)
+        },
+        undefined,
+        reject,
+      )
+    })
+  const setFocusResidency = async (focus: boolean): Promise<void> => {
+    if (focus === focusActive || shellMeshes.length === 0) return
+    focusActive = focus
+    if (focus) {
+      const keys = [...new Set(shellMeshes.map((s) => s.key))]
+      await Promise.all(
+        keys.map(async (key) => {
+          if (!focusTextures.has(key)) {
+            const t = await loadFocusTexture(key)
+            focusTextures.set(key, t)
+            opts.registerTexture?.(t)
+            studyTextures.push(t)
+            disposables.push(t)
+          }
+        }),
+      )
+      for (const s of shellMeshes) {
+        const mat = s.mesh.material as THREE.MeshBasicMaterial
+        const t = focusTextures.get(s.key)
+        if (t) {
+          mat.map = t
+          mat.needsUpdate = true
+        }
+      }
+    } else {
+      for (const s of shellMeshes) {
+        const mat = s.mesh.material as THREE.MeshBasicMaterial
+        mat.map = s.halfMap
+        mat.needsUpdate = true
+      }
+    }
+  }
+
   return {
     propCount: placed.length,
     glbBytes,
@@ -434,6 +505,7 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
     cutoutDepthWrite,
     cutoutAspectCorrect,
     subledger: STUDY_SUBLEDGER,
+    setFocusResidency,
     dispose: () => {
       opts.scene.remove(group)
       loadedKits.forEach((k) => k.dispose())

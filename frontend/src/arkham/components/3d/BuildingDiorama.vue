@@ -129,6 +129,9 @@ async function setCameraMode(mode: CameraMode, room?: RoomKey) {
   await rig.setMode(mode, room)
   cameraMode.value = rig.mode
   fogDirty = true
+  /* WP25-10 ⑤ D6: focus swaps the study shells to the full-res atlas; overview
+   * reverts to the embedded half-res (then evicts for decoded=0). */
+  await studyKit?.setFocusResidency(mode === 'focus')
   if (mode === 'overview') evictAllTextures() /* overview decoded = 0 */
 }
 
@@ -227,6 +230,7 @@ onMounted(async () => {
     await e.compile()
     await rig.setMode(props.initialMode ?? 'overview', 'study', false)
     cameraMode.value = rig.mode
+    await studyKit?.setFocusResidency(cameraMode.value === 'focus')
     /* Warm-up render: upload kit textures + generate mipmaps during mount so the
      * first camera-focus tween is not stalled by first-render GPU upload (heavy
      * under swiftshader). Keeps the first interact promote within budget. */

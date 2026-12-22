@@ -103,7 +103,17 @@ for (const file of GLBS) {
           vs = uvs.map((x) => x[1])
         const du = Math.max(...us) - Math.min(...us),
           dv = Math.max(...vs) - Math.min(...vs)
-        faces[f] = { cell: [col, row], inside, texels: [Math.round(du * aw), Math.round(dv * ah)] }
+        faces[f] = {
+          cell: [col, row],
+          cellBounds: {
+            u: [+uMin.toFixed(4), +uMax.toFixed(4)],
+            v: [+vMin.toFixed(4), +vMax.toFixed(4)],
+          },
+          uvMin: [+Math.min(...us).toFixed(4), +Math.min(...vs).toFixed(4)],
+          uvMax: [+Math.max(...us).toFixed(4), +Math.max(...vs).toFixed(4)],
+          inside,
+          texels: [Math.round(du * aw), Math.round(dv * ah)],
+        }
       }
     } else {
       /* cyl32 wrap: uv in [0,1]. */

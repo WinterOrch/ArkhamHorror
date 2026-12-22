@@ -60,8 +60,16 @@ export const STUDY_ALBEDO_URLS = {
   floor: '/diorama/study-albedo/floor.png',
 } as const
 
-/* strip physical width/height in metres (single source for UV tiling). */
+/* strip physical tile widths in metres (single source for UV tiling, derived
+ * from the D9 texture pattern counts x the scale-ruler period targets:
+ * DEFECT-WP25-WALL-BAKE-SCALE — wallpaper stripe period <=0.08m, wainscot panel
+ * 0.4-0.6m, floor board width 0.12-0.15m). The 3.00m generic strip stays for the
+ * plain plaster ceiling. */
 const STRIP_W = 3.0
+const WALLPAPER_TILE_W = 0.96 /* 12 stripe pairs x 0.08m period */
+const WAINSCOT_TILE_W = 5.0 /* 10 panels x 0.5m panel width */
+const FLOOR_TILE_W = 2.7 /* 20 boards x 0.135m board width */
+const FLOOR_TILE_D = 6.0 /* 6 rows x 1.0m board length (long planks, not tiles) */
 const WAINSCOT_H = 0.9
 const WALLPAPER_H = 1.9
 const CEIL_STRIP_H = 1.5
@@ -191,12 +199,22 @@ export function buildRoomShell(albedo?: StudyAlbedo): RoomShell {
    * behind as the thickness/edge cue. */
   if (albedo) {
     const inset = T / 2 + 0.004
+    /* DEFECT-WP25-WALL-BAKE-SCALE: the D9 kit-pal "cream" (#fcfcf9) reads as a
+     * bright near-white; tint wallpaper + ceiling by the frozen --parchment token
+     * (no new runtime hex) so the white field settles to a 1930s cream. Wainscot /
+     * floor brown stays untinted. */
+    const creamTint = tokenColor('var(--parchment)')
     const wainMat = new THREE.MeshBasicMaterial({ map: albedo.wainscot })
-    const wallMat = new THREE.MeshBasicMaterial({ map: albedo.wallpaper })
-    const ceilMat = new THREE.MeshBasicMaterial({ map: albedo.ceiling })
+    const wallMat = new THREE.MeshBasicMaterial({ map: albedo.wallpaper, color: creamTint })
+    const ceilMat = new THREE.MeshBasicMaterial({ map: albedo.ceiling, color: creamTint })
     const flrMat = new THREE.MeshBasicMaterial({ map: albedo.floor })
-    const rxW = W / STRIP_W
-    const rxD = D / STRIP_W
+    const rxWallW = W / WALLPAPER_TILE_W
+    const rxWallD = D / WALLPAPER_TILE_W
+    const rxWainW = W / WAINSCOT_TILE_W
+    const rxWainD = D / WAINSCOT_TILE_W
+    const rxFloor = W / FLOOR_TILE_W
+    const ryFloor = D / FLOOR_TILE_D
+    const rxCE = W / STRIP_W
     const ryWall = 1 /* strip height == band height -> no vertical stretch */
     const ryCeil = D / CEIL_STRIP_H
     const planes: THREE.Mesh[] = []
@@ -206,37 +224,37 @@ export function buildRoomShell(albedo?: StudyAlbedo): RoomShell {
       disposables.push(m.geometry)
     }
     /* back wall (inner face z = -D/2 + inset, facing +z) */
-    const bw = albedoPlane(W, WAINSCOT_H, rxW, ryWall, wainMat)
+    const bw = albedoPlane(W, WAINSCOT_H, rxWainW, ryWall, wainMat)
     bw.position.set(0, WAINSCOT_H / 2, -D / 2 + inset)
     add(bw)
-    const bp = albedoPlane(W, WALLPAPER_H, rxW, ryWall, wallMat)
+    const bp = albedoPlane(W, WALLPAPER_H, rxWallW, ryWall, wallMat)
     bp.position.set(0, WAINSCOT_H + WALLPAPER_H / 2, -D / 2 + inset)
     add(bp)
     /* left wall (inner face x = -W/2 + inset, facing +x) */
-    const lw = albedoPlane(D, WAINSCOT_H, rxD, ryWall, wainMat)
+    const lw = albedoPlane(D, WAINSCOT_H, rxWainD, ryWall, wainMat)
     lw.rotation.y = Math.PI / 2
     lw.position.set(-W / 2 + inset, WAINSCOT_H / 2, 0)
     add(lw)
-    const lp = albedoPlane(D, WALLPAPER_H, rxD, ryWall, wallMat)
+    const lp = albedoPlane(D, WALLPAPER_H, rxWallD, ryWall, wallMat)
     lp.rotation.y = Math.PI / 2
     lp.position.set(-W / 2 + inset, WAINSCOT_H + WALLPAPER_H / 2, 0)
     add(lp)
     /* right wall (inner face x = W/2 - inset, facing -x) */
-    const rw = albedoPlane(D, WAINSCOT_H, rxD, ryWall, wainMat)
+    const rw = albedoPlane(D, WAINSCOT_H, rxWainD, ryWall, wainMat)
     rw.rotation.y = -Math.PI / 2
     rw.position.set(W / 2 - inset, WAINSCOT_H / 2, 0)
     add(rw)
-    const rp = albedoPlane(D, WALLPAPER_H, rxD, ryWall, wallMat)
+    const rp = albedoPlane(D, WALLPAPER_H, rxWallD, ryWall, wallMat)
     rp.rotation.y = -Math.PI / 2
     rp.position.set(W / 2 - inset, WAINSCOT_H + WALLPAPER_H / 2, 0)
     add(rp)
     /* ceiling (y = H - 0.004, facing down) */
-    const ce = albedoPlane(W, D, rxW, ryCeil, ceilMat)
+    const ce = albedoPlane(W, D, rxCE, ryCeil, ceilMat)
     ce.rotation.x = Math.PI / 2
     ce.position.set(0, H - 0.004, 0)
     add(ce)
     /* floor (y = 0.003, facing up; overlays the generic floor colour) */
-    const fl = albedoPlane(W, D, rxW, ryCeil, flrMat)
+    const fl = albedoPlane(W, D, rxFloor, ryFloor, flrMat)
     fl.rotation.x = -Math.PI / 2
     fl.position.set(0, 0.003, 0)
     add(fl)

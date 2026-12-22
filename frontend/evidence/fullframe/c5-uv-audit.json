@@ -1,0 +1,786 @@
+{
+ "summary": {
+  "glbTotalBytes": 128892,
+  "glbBudgetOk": true,
+  "decodedStagingBytes": 3744192,
+  "stagingBudgetOk": true,
+  "allUvCellOk": true
+ },
+ "report": [
+  {
+   "file": "desk-lamp.glb",
+   "bytes": 48260,
+   "nodes": {
+    "partner-desk": {
+     "atlas": "desk",
+     "kind": "box",
+     "uvCellOk": true,
+     "faces": {
+      "left": {
+       "cell": [
+        1,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0.3333,
+         0.6667
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0.3333,
+        0.5
+       ],
+       "uvMax": [
+        0.6667,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        107,
+        120
+       ]
+      },
+      "front": {
+       "cell": [
+        0,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0,
+         0.3333
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0,
+        0
+       ],
+       "uvMax": [
+        0.3333,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        107,
+        120
+       ]
+      },
+      "bottom": {
+       "cell": [
+        0,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0,
+         0.3333
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0,
+        0.5
+       ],
+       "uvMax": [
+        0.3333,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        107,
+        120
+       ]
+      },
+      "top": {
+       "cell": [
+        2,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0.6667,
+         1
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0.6667,
+        0
+       ],
+       "uvMax": [
+        1,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        107,
+        120
+       ]
+      },
+      "back": {
+       "cell": [
+        1,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0.3333,
+         0.6667
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0.3333,
+        0
+       ],
+       "uvMax": [
+        0.6667,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        107,
+        120
+       ]
+      },
+      "right": {
+       "cell": [
+        2,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0.6667,
+         1
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0.6667,
+        0.5
+       ],
+       "uvMax": [
+        1,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        107,
+        120
+       ]
+      }
+     }
+    },
+    "banker-lamp-base": {
+     "atlas": "lamp",
+     "kind": "cyl32",
+     "uvCellOk": true,
+     "faces": {
+      "wrap": {
+       "inside": true,
+       "verts": 66
+      }
+     }
+    },
+    "banker-lamp-stem": {
+     "atlas": "lamp",
+     "kind": "cyl32",
+     "uvCellOk": true,
+     "faces": {
+      "wrap": {
+       "inside": true,
+       "verts": 66
+      }
+     }
+    },
+    "banker-lamp-shade": {
+     "atlas": "lamp",
+     "kind": "box",
+     "uvCellOk": true,
+     "faces": {
+      "left": {
+       "cell": [
+        1,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0.3333,
+         0.6667
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0.3333,
+        0.5
+       ],
+       "uvMax": [
+        0.6667,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        43,
+        32
+       ]
+      },
+      "front": {
+       "cell": [
+        0,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0,
+         0.3333
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0,
+        0
+       ],
+       "uvMax": [
+        0.3333,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        43,
+        32
+       ]
+      },
+      "bottom": {
+       "cell": [
+        0,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0,
+         0.3333
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0,
+        0.5
+       ],
+       "uvMax": [
+        0.3333,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        43,
+        32
+       ]
+      },
+      "top": {
+       "cell": [
+        2,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0.6667,
+         1
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0.6667,
+        0
+       ],
+       "uvMax": [
+        1,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        43,
+        32
+       ]
+      },
+      "back": {
+       "cell": [
+        1,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0.3333,
+         0.6667
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0.3333,
+        0
+       ],
+       "uvMax": [
+        0.6667,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        43,
+        32
+       ]
+      },
+      "right": {
+       "cell": [
+        2,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0.6667,
+         1
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0.6667,
+        0.5
+       ],
+       "uvMax": [
+        1,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        43,
+        32
+       ]
+      }
+     }
+    },
+    "inkwell": {
+     "atlas": "inkwell",
+     "kind": "cyl32",
+     "uvCellOk": true,
+     "faces": {
+      "wrap": {
+       "inside": true,
+       "verts": 66
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "wingback-chair.glb",
+   "bytes": 35276,
+   "nodes": {
+    "wingback-chair": {
+     "atlas": "wingback",
+     "kind": "box",
+     "uvCellOk": true,
+     "faces": {
+      "left": {
+       "cell": [
+        1,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0.3333,
+         0.6667
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0.3333,
+        0.5
+       ],
+       "uvMax": [
+        0.6667,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        128
+       ]
+      },
+      "front": {
+       "cell": [
+        0,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0,
+         0.3333
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0,
+        0
+       ],
+       "uvMax": [
+        0.3333,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        128
+       ]
+      },
+      "bottom": {
+       "cell": [
+        0,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0,
+         0.3333
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0,
+        0.5
+       ],
+       "uvMax": [
+        0.3333,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        128
+       ]
+      },
+      "top": {
+       "cell": [
+        2,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0.6667,
+         1
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0.6667,
+        0
+       ],
+       "uvMax": [
+        1,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        128
+       ]
+      },
+      "back": {
+       "cell": [
+        1,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0.3333,
+         0.6667
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0.3333,
+        0
+       ],
+       "uvMax": [
+        0.6667,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        128
+       ]
+      },
+      "right": {
+       "cell": [
+        2,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0.6667,
+         1
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0.6667,
+        0.5
+       ],
+       "uvMax": [
+        1,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        128
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "bookcase.glb",
+   "bytes": 45356,
+   "nodes": {
+    "bookcase": {
+     "atlas": "bookcase",
+     "kind": "box",
+     "uvCellOk": true,
+     "faces": {
+      "left": {
+       "cell": [
+        1,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0.3333,
+         0.6667
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0.3333,
+        0.5
+       ],
+       "uvMax": [
+        0.6667,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        192
+       ]
+      },
+      "front": {
+       "cell": [
+        0,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0,
+         0.3333
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0,
+        0
+       ],
+       "uvMax": [
+        0.3333,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        192
+       ]
+      },
+      "bottom": {
+       "cell": [
+        0,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0,
+         0.3333
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0,
+        0.5
+       ],
+       "uvMax": [
+        0.3333,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        192
+       ]
+      },
+      "top": {
+       "cell": [
+        2,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0.6667,
+         1
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0.6667,
+        0
+       ],
+       "uvMax": [
+        1,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        192
+       ]
+      },
+      "back": {
+       "cell": [
+        1,
+        0
+       ],
+       "cellBounds": {
+        "u": [
+         0.3333,
+         0.6667
+        ],
+        "v": [
+         0,
+         0.5
+        ]
+       },
+       "uvMin": [
+        0.3333,
+        0
+       ],
+       "uvMax": [
+        0.6667,
+        0.5
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        192
+       ]
+      },
+      "right": {
+       "cell": [
+        2,
+        1
+       ],
+       "cellBounds": {
+        "u": [
+         0.6667,
+         1
+        ],
+        "v": [
+         0.5,
+         1
+        ]
+       },
+       "uvMin": [
+        0.6667,
+        0.5
+       ],
+       "uvMax": [
+        1,
+        1
+       ],
+       "inside": true,
+       "texels": [
+        85,
+        192
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}
