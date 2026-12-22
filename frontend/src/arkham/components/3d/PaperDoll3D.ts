@@ -236,7 +236,7 @@ export async function buildLitaDoll(
 ): Promise<PaperDoll> {
   return buildPaperDoll({
     ...opts,
-    assetPrefix: opts.assetPrefix ?? '/diorama/chars/01117/lita-v6r3-',
+    assetPrefix: opts.assetPrefix ?? '/diorama/chars/01117/v1-lita-',
     layers: LITA_V6R3_LAYERS,
     config: LITA_CONFIG,
     heightM: LITA_RENDER_HEIGHT_M,

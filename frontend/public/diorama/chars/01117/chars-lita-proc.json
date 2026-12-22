@@ -1,0 +1,332 @@
+{
+ "char": "lita",
+ "card": "01117",
+ "version": "lane-edit-v2",
+ "canvas": [
+  555,
+  746
+ ],
+ "globalScale": 0.48673,
+ "groundPivotNative": [
+  557,
+  1510
+ ],
+ "footSpanX": [
+  322,
+  792
+ ],
+ "polylineFootContactNative": [
+  380,
+  1509
+ ],
+ "charHeightPx": 706,
+ "charTopScaled": 29,
+ "silhouetteBBoxH": 706,
+ "canvasH": 746,
+ "bodyRenderH": 660,
+ "bodyTopScaled": 76,
+ "bboxRenderH": 706,
+ "silhouetteTopScaled": 29,
+ "anatomicalHeightM": 1.65,
+ "anatomicalHeightPx": 660,
+ "poseReductionFactor": 1.0,
+ "anatomicalPolylineNative": [
+  [
+   619,
+   156
+  ],
+  [
+   590,
+   375
+  ],
+  [
+   570,
+   650
+  ],
+  [
+   532,
+   822
+  ],
+  [
+   494,
+   994
+  ],
+  [
+   456,
+   1165
+  ],
+  [
+   418,
+   1337
+  ],
+  [
+   380,
+   1509
+  ]
+ ],
+ "anatomicalArcScaled": 669.9,
+ "layers": [
+  {
+   "name": "v1-lita-legs",
+   "z": 1,
+   "pivotNative": [
+    570,
+    650
+   ],
+   "nativeBbox": [
+    296,
+    1134,
+    909,
+    1510
+   ],
+   "scaled": [
+    302,
+    187
+   ],
+   "offsetScaled": [
+    142,
+    550
+   ],
+   "pivotScaledInLayer": [
+    135,
+    -234
+   ],
+   "cornersAlpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "transferBytes": {
+    "color": 3291,
+    "mask": 2615
+   },
+   "decodedBytes": 225896
+  },
+  {
+   "name": "v1-lita-torso",
+   "z": 2,
+   "pivotNative": [
+    570,
+    650
+   ],
+   "nativeBbox": [
+    236,
+    60,
+    909,
+    1334
+   ],
+   "scaled": [
+    327,
+    620
+   ],
+   "offsetScaled": [
+    115,
+    29
+   ],
+   "pivotScaledInLayer": [
+    163,
+    287
+   ],
+   "cornersAlpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "transferBytes": {
+    "color": 15788,
+    "mask": 4260
+   },
+   "decodedBytes": 810960
+  },
+  {
+   "name": "v1-lita-armL",
+   "z": 3,
+   "pivotNative": [
+    429,
+    395
+   ],
+   "nativeBbox": [
+    236,
+    60,
+    505,
+    715
+   ],
+   "scaled": [
+    143,
+    327
+   ],
+   "offsetScaled": [
+    104,
+    22
+   ],
+   "pivotScaledInLayer": [
+    105,
+    170
+   ],
+   "cornersAlpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "transferBytes": {
+    "color": 5331,
+    "mask": 3598
+   },
+   "decodedBytes": 170772
+  },
+  {
+   "name": "v1-lita-armR",
+   "z": 4,
+   "pivotNative": [
+    724,
+    409
+   ],
+   "nativeBbox": [
+    697,
+    395,
+    812,
+    925
+   ],
+   "scaled": [
+    58,
+    260
+   ],
+   "offsetScaled": [
+    338,
+    191
+   ],
+   "pivotScaledInLayer": [
+    14,
+    8
+   ],
+   "cornersAlpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "transferBytes": {
+    "color": 2008,
+    "mask": 909
+   },
+   "decodedBytes": 60320
+  },
+  {
+   "name": "v1-lita-head",
+   "z": 5,
+   "pivotNative": [
+    590,
+    375
+   ],
+   "nativeBbox": [
+    380,
+    71,
+    766,
+    480
+   ],
+   "scaled": [
+    190,
+    204
+   ],
+   "offsetScaled": [
+    184,
+    31
+   ],
+   "pivotScaledInLayer": [
+    103,
+    152
+   ],
+   "cornersAlpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "transferBytes": {
+    "color": 4644,
+    "mask": 2856
+   },
+   "decodedBytes": 155040
+  }
+ ],
+ "rig": {
+  "armL": "sway +/-2.5deg about SHL, torch+flame RIGID (D5)",
+  "armR": "sway +/-2.5deg about SHR",
+  "head": "sway +/-2.5deg about NECK",
+  "torso": "breath only +/-1% vertical about HIP",
+  "legs": "static",
+  "lean/flinch": "root rotation"
+ },
+ "r3Patch": "F5 armL shoulder margin 160/deep620 covers flame sweep junctions + armR coat-edge white halo step removed at source; F6 cuff underlay 10 rows coat color; F7 cup pure-black->brown-tan continuation; F2 charHeightPx=706; F4 crown alpha255 asserted",
+ "r2Patch": "F1 flame/spark copies stripped from torso/head/legs (rigid armL only); F2 bbox=silhouette 706 vs canvas 746 split (body 660/top 75/1.65m unchanged); F3 opaque-white coat-legs-boots pockets transparentized (no white); F4 polyline foot=left-boot contact on-body + crown hair-top core",
+ "r1Patch": "L2 five-layer split; hidden-zone horizontal-continuation inpaint; area resample; transparent top PAD 60; premul-over union==source; WHITEWEDGE enclosed-white recut; G2b union cleanup",
+ "soGCompliance": {
+  "means": "transparent padding only; EDIT-CUSTODY (lane executes point edits); DEVIATION-WP25-LITA-COMPOSITE approved (G1 IoU>=0.99/xor<=1000)",
+  "reexport": {
+   "composite": "lane straight-blend byte-level (replaces premul over); post-repair2 input = lane layer raws hook (out/raw/lane/*.raw)",
+   "coatConfirmation": "[67,58,34] YES exact source coat (1px); source coat median (95,61,38)",
+   "PREVERIFY": "seam 0/0 / G1 new caliber / sway numbers AWAIT t1b lane; clean -> t6 lift -> v6r3"
+  },
+  "pinsSha256": {
+   "v1-lita-legs.avif": "8b6d385e74725316f91dee705242f42553a51cf331a8aa8513620cec2595956d",
+   "v1-lita-legs-mask.avif": "c15e2d4dbd142add1c4b2fb53c7bcf8573aa5acc634ba458ccfceea673653011",
+   "v1-lita-legs-cutout.png": "f306b62fc8b43c33b120bc225f0b84417a2451b8f83c1915e3a78033591d1ea2",
+   "v1-lita-torso.avif": "9ae11ec3f6c6324040ed291c97231b201ce5ab5931748b85a1ac67a68f0edb07",
+   "v1-lita-torso-mask.avif": "c5b5dd23ea3590d3e2d47aaf239d81a927b17c74023de60768a7a72ebb348a90",
+   "v1-lita-torso-cutout.png": "4d809b8c2ae1824aa99a07285a5b4361d56d679debf02b6927a2193b4415d290",
+   "v1-lita-armL.avif": "6b29b9e89914ed3d9b1ab7f99ec6a8d8032f812844367e0532c8dfc71ad4fc1f",
+   "v1-lita-armL-mask.avif": "c0aeb3f8cedcfd8594bf4bcba414daea7ba29b5cebc3ea4c532e13c5c832484f",
+   "v1-lita-armL-cutout.png": "5306143b827ba27cf6adc6218f188654b95db47d1baf0db4f0704d36dc433ad6",
+   "v1-lita-armR.avif": "8c655a965e635fce44e954470d38fc30482cef5079c7474674b861c78ebadf5b",
+   "v1-lita-armR-mask.avif": "db4849cc339ed612bf837dee82a1b41e88b4604026fee185bcd88b26206129c7",
+   "v1-lita-armR-cutout.png": "479af3e379b83418b7b9e91c67f7605712ac41558938dcf7ff48e99abbe86a9b",
+   "v1-lita-head.avif": "72c2cf26c9d0afb51ee2f3def940a6822daeabf17bdf685c7aa0e1e6605181b2",
+   "v1-lita-head-mask.avif": "71efac892ae26e690a45e299f400cef4c2801e72ce571dc1808d59c9deea34fe",
+   "v1-lita-head-cutout.png": "a8639a4123ce878731a29f58f612735973f9b9c4c24e51a6213ffbf863f25ae9",
+   "reassembled.png": "b30642700a0f67c78499feb498171068a1b45f14544d05795b02fc90a80d27f6",
+   "sway-preview.png": "35a5fc2d1c85c9312eb343d2d5826e3b55902b060a583140b742005bede0dd63",
+   "sway-extreme-v1-lita-armL.png": "7779d5b80c519b5761fd406bc30149a3e15d18187a1302d830df72fb7a24b6c1",
+   "sway-extreme-v1-lita-head.png": "4fa18a4581c7245bcb6447cfd668a5ea83c502ad38ca81e556e9b5d73efcb08e",
+   "sway-extreme-v1-lita-armR.png": "ee3aa03815708e496232fa81096df7e4a007c5db337b79b4076553ddb9734197",
+   "view-overview.png": "675e26c92dd17986d46180616865952924b9dd07c060ec4884913d9b23d3b68e",
+   "view-focus.png": "78f982ab37a9fb3f5ad9cd51bd4223d0a41817d533d653155346311734a0cfac",
+   "view-fog.png": "c30d6e5e05785fc27cf78c032f32c3ac0f5b8ec6af1dfe80e73a3a7f46b68a5f",
+   "view-landscape.png": "99b52fbea442cac3fe194a232d54a059d4a9352d7695347b6d15cb1d5d6e427d",
+   "dual-white.png": "693f5413e7632d3fb708f3eb0e97b42e62a8262842eb76b58ee3a040379ad187",
+   "dual-dark.png": "a4fa0c8daba859694eec757588fe4b193580eef4956eb247dceb75ebda5384d7"
+  }
+ },
+ "pinsSha256": {
+  "v1-lita-legs.avif": "8b6d385e74725316f91dee705242f42553a51cf331a8aa8513620cec2595956d",
+  "v1-lita-legs-mask.avif": "c15e2d4dbd142add1c4b2fb53c7bcf8573aa5acc634ba458ccfceea673653011",
+  "v1-lita-legs-cutout.png": "f306b62fc8b43c33b120bc225f0b84417a2451b8f83c1915e3a78033591d1ea2",
+  "v1-lita-torso.avif": "9ae11ec3f6c6324040ed291c97231b201ce5ab5931748b85a1ac67a68f0edb07",
+  "v1-lita-torso-mask.avif": "c5b5dd23ea3590d3e2d47aaf239d81a927b17c74023de60768a7a72ebb348a90",
+  "v1-lita-torso-cutout.png": "4d809b8c2ae1824aa99a07285a5b4361d56d679debf02b6927a2193b4415d290",
+  "v1-lita-armL.avif": "6b29b9e89914ed3d9b1ab7f99ec6a8d8032f812844367e0532c8dfc71ad4fc1f",
+  "v1-lita-armL-mask.avif": "c0aeb3f8cedcfd8594bf4bcba414daea7ba29b5cebc3ea4c532e13c5c832484f",
+  "v1-lita-armL-cutout.png": "5306143b827ba27cf6adc6218f188654b95db47d1baf0db4f0704d36dc433ad6",
+  "v1-lita-armR.avif": "8c655a965e635fce44e954470d38fc30482cef5079c7474674b861c78ebadf5b",
+  "v1-lita-armR-mask.avif": "db4849cc339ed612bf837dee82a1b41e88b4604026fee185bcd88b26206129c7",
+  "v1-lita-armR-cutout.png": "479af3e379b83418b7b9e91c67f7605712ac41558938dcf7ff48e99abbe86a9b",
+  "v1-lita-head.avif": "72c2cf26c9d0afb51ee2f3def940a6822daeabf17bdf685c7aa0e1e6605181b2",
+  "v1-lita-head-mask.avif": "71efac892ae26e690a45e299f400cef4c2801e72ce571dc1808d59c9deea34fe",
+  "v1-lita-head-cutout.png": "a8639a4123ce878731a29f58f612735973f9b9c4c24e51a6213ffbf863f25ae9",
+  "reassembled.png": "a9e7d026a769d97ff586a90b4822e218ee855238ff366da5b86b387a608e4986",
+  "sway-preview.png": "35a5fc2d1c85c9312eb343d2d5826e3b55902b060a583140b742005bede0dd63",
+  "sway-extreme-v1-lita-armL.png": "7779d5b80c519b5761fd406bc30149a3e15d18187a1302d830df72fb7a24b6c1",
+  "sway-extreme-v1-lita-head.png": "4fa18a4581c7245bcb6447cfd668a5ea83c502ad38ca81e556e9b5d73efcb08e",
+  "sway-extreme-v1-lita-armR.png": "ee3aa03815708e496232fa81096df7e4a007c5db337b79b4076553ddb9734197",
+  "view-overview.png": "ea34080f29e91f0ea4a9dcc7db649990c50249e8b967cf1bcc47bba2587197a6",
+  "view-focus.png": "2d40a81087e87b4ebef9f4910432a71a0ffc0312f083d7d8c6842522f1b6060d",
+  "view-fog.png": "7ded76715a7ea3230ae194b81c57f21f9f5b686fe09be8aaaff375a809998b5e",
+  "view-landscape.png": "5e8c78bb407d97c73feffcf31834479ab7fcbe7424e8ca0e2cb03650e338151b",
+  "dual-white.png": "5a7c62840263b42eb4b053a3a1cafd8b9db1179f45bff53b42646cbec00854b8",
+  "dual-dark.png": "9028f75b6fe706f92439bffc77e3c97775754eb09e01168ecd6714c88e544880"
+ },
+ "exportCustody": "lane (CHAR-EXPORT-CUSTODY SO-AD); blend v2 proper-over single source",
+ "armLPadded": true
+}
