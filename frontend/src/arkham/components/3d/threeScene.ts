@@ -107,6 +107,11 @@ export class ThreeScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_DPR))
     this.renderer.shadowMap.enabled = false /* unlit: zero ShadowMap */
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
+    /* render-recipes (threejs-skills): unlit pulp albedo renders with NO tone
+     * mapping (exposure 1) so the baked ink/albedo colours are not filmic-shifted;
+     * albedo maps carry SRGBColorSpace (kitLoader/roomShell) -> linear -> sRGB out. */
+    this.renderer.toneMapping = THREE.NoToneMapping
+    this.renderer.toneMappingExposure = 1
     this.canvas = this.renderer.domElement
     this.canvas.style.display = 'block'
     this.canvas.style.width = '100%'

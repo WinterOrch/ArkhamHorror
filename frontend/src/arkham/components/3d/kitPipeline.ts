@@ -13,6 +13,14 @@
 import * as THREE from 'three'
 import { loadKit, type LoadedKit } from './kitLoader'
 import { loadSecondaryCutout, type AlphaPlane } from './alphaPlane'
+import {
+  buildWingbackVisual,
+  buildLampShadeVisual,
+  buildInstancedBooks,
+  buildInstancedKnobs,
+  addContactShadow,
+  type AuthoredProp,
+} from './studyKitShapes'
 import type { RoomState } from './houseLayout'
 import {
   PROP_METRICS,
@@ -299,6 +307,12 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
   /* D6 focus residency: shell meshes (name->atlas key) + their embedded half-res
    * map, and the lazily-loaded full-res focus textures (key->texture). */
   const shellMeshes: { mesh: THREE.Mesh; key: string; halfMap: THREE.Texture | null }[] = []
+  /* threejs-skills authored silhouette shapes (wingback ExtrudeGeometry / lamp
+   * LatheGeometry) + collision proxies + contact shadows. */
+  const authoredShapes: AuthoredProp[] = []
+  /* model-recipes ③④ instanced repeated detail + contact-shadow discs. */
+  const instancedDetails: { dispose: () => void }[] = []
+  const contactShadows: { dispose: () => void }[] = []
   const focusTextures = new Map<string, THREE.Texture>()
   let focusActive = false
   const empty: InsertedStudyKit = {
@@ -378,10 +392,79 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
     kit.scene.name = pl.group
     group.add(kit.scene)
     placed.push({ name: pl.group, obj: kit.scene })
+    /* threejs-skills silhouette-first (model-recipes): replace the wingback
+     * box-proxy shell with authored ExtrudeGeometry (curved back / wings / rolled
+     * arms + seat cushion), named children + separate collision proxy + contact
+     * shadow; the banker-lamp shade becomes a LatheGeometry dome. The glb atlas
+     * material is reused (UV remapped to cells); the glb asset UV contract (C5)
+     * is unchanged. */
+    if (pl.group === 'wingback') {
+      const shell = kit.scene.getObjectByName('wingback-chair') as THREE.Mesh | undefined
+      if (shell?.isMesh) {
+        const mat = shell.material as THREE.MeshBasicMaterial
+        const authored = buildWingbackVisual(mat)
+        kit.scene.remove(shell)
+        shell.geometry.dispose()
+        kit.scene.add(authored.group)
+        authoredShapes.push(authored)
+        const idx = shellMeshes.findIndex((s) => s.mesh === shell)
+        const first = authored.group.getObjectByName('wingBack') as THREE.Mesh
+        if (idx >= 0 && first)
+          shellMeshes[idx] = { mesh: first, key: 'wingback', halfMap: mat.map ?? null }
+      }
+    }
+    if (pl.group === 'desk-lamp') {
+      const shell = kit.scene.getObjectByName('banker-lamp-shade') as THREE.Mesh | undefined
+      if (shell?.isMesh) {
+        const mat = shell.material as THREE.MeshBasicMaterial
+        shell.geometry.computeBoundingBox()
+        const bb = shell.geometry.boundingBox!
+        const cx = (bb.min.x + bb.max.x) / 2 + shell.position.x
+        const cz = (bb.min.z + bb.max.z) / 2 + shell.position.z
+        const baseY = bb.min.y + shell.position.y
+        const r = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2 || 0.15
+        const authored = buildLampShadeVisual(mat, cx, baseY, cz, r, 1.2)
+        kit.scene.remove(shell)
+        shell.geometry.dispose()
+        kit.scene.add(authored.group)
+        authoredShapes.push(authored)
+        const idx = shellMeshes.findIndex((s) => s.mesh === shell)
+        const shade = authored.group.getObjectByName('lampShade') as THREE.Mesh
+        if (idx >= 0 && shade)
+          shellMeshes[idx] = { mesh: shade, key: 'lamp', halfMap: mat.map ?? null }
+      }
+    }
   }
   if (glbBytes > KIT_GLB_BUDGET_BYTES) {
     throw new Error(`study kit glb ${glbBytes}B over ${KIT_GLB_BUDGET_BYTES}B budget`)
   }
+
+  /* model-recipes ③: shared geometry + InstancedMesh for repeated detail (book
+   * spines on the bookcase shelves, drawer knobs on the desk pedestals). ④: cheap
+   * contact-shadow discs grounding the desk / bookcase / mantel on the floor. */
+  const deskGroup = placed.find((p) => p.name === 'desk-lamp')?.obj
+  if (deskGroup) {
+    const stem = deskGroup.getObjectByName('banker-lamp-stem') as THREE.Mesh | undefined
+    const brassMat =
+      (stem?.material as THREE.Material) ??
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0x846227) })
+    const knobs = buildInstancedKnobs(brassMat)
+    deskGroup.add(knobs.mesh)
+    instancedDetails.push(knobs)
+    contactShadows.push(addContactShadow(deskGroup, 0.8, 0.45))
+  }
+  const bookGroup = placed.find((p) => p.name === 'bookcase')?.obj
+  if (bookGroup) {
+    const bookShell = bookGroup.getObjectByName('bookcase') as THREE.Mesh | undefined
+    if (bookShell) {
+      const books = buildInstancedBooks(bookShell.material as THREE.Material)
+      bookGroup.add(books.mesh)
+      instancedDetails.push(books)
+    }
+    contactShadows.push(addContactShadow(bookGroup, 0.65, 0.25))
+  }
+  const mantelGroup = placed.find((p) => p.name === 'mantel')?.obj
+  if (mantelGroup) contactShadows.push(addContactShadow(mantelGroup, 0.8, 0.2))
 
   /* mantel group: t14 procedural shell (W1.5 D0.25 H1.2, base y=0). */
   const mantelPl = layout.find((p) => p.group === 'mantel')
@@ -509,6 +592,9 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
     dispose: () => {
       opts.scene.remove(group)
       loadedKits.forEach((k) => k.dispose())
+      authoredShapes.forEach((a) => a.dispose())
+      instancedDetails.forEach((d) => d.dispose())
+      contactShadows.forEach((d) => d.dispose())
       disposables.forEach((d) => d.dispose())
       /* P2: decrement the GPU byte ledger synchronously for every study texture. */
       studyTextures.forEach((t) => opts.unregisterTexture?.(t))

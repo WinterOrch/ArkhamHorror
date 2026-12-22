@@ -20,6 +20,7 @@ import {
 import { loadStudyAlbedo, type StudyAlbedo } from './roomShell'
 import { CameraRig, type CameraMode } from './cameraRig'
 import { buildPaperDoll, type PaperDoll } from './PaperDoll3D'
+import { addContactShadow } from './studyKitShapes'
 import { insertStudyKit, type InsertedStudyKit } from './kitPipeline'
 import { resolveRaycastTarget } from './raycastPlay'
 import { OBSERVER_EYE_HEIGHT_M } from './landscapeContract'
@@ -54,6 +55,8 @@ let house: HouseAssembly | null = null
 let rig: CameraRig | null = null
 let textures: TextureRoomManager | null = null
 let doll: PaperDoll | null = null
+/* model-recipes ④: cheap contact-shadow disc grounding the investigator. */
+let charContactShadow: { dispose: () => void } | null = null
 const clockStart = performance.now()
 let studyKit: InsertedStudyKit | null = null
 /* WP25-10 ④: study wall/ceiling/floor albedo (D9 strips), owned here so the
@@ -231,6 +234,7 @@ onMounted(async () => {
       registerTexture: (t) => e.registerTexture(t),
       position: [study.cx + 0.4, study.floorY, 0.6],
     })
+    charContactShadow = addContactShadow(e.scene, 0.35, 0.25, study.cx + 0.4, 0.6)
 
     /* SIGNOFF-study: real era-prop kit into the revealed study (t1c r5 10/10
      * PASS + supervision convergence). glb x3 + procedural mantel shell + t18
@@ -289,6 +293,8 @@ onBeforeUnmount(() => {
   studyAlbedo?.dispose()
   shellStrips?.dispose()
   doll?.dispose()
+  charContactShadow?.dispose()
+  charContactShadow = null
   rig?.dispose()
   house?.dispose()
   engine.value?.dispose()

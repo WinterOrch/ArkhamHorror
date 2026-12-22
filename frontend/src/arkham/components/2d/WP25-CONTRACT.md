@@ -5,21 +5,25 @@
 > 本包仅契约/台账/核对，**无渲染代码改动**。逐包 commit+push+回报停住等签核。
 
 ## 1. 偏差台账（监督以监督身份批准登记 · work-order-25d §1）
-| ID | 裁定要点 |
-|---|---|
-| **DEVIATION-WP25-IDLE** | idle=自续 setTimeout 链 ~50ms(20fps) render **无 rAF**（禁 setInterval 先例）；interact=rAF60；单 pause 路径(hidden/modal/offscreen/reduced-motion)；断言 idle 5min rAF callback=0 + render∈[15,24]fps + JS/帧≤2ms + 温升≤2°C；judder 真机失败经 DEVIATION 回 timestamp-gated rAF |
-| **DEVIATION-WP25-GPU** | A20≤60MB 硬帽+子账（纹理≤36 含 alphaMap / FB+depth 13–16 / RT≤2）；working stretch≤48；renderer.info+10 enter/exit ±5MB+info 回基线；>60 block→KTX2 gate |
-| **DEVIATION-WP25-DECODED** | staging transient≤32 peak（upload 后 close）/ resident≤8（poster+overlay 源+HUD）；两本分列禁混算 |
-| **DEVIATION-WP25-BUNDLE** | main 零 diff；lazy 3D chunk≤250KB gz（three tree-shaken+GLTFLoader+自有）；visualizer 闸 |
-| **DEVIATION-WP25-TRANSFER** | assets≤940KB+chunk≤250→cold≤1.2MB；warm≤150KB；TTI cold≤2.5s LAN/warm≤0.8s |
-| **DEVIATION-WP25-LAYER-ORDER** | WebGL(含黑体积 in-scene opaque)→fog overlay(pointer-events:none)→cut-in→HUD safe-area→drawer/modal；2D「背板 z 高于 fog」作废改黑体积 |
-| **DEVIATION-WP25-A24** | MVP 前景-only walkBand；behind depth-correct 移 post-MVP（取代 2D ∅footprints）；feet==floorY±2px 保留 |
-| **DEVIATION-WP25-SMOKE-FLAKY** | known-flaky 白名单 = `deck-builder.spec.mjs:340`「WP6 desktop: anchored popup … hint and live flip」(desktop-1440x900)；证据 = 隔离重跑 passed + deck-builder 代码 353612e/9dd88e5 identical；此后闸 = 0 意外失败（白名单内 flaky 须隔离复跑 passed 才记绿） |
+
+| ID                                | 裁定要点                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **DEVIATION-WP25-IDLE**           | idle=自续 setTimeout 链 ~50ms(20fps) render **无 rAF**（禁 setInterval 先例）；interact=rAF60；单 pause 路径(hidden/modal/offscreen/reduced-motion)；断言 idle 5min rAF callback=0 + render∈[15,24]fps + JS/帧≤2ms + 温升≤2°C；judder 真机失败经 DEVIATION 回 timestamp-gated rAF                                                                                                                                                                  |
+| **DEVIATION-WP25-GPU**            | A20≤60MB 硬帽+子账（纹理≤36 含 alphaMap / FB+depth 13–16 / RT≤2）；working stretch≤48；renderer.info+10 enter/exit ±5MB+info 回基线；>60 block→KTX2 gate                                                                                                                                                                                                                                                                                           |
+| **DEVIATION-WP25-DECODED**        | staging transient≤32 peak（upload 后 close）/ resident≤8（poster+overlay 源+HUD）；两本分列禁混算                                                                                                                                                                                                                                                                                                                                                  |
+| **DEVIATION-WP25-BUNDLE**         | main 零 diff；lazy 3D chunk≤250KB gz（three tree-shaken+GLTFLoader+自有）；visualizer 闸                                                                                                                                                                                                                                                                                                                                                           |
+| **DEVIATION-WP25-TRANSFER**       | assets≤940KB+chunk≤250→cold≤1.2MB；warm≤150KB；TTI cold≤2.5s LAN/warm≤0.8s                                                                                                                                                                                                                                                                                                                                                                         |
+| **DEVIATION-WP25-LAYER-ORDER**    | WebGL(含黑体积 in-scene opaque)→fog overlay(pointer-events:none)→cut-in→HUD safe-area→drawer/modal；2D「背板 z 高于 fog」作废改黑体积                                                                                                                                                                                                                                                                                                              |
+| **DEVIATION-WP25-A24**            | MVP 前景-only walkBand；behind depth-correct 移 post-MVP（取代 2D ∅footprints）；feet==floorY±2px 保留                                                                                                                                                                                                                                                                                                                                             |
+| **DEVIATION-WP25-SMOKE-FLAKY**    | known-flaky 白名单 = `deck-builder.spec.mjs:340`「WP6 desktop: anchored popup … hint and live flip」(desktop-1440x900)；证据 = 隔离重跑 passed + deck-builder 代码 353612e/9dd88e5 identical；此后闸 = 0 意外失败（白名单内 flaky 须隔离复跑 passed 才记绿）                                                                                                                                                                                       |
+| **DEVIATION-WP25-TRIPO-NOT-USED** | threejs-skills `threejs-3d-generator`（Tripo 外部 3D 生成）**未用**：`TRIPO_API_KEY=MISSING` 探测确（真实阻碍，无 key 无法生成）；U1-REV 钉死①**程序化 glTF 低模 kit** 已批（regen-kit-uv authored 几何 + t18 albedo），风格/预算约束（unlit pulp・glb≤150KB/room・lazy chunk≤250KB gz・零外部依赖）排除外部高模。silhouette-first authored 几何（ExtrudeGeometry/LatheGeometry）+ instancing + collision proxy 承 model-recipes，程序化替代 Tripo |
 
 **其余监督裁定（非偏差，契约）**：拓扑 poster=程序化/CSS 0 bytes（AVIF poster 仅 contextlost/竖屏兜底）；prefetch≠upload 闸保留；rig 分件 mask=t18 生图分件+监督逐件签核（procedural 几何兜底，禁全自动语义分件）；相机=单 low-FOV persp 22–28° XY-truck，拓扑=dolly-out+fov-widen 侧视横截面，shell+poster LOD 守≤2 纹理房；投牌=raycast 白名单⊆revealed∪spawned+引擎裁决+拒绝回弹；cut-in=DOM 斜切黑框白边 seq-gated；PWA=manifest-only 无 SW，landscape lock try/catch，竖屏不 mount；风格=pulp 单源+勇敢的心参考板，unlit 烘焙墨线（零 ShadowMap/后处理/运行时描边），高亮=预渲染 outline sprite toggle；零新增 hex=运行时 getComputedStyle(color-mix token)→THREE.Color，token 先加载(F3)；contextlost=preventDefault+poster+pause，restored 保留源重传≤1s 无白闪，WebGL2 地板+poster+DOM UI 降级。
 
 ## 2. inventory 冻结（work-order-25d §3 · 后续包不得漂移）
+
 ### 复用（原样/方法论）
+
 - `DirectorQueue.ts` 原样（seq/undo/resync/replay/披露 C1/C2）
 - `dioramaMessages` / `gameEnemyAttackTargets` / `legacyLogParse`
 - `Game2D` lazy route + opt-in 门控（`dioramaGate`）
@@ -32,12 +36,16 @@
 - 四共享组件零 diff（CardImage/CardOverlay/MobileCardSheet/CardDetailsModal）
 - WS payload / vueuse / gsap / mitt
 - fixtures / leak harness 方法论 / 部署纪律
+
 ### 作废（已 commit 不 revert）
+
 - 2D 复合板背景（v2/v3/v4-bg）
 - object-layer 2D 合成渲染（`ObjectAssembly.vue`/`objectLayers.ts`，留 campaign-2d@9dd88e5）
 - DOM `InvestigatorSprite` 主缝 / `RoomLayer` DOM 视差
 - idle 0 rAF 旧锚 / A20 DOM 板层账 / k_band 2D 透视补偿 / 2D ∅footprints / 2D 背板 z 高于 fog
+
 ### 新建
+
 - three 命令式 Vue 封装 / dispose / contextlost / GPU 账本 / on-demand 双模调度
 - box-shell 集合 / mergeGeometries / 单相机双模态
 - GLTFLoader + atlas + instancing + revealed-gated
@@ -48,31 +56,37 @@
 - 脚本 glTF kit 产线（t18）
 
 ## 3. 基线一手核对（campaign-25d@353612e · 实测 · 监督签核核定口径）
+
 **分支基线 commit = `353612e`**（WP25-0 台账 commit `b0b4de6`）。各闸 canonical 命令 + 核定基线：
-| 闸 | canonical 命令 | 核定基线 | 判定 |
-|---|---|---|---|
-| unit | `node --test tests/*.test.mjs` | **394/387/7**（7 既存 fail） | ✅ |
-| smoke | `MOBILE_SMOKE_BASE_URL=http://127.0.0.1:8089 npx playwright test tests/mobile-smoke` | **130 run / 0 非flaky失败 / 452 skipped**（全量口径@分支commit） | ✅ 注 A 核定 |
-| fonts | `node ./scripts/check-font-sizes.cjs` | **177 violations** | ✅ |
-| tc | `npx vue-tsc --noEmit -p tsconfig.json` | **5 errors**（全既存） | ✅ |
-| lint | `npx eslint src` | **1 error + 73 warnings** | ✅ |
-| prettier | `npm run format:check`（= `prettier --check "src/**/*.{ts,vue}"`） | **473 files** | ✅ 注 B 核定 |
+
+| 闸       | canonical 命令                                                                       | 核定基线                                                         | 判定         |
+| -------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------ |
+| unit     | `node --test tests/*.test.mjs`                                                       | **394/387/7**（7 既存 fail）                                     | ✅           |
+| smoke    | `MOBILE_SMOKE_BASE_URL=http://127.0.0.1:8089 npx playwright test tests/mobile-smoke` | **130 run / 0 非flaky失败 / 452 skipped**（全量口径@分支commit） | ✅ 注 A 核定 |
+| fonts    | `node ./scripts/check-font-sizes.cjs`                                                | **177 violations**                                               | ✅           |
+| tc       | `npx vue-tsc --noEmit -p tsconfig.json`                                              | **5 errors**（全既存）                                           | ✅           |
+| lint     | `npx eslint src`                                                                     | **1 error + 73 warnings**                                        | ✅           |
+| prettier | `npm run format:check`（= `prettier --check "src/**/*.{ts,vue}"`）                   | **473 files**                                                    | ✅ 注 B 核定 |
 
 ### 注 A · smoke 口径核定（监督 PASS）
+
 - 基线重登记为**全量口径@分支commit**：**130 run / 0 非flaky失败 / 452 skipped**。
 - WP6 desktop live-flip 登记 **DEVIATION-WP25-SMOKE-FLAKY**（白名单 test id = `deck-builder.spec.mjs:340` desktop-1440x900；证据 = 隔离重跑 passed + 代码两分支 identical）。
 - 此后闸 = **0 意外失败**；白名单内 flaky 须**隔离复跑 passed** 才记绿。
 - **124/428 系 M1 子集口径，作废**。
 
 ### 注 B · prettier 口径核定（监督 PASS）
+
 - 基线 = **473 @分支commit**（canonical `npm run format:check`，src-only glob）。
 - **475 系 9dd88e5（+ObjectAssembly.vue/objectLayers.ts）口径，作废**。
 - 台账记：分支 commit hash + 各闸 canonical 命令 + 白名单 id（见上表）。
 
 ## 4. 红线（继承，不改）
+
 引擎零改 / 无 sqitch；四共享组件 body 零 diff；Game.vue/base.css 零 diff；冻结 token 零新增 hex（color-mix，例外 #8a3324）；单写者+ego 验收；DPR cap2；≤2 房驻留；披露 C1/C2；基线红零新增；13,391 skip-worktree S bits 保留；`git add --sparse`；不触 main/deckbuilder refs；docker via `sg docker`；部署延 WP25-9 签核。
 
 ## 5. 状态
+
 WP25-0 完成：分支 campaign-25d@353612e（S bits 13,391 ✅，refs intact：campaign-2d=9dd88e5 / main=8cc546f / fork/deckbuilder=fork/main=4efa0a6）；偏差台账 + inventory 冻结落档；基线一手核对毕（注 A/B 待监督核定）。**现停，候监督签核** → WP25-1 Three 骨架 spike（决策闸）。
 ---
 
@@ -81,6 +95,7 @@ WP25-0 完成：分支 campaign-25d@353612e（S bits 13,391 ✅，refs intact：
 **分支** campaign-25d；**three 0.187.0 + @types/three 0.187.0**（pin exact，新 dep）。仅渲染层换 Three.js（Haskell/Vue/WS 不变）。
 
 ### 新建模块（`src/arkham/components/3d/`）
+
 - `threeScene.ts`：命令式引擎（WebGLRenderer/Scene/PerspCamera 24° low-FOV）。**DPR cap2**；**unlit**（MeshBasicMaterial，shadowMap.enabled=false，零后处理）；**on-demand 双模调度**（DEVIATION-WP25-IDLE）：idle=自续 setTimeout 链 50ms(20fps) **无 rAF**（schedule-then-render 固定 cadence + 幂等单链），interact=rAF60 burst；单 pause 路径（visibility/reduced-motion）；`compileAsync` 预编译；**contextlost** preventDefault+poster+pause / restored 重传纹理≤1s；**dispose** traverse geometry/material/texture + renderer.dispose + forceContextLoss；**GPU 账本**（纹理 w×h×4×1.333 + FB+depth，≤60MB 硬帽 + 纹理≤36 子账）；metrics（rafCount 仅 rAF 回调自增 / frameStats p50/p95/p99 / jsMs）。
 - `roomShell.ts`：程序化单房壳（地板+三墙+天花梁，mergeGeometries，米制 1unit=1m，6×4×2.8）；**tokenColor** 运行时 getComputedStyle(color-mix token)→THREE.Color（解析 `color(srgb r g b)` 与 rgb() 双格式，setRGB SRGBColorSpace；零新增 hex）；EdgesGeometry 烘焙墨线。
 - `alphaPlane.ts`：2D pulp cutout→3D alpha 纹理源。AVIF color+mask→createImageBitmap 离主线程→alpha bbox 裁切→RGBA8 map+alphaMap；**alphaTest 0.5 + transparent:false**（硬边深度正确无排序）；米制 by construction（investigator 1.70m，脚底 floorY）。KTX2 gated post-MVP。
@@ -90,36 +105,41 @@ WP25-0 完成：分支 campaign-25d@353612e（S bits 13,391 ✅，refs intact：
 - harness `tests/diorama-3d-harness.{html,ts}` + fixture `tests/fixtures/diorama/triangle.gltf` + spec `tests/mobile-smoke/diorama-3d-spike.spec.mjs`。
 
 ### 决策闸锚点实测（双形态 landscape-844x390 + desktop-1440x900，swiftshader headless）
-| 锚点 | 实测 | 判定 |
-|---|---|---|
-| idle rAF callback | **0** | ✅ 无 rAF |
-| idle render rate | 中位周期 51–56ms ∈[42,67]（≡[15,24]fps），fps 17–19 | ✅（workers=1 受控） |
-| idle JS/帧 | 0.5–0.6ms ≤2 | ✅ |
-| interact rAF | rafCount>0，mode interact；endInteract→idle rAF 停 | ✅ 结构 |
-| interact p95≥58/p99≥50/无>33ms | swiftshader 软件渲染 fps~26（记录值） | **ego 真机 GPU 验**（CPU4× 受控最坏） |
-| DPR dsf3→2 | **2** | ✅ |
-| dispose info 回基线 | postDisposeInfo {textures:0, geometries:0} | ✅ |
-| contextlost | poster on/未恢复→restored 225ms≤1s / 0 未恢复 | ✅ |
-| GPU≤60MB | total 4.35MB（纹理 2.04 + FB 2.3），withinCap | ✅ |
-| main 零 three | index-*.js 无 WebGLRenderer/compileAsync/PerspectiveCamera | ✅ |
-| lazy 3D chunk≤250KB gz | **Game3D 171.80KB gz**（three tree-shaken+GLTFLoader+自有） | ✅ |
-| 雾像素闸 composite+A11 | 雾角 alpha>0 暗色≠身份 + hole 中心 alpha0（双向非空） | ✅ |
-| GLTFLoader | triangle.gltf 加载入场景 + 几何注册 + dispose→0 | ✅ |
+
+| 锚点                           | 实测                                                        | 判定                                  |
+| ------------------------------ | ----------------------------------------------------------- | ------------------------------------- |
+| idle rAF callback              | **0**                                                       | ✅ 无 rAF                             |
+| idle render rate               | 中位周期 51–56ms ∈[42,67]（≡[15,24]fps），fps 17–19         | ✅（workers=1 受控）                  |
+| idle JS/帧                     | 0.5–0.6ms ≤2                                                | ✅                                    |
+| interact rAF                   | rafCount>0，mode interact；endInteract→idle rAF 停          | ✅ 结构                               |
+| interact p95≥58/p99≥50/无>33ms | swiftshader 软件渲染 fps~26（记录值）                       | **ego 真机 GPU 验**（CPU4× 受控最坏） |
+| DPR dsf3→2                     | **2**                                                       | ✅                                    |
+| dispose info 回基线            | postDisposeInfo {textures:0, geometries:0}                  | ✅                                    |
+| contextlost                    | poster on/未恢复→restored 225ms≤1s / 0 未恢复               | ✅                                    |
+| GPU≤60MB                       | total 4.35MB（纹理 2.04 + FB 2.3），withinCap               | ✅                                    |
+| main 零 three                  | index-*.js 无 WebGLRenderer/compileAsync/PerspectiveCamera  | ✅                                    |
+| lazy 3D chunk≤250KB gz         | **Game3D 171.80KB gz**（three tree-shaken+GLTFLoader+自有） | ✅                                    |
+| 雾像素闸 composite+A11         | 雾角 alpha>0 暗色≠身份 + hole 中心 alpha0（双向非空）       | ✅                                    |
+| GLTFLoader                     | triangle.gltf 加载入场景 + 几何注册 + dispose→0             | ✅                                    |
 
 ### 闸数字（基线红零新增）
+
 unit **394/387/7**（不变）· smoke 基线 **130/0/452**（parallel，排除 3D perf；WP6 flaky 本轮绿）+ **3D spike 18/0/36**（**workers=1** 受控 CPU）· fonts **177** · tc **5**（全既存）· lint **1+73**（新 3d 文件 0 错）· prettier **473** · build **exit 0 / Game3D 171.8KB gz**。
 S bits 13,391；refs intact（campaign-2d=9dd88e5 / main=8cc546f / fork/deckbuilder=fork/main=4efa0a6）。
 证据：`evidence/wp25-1-boot-{landscape-844x390,desktop-1440x900}.png`（Roland 3D 纸片脚底着地 + 程序化房壳 + 2D 硬边雾 vignette）。
 
 ### 测量环境注记（不静默放宽）
+
 - **idle fps 负载敏感**：perf spec 以 **workers=1** 受控测（并行 worker CPU 争用会把 desktop 中位周期推到 68ms）；工单最坏是**受控 CPU4× throttle**（ego 真机），非随机并行争用。结构锚点（raf=0/mode/js≤2）负载无关恒绿。
 - **interact 绝对 fps 阈值**（p95≥58/p99≥50/无>33ms）= **ego 真机 GPU** 验收；swiftshader 软件渲染达不到 60fps，spec 记录实测值 + 断言结构模态切换，不静默放宽绝对阈值。
 - 修复记录：tokenColor 解析 Chrome `color(srgb)` 格式（原仅 rgb()→fallback 黑）；idle 多链并发→幂等单链；schedule-then-render 固定 cadence；fogDirty 解耦静态 idle 重投影。
 
 ### 协调协议
+
 双验收 lane（char-acceptor t1b / scene-acceptor t1c）：t18 提交→双 lane VERDICT→监督收敛→我集成；只取监督签核清单资产；lane VERDICT 非最终签核。WP25-1 不受影响。
 
 ### 状态
+
 WP25-1 决策闸实现 + 实测毕。**现停，候 ego 真机签核**（interact fps/热/idle 温升/contextlost 真机演练）。任一 P1 真机失败回监督重议，不得静默放宽。签核后 → WP25-2 程序化整幢集合 + 单相机双模态 + 三态体积 + ≤2 纹理房驱逐。部署延 WP25-9。
 
 ---
@@ -129,6 +149,7 @@ WP25-1 决策闸实现 + 实测毕。**现停，候 ego 真机签核**（interac
 **分支** campaign-25d。仅渲染层（Haskell/Vue UI/WS 不变）。
 
 ### 新建模块（`src/arkham/components/3d/`）
+
 - `houseLayout.ts`（签核模块）：公共住宅几何常量（剖面网格 attic 顶 / study|hallway|parlor 地面 / cellar 地下，米制 cx/floorY/w/h/d，楼板厚 SLAB_T=0.2）；ROOM_BY_CODE/ROOM_BY_KEY；**A23 公开白名单 PUBLIC_EDGES={hallway↔attic, hallway↔cellar, hallway↔parlor}**；SET_ASIDE_SETUP；三态分类器 `classifyRoomState`/`houseStates`；`publicEdges`（白名单边仅双进场画实线 + wire 公开 connectedLocations；set-aside 无边；禁读 secret/revealedConnectedMatchers）；`edgesWithinPublic` 断言。
 - `buildingAssembly.ts`：三态体积（revealed=真程序化房壳 roomShell；unrevealed-in-play=通用不透明**黑体积**无名/pips/shroud A1；set-aside=通用**密封节点**灰块+oxide 封条纹 color-mix）；楼板厚/派对墙/**分镜框**（comic panel frames）；mergeGeometries 按材质合并；tokenColor color-mix→Color 零新增 hex；`setRoomState` 状态迁移重建；**assembly decodedBytes=0**（程序化）；`TextureRoomManager`（**≤2 驻留 LRU 驱逐**，promote/evict/evictAll，decoded 账独立 GPU 账 DEVIATION-WP25-DECODED）。
 - `cameraRig.ts`：单低 FOV 相机双模态——**focus** 24°(∈22–28) XY-truck（clamp 住宅 bounds）；**overview** dolly-out z24 + fov-widen 50° 侧视横截面；`setMode` gsap tween **TRANSITION_S=0.27(270ms∈240–300)** + startInteract rAF burst / endInteract；**no scroll-jack**（rig 仅移相机，不挂 wheel/touch preventDefault；drag 由 Vue 层 passive 驱动 truck）；reduced-motion snap。
@@ -137,32 +158,37 @@ WP25-1 决策闸实现 + 实测毕。**现停，候 ego 真机签核**（interac
 - harness `tests/diorama-building-harness.{html,ts}`（fixture step10 wire + two-rooms 注入）+ `tests/houseLayout.test.mjs`（9 单测）+ `tests/mobile-smoke/diorama-building.spec.mjs`（8 测试×2 形态=16）。
 
 ### Wire 一手核实（关键修正，非放宽，A23 锚点不变）
+
 - **WIRE-FINDING-1**：`placement==null` ≠ set-aside（study revealed=true 仍 placement=null，fixture step10）。正确三态判据=**locations-map 成员**：在 map+revealed=revealed；在 map+!revealed=unrevealed-in-play；不在 map=set-aside。设计原 placement 假设不成立→修正（更贴 wire）。
 - **WIRE-FINDING-2**：连通=印符号匹配（Location/CardDefs/NightOfTheZealot/TheGathering.hs）：study Circle[]（「书房的门消失了」前提，**隔离无印边**）；hallway Square[Triangle,Plus,Diamond]；attic Triangle[Square]；cellar Plus[Square]；parlor Diamond[Square]。A23 静态白名单={hallway↔attic,hallway↔cellar,hallway↔parlor}；study↔hallway 仅 act/grantedConnection 动态（来自 wire，不入静态白名单）。
 - scenario setAside[ghoulPriest,litaChantler,attic,cellar,parlor]+setAside[hallway]（非 return-to）；startAt=place(study)。locations map 仅含在场房。
 
 ### 锚点实测（双形态 landscape-844x390 + desktop-1440x900，swiftshader headless，workers=1）
-| 锚点 | 实测 | 判定 |
-|---|---|---|
-| 三态 graph=wire | study revealed / 余四 set-aside（step10）；two-rooms 注入→hallway revealed+attic unrevealed-in-play | ✅ |
-| A23 边⊆公共∪setup | 开局边=[]（study 隔离）；two-rooms→attic\|hallway；set-aside 无边；secret 边 edgesWithinPublic 拒 | ✅ |
-| overview decoded=0 | decodedBytes=0 / textureRoomCount=0（程序化体积） | ✅ |
-| ≤2 驻留+驱逐 | promote study+hallway+attic→第三驱逐 LRU(study)，count≤2，keys 含 attic 不含 study；overview evictAll→0 | ✅ |
-| promote≤33ms | 主线程同步 commit ≤33（decode 离主线程 createImageBitmap 不阻帧；total async 另记） | ✅ |
-| 米制±2% | plane 1.70m / room 2.8m 均 ±2% 内 | ✅ |
-| 相机 240–300ms no-jack | 配置 duration 270ms∈[240,300]（by construction）；truck clamp bounds；rig 无 wheel/touch hijack；实测 wall-clock 记录（headless rAF 噪声，ego 真机验精确） | ✅ |
-| GPU 回基线 | dispose postDisposeInfo {textures:0, geometries:0} | ✅ |
+
+| 锚点                   | 实测                                                                                                                                                       | 判定 |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 三态 graph=wire        | study revealed / 余四 set-aside（step10）；two-rooms 注入→hallway revealed+attic unrevealed-in-play                                                        | ✅   |
+| A23 边⊆公共∪setup      | 开局边=[]（study 隔离）；two-rooms→attic\|hallway；set-aside 无边；secret 边 edgesWithinPublic 拒                                                          | ✅   |
+| overview decoded=0     | decodedBytes=0 / textureRoomCount=0（程序化体积）                                                                                                          | ✅   |
+| ≤2 驻留+驱逐           | promote study+hallway+attic→第三驱逐 LRU(study)，count≤2，keys 含 attic 不含 study；overview evictAll→0                                                    | ✅   |
+| promote≤33ms           | 主线程同步 commit ≤33（decode 离主线程 createImageBitmap 不阻帧；total async 另记）                                                                        | ✅   |
+| 米制±2%                | plane 1.70m / room 2.8m 均 ±2% 内                                                                                                                          | ✅   |
+| 相机 240–300ms no-jack | 配置 duration 270ms∈[240,300]（by construction）；truck clamp bounds；rig 无 wheel/touch hijack；实测 wall-clock 记录（headless rAF 噪声，ego 真机验精确） | ✅   |
+| GPU 回基线             | dispose postDisposeInfo {textures:0, geometries:0}                                                                                                         | ✅   |
 
 ### 闸数字（基线红零新增）
+
 unit **403/396/7**（+9 houseLayout）· smoke 基线 **130/0/452**（parallel 排除两 3D perf）+ **building 16/0/32** + **3D spike 18/0/36**（workers=1）· fonts **177** · tc **5**（全既存）· lint **1+73**（新 3d 0 错）· prettier **473** · build **exit 0 / Game3D 138.55KB gz≤250**（BuildingDiorama 无 GLTFLoader→块缩；kitLoader 留 WP25-3）· **main 零 three**（17 index 块 0 符号）。
 S bits 13,391；refs intact。证据 `evidence/wp25-2-{overview,focus}-{landscape-844x390,desktop-1440x900}.png`（整幢剖面：Attic/Cellar 密封灰+oxide X 封条 / 地面 Study 揭示 tan 真壳+Roland｜Hallway｜Parlor 密封 / 楼板厚+分镜框 / 程序化 decoded0）。
 
 ### 测量环境注记（不静默放宽）
+
 - **promote≤33ms**=主线程同步 commit（mesh+texture+bookkeeping）；AVIF decode 经 createImageBitmap **离主线程**不阻渲染帧（on-demand 纪律）；total async wall-clock（fetch+decode+commit，冷~107ms/暖~40ms）另记供 ego 真机核。
 - **相机 240–300ms**=配置 gsap duration 270ms（by construction∈band）；headless rAF cadence 使实测 wall-clock 噪声（~156ms），精确 no-jack 时序 ego 真机验。
 - DEVIATION-WP25-FPS-ENV / FOLLOWUP-WP25-GPU-FORMULA 承继（GPU 公式 double-DPR 待 WP25-8 审计）。
 
 ### 状态
+
 WP25-2 实现 + 实测毕。**现停候 ego 签核**。签核后 → WP25-3（glTF kit+era props，t18 资产；Meshopt；unlit albedo=v4 cutout；米制 by construction；atlas+instancing；revealed-gated insert）。部署延 WP25-9。
 
 ---
@@ -172,6 +198,7 @@ WP25-2 实现 + 实测毕。**现停候 ego 签核**。签核后 → WP25-3（gl
 **分支** campaign-25d。仅渲染层。**资产插入待 t1c scene v5 PASS + 监督签核清单**；本包以 placeholder kit 跑通管线 + 闸。
 
 ### 新建/扩展（`src/arkham/components/3d/`）
+
 - `kitContract.ts`（纯函数，无 three/无相对 import，node --test 直载）：PROP_METRICS（desk 1.4×0.75×0.7 / chair 0.5×0.9×0.5 / bookcase 1.2×2.0×0.35 / fireplace 1.5×1.2×0.4 米制）；KIT_GLB_BUDGET=150KB；STAGGER_MAX=50ms/STEP=16ms；METRIC_TOLERANCE=0.02（+1e-9 FP epsilon 消边界噪声，物理容差不变）；STUDY_KIT_MANIFEST（chair×2 instanced）；revealedGated/staggerDelay/metricScale/withinMetricTolerance/secondaryCutoutConfig。
 - `kitPipeline.ts`：`insertRoomKit`——**revealed-gated**（state!=='revealed'→props=0，A1）；fetch glb **byteLength≤150KB** 预算闸；blob URL→`loadKit`（GLTFLoader+Meshopt）；提取后 **detach kit root**（避免原点双重渲染）；**米制 by construction**（源 bbox 复测→metricScale 缩放→Y-up 世界 bbox 复测±2%）；**shared geometry+InstancedMesh**（chair×2，atlas+instancing）；**stagger≤50ms**（STEP16 间隙）；unlit 校验（全 MeshBasicMaterial）；GPU 注册+dispose。`insertSecondaryCutout`（复用 alphaPlane，**alphaMap+alphaTest0.5+transparent:false** 硬边无排序）。re-export kitContract。
 - `kitLoader.ts`（WP25-1）：GLTFLoader+MeshoptDecoder（无 Draco 独立下载）；unlit 化（非 MeshBasicMaterial→Basic）；dispose。
@@ -180,28 +207,32 @@ WP25-2 实现 + 实测毕。**现停候 ego 签核**。签核后 → WP25-3（gl
 - harness `tests/diorama-kit-harness.{html,ts}`（revealed study + unrevealed 对照 + secondary）+ `tests/kitPipeline.test.mjs`（8 单测）+ `tests/mobile-smoke/diorama-kit.spec.mjs`（7×2=14）。
 
 ### 锚点实测（双形态 landscape-844x390 + desktop-1440x900，swiftshader，workers=1）
-| 锚点 | 实测 | 判定 |
-|---|---|---|
-| A25 米制 by construction ±2% | Y-up 世界 bbox 复测 desk 0.75/bookcase 2.0/fireplace 1.2/chair 0.9 均±2% | ✅ |
-| A1 unrevealed props=0 | unrevealed-in-play 对照 propCount=0；revealed study>0 | ✅ |
-| atlas+instancing | hasInstancedMesh=true；instanceCount>propCount（chair×2） | ✅ |
-| kit glb≤150KB | 5680B | ✅ |
-| stagger≤50ms | maxGap=16ms | ✅ |
-| unlit | 全 MeshBasicMaterial（kitLoader 转换） | ✅ |
-| secondary cutout | alphaTest0.5 / transparent:false / alphaMap present | ✅ |
-| GPU 账+dispose parity | withinCap；postDisposeInfo{textures:0,geometries:0}（含 kit+secondary） | ✅ |
+
+| 锚点                         | 实测                                                                     | 判定 |
+| ---------------------------- | ------------------------------------------------------------------------ | ---- |
+| A25 米制 by construction ±2% | Y-up 世界 bbox 复测 desk 0.75/bookcase 2.0/fireplace 1.2/chair 0.9 均±2% | ✅   |
+| A1 unrevealed props=0        | unrevealed-in-play 对照 propCount=0；revealed study>0                    | ✅   |
+| atlas+instancing             | hasInstancedMesh=true；instanceCount>propCount（chair×2）                | ✅   |
+| kit glb≤150KB                | 5680B                                                                    | ✅   |
+| stagger≤50ms                 | maxGap=16ms                                                              | ✅   |
+| unlit                        | 全 MeshBasicMaterial（kitLoader 转换）                                   | ✅   |
+| secondary cutout             | alphaTest0.5 / transparent:false / alphaMap present                      | ✅   |
+| GPU 账+dispose parity        | withinCap；postDisposeInfo{textures:0,geometries:0}（含 kit+secondary）  | ✅   |
 
 ### 闸数字（基线红零新增）
+
 unit **411/404/7**（+8 kit）· smoke 基线 **130/0/452** + **kit 14/0** + building 16/0 + spike 18/0（workers=1）· fonts **177** · tc **5** · lint **1+73**（新 0 错）· prettier **473** · build **exit 0 / Game3D 174.92KB gz≤250**（含 GLTFLoader+kitPipeline）· **main 零 three**（17/17）。
 S bits 13,391；refs intact。证据 `evidence/wp25-3-kit-<project>.png`（placeholder 盒道具 unlit 平涂+椅×2 instancing+米制 Y-up 着地）。
 
 ### 注记
-- **placeholder baseColorFactor**（generator  baked 棕/tan）属**资产数据**（非 CSS hex 字面量；零新增 hex 约束针对 runtime token 色，roomShell/buildingAssembly 全 tokenColor）。**真 kit albedo=v4 cutout**（token 派生美术）待 t18 签核资产替换。
+
+- **placeholder baseColorFactor**（generator baked 棕/tan）属**资产数据**（非 CSS hex 字面量；零新增 hex 约束针对 runtime token 色，roomShell/buildingAssembly 全 tokenColor）。**真 kit albedo=v4 cutout**（token 派生美术）待 t18 签核资产替换。
 - **米制 FP epsilon**：withinMetricTolerance +1e-9 仅消 0.04/2.0 边界 FP 噪声，物理±2% 不变。
 - **FOLLOWUP-WP25-DISPOSE-PARITY**：building+kit harness 均断言 postDisposeInfo{0,0}（WP25-8 补 gpuInfo 对等）。
 - 风格 QA + 签核待真资产（t1c scene v5 PASS + 监督清单）；本包代码面管线 + 闸毕。
 
 ### 状态
+
 WP25-3 代码面实现 + 实测毕。**现停候 ego 签核**。资产插入待 t1c scene v5 PASS + 监督签核清单。签核后 → WP25-4（3D alpha 纸片人 4–5 层 rig + 敌人纸片；Roland v6 换装 charHeightPx=680→1.70m / pivot[508,1511] 须目视确认）。部署延 WP25-9。
 
 ---
@@ -211,41 +242,48 @@ WP25-3 代码面实现 + 实测毕。**现停候 ego 签核**。资产插入待 
 **分支** campaign-25d。仅渲染层。**Roland v6 集成放行**：t1b VERDICT-01001-v6 PASS + 监督收敛 SO-2026-12-21-C（F2 落地 680/18/[508,1511] worldScale 复测 PASS）。ghoul v6r2 补丁中（声明层+robe-ring），签核后插入；本包 enemy placeholder 跑 rig/闸。
 
 ### v6 资产（监督签核清单 SO-C，t14 自 ~/diorama-art/out/ 拉入）
+
 `public/diorama/roland-v6-{legs,torso,armL,armR,head}.avif` + `-mask.avif`（10 文件，transfer≈27.6KB）。cutout PNG 尺寸=proc `scaled` 精确一致（资产即 scaled 分辨率，aspect 无拉伸）。
 
 ### 新建（`src/arkham/components/3d/`）
+
 - `rigContract.ts`（纯函数，node --test 直载）：ROLAND_V6_LAYERS（5 层 z1–5 + scaled/offsetScaled/pivotScaledInLayer/pivotNative/nativeBbox/cornersAlpha/decodedBytes/motion）；**F2** PX_PER_M=400 / CHAR_HEIGHT_PX=680 / CHAR_TOP_SCALED=18 / anatomy 1.70（**禁 698→1.745**）；**F1 DEVIATION-CHAR-ACCEPT-02** GROUND_PIVOT_NATIVE=[508,1511] padded 帧；groundPivotScaled/layerMetricSize/layerWorldCenter/layerWorldPivot/layerPlaneOffset/characterHeightM；**rig motion 声明** legs static / torso breath / armR locked / armL+head sway；clampSway±2.5°；cornersAllZero；dollDecodedBytes=929716；ghoul 解剖 1.90 / 佝偻渲染 1.8825 / 折减系数显式。
 - `PaperDoll3D.ts`：`buildPaperDoll`——5 层 Object3D 枢轴层级（root ground pivot 脚底→每层 pivot Object3D→alphaTest plane）；每层 color+mask AVIF→createImageBitmap 离主线程→CanvasTexture map+alphaMap，**alphaTest0.5+depthWrite+transparent:false**（硬边无排序）；米制 by construction（plane=scaled/400）；**depth band**（z 层分离 + 前景 walkBand）；动画 **sway**（armL+head ±2.5° sin）/ **breath**（torso scale.y 微动，无旋转）/ **lean/flinch**（root 旋转衰减）；armR locked / legs static；**engaged ring**（stamp-oxide 例外色）/ **facedown/Unplaced 通用背**（无身份 A1）；dispose 全 geometry/material/texture。`buildEnemyPlaceholder`（单 plane，佝偻渲染高 1.8825，脚底着地，lurk sway，engaged ring）。
 - `BuildingDiorama.vue`：focus study **v6 rig 取代 v5 单 plane**；onAfterRender 驱动 doll.update(clock)；dispose 含 doll；planeHeightM→doll.heightM(1.70)。
 - harness `tests/diorama-rig-harness.{html,ts}` + `tests/rigContract.test.mjs`（11 单测）+ `tests/mobile-smoke/diorama-rig.spec.mjs`（7×2=14）。
 
 ### 锚点实测（双形态 landscape-844x390 + desktop-1440x900，swiftshader，workers=1）
-| 锚点 | 实测 | 判定 |
-|---|---|---|
-| A13-3D 1.70±2% | characterHeightM=1.70；世界 bbox 复测±2%（head 顶 1.70） | ✅ |
-| A24-3D feet==floorY±2px | legs 底世界 y≈0（<0.005m=2px@400）；feetY=0（padded pivot F1） | ✅ |
-| A22-3D 相位+origin 脚底+sway≥1px | update(0.5) swayDeg≠0∈±2.5；armL/head 尖位移≥1px（unit）；origin 脚底 | ✅ |
-| rig motion 声明 | armL/head sway≠0；**armR locked=0**；legs static=0；**torso breath scale.y≠1** | ✅ |
-| A18-3D 四角 alpha0/fringe≤1 | 5 层 cornersAlpha 全 0（proc QA G3）；fringe 1px（G2，unit/资产） | ✅ |
-| engaged ring / facedown 背 | setEngaged/isEngaged 切换；setFacedown 层隐+背显（无身份） | ✅ |
-| enemy placeholder | renderHeightM=1.8825（解剖 1.90 折减） | ✅ |
-| 上传可见 + GPU + dispose | info.textures>0（v6 上传可见）；withinCap；postDisposeInfo{0,0} | ✅ |
+
+| 锚点                             | 实测                                                                           | 判定 |
+| -------------------------------- | ------------------------------------------------------------------------------ | ---- |
+| A13-3D 1.70±2%                   | characterHeightM=1.70；世界 bbox 复测±2%（head 顶 1.70）                       | ✅   |
+| A24-3D feet==floorY±2px          | legs 底世界 y≈0（<0.005m=2px@400）；feetY=0（padded pivot F1）                 | ✅   |
+| A22-3D 相位+origin 脚底+sway≥1px | update(0.5) swayDeg≠0∈±2.5；armL/head 尖位移≥1px（unit）；origin 脚底          | ✅   |
+| rig motion 声明                  | armL/head sway≠0；**armR locked=0**；legs static=0；**torso breath scale.y≠1** | ✅   |
+| A18-3D 四角 alpha0/fringe≤1      | 5 层 cornersAlpha 全 0（proc QA G3）；fringe 1px（G2，unit/资产）              | ✅   |
+| engaged ring / facedown 背       | setEngaged/isEngaged 切换；setFacedown 层隐+背显（无身份）                     | ✅   |
+| enemy placeholder                | renderHeightM=1.8825（解剖 1.90 折减）                                         | ✅   |
+| 上传可见 + GPU + dispose         | info.textures>0（v6 上传可见）；withinCap；postDisposeInfo{0,0}                | ✅   |
 
 ### 目视身份确认（监督要求，qwen4-max 自检 evidence/wp25-4-rig-desktop.png）
+
 **K1–K8 全✓**：olive-brown 宽檐 fedora+深帽带（帽冠 dome 完整）/ tan-olive 风衣立领遮颈 / 腰 strap+扣环 / 右手抓领胸前+头 3/4 图右+左臂垂侧袖口露手 / 深色侧分短发鬓角 / 净面紧绷眉压眼 / **teal-blue rim 图右+暖 key 图左** / pulp ink+halftone。
 **D1–D6 全消失✓**：红 tie / 马甲 / 肩套+.45 / 西装领+白衬衫 / 垂立正姿 / 中性光 皆无（风衣侦探，非 v5 三件套）。5 层重组无可见缝。
 
 ### 闸数字（基线红零新增）
+
 unit **422/415/7**（+11 rig）· smoke 基线 **130/0/452** + **rig 14/0** + building 16/0 + kit 14/0 + spike 18/0（workers=1）· fonts **177** · tc **5** · lint **1+73**（新 0 错）· prettier **473** · build **exit 0 / Game3D 176.19KB gz≤250** · **main 零 three**。
 S bits 13,391；refs intact。
 
 ### 注记
+
 - **ghoul v6r2 待 t1b VERDICT + 监督收敛**（FEATURE-BRIEF-01116 G8 终稿：解剖 1.90 注册 + 佝偻渲染高声明±2% + 折减系数±0.01 + pivot 脚底）；本包 enemy placeholder 跑 rig/闸，签核后替换。
 - **secondary textures=0=frustum cull**（WP25-3 注记）非缺陷；rig 上传可见已由 info.textures>0 + 截图坐实。
 - FOLLOWUP-WP25-GPU-FORMULA（double-DPR）/ DISPOSE-PARITY 承继 WP25-8。
 - engaged ring 用 stamp-oxide #8a3324（批准例外色）；facedown 背用 surface-panel 数值（资产/通用背，非新增 CSS hex）。
 
 ### 状态
+
 WP25-4 Roland v6 rig 实现 + 实测 + 目视身份确认毕。**现停候 ego 签核**。ghoul v6r2 待签核插入。签核后 → WP25-5（FogOverlay2D 全角扫 LOS + 披露双闸）。部署延 WP25-9。
 
 ---
@@ -255,36 +293,41 @@ WP25-4 Roland v6 rig 实现 + 实测 + 目视身份确认毕。**现停候 ego �
 **分支** campaign-25d。仅渲染层。承 WP25-4 PASS（监督亲验 v6 身份✓/通用背✓）。注记承继：①engaged ring 视觉延 WP25-7 全框目视；②ghoul v6r2 待签核替换 placeholder；③GPU-FORMULA/DISPOSE-PARITY/FPS-ENV 承继 WP25-8/9。
 
 ### 新建/扩展（`src/arkham/components/3d/`）
+
 - `losContract.ts`（纯函数，node --test 直载）：**双闸** doubleGateDrawn=revealed∧LOS；**mode** holeForMode（follow=双闸 / overview=per-room revealed 非 LOS）；**GPU 白名单** uploadedMismatches（uploaded⊆revealed∪spawned∪generic）；**raycast 白名单** raycastMismatches（targets⊆revealed∪spawned）；whitelistMismatched（须 0，A3/A10）；**门楣 HUD 投影** doorChipProjection（仅 revealed→safe-area clamp，unrevealed→null A1）+ clampToSafeArea（notch/home bar）；**A21** contrastRatio≥4.5（WCAG luminance）+ hexToRgb；perf 预算 LOS_MAX_MS=0.5 / REPROJECT_HUD_MAX_MS=4 / FOG_HOLE_INSET_PX=1。
 - `FogOverlay2D.vue` 扩展 `reprojectSweep`：**CPU angular-sweep**（复用 2d/fogSweep.visibilityPolygon，世界 XZ 平面 observer+bounds+occluders）→ **camera 重投影**（Vector3.project→screen）→ **硬边 even-odd hole 内缩 1px**（insetPolygon）；**双闸** hole iff revealed∧LOS（follow）/ per-room revealed（overview 全房多边形非 LOS）；perf losMs/reprojectMs；**pointer-events:none**（raycast 穿透，z3 WebGL 上 cut-in/HUD 下）；**禁 per-frame readback**（像素闸=composite 截图断言）。
 - `BuildingDiorama.vue`：挂 FogOverlay2D；reprojectFogSweep（follow/overview 随 cameraMode，study bounds+observer doll 位）；onAfterRender fogDirty 触发；resize setSize；setCameraMode/watch locations/resize 置 fogDirty；expose fogLosMs/fogReprojectMs/fogPointerEventsNone。
 - harness `tests/diorama-fog-harness.{html,ts}`（buildRoomShell+ThreeScene+FogOverlay2D；**一次性** composite 像素闸 readback fogPixelGate，非 per-frame）+ `tests/losContract.test.mjs`（10 单测）+ `tests/mobile-smoke/diorama-fog.spec.mjs`（6×2=12）。
 
 ### 锚点实测（双形态，swiftshader，workers=1）
-| 锚点 | 实测 | 判定 |
-|---|---|---|
-| CPU angular-sweep→重投影 | visibilityPolygon→camera.project→screen hole | ✅ |
-| 硬边+hole 内缩 1px | insetPolygon(hole,1) even-odd | ✅ |
-| pointer-events:none | computedStyle pointerEvents==='none'（raycast 穿透） | ✅ |
-| follow=LOS / overview=per-room revealed | holeForMode follow 双闸 / overview revealed 非 LOS | ✅ |
-| 双闸 drawn iff revealed∧LOS | follow+unrevealed holePixels=0（全 fog 无身份泄漏） | ✅ |
-| uploaded⊆revealed∪spawned∪generic / raycast⊆revealed∪spawned | mismatched=0（unit+spec）；违规检出 | ✅ |
-| 门楣 chips project safe-area 仅 revealed | doorChipProjection unrevealed→null；revealed→clamp | ✅ |
-| A21≥4.5 | parchment-dim/surface-deep contrast≈12.7≥4.5 | ✅ |
-| LOS≤0.5ms / reproject+HUD≤4ms | losMs≤0.5 / reprojectMs≤4（spec 实测） | ✅ |
-| 像素闸 composite+A11 双向非空+禁 readback | fogPixels>0 ∧ holePixels>0（一次性 readback）；composite 截图 hidden∈{fog,黑体积}≠身份；模块无 per-frame getImageData | ✅ |
-| GPU dispose | postDisposeInfo{0,0} | ✅ |
+
+| 锚点                                                         | 实测                                                                                                                  | 判定 |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ---- |
+| CPU angular-sweep→重投影                                     | visibilityPolygon→camera.project→screen hole                                                                          | ✅   |
+| 硬边+hole 内缩 1px                                           | insetPolygon(hole,1) even-odd                                                                                         | ✅   |
+| pointer-events:none                                          | computedStyle pointerEvents==='none'（raycast 穿透）                                                                  | ✅   |
+| follow=LOS / overview=per-room revealed                      | holeForMode follow 双闸 / overview revealed 非 LOS                                                                    | ✅   |
+| 双闸 drawn iff revealed∧LOS                                  | follow+unrevealed holePixels=0（全 fog 无身份泄漏）                                                                   | ✅   |
+| uploaded⊆revealed∪spawned∪generic / raycast⊆revealed∪spawned | mismatched=0（unit+spec）；违规检出                                                                                   | ✅   |
+| 门楣 chips project safe-area 仅 revealed                     | doorChipProjection unrevealed→null；revealed→clamp                                                                    | ✅   |
+| A21≥4.5                                                      | parchment-dim/surface-deep contrast≈12.7≥4.5                                                                          | ✅   |
+| LOS≤0.5ms / reproject+HUD≤4ms                                | losMs≤0.5 / reprojectMs≤4（spec 实测）                                                                                | ✅   |
+| 像素闸 composite+A11 双向非空+禁 readback                    | fogPixels>0 ∧ holePixels>0（一次性 readback）；composite 截图 hidden∈{fog,黑体积}≠身份；模块无 per-frame getImageData | ✅   |
+| GPU dispose                                                  | postDisposeInfo{0,0}                                                                                                  | ✅   |
 
 ### 闸数字（基线红零新增）
+
 unit **432/425/7**（+10 los）· smoke 基线 **130/0/452** + fog **12/0** + building **16/0**（含 fog 集成）+ rig 14/0 + kit 14/0 + spike 18/0（workers=1，5 spec 合 74/0）· fonts **177** · tc **5** · lint **1+73**（新 0）· prettier **473** · build **exit 0 / Game3D 177.40KB gz≤250 / main 零 three**（17/17）。S bits 13,391；refs intact。
 
 ### 注记
+
 - 门楣 HUD chip **DOM 渲染**随 WP25-6 横屏 HUD shell 挂载；本包交付投影+gating 契约（doorChipProjection 单测）+ fog 叠层。
 - engaged ring 全框目视延 WP25-7；ghoul v6r2 待 t1b VERDICT+收敛替换 placeholder。
 - GPU-FORMULA（double-DPR canvas.width*height*8）/DISPOSE-PARITY（gpuInfo parity）/FPS-ENV（绝对 interact fps+热锚）承继 WP25-8/9。
 - ambient-off：fog 为 unlit 纯色 fill（无光照/阴影），composite 隐藏区=fog 色或黑体积。
 
 ### 状态
+
 WP25-5 LOS fog+双闸+白名单+门楣投影契约+perf 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-6（横屏 shell/HandDrawer 扇形/raycast 出牌/comic cut-in/双相机）。部署延 WP25-9。
 
 ---
@@ -292,6 +335,7 @@ WP25-5 LOS fog+双闸+白名单+门楣投影契约+perf 实现+实测毕。**现
 ## R-B 引擎修（kitPipeline secondary aspect-correct）+ 移交项 · 完成
 
 **裁定 R-B**：secondary **aspect-correct UV + 剪影 bbox 几何**（禁各向异性拉伸；manifest silhouetteW/H 由 t18 重注册）；±2% 以剪影投影复测。
+
 - `kitContract.ts`：`SecondarySilhouette{silhouetteW,silhouetteH}` / `silhouettePlaneMetrics`（几何 aspect=silhouetteW/H，widthM=heightM*aspect）/ `silhouetteProjectionOk`（±2% 剪影投影高）/ `uvAspectCorrect`（UV aspect==几何 aspect±2%，禁拉伸）/ `edgeNotGreenBleed`（A4 绿渗判定 g>r+24∧g>b+24）；`secondaryCutoutConfig` 声明 **depthWrite:true**。
 - `alphaPlane.ts`：`loadSecondaryCutout`（silhouette 几何+aspect-correct UV+**edge-extend** 2 pass 膨胀不透明色入透明 padding 防 mip 绿渗 A4+depthWrite 声明）；`insertSecondaryCutout` 改用之（silhouette 参数）。
 - 移交核：secondary **depthWrite=true** spec 断言✅；绿占位 **premul/edge-extend mip 绿渗 A4** 边缘采样 greenBleed=false✅。
@@ -306,6 +350,7 @@ WP25-5 LOS fog+双闸+白名单+门楣投影契约+perf 实现+实测毕。**现
 **分支** campaign-25d。仅渲染层。承 WP25-5 PASS（①observer 眼高≈1.5m WP25-6/7 tuning②GPU-FORMULA double-DPR WP25-8 必修③一次性 readback 合规）。
 
 ### 新建（`src/arkham/components/3d/`，纯契约 node 直载 + Vue 组件）
+
 - `landscapeContract.ts`（纯）：**shouldMountScene portrait=false**（竖屏不 mount）/orientationOf/pwaConfig **manifestOnly 无 SW**/touchTargetOk **44px**/passiveScrollOk **delta>0∧shift0**（A17）/landscapeLockSupported（try/catch iOS）。
 - `handFan.ts`（纯）：fanLayout 扇形（确定性 spread/centred/tilt/z-order）/dragToNdc（release→Raycaster NDC）/liftedY。
 - `raycastPlay.ts`（纯）：**raycastWhitelistMismatches⊆revealed∪spawned**/raycastTargetAllowed/**fastHighlightSet 仅引擎 Playable**（hand∩enginePlayable，非全手牌非客户端猜测）/**adjudicatePlay accepted|rejected-bounce**（引擎裁决）/bounceBackSlot（拒绝回弹原槽）。
@@ -319,33 +364,37 @@ WP25-5 LOS fog+双闸+白名单+门楣投影契约+perf 实现+实测毕。**现
 - harness `tests/diorama-landscape-harness.{html,ts}`（pinia+router+i18n 安装）+ `tests/wp25Landscape.test.mjs`（11 单测）+ `tests/mobile-smoke/diorama-landscape.spec.mjs`（5×2=10）。
 
 ### 锚点实测（双形态，workers=1）
-| 锚点 | 实测 | 判定 |
-|---|---|---|
-| 竖屏不 mount | portrait rotatePrompt=true / sceneStage=false / mountScene=false + back link | ✅ |
-| 横屏 mount scene-as-table | landscape sceneStage=true | ✅ |
-| drawer wrap CardImage 零改 | CardImage 本体不在改单（零 diff） | ✅ |
-| fast 高亮仅引擎 Playable | handPlayableCodes=['c01002']（3 手牌仅 1 高亮）；单测 fastHighlightSet | ✅ |
-| drag→raycast NDC+引擎裁决+回弹 | drag emit play NDC；adjudicatePlay accepted/rejected-bounce（单测） | ✅ |
-| raycast 白名单⊆revealed∪spawned | raycastWhitelistMismatches=0（单测） | ✅ |
-| cut-in seq-gated auto-collapse | seq4 active=5；seq6→null（spec+单测） | ✅ |
-| pinch/double-tap 模态 | isDoubleTap/toggleCameraMode/pinchScale（单测） | ✅ |
-| 44px/500ms | touchTargetMin≥44；GESTURE_WINDOW_MS=500 | ✅ |
-| A17 passive+delta>0+shift0 | passiveScrollOk（单测）；touch passive | ✅ |
-| A9 长按仅背面 | longPressFace=back（单测） | ✅ |
-| A21≥4.5 | cut-in paper-bright/ink 对比（承 WP25-5） | ✅ |
-| PWA manifest-only 无 SW | manifest orientation landscape；getRegistrations=0 | ✅ |
-| 竖屏 smoke 不变 | **基线 130/0/452 全量不变** | ✅ |
+
+| 锚点                            | 实测                                                                         | 判定 |
+| ------------------------------- | ---------------------------------------------------------------------------- | ---- |
+| 竖屏不 mount                    | portrait rotatePrompt=true / sceneStage=false / mountScene=false + back link | ✅   |
+| 横屏 mount scene-as-table       | landscape sceneStage=true                                                    | ✅   |
+| drawer wrap CardImage 零改      | CardImage 本体不在改单（零 diff）                                            | ✅   |
+| fast 高亮仅引擎 Playable        | handPlayableCodes=['c01002']（3 手牌仅 1 高亮）；单测 fastHighlightSet       | ✅   |
+| drag→raycast NDC+引擎裁决+回弹  | drag emit play NDC；adjudicatePlay accepted/rejected-bounce（单测）          | ✅   |
+| raycast 白名单⊆revealed∪spawned | raycastWhitelistMismatches=0（单测）                                         | ✅   |
+| cut-in seq-gated auto-collapse  | seq4 active=5；seq6→null（spec+单测）                                        | ✅   |
+| pinch/double-tap 模态           | isDoubleTap/toggleCameraMode/pinchScale（单测）                              | ✅   |
+| 44px/500ms                      | touchTargetMin≥44；GESTURE_WINDOW_MS=500                                     | ✅   |
+| A17 passive+delta>0+shift0      | passiveScrollOk（单测）；touch passive                                       | ✅   |
+| A9 长按仅背面                   | longPressFace=back（单测）                                                   | ✅   |
+| A21≥4.5                         | cut-in paper-bright/ink 对比（承 WP25-5）                                    | ✅   |
+| PWA manifest-only 无 SW         | manifest orientation landscape；getRegistrations=0                           | ✅   |
+| 竖屏 smoke 不变                 | **基线 130/0/452 全量不变**                                                  | ✅   |
 
 ### 闸数字（基线红零新增）
+
 unit **448/441/7**（+11 landscape；7 预存翻译败，Doom#5597 慢测负载偶 flake 复跑稳 7）· smoke 基线 **130/0/452** + landscape **10/0** + fog 12/0 + building 16/0 + kit 16/0 + rig 14/0 + spike 18/0（6 spec 合 86/0）· fonts **177** · tc **5** · lint **1+73**（新 0）· prettier **473** · build **exit 0 / Game3D 179.81KB gz≤250 / main 零 three**（17/17）。S bits 13,391；refs intact。**共享四组件本体零 diff；Game.vue/base.css 零 diff**。
 
 ### 注记
+
 - WS 出牌编排（answer choice index + BeatPresenter3D）+ observer 眼高≈1.5m tuning + pinch zoom 实接 rig 延 **WP25-7**。
 - GPU-FORMULA double-DPR（canvas.width*height*8）/DISPOSE-PARITY/FPS-ENV 承继 **WP25-8/9**。
 - engaged ring 全框目视 + ghoul v6r2 替换 placeholder 待签核（承 WP25-4）。
 - harness 手牌用假 CardDef（图裂属预期）；生产用 useCardStore 真 def。
 
 ### 状态
+
 WP25-6 横屏 shell+fan+raycast+cut-in+手势+PWA 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-7（BeatPresenter3D+WS 出牌编排+observer tuning）。部署延 WP25-9。
 
 ---
@@ -355,12 +404,14 @@ WP25-6 横屏 shell+fan+raycast+cut-in+手势+PWA 实现+实测毕。**现停候
 **分支** campaign-25d。仅渲染层。承 WP25-6 条件 PASS（P1 drag 缺陷修闸本包）。
 
 ### DEFECT-WP25-6-DRAG 三修（P1 闸）
+
 1. **setPointerCapture**：HandDrawer pointerdown `el.setPointerCapture(pointerId)` + up/cancel release；**并挂 window 级 pointermove/up/cancel 监听**保证 mouse/pen 拖出卡外释放必 commit（软渲染慢事件投递路径兜底，FPS-ENV）。
 2. **dragToNdc 真实 stage rect**：`handRef.getBoundingClientRect()` 宽高（**禁 baseY+120**）；release 相对 rect.left/top。
 3. **drag≠long-press 位移判定**：maxMovement>8px → drag 必 commit（压倒 500ms hold timer，修软渲染~10Hz 下 timer 与 move 竞争吞 play）；long-press timer 直接 emit back（A9）。
 4. **CDP trusted 复测**（spec）：mouse 卡外释放 ndc≈落点±0.05 ✅；`Input.dispatchTouchEvent` trusted touch 序列 commit ✅；accepted/rejected-bounce 真实裁决 ✅。
 
 ### 新建（`src/arkham/components/3d/`）
+
 - `beatMapping3d.ts`（纯，node 直载）：**sceneMode=Combat iff spawned@焦点**（else Investigation）；beatTo3DAction（BeatKind→camera-truck/room-state/enemy-doll/engaged-ring/cut-in/fast-highlight/resync/rollback）；**enemyAsTarget**（spawned+published room→enemy-as-location 切换，A5 落点）；**isOneShot/oneShotFlashOk≥1000ms**（A15）；**spectateNeutral**（A14 无 hand/无私有 payload）；isTransport（Resync/Rollback 重建 A8/C5）；actionsForBeats。
 - `BeatPresenter3D.ts`（composable）：**复用 2D Director deriveBeats 零改**（seq C9/undo rollback C10-A8/seq-gap resync C5/replay 容忍 C11/FastWindow hold C13/披露白名单 A10-A16/hunter 落点 A5 全在纯 Director）；watch game→deriveBeats(prev,next,[],newLogRows,{mode,viewerInvestigatorId,pending,lastSeq})→beats/actions/pending/resync/rolledBack/lastSeq；sceneMode 自 enemies@focus；transport→refetch 重建；answer 通道（引擎裁决 choice index）。
 - `cameraRig.pinchZoom(scale)`：focus fov clamp[22,28]（pinch 实接 rig）；`BuildingDiorama` expose pinchZoom；`LandscapeShell` onTouchMove→buildingRef.pinchZoom(pinchScale)。
@@ -370,20 +421,25 @@ WP25-6 横屏 shell+fan+raycast+cut-in+手势+PWA 实现+实测毕。**现停候
 - `tests/beatMapping3d.test.mjs`（6 单测）+ landscape spec +3 DRAG 修闸 +1 sceneMode（9×2=18）。
 
 ### 锚点（Director 零改承继 + 3D 映射单测 + 双形态 spec）
+
 A7-split hash live==replay（beatHash/presentationHash Director 零改）· A8 undo 清 pending 回滚（rolledBack+isTransport）· C5 gap 重同步（resync）· C11 回放容忍（mode replay）· C13① FastWindow 先解再演出 seq+skillTest 门控（hasOpenInterrupt Director 零改）· A14 tier 白名单+spectate 中性（spectateNeutral/selectResidentRooms）· A15 one-shot defer+flash≥1s（oneShotFlashOk）· A5 hunter 仅落点（enemyAsTarget published placement）· A16 预告白名单（publicView Director）· **mode=Combat iff spawned@焦点**（sceneMode 单测+spec Investigation）· enemy-as-location 切换（enemyAsTarget）。
 
 ### 目视
+
 **engaged ring 全框**（evidence/wp25-7-engaged-ring-desktop.png）：脚底 stamp-oxide #8a3324 红橙环✅ + v6 全身脚底着地✅。**ghoul v6r3 待 t1b VERDICT+监督收敛**；t1b 未 PASS 先 enemy placeholder 跑闸（本包）。
 
 ### 闸数字（基线红零新增）
+
 unit **454/447/7**（+6 beatMapping）· smoke 基线 **130/0/452** + landscape **18/0**（含 DRAG 三修闸）+ rig 14/0 + building 16/0 + kit 16/0 + fog 12/0 + spike 18/0（6 spec 合 94/0）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 180.87KB gz≤250 / main 零 three**（17/17）。S 13,391；refs intact；共享四组件/Game.vue/base.css 零 diff。
 
 ### 注记
+
 - GPU-FORMULA double-DPR（canvas.width*height*8）/DISPOSE-PARITY → **WP25-8**；FPS-ENV 绝对 interact fps+热锚 → **WP25-9**（本包 drag 修已适配软渲染慢路径）。
 - ghoul v6r3 签核后替换 placeholder；engaged ring 真机全框复验 ego。
 - harness mobile emulation stage rect 与 viewport meta 矛盾（acceptance 注记）真机复验。
 
 ### 状态
+
 WP25-7 BeatPresenter3D+DRAG 三修+observer/pinch/engaged ring 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-8（GPU-FORMULA 必修+DISPOSE-PARITY+全闸）。部署延 WP25-9。
 
 ---
@@ -393,15 +449,18 @@ WP25-7 BeatPresenter3D+DRAG 三修+observer/pinch/engaged ring 实现+实测毕�
 **分支** campaign-25d。仅渲染层。承 WP25-7 条件 PASS。
 
 ### ① 披露硬化（A10 三处审计：doll/room/hand）+ GPU 审计 + DISPOSE-PARITY
+
 - **披露纯契约**（raycastPlay.ts）：`disclosureFace`（facedown/Unplaced/concealed/InTheShadows→**back** 通用背板无身份 A1；faceup/revealed→front）/`rendersIdentity`/`handVisibleToSeat`（**手牌仅 own seat 可见**，他座/spectate 永不渲染）/`rendersRevealClues()=false`（**revealClues 永不渲染**）。LandscapeShell handDefs 仅 localInvestigator（playerId）hand 坐实；threeScene **unlit MeshBasicMaterial 零灯零 ShadowMap**（ambient-off）。
 - **GPU-FORMULA 必修**（threeScene.gpuInfo）：`framebufferBytes = canvas.width*canvas.height*8`（canvas 已 DPR-scaled drawing buffer，colour4+depth4=8，**删 dpr² 双计**）。
 - **A20 子账**：GpuInfo 加 `renderTargets`（≤2，RT_SUB_CAP；2D fog 是 plain canvas 无 WebGL RT→0）/`fbDepthBytes`（=framebufferBytes）/`infoTextures`/`infoGeometries`（renderer.info cross-check）；withinCap 加 RT≤2 门；registerRenderTarget/releaseRenderTarget + dispose 重置。硬帽≤60MB/纹理≤36MB 不变。
 - **DISPOSE-PARITY**：gpuInfo infoTextures/infoGeometries == renderer.info（cross-check）+ postDisposeInfo{0,0}（rig/building/fog spec 断言）。
 
 ### ② 像素闸合成页
+
 fog harness `lightCount`（traverse isLight=**0** ambient-off）；composite A11 双向非空（fogPixels>0 ∧ holePixels>0 ∧ fogPixels+holePixels==total 分区）；**one-time gate readback**（fogPixelGate）非 per-frame（模块禁 per-frame readback 不变）。
 
 ### ③ FOLLOWUP-WP25-RAYCAST-TARGET（实接）
+
 - raycastPlay `resolveRaycastTarget(hitTargets,revealed,spawned)`（nearest-first 白名单解析，unrevealed/unspawned→null bounce）。
 - buildingAssembly room volume `userData.roomKey`（buildHouse + setRoomState 重建均标）。
 - BuildingDiorama `raycastTarget(ndc,spawned)`：Raycaster.setFromCamera→intersectObject(house.group)→walk parent userData.roomKey→resolveRaycastTarget（revealed 自 states() ∪ spawned）。
@@ -409,19 +468,23 @@ fog harness `lightCount`（traverse isLight=**0** ambient-off）；composite A11
 - harness：building raycastTarget / landscape resolvedTarget/raycastAt/playAt 暴露。spec：focus study ndc(0,0)→**'study'**；focus attic（unrevealed）→**null**；landscape playAt 消费 ndc+resolvedTarget 暴露。
 
 ### ④ FOLLOWUP-WP25-OBSERVER-FOG（实接）
+
 - losContract `eyeHeightGain(eyeY)=1+max(0,eyeY)*0.4`（y0→1 复现 WP25-5 基线；y1.5→1.6）+ `expandVisibilityByEyeHeight`（径向扩 clamp bounds）。
 - FogOverlay2D reprojectSweep follow：visibilityPolygon→eyeHeightGain(observer.y) 扩 hole。
 - **observer 1.5m 接线**：fog harness sweep eyeY 默认 OBSERVER_EYE_HEIGHT_M=1.5（透传可对比 y0）；BuildingDiorama reprojectFogSweep observer y=OBSERVER_EYE_HEIGHT_M。spec：hole(y1.5)>hole(y0) **增大**✅ + A11 双向。
 
 ### 闸数字（基线红零新增）
+
 unit **461/454/7**（+7 wp25Disclosure）· smoke 基线 **130/0/452** · 4 spec（rig/building/fog/landscape）**70/0/140**（GPU-FORMULA/RAYCAST/OBSERVER-FOG/composite/DISPOSE 全绿；kit16/spike18 承 WP25-7 不变）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 181.90KB gz≤250 / main 零 three**（17/17）。S 13,391；refs intact；**共享四组件/Game.vue/base.css/DirectorQueue/fogSweep 零 diff**。
 
 ### 注记
+
 - ghoul v6r4 签核后替换 placeholder（t1b 链）；engaged ring 真机全框 + ENV-EGO-MOUSE 真机桌面 mouse + harness boot 冒烟 → **WP25-9**。
 - FB+depth 绝对值随 viewport/dpr（公式正确性已断言 ==w*h*8）；13–16MB 带为特定分辨率参考。
 - 10 enter/exit±5MB 压力循环：GPU 子账+dispose 回基线已坐实；真机热锚 WP25-9。
 
 ### 状态
+
 WP25-8 披露硬化+GPU 审计（GPU-FORMULA 必修）+像素闸合成+RAYCAST-TARGET+OBSERVER-FOG+DISPOSE-PARITY 实现+实测毕。**现停候 ego 签核**。签核后 → WP25-9（真机 FPS/热锚+部署）。
 
 ---
@@ -431,19 +494,23 @@ WP25-8 披露硬化+GPU 审计（GPU-FORMULA 必修）+像素闸合成+RAYCAST-T
 **分支** campaign-25d。承 WP25-8 条件 PASS（P2 addendum 闸）。
 
 ### ① FOLLOWUP-WP25-HARNESS-GAMEFIX（shell 级 ndc→target→answer 可验）
+
 - **LandscapeShell setGame hook**：defineExpose `setGame(g,pid)`（game.value/playerId.value 注入，lastAnswerChoice 重置）+ `lastAnswerChoice()`（记录 accepted play 的引擎 choice idx，无 live socket 可验）+ `focusRoom(room)`（buildingRef.setCameraMode focus）+ `bouncingCard()`。onPlay accepted 分支记 lastAnswerChoice=choiceIdx 后 answer。
 - **harness PublicGame fixture**：locations study(01111)+hallway(01112) revealed / attic(01113) unrevealed **但含 spawned 敌**（placement AtLocation→attic）/ parlor(01115) unrevealed 无 enemy；investigators p1 own hand；enemies e1 AtLocation attic；question p1 ChooseOne TARGET_LABEL choices 按 room cardCode 索引（study idx0/hallway idx1/attic idx2）+ cardCodes['01002']。expose setFixture/focusRoom/lastAnswerChoice/bouncingCard。
 - **spec 三案例（双形态 18/0）**：drop study→resolvedTarget='study'+lastAnswerChoice≥0；drop parlor（unrevealed 无 enemy）→null+bouncingCard='c01002'+lastAnswerChoice=null（**无 answer**）；drop attic（unrevealed 但 spawned 敌房）→resolvedTarget='attic'（spawned union enemy target）+idx≥0。
 
 ### ② LOS remote losMs 核对（锚点 ≤0.5ms 不变，禁静默放宽）
+
 - **remote 实测**（30 样本/形态，eye1.5 扩 hole 路径）：844×390 median **0**/p95 **0.1**/max 0.1；1440×900 median **0.1**/p95 **0.2**/max 0.6。**稳态 median/p95 ≤0.5 ✅**。
 - ego 0.7ms = **单样本 max 抖动**（performance.now 0.1ms 粒度 + 软件渲染调度），非稳态成本。**眼高扩 hole 在 reprojectMs（0.2ms ✅）非 losMs**（lastLosMs 仅围 visibilityPolygon 角扫，扩 hole 在其后）。
 - **perf spec 方法改进（显式报告，非放宽）**：单样本→**20 样本稳态中位**断言 ≤0.5（锚点不变），p95/max 记 annotation；避单样本抖动 flake。reproj ≤4ms 不变。
 
 ### 闸数字（基线红零新增）
+
 unit **461/454/7** · smoke 基线 **130/0/452**（首跑 129 为已知 SMOKE-FLAKY 瞬态，稳定复跑 130）· fog+landscape **34/0/72**（GAMEFIX 双形态+perf 稳态）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 181.97KB gz≤250 / main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/DirectorQueue/fogSweep 零 diff。
 
 ### 状态
+
 addendum GAMEFIX+LOS 核对毕。**现停候 ego 复验** shell 投牌路径。闭合并入 **WP25-9**（真机 FPS/热锚+部署 commit-before-deploy/pinned CARDS_VERSION/byte-identical//health 200/哈希/门控 OFF 零回归+回放/spectate/双形态+harness boot 冒烟）。
 
 ---
@@ -453,23 +520,29 @@ addendum GAMEFIX+LOS 核对毕。**现停候 ego 复验** shell 投牌路径。�
 **分支** campaign-25d。P1 修闸（addendum 闸）。
 
 ### 根因（非射线/相机/体积缺陷）
+
 shell revealed study/hallway **零命中**（attic spawned 4 命中）之真因：**harness PublicGame fixture investigator 缺 `name.title`** → `publicInvestigatorView`（DirectorQueue.ts，**零改**）读 `investigator.name.title` 抛 TypeError → **BeatPresenter3D watch（game 变）触发 deriveBeats 抛错 → 中断 Vue 响应式 flush → building `:locations` prop 冻结于初始 {}** → houseStates 全 **set-aside** → revealed=[] → study/hallway 被 whitelist 滤（attic 仅经 spawned union 解析）。射线本身命中所有房体积（rawHits 全✅），building harness 同组件 study✅ 因 fixture 完整。
 
 ### 修
+
 - **fixture investigator 完整形状**：id='inv1' + **name:{title:'Roland Banks'}** + placement AtLocation + tokens{}（publicInvestigatorView 必需）；locations 加 id/label；enemy e1 加 flipped/engagedInvestigators/healthDamage/sanityDamage/exhausted（publicEnemyView 完整）。DirectorQueue **零改**。
 - BuildingDiorama `raycastHits(ndc)`（raw hit room keys，无 whitelist）自 raycastTarget 抽出 + states/raycastHits expose（验白名单滤 vs 射线 miss）；shell states/raycastHits/focusRoom passthrough。
 - spec 精确 idx：drop study→resolved='study'+**answer=0**；focusRoom parlor+落 parlor→**null+bounce='c01002'+answer=null（无 answer）**；drop attic→**'attic'+answer=2**（spawned enemy）。
 
 ### 实测（修后）
+
 errs **none**；building locations keys ['s','h','a','p'] **传播✅**；states study/hallway **revealed**、parlor/attic unrevealed-in-play、cellar set-aside；focus study→**study** / hallway→**hallway** / attic→**attic** / parlor→**null**。landscape+building spec **36/0/76**（GAMEFIX 精确 idx 双形态）。
 
 ### LOS 锚点确认
+
 20 样本稳态中位 **0.1ms ≤0.5 ✅**（锚点不变；eye-height 扩 hole 在 reprojMs 非 losMs）。
 
 ### 闸数字（基线红零新增）
+
 unit **461/454/7** · smoke 基线 **130/0/452** · landscape+building **36/0/76** · fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 182.00KB gz≤250 / main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/**DirectorQueue**/fogSweep 零 diff。
 
 ### 状态
+
 addendum-2 RAYCAST-REVEALED 修毕。**现停候 ego 复验**三案例。ghoul v6r5 替换另 commit（签核 SIGNOFF-CHAR-01116-v6r5）。
 
 ---
@@ -479,27 +552,34 @@ addendum-2 RAYCAST-REVEALED 修毕。**现停候 ego 复验**三案例。ghoul v
 **分支** campaign-25d。t1b **VERDICT-01116-v6r5 PASS** + 监督收敛 **SIGNOFF-CHAR-01116-v6r5**（SO-2026-12-21-I）。源 t18 out/raw/chars-ghoul-proc.json（version=v6r5）。
 
 ### rig 数据（rigContract.ts）
+
 - **RigConfig** + ROLAND_CONFIG：helpers（groundPivotScaled/layerMetricSize/layerWorldCenter/layerWorldPivot/layerPlaneOffset/characterHeightM）泛化接 cfg（默认 Roland，**Roland 行为零变**）。
 - **GHOUL_V6R5_LAYERS**（5 层 z1–5：legs/torso/armL/armR/head，scaled/offsetScaled/pivotScaledInLayer/pivotNative/nativeBbox/cornersAlpha/decodedBytes 自 proc）+ **GHOUL_CONFIG**（groundPivot[536,1524]/globalScale 0.5163/pxPerM 400/charHeightPx 753）。
 - 高度声明：anatomical **1.90m/760px**；bboxRenderH **753→1.8825m**（staff-tip-inclusive）；bodyRenderH **702**/bodyTop **85**；poseReduction **0.9237=702/760**（4dp 舍入）；charTopScaled 34。rig motion：legs static/torso **breath-only**/armL+head **sway±2.5°**/armR **locked**（鹿角杖植地）。
 - GHOUL_PLACEHOLDER_RENDER_HEIGHT_M 别名保留（=1.8825）。
 
 ### 构建（PaperDoll3D.ts）
+
 buildPaperDoll 泛化（opts.layers/config/heightM，默认 Roland）+ **buildGhoulDoll** wrapper（ghoul-v6r5- 前缀/GHOUL_V6R5_LAYERS/GHOUL_CONFIG/heightM 1.8825）。同 Object3D pivot 层级+motion（sway armL/head、torso scale.y breath、armR/legs 锁、flinch root lean、engaged ring stamp-oxide、facedown 通用背）。
 
 ### 资产
+
 10 文件 public/diorama/ghoul-v6r5-{legs,torso,armL,armR,head}.avif + -mask.avif（源 v6-ghoul-*，v6r5 重切）。**cutout dims == proc scaled 全 MATCH**（434×374/378×524/234×586/199×752/227×290）。
 
 ### harness/spec
+
 rig harness buildGhoulDoll 替 placeholder（enemy:PaperDoll）+ enemyFeetY/enemySwayDeg/enemyPivotRotationZ/enemyTorsoScaleY/enemyIsEngaged + frameEnemy。rig spec ghoul 测试：height **1.8825**/feet≈0（A24）/sway≠0≤2.5°/armL+head≠0/**armR=0 锁**/legs=0/torso scale.y≠1/engaged。rigContract unit +3（metric/reduction 容差 1e-4 舍入/motion）。
 
 ### 目视（evidence/wp25-ghoul-v6r5-desktop.png）
+
 **K1–K7 全 PASS**：猩红破袍及地/骨白长面具深黑眼窝/深紫 hood 裹颈肩/佝偻头前下/右手鹿角枝杖植地/左下火光+右缘 teal/pulp halftone；骨白爪尖；engaged ring 脚底；**D1–D9 全缺**（绿颅/尖耳/獠牙/黑袍/红 stole/骨十字/绳带/直立/裸爪脚）。五层重组无缝，较 Roland 高（1.8825>1.70）。
 
 ### 闸数字（基线红零新增）
+
 unit **463/456/7**（+2 ghoul 净）· smoke 基线 **130/0/452** · rig **16/0/32** · fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 182.11KB gz≤250 / main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/DirectorQueue/fogSweep 零 diff；**Roland rig 行为零变**。
 
 ### 状态
+
 ghoul v6r5 替换毕。**现停候 ego rig harness 身份复验**（K1–K7）。Lita L1–L5 队列待 t6 指令。
 
 ---
@@ -509,7 +589,9 @@ ghoul v6r5 替换毕。**现停候 ego rig harness 身份复验**（K1–K7）�
 **分支** campaign-25d。ACCEPTANCE-WP25-8ADD：addendum-2+ghoul 代码/度量 **PASS**；**WHITEWEDGE P1 视觉开放** → 部署视觉签核**前置闭**（t1b/t18 v6r6 链 → 监督签 → t14 资产替换 commit）。放行代码/真机/部署**准备**；wedge 闭前**禁部署视觉签核**。
 
 ### ① 真机 FPS/热锚清单（出稿报监督转用户）
+
 `docs/deckbuilder-design/wp25-real-device-checklist.md`（A–G + 用户设备清单建议）：
+
 - **A 帧率**：interact p95≥58/p99≥50/无>33ms（CPU 4× 节流）；idle rAF=0 + [15,24]fps（中位周期[42,67]ms）；既有 perf 不回退。
 - **B 热**：10min interact ≤8°C / idle5min ≤2°C / 千元机无 throttling 击穿 p95。
 - **C iOS/Safari**：heap 无持续增长 / AVIF 5 层解码 / mask luminance≥16.4 / 触摸惯性 passive / contextlost 0≤2≤1s / PWA https 安装（portrait 不 mount）。
@@ -520,25 +602,31 @@ ghoul v6r5 替换毕。**现停候 ego rig harness 身份复验**（K1–K7）�
 - 设备建议：iPhone12+/iOS16+（Safari AVIF/heap/热/contextlost/PWA）+ iPhone14ProMax 932×430@2x（DPR2 GPU）+ 骁龙8/天玑9（fps/热）+ 骁龙6/天玑7（千元机节流/TTI）+ 桌面 Chrome/FF/Safari（mouse）。
 
 ### ② 部署准备（已验，部署待 wedge 闭+签）
+
 - **byte-identical ✅**：干净 src 两次 pinned build，dist/assets **467 资产 sha256 逐字节全同**。Game3D `7a981ef4933da99d…`（182.11KB gz）/ main index `69db89ec…`（零 three）。
 - **CARDS_VERSION 钉死** 1797369506133（dist 1 occurrence）。
 - **harness boot 冒烟 6/6 ✅**：3d/building/kit/rig/fog/landscape 全 exists+ready+errs=0（vite stale graph 教训→部署门含 boot 冒烟）。
 - /health200 + OFF 零回归 + docker compose：待 wedge 闭+监督签后执行（F 纪律）。
 
 ### ③ 3D 回放 hash live==replay + spectate 中性 + 双形态
+
 - **tests/wp25Replay.test.mjs（5/5）**：beatHash+presentationHash live==replay（Director **零改**承继）；**actionsForBeats(live)===actionsForBeats(replay)**（3D 映射 parity）；spectateNeutral(true)={handVisible:false,privatePayload:false}；isTransport Resync/Rollback；sceneMode Combat iff spawned@focus。
 - **双形态**：landscape-844×390 mount ✅ / desktop-1440×900 mount ✅ / **portrait 不 mount**（landscape spec rotate prompt+back link+mountScene=false）✅ / manifest orientation=landscape ✅。932@2 DPR2 GPU=canvas.w*h*8（GPU-FORMULA 承继，真机 DPR2 复测列清单）。
 
 ### ④ ENV-EGO-MOUSE
+
 真机桌面 mouse 复验位 = 清单 E（mouse 卡外释放 ndc±0.05 + raycast 三案例）；interim 权威 t14 remote DRAG spec（landscape 18/0）。
 
 ### ⑤ 闸（基线红零新增 + 共享零 diff）
+
 unit **468/461/7**（+5 wp25Replay）· smoke 基线 **130/0/452** · 3D specs **104/0/208**（6 specs）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / byte-identical / Game3D 182.11KB gz≤250 / main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/DirectorQueue/fogSweep **零 diff**；Roland rig 零变。
 
 ### WHITEWEDGE 前置依赖（DEFECT-CHAR-GHOUL-WHITEWEDGE）
+
 ego frameEnemy（engaged+静置同见）袍右缘–杖间隙**白楔两条**（zoom y300–580）=alpha 洞露白底/inpaint 白；2D 重组目视盲区（3D 层序/pivot 偏移域）。**修令归 t1b lead+t18 产 v6r6**（层 alpha 并集 vs 源 xor map + inpaint 补叠底色 crimson/暗色禁白或补 alpha；G1≥0.999/xor≈0 复跑 + 3D ego 目视 frameEnemy engaged+静置+sway 极值）→ 监督签 → **t14 资产替换单独 commit**。G4 目视签核须含 3D rig 域（FRAMEWORK addendum t1b 出监督批）。t14 定位观察：torso/armR（杖）边界 alpha 并集洞域。
 
 ### 状态
+
 WP25-9 代码/真机清单/部署准备毕。**现停候 ego + 真机签核**；WHITEWEDGE v6r6 链闭合 + 监督视觉签核 → t14 资产替换 commit → 部署纪律 F 执行。Lita L1–L5 待 t6。
 
 ---
@@ -548,20 +636,25 @@ WP25-9 代码/真机清单/部署准备毕。**现停候 ego + 真机签核**；
 **分支** campaign-25d。t1b **VERDICT-01116-v6r6 lane PASS** + 监督收敛 **SIGNOFF-CHAR-01116-v6r6**（**终签待 t14 替换后 ego 3D frameEnemy 目视**：engaged/静置/sway 极值，暗底见袍–杖透空为正确）。
 
 ### WHITEWEDGE 闭合（DEFECT-CHAR-GHOUL-WHITEWEDGE）
+
 修前主楔 **5889px** @(317,410)-(421,681)（源同缺陷）→ 修后 **whiteOpaque 全图 8px**（主 2px @(423,760)=杖底高光，身份/墨高光保留）；**暗底目视双楔清零**，袍右缘–杖间**透空见暗底（正确 see-through）**，袍缘破布缕自然。**G1 1.0** / restVsSourceXor127 **2px≈0**（源同步修正）。全闸 G2 halo1px/碎点0 / G2b 离体0 / G3 全0 / G5 [536,1524]vs1522 / breath±1% 0/0 / worldScale 全真 / F5 上延11px / G6 K1–K7 保持（暗底+白底双域）。SC-07 批准（silhouetteLost≤0.05% advisory）；ACCEPT-05 superseded 登记。
 
 ### 资产替换（几何全同 v6r5，仅像素重切）
+
 - proc version=**v6r6**：globalScale 0.5163 / canvas[589,791] / groundPivot[536,1524] / charHeightPx 753 / bboxRenderH 753 / bodyRenderH 702 / bodyTopScaled 85 / poseReduction 0.9237 / charTop 34 —— **与 v6r5 逐字段全同**（层 scaled/offset/pivot/decoded/corners 一致）。
 - **GHOUL_V6R5_LAYERS → GHOUL_V6R6_LAYERS**（rename，数据不变）；GHOUL_CONFIG 不变；buildGhoulDoll prefix **ghoul-v6r6-**。
-- 10 资产 public/diorama/**ghoul-v6r6-**{legs,torso,armL,armR,head}.avif + -mask.avif（源 v6-ghoul-* 11:24 重切）；**ghoul-v6r5-* 10 文件删除**。**cutout dims==proc scaled ALL MATCH**（434×374/378×524/234×586/199×752/227×290）。
+- 10 资产 public/diorama/**ghoul-v6r6-**{legs,torso,armL,armR,head}.avif + -mask.avif（源 v6-ghoul-* 11:24 重切）；_*ghoul-v6r5-* 10 文件删除_*。**cutout dims==proc scaled ALL MATCH**（434×374/378×524/234×586/199×752/227×290）。
 
 ### 目视（evidence/wp25-ghoul-v6r6-{static,engaged,sway}-desktop.png）
+
 ego 3D frameEnemy：**白楔消失**，袍右缘–杖间隙**暗底透空**（正确 see-through）；K1–K7 全保持（猩红破袍及地/骨白长面具深黑眼窝/深紫 hood/佝偻/右手鹿角杖植地/左下火光+右 teal rim/pulp）；骨白爪尖+engaged ring 脚底；身份白保留；**Roland 零变**（1.70m tan trench fedora）。sway 1.38°≤2.5° / height 1.8825 / errs none。
 
 ### 闸（基线红零新增）
+
 unit **468/461/7** · smoke 基线 **130/0/452** · rig **16/0/32**（ghoul v6r6 几何全同）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 182.11KB gz≤250（hash CWFIJfBA 同）/ main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/DirectorQueue/fogSweep 零 diff；**Roland rig 零变**。
 
 ### 状态
+
 ghoul v6r6 替换毕，WHITEWEDGE 闭。**现停候 ego 3D frameEnemy 终签**（engaged/静置/sway 极值暗底透空）。终签 → 部署视觉签核前置闭 → 部署纪律 F 执行。study kit 集成并行（SIGNOFF-study 令）。Lita 待 v2 签链另令。
 
 ---
@@ -571,12 +664,15 @@ ghoul v6r6 替换毕，WHITEWEDGE 闭。**现停候 ego 3D frameEnemy 终签**�
 **分支** campaign-25d。依据 reviews/scene/SIGNOFF-study.md（t1c r5 全 PASS 10 件：desk/lamp-front/lamp-side/ledger-final/inkwell(SIGMA-MICRO exemption)/wingback/bookcase/mantel-wide/candlestick-unlit/portraits）。源 t18 out/kit/study/ledger.json（权威子账本）。**phase1 锁维持**（hallway 开产待 REWORK-001/002 re-ink 过闸）。
 
 ### 资产（public/diorama/kit-study/，26 文件）
+
 glb×3（desk-lamp 35,728 / wingback-chair 13,316 / bookcase 48,256 = **97,300≤150KB**）+ albedo AVIF+mask×10 + master800 参考（v9-portraits-master800）+ ledger.json。**transfer 实测 228,623==ledger total✅**（miss0 无 byte diff）。staging 4,559,472 / GPU 802,620（green=0）。
 
 ### 架构（study 4 组）
+
 desk-lamp / wingback / bookcase（glb×3 渲染 3D 壳+内嵌 silhouette-correct secondary plane，unlit KHR_materials_unlit，metric by construction maxDev 0.0）+ **mantel 组壳几何 t14 程序化**（glbBytes 0；W1.5 D0.25 H1.2）+ t18 albedo cutout（mantel-wide / candlestick×2 / over-mantel portraits）。custody：全 albedo=t18，壳几何=t14。10 AVIF masters 交付保留（ART-RES：400px/m masters，glb 内嵌 200px/m pal8）。
 
 ### 代码
+
 - **kitContract.ts**：STUDY_PROP_METRICS（desk-lamp cluster 1.20/wingback 1.0/bookcase 2.2/mantel 1.2）/ **STUDY_SILHOUETTE_R_B**（10 件 cutoutBboxPx+silhouetteW/H+registeredAxis+axisMetricM）/ STUDY_KIT_LAYOUT / MANTEL_SHELL（W1.5D0.25H1.2）/ MANTEL_ALBEDO_SIL_W 1.5925 / MANTEL_OVERHANG_PCT 6.2（≤8% 披露）/ MANTEL_GROUP_CUTOUTS / **STUDY_SUBLEDGER**（glb97300/transfer228623/staging4559472/GPU802620）/ STUDY_SIGMA（inkwell INSUFFICIENT exemption）/ **STUDY_DEVIATIONS**（ART-RES R-C + SIGMA-MICRO R-A(ii)）/ mantelOverhangOk。
 - **kitPipeline.ts**：**insertStudyKit**（glb×3 fetch+loadKit 置组 + 程序化 mantel 壳 BoxGeometry + 3 mantel cutout insertSecondaryCutout silhouette R_B aspect-correct depthWrite:true；A1 revealed-gated；stagger≤50ms；glb≤150KB；unlit 验；子账本返回）。
 - **BuildingDiorama.vue**：placeholder insertRoomKit → **insertStudyKit live wiring**（study revealed）+ **warm-up 渲染**（compile 后预上传 kit 纹理+mipmap，避首焦点 tween stall）。
@@ -586,16 +682,21 @@ desk-lamp / wingback / bookcase（glb×3 渲染 3D 壳+内嵌 silhouette-correct
 - **landscape spec GAMEFIX**：focusSettle helper（focus+poll 中心 ray 命中目标房，retry≤4）+ test.setTimeout 90s（swiftshader desktop-1440×900 重 kit 首焦点 GPU upload stall，FPS-ENV；锚点不变 study→answer0/parlor→bounce/attic→answer2）→ **20/0**。
 
 ### 目视（evidence/wp25-study-kit-desktop.png）
+
 **真 albedo 全件**（无绿 placeholder）：desk 绿皮革面+抽屉 / 银行灯绿罩黄铜 / open ledger / inkwell；wingback 红皮革扣簇绒椅；mantel 程序化壳+壁炉 albedo（拱口白 hearth）+ 烛台×2 + 椭圆 portraits；bookcase 木书柜书籍。silhouetteProjectionR_B aspect-correct（pixel aspect==metre aspect±2%，禁各向异性拉伸）；secondary depthWrite:true；unlit 零后处理。
 
 ### 闸（基线红零新增）
+
 unit **473/466/7**（+5 study contract）· smoke 基线 **130/0/452** · 3D specs **118/0/236**（6 specs，kit 30/landscape 20）· fonts **177** · tc **5** · lint **1+73** · prettier **473** · build **exit 0 / Game3D 183.38KB gz≤250 / main 零 three**（17/17）。S 13,391；共享四组件/Game.vue/base.css/DirectorQueue/fogSweep 零 diff；Roland/ghoul rig 零变。
 
 ### 状态
+
 study kit 集成毕。**现停候 ego kit 复验**（真 albedo 目视+度量）。phase1 hallway 锁维持至 REWORK-001/002 过闸。ghoul v6r6 候 ego 3D frameEnemy 终签；Lita 待 v2 签链另令。
 
 ## KIT-ALPHA-RECT 修（c97af7a，d662d16..c97af7a）
+
 P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复验）：
+
 - 根因二：①glb 内嵌 secondary front plane（7：partner-desk-front / banker-lamp-front / banker-lamp-side / open-ledger / inkwell-front / wingback-front / bookcase-front）不透明 albedo 无 alphaMap → alphaTest 失效全不透明；②glb 低模 shell 盒（partner-desk / wingback-chair / bookcase / banker-lamp-base/stem/shade / inkwell）不透明矩形底（maroon/brown 补丁）。
 - 修：①`loadCutoutMaps` 替 secondary 为 t18 SIGNOFF cutout master（albedo AVIF + mask AVIF alphaMap，silhouette crop），alphaTest 0.5 / transparent:false / depthWrite:true 承；`edgeExtendMasked` 多源 BFS（mask 绿通道>128 prop 种子）中和绿屏 placeholder RGB → greenBleed=false。②隐 glb shell 盒（visible=false，geometry 留供 bbox metric + dispose parity），silhouette-correct cutout 供 prop 视觉（承 mantel shell 被 albedo 覆 precedent）。**黑底 see-through，三组矩形清零**。
 - A4 守卫精化：`edgeNotGreenBleed` 仅报**亮饱和 placeholder 绿**（g>150 && g>r+24 && g>b+24）；固有绿 prop（银行灯绿玻璃罩 ~[60,85,60]，g≤92）豁免（unit +2 断言）。
@@ -605,7 +706,9 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - 状态：**ghoul v6r6 终签 PASS（WHITEWEDGE 闭，部署前置 ghoul 项闭）**；KIT-ALPHA-RECT 候 ego 黑底 see-through 复验 → 部署视觉签核前置闭。Lita v2 / phase1 re-ink 另链承接。
 
 ## CAMERA-FRAMING 修 + FULLFRAME-COMP 证据腿（待 commit）
+
 **P1 DEFECT-WP25-CAMERA-FRAMING（系统性）代码侧闭**——根因实为 **FogOverlay2D 投影**（非相机 rig/壳 hide；cameraRig/roomShell/buildingAssembly 自 34c9ff9 核心未变，隐 fog 后 overview/focus 全帧正常坐实）：
+
 - 根因：fog hole＝**地板多边形**（y=floorY 水平面）投影→focus 下成底部薄条→雾遮墙/天花（上 70% 黑）；overview hole 仅 study 地板→雾遮整幢（侧棱薄片）。
 - 修：losContract `convexHull`（monotone chain 纯函数）；FogOverlay reprojectSweep **follow hole＝LOS 多边形竖直挤出 [floorY,floorY+ROOM_H] 底+顶投影凸包**（跨墙+天花+地板全房高）；**overview hole＝整幢盒八角投影凸包**（全幢五房三态+边可见，雾仅遮幢外背景；generic 黑/封板体积无身份→A1 披露承）。
 - landscape 抽屉巨卡修：CardImage `.card-container{width:fit-content;max-width:250px}` 不受父 96px 约束→HandDrawer `:deep(.card-container){width/max-width:96px;margin:0}` + `:deep(.card){width:100%;height:auto}`（CardImage body 零 diff 承）；LandscapeShell base-y 330→310（fan 框底+safe-area，卡 h≤86≤160、底≤390）。
@@ -615,14 +718,17 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - 闸：unit473/466/7 · 3D124/0/248（fog16/kit36/landscape20）+fullframe2/0 · smoke130/0/452 · fonts177 · tc5 · lint1+73 · prettier 改文件净 · build Game3D-CAz-L44H.js184.32KB gz≤250/main零three0/17 · S13,391。
 
 ## 新登记 DEVIATION
+
 - **DEVIATION-WP25-FURN-2D**（ego round-38 认纠）：c97af7a shell-hide+cutout 家具视觉偏离 U1-REV 钉死①（真 3D 家具），ego 认此前签核失误。**纠正方向（WP25-10，待提案签核）**：glb 低模壳恢复可见+绑 t18 UV albedo（真 3D）；cutout 仅角色/敌+墙挂平面件；揭示房墙/天花/地板绑 albedo 条带（study 先）；壳升级几何承 IMMERSION 提案。**待 t18 提案→t1c I1–I10→ego 收敛后实施**（恢复可见须配 UV albedo 否则矩形回归，现暂候）。
 - **DEVIATION-WP25-PRETTIER-BASELINE**：prettier 基线实为 **474**（非历报 473，系误计）；warn 集 353612e..HEAD 全同（WP25 零 drift），4efa0a6=477→353612e=474（WP19 格式化降 3）；474 皆上游预存 drift，WP25 改/新增文件全净。禁静默登记。
 - **DEVIATION-WP25-PRETTIER-BASELINE** 与 **FURN-2D** 均非静默；HOUSE-IMMERSION 壳升级包待 t18 HOUSE-IMMERSION-PROPOSAL→t1c VERDICT-IMMERSION→ego 收敛（I1–I8/I1–I10）后实施，现暂候。
 
 ## 四修 PASS 闭 + WP25-10 criteria 登记（ACCEPTANCE-WP25-CAMFIX，ego round-37）
+
 **CAMERA-FRAMING / KIT-UV-FLIP / DISPOSE-LEDGER / PRETTIER-BASELINE 四修 PASS 闭✅**（be456bc/c4bf7f4/bc9e05b/1d06e85）。ego 全帧四视图坐实：overview face-on 整幢（study 揭示陈设+Roland／余房密封灰 X／楼板横梁）；focus study 全房正立（背墙+天花梁+地板+全道具 Roland）；fog follow hole 全房高在框（硬边像素雾仅幢外+天花带）；landscape 小 fan 框底 safe-area（4 真卡面≤86px 高、底≤390）+scene+cut-in。FULLFRAME 证据腿 6 截图+sha256 manifest 承。基线闸全绿。
 
 ### WP25-10 / IMMERSION 验收 criteria（新增登记，部署视觉签核前置，待提案链）
+
 - **P2 KIT-LAMP-PLACEMENT**：banker lamp 悬浮桌左上方→lamp 底须==桌面 **0.75m±2%**；desk 上方 stray 白纸片悬浮→art 散纸元素须**落桌面或删**。
 - **P2 LANDSCAPE-KIT-MISSING**：landscape focus study **无陈设**（shell 路径未 insertStudyKit）→须与 building 同 kit 入框。
 - **I9** 家具真 3D（glb 壳恢复可见+绑 t18 UV albedo；cutout 仅角色/敌+墙挂平面件）承 DEVIATION-WP25-FURN-2D 纠正。

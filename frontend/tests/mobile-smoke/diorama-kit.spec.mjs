@@ -176,14 +176,21 @@ test('WP25-10 ② true-3D: glb shells visible with atlas map, desk-top secondary
   expect(info.length, 'desk-top secondary cutouts retired from glb').toBe(0)
   expect(
     await page.evaluate(() => window.__dioramaKit.studyShellVisibleCount()),
-    '7 true-3D shells visible (desk/lamp-base/stem/shade/inkwell/wingback/bookcase)',
-  ).toBe(7)
+    '12 true-3D shells visible (desk/lamp-base/stem/lampShade/inkwell/bookcase + wingback 6 authored parts)',
+  ).toBe(12)
   /* every visible shell carries an atlas map, opaque (transparent:false). */
   const shells = await page.evaluate(() => {
     const out = []
     window.__dioramaKit.studyKitGroupTraverse((o) => {
       const m = o.material
-      if (o.isMesh && m && m.visible !== false && o.visible) {
+      if (
+        o.isMesh &&
+        m &&
+        m.visible !== false &&
+        o.visible &&
+        o.name !== 'collisionProxy' &&
+        o.name !== 'contactShadow'
+      ) {
         out.push({ name: o.name, hasMap: !!m.map, transparent: m.transparent })
       }
     })
@@ -194,13 +201,18 @@ test('WP25-10 ② true-3D: glb shells visible with atlas map, desk-top secondary
       'partner-desk',
       'banker-lamp-base',
       'banker-lamp-stem',
-      'banker-lamp-shade',
+      'lampShade',
       'inkwell',
-      'wingback-chair',
+      'wingBack',
+      'seatCushion',
+      'wingArmL',
+      'wingArmR',
+      'wingWingL',
+      'wingWingR',
       'bookcase',
     ].includes(s.name),
   )
-  expect(glbShells.length).toBe(7)
+  expect(glbShells.length).toBe(12)
   for (const s of glbShells) {
     /* D6 LAMP-STEM: the lamp stem AND base are solid brass (pal8), no atlas
      * map; every other shell binds its atlas map. */

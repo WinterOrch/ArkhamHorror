@@ -273,7 +273,17 @@ createApp(Stage).mount('#app')
     let n = 0
     studyKit?.group.traverse((o) => {
       const m = o as THREE.Mesh
-      if (m.isMesh && m.name && m.name !== 'mantel' && !STUDY_SECONDARY_MASKS[m.name] && m.visible)
+      if (
+        m.isMesh &&
+        m.name &&
+        m.name !== 'mantel' &&
+        m.name !== 'collisionProxy' &&
+        m.name !== 'contactShadow' &&
+        m.name !== 'bookSpines' &&
+        m.name !== 'drawerKnobs' &&
+        !STUDY_SECONDARY_MASKS[m.name] &&
+        m.visible
+      )
         n++
     })
     return n
