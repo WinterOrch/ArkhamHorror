@@ -199,7 +199,7 @@ export function buildLampShadeVisual(
     const phi = (i / N) * (Math.PI / 2)
     pts.push(new THREE.Vector2(Math.max(0.001, r * Math.cos(phi)), h * Math.sin(phi)))
   }
-  const geo = new THREE.LatheGeometry(pts, 20)
+  const geo = new THREE.LatheGeometry(pts, 24) /* SPEC v1 §13: 24-seg dome */
   /* lathe UV: u around (wrap x0.75), v along profile; pole -> cap disc centre. */
   const pos = geo.attributes.position as THREE.BufferAttribute
   const uv = geo.attributes.uv as THREE.BufferAttribute

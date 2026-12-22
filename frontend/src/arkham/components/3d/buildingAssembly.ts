@@ -19,7 +19,6 @@ import {
   SHELL,
   WALL_PLACEMENTS,
   ROOM_D,
-  ROOM_W,
   type HouseRoom,
   type RoomKey,
   type RoomState,
@@ -260,32 +259,28 @@ export function buildHouse(
   const attic = HOUSE_ROOMS.find((r) => r.key === 'attic')!
   const ridgeY = SHELL.ridgeDatum /* 6.35m registered facade/ridge datum */
   const eaveY = ridgeY - SHELL.roofRise /* 4.25m eave */
-  /* D5 ROOF-SPAN: ridge runs along X (horizontal) across the FULL facade; the
-   * two shingle slopes face +/-Z so the camera reads the roof art (shingles),
-   * not a cream gable. Rafter slope 4.03 / rise 2.10 -> half-depth
-   * sqrt(4.03^2-2.10^2)=3.44m (overhangs the 4m room depth). Cornice 0.15.
-   * DEVIATION-WP25-ROOF-SPAN: the facade is 3 ground-floor bays x ROOM_W(6m) =
-   * 18m (study cx-6 / hallway 0 / parlor +6); the order's 6.00m is the per-bay
-   * figure. The roof spans the full 18m facade so no bay is left roofless. */
-  const groundRooms = HOUSE_ROOMS.filter((r) => r.floorY === 0)
-  const roofW =
-    Math.max(...groundRooms.map((r) => r.cx)) -
-    Math.min(...groundRooms.map((r) => r.cx)) +
-    ROOM_W /* full facade width (m) */
-  const halfDepth = Math.sqrt(SHELL.roofSlope ** 2 - SHELL.roofRise ** 2)
-  const slopeLenZ = SHELL.roofSlope
-  const slopeAngZ = Math.atan2(SHELL.roofRise, halfDepth)
+  /* SPEC v1 §12.1 roof single source: plan span 6.30 = facade width 6.00 +
+   * 2x cornice 0.15; rise 2.10 / 35deg / half-span 3.00 (tan35x3.00=2.10).
+   * Ridge runs along X (the facade width); the two shingle slopes face +/-Z so
+   * the front camera reads the shingles; gable triangles face +/-X (clapboard).
+   * The roofed facade bay is 6.00m wide centred on the attic (cx 0); the 6.65
+   * overhang third source is rejected. */
+  const facadeWidth = 6.0
+  const roofW = facadeWidth + 2 * SHELL.cornice /* 6.30 plan span (X ridge) */
+  const halfDepth = facadeWidth / 2 /* 3.00 slope half-span (Z) */
+  const slopeLen = Math.sqrt(halfDepth ** 2 + SHELL.roofRise ** 2) /* 3.66 */
+  const slopeAng = Math.atan2(SHELL.roofRise, halfDepth) /* 35deg */
   const roofColor = tokenColor('color-mix(in srgb, var(--surface-panel) 70%, var(--ink))')
   for (const s of [-1, 1]) {
-    const g = new THREE.BoxGeometry(roofW + 0.3, 0.12, slopeLenZ)
-    g.rotateX(s * slopeAngZ)
+    const g = new THREE.BoxGeometry(roofW, 0.12, slopeLen)
+    g.rotateX(s * slopeAng)
     g.translate(attic.cx, eaveY + SHELL.roofRise / 2, (s * halfDepth) / 2)
     let m: THREE.Mesh
     if (strips) {
       const mat = new THREE.MeshBasicMaterial({ map: strips.roof })
       const uv = g.attributes.uv as THREE.BufferAttribute
       for (let i = 0; i < uv.count; i++)
-        uv.setXY(i, uv.getX(i) * ((roofW + 0.3) / 6.35), uv.getY(i) * (slopeLenZ / 4.03))
+        uv.setXY(i, uv.getX(i) * (roofW / 6.35), uv.getY(i) * (slopeLen / 4.03))
       uv.needsUpdate = true
       m = new THREE.Mesh(g, mat)
       disposables.push(mat)
@@ -315,9 +310,10 @@ export function buildHouse(
     group.add(gable)
   }
   disposables.push(gableGeo, gableMat)
-  /* chimney (base 4.55 / cap 5.75) on the right roof slope. */
-  const chimH = SHELL.chimneyTop - SHELL.chimneyBase
-  const chimGeo = box(0.5, chimH, 0.5, attic.cx + 2.4, SHELL.chimneyBase + chimH / 2, 0)
+  /* SPEC v1 §12.3 chimney: base y2.10 / height 4.55 / cap 6.65 (=ridge+0.30),
+   * piercing the front (+Z) roof slope; local roof clearance >= 0.15. */
+  const chimH = SHELL.chimneyTop - SHELL.chimneyBase /* 4.55 */
+  const chimGeo = box(0.5, chimH, 0.5, attic.cx + 1.0, SHELL.chimneyBase + chimH / 2, 1.5)
   const chimMat = new THREE.MeshBasicMaterial({
     color: tokenColor('color-mix(in srgb, var(--stamp-oxide) 45%, var(--surface-panel))'),
   })
