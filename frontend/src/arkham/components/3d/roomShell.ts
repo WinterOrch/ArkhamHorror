@@ -61,14 +61,15 @@ export const STUDY_ALBEDO_URLS = {
 } as const
 
 /* strip physical tile widths in metres (single source for UV tiling, derived
- * from the D9 texture pattern counts x the scale-ruler period targets:
- * DEFECT-WP25-WALL-BAKE-SCALE — wallpaper stripe period <=0.08m, wainscot panel
- * 0.4-0.6m, floor board width 0.12-0.15m). The 3.00m generic strip stays for the
- * plain plaster ceiling. */
+ * from the D9 texture pattern counts x the scale-ruler period targets, t1c
+ * C5-turn47 bake pin: wallpaper stripe 0.10m (strip bakes 15 stripes -> 1.5m),
+ * wainscot panel 0.50m (10 panels -> 5.0m), floor board width 0.10m (strip bakes
+ * 30 boards -> 3.0m) x plank length 0.60m (6 rows -> 3.6m). The 3.00m generic
+ * strip stays for the plain plaster ceiling. */
 const STRIP_W = 3.0
-const WALLPAPER_TILE_W = 1.2 /* 12 stripe pairs x 0.10m period (UV-01 addendum ruling) */
+const WALLPAPER_TILE_W = 1.5 /* 15 stripes x 0.10m period (C5-turn47 pin) */
 const WAINSCOT_TILE_W = 5.0 /* 10 panels x 0.50m panel width */
-const FLOOR_TILE_W = 2.0 /* 20 boards x 0.10m board width */
+const FLOOR_TILE_W = 3.0 /* 30 boards x 0.10m board width (C5-turn47 pin) */
 const FLOOR_TILE_D = 3.6 /* 6 rows x 0.60m board length (plank 0.10x0.60m) */
 const WAINSCOT_H = 0.9
 const WALLPAPER_H = 1.9

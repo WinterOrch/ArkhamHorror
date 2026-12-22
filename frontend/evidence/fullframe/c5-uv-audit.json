@@ -1,6 +1,6 @@
 {
  "summary": {
-  "glbTotalBytes": 128892,
+  "glbTotalBytes": 128188,
   "glbBudgetOk": true,
   "decodedStagingBytes": 3744192,
   "stagingBudgetOk": true,
@@ -9,7 +9,7 @@
  "report": [
   {
    "file": "desk-lamp.glb",
-   "bytes": 48260,
+   "bytes": 47556,
    "nodes": {
     "partner-desk": {
      "atlas": "desk",
@@ -240,181 +240,23 @@
     },
     "banker-lamp-shade": {
      "atlas": "lamp",
-     "kind": "box",
+     "kind": "cyl32",
      "uvCellOk": true,
      "faces": {
-      "left": {
-       "cell": [
-        1,
-        1
-       ],
-       "cellBounds": {
-        "u": [
-         0.3646,
-         0.6354
-        ],
-        "v": [
-         0.5625,
-         0.9375
-        ]
-       },
-       "uvMin": [
-        0.3646,
-        0.5625
-       ],
-       "uvMax": [
-        0.6354,
-        0.9375
-       ],
+      "wrap": {
        "inside": true,
-       "texels": [
-        35,
-        24
-       ]
-      },
-      "front": {
-       "cell": [
+       "verts": 8,
+       "uRange": [
         0,
-        0
-       ],
-       "cellBounds": {
-        "u": [
-         0.0313,
-         0.3021
-        ],
-        "v": [
-         0.0625,
-         0.4375
-        ]
-       },
-       "uvMin": [
-        0.0313,
-        0.0625
-       ],
-       "uvMax": [
-        0.3021,
-        0.4375
-       ],
-       "inside": true,
-       "texels": [
-        35,
-        24
+        0.75
        ]
       },
-      "bottom": {
-       "cell": [
-        0,
+      "cap": {
+       "inside": true,
+       "verts": 0,
+       "uRange": [
+        0.75,
         1
-       ],
-       "cellBounds": {
-        "u": [
-         0.0313,
-         0.3021
-        ],
-        "v": [
-         0.5625,
-         0.9375
-        ]
-       },
-       "uvMin": [
-        0.0313,
-        0.5625
-       ],
-       "uvMax": [
-        0.3021,
-        0.9375
-       ],
-       "inside": true,
-       "texels": [
-        35,
-        24
-       ]
-      },
-      "top": {
-       "cell": [
-        2,
-        0
-       ],
-       "cellBounds": {
-        "u": [
-         0.6979,
-         0.9688
-        ],
-        "v": [
-         0.0625,
-         0.4375
-        ]
-       },
-       "uvMin": [
-        0.6979,
-        0.0625
-       ],
-       "uvMax": [
-        0.9688,
-        0.4375
-       ],
-       "inside": true,
-       "texels": [
-        35,
-        24
-       ]
-      },
-      "back": {
-       "cell": [
-        1,
-        0
-       ],
-       "cellBounds": {
-        "u": [
-         0.3646,
-         0.6354
-        ],
-        "v": [
-         0.0625,
-         0.4375
-        ]
-       },
-       "uvMin": [
-        0.3646,
-        0.0625
-       ],
-       "uvMax": [
-        0.6354,
-        0.4375
-       ],
-       "inside": true,
-       "texels": [
-        35,
-        24
-       ]
-      },
-      "right": {
-       "cell": [
-        2,
-        1
-       ],
-       "cellBounds": {
-        "u": [
-         0.6979,
-         0.9688
-        ],
-        "v": [
-         0.5625,
-         0.9375
-        ]
-       },
-       "uvMin": [
-        0.6979,
-        0.5625
-       ],
-       "uvMax": [
-        0.9688,
-        0.9375
-       ],
-       "inside": true,
-       "texels": [
-        35,
-        24
        ]
       }
      }

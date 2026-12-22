@@ -326,7 +326,10 @@ function processGlb(file, auditOnly) {
     const pos = readVec3(bin, json, prim.attributes.POSITION)
     const idx =
       prim.indices !== undefined ? readIndices(bin, json, prim.indices) : pos.map((_, i) => i)
-    const isCyl = pos.length > 8
+    /* banker-lamp-shade uses the lamp cyl-wrap atlas (wrap u[0,0.75] + cap disc
+     * u[0.75,1]); treat it as cyl for UV even though its shell is a box volume
+     * (C5 turn47: shade wrap must be x0.75, not 3x2 box cells). */
+    const isCyl = pos.length > 8 || nm === 'banker-lamp-shade'
     const nrm =
       isCyl && prim.attributes.NORMAL !== undefined
         ? readVec3(bin, json, prim.attributes.NORMAL)
