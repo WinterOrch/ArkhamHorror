@@ -12,6 +12,7 @@
  * contributes to the desk-lamp composition top 1.20m.
  */
 import * as THREE from 'three'
+import gsap from 'gsap'
 import { tokenColor } from './roomShell'
 
 const GUTTER = 4 /* half-res gutter px (matches regen cellUV) */
@@ -383,4 +384,97 @@ export function buildLedgerProxy(texture: THREE.Texture): {
   const mesh = new THREE.Mesh(geo, mat)
   mesh.name = 'ledgerProxy'
   return { mesh, dispose: () => geo.dispose() }
+}
+
+/* SPEC v1.3 T6: geometric volume light (revealed study). Banker-lamp warm cone
+ * (30deg half-angle, H0.60) + fireplace 3 out-of-phase quadrilateral flame
+ * pyramids (H0.12) + circular warm halo (r0.15). transparent + depthWrite:false,
+ * ZERO dynamic light; idle STATIC (rAF0 red line) — cone/halo are static bake
+ * geometry; flicker is an interact/beat ONE-SHOT (gsap, fill-none self-delete).
+ * <=30 tris/room: cone 4 + 3 flames 12 + halo 8 = 24 rendered tris. Comic sharp
+ * hard edge (4-sided low-poly). Warm color = color-mix of frozen tokens (zero new
+ * runtime hex). The flame geometry is shared across the 3 meshes (12 rendered). */
+export function buildVolumeLight(
+  lampPos: [number, number, number],
+  fireplacePos: [number, number, number],
+): { group: THREE.Group; tris: number; flicker: () => void; dispose: () => void } {
+  const group = new THREE.Group()
+  group.name = 'volume-light'
+  const disposables: { dispose: () => void }[] = []
+  const warm = tokenColor('color-mix(in srgb, var(--parchment-bright) 70%, var(--stamp-oxide))')
+  const lightMat = (opacity: number): THREE.MeshBasicMaterial => {
+    const m = new THREE.MeshBasicMaterial({
+      color: warm,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    })
+    disposables.push(m)
+    return m
+  }
+  /* banker-lamp warm cone: apex at the shade bottom, spreads down H0.60. */
+  const coneH = 0.6
+  const coneR = coneH * Math.tan((30 * Math.PI) / 180) /* 0.3464 (30deg half-angle) */
+  const coneGeo = new THREE.ConeGeometry(coneR, coneH, 4, 1, true) /* 4 tris, open */
+  const cone = new THREE.Mesh(coneGeo, lightMat(0.16))
+  const shadeY = 1.0 /* banker-lamp shade bottom (composition top 1.20) */
+  cone.position.set(lampPos[0], shadeY - coneH / 2, lampPos[2])
+  cone.name = 'lamp-cone'
+  group.add(cone)
+  disposables.push(coneGeo)
+  /* fireplace 3 out-of-phase quadrilateral flame pyramids (4 tris each = 12). */
+  const flameGeo = new THREE.ConeGeometry(0.05, 0.12, 4, 1, true)
+  disposables.push(flameGeo)
+  const flames: THREE.Mesh[] = []
+  const flameBaseY = 0.35 /* fireplace opening */
+  for (let i = 0; i < 3; i++) {
+    const f = new THREE.Mesh(flameGeo, lightMat(0.5))
+    f.position.set(fireplacePos[0] - 0.15 + i * 0.15, flameBaseY + 0.06, fireplacePos[2] + 0.13)
+    f.name = `flame-${i}`
+    group.add(f)
+    flames.push(f)
+  }
+  /* circular warm halo r0.15 (8 tris), facing +Z at the flame centre. */
+  const haloGeo = new THREE.CircleGeometry(0.15, 8)
+  const halo = new THREE.Mesh(haloGeo, lightMat(0.22))
+  halo.position.set(fireplacePos[0], flameBaseY + 0.06, fireplacePos[2] + 0.14)
+  halo.name = 'fire-halo'
+  group.add(halo)
+  disposables.push(haloGeo)
+  const tris = 4 + 3 * 4 + 8 /* 24 rendered tris <= 30/room */
+  /* idle STATIC; flicker = one-shot (3 out-of-phase sine scales, decaying),
+   * fill-none self-delete (scales reset to 1 on complete; tween killed). */
+  let flickerTween: gsap.core.Tween | null = null
+  const flicker = (): void => {
+    flickerTween?.kill()
+    const st = { t: 0 }
+    flickerTween = gsap.to(st, {
+      t: 1,
+      duration: 0.6,
+      ease: 'none',
+      onUpdate: () => {
+        for (let i = 0; i < 3; i++) {
+          const phase = (i * 2 * Math.PI) / 3
+          const decay = 1 - st.t
+          const sx = 1 + 0.25 * Math.sin(st.t * Math.PI * 4 + phase) * decay
+          const sy = 1 + 0.3 * Math.sin(st.t * Math.PI * 5 + phase) * decay
+          flames[i].scale.set(sx, sy, sx)
+        }
+      },
+      onComplete: () => {
+        for (const f of flames) f.scale.set(1, 1, 1)
+        flickerTween = null
+      },
+    })
+  }
+  return {
+    group,
+    tris,
+    flicker,
+    dispose: () => {
+      flickerTween?.kill()
+      disposables.forEach((d) => d.dispose())
+    },
+  }
 }

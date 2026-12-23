@@ -68,6 +68,18 @@ test('metric +-2%: investigator 1.70m, room height 2.8m', async ({ page }) => {
   expect(Math.abs(roomH - 2.8) / 2.8, `room ${roomH} within 2% of 2.8`).toBeLessThanOrEqual(0.02)
 })
 
+test('SPEC v1.3 T8: investigator walk-layer Z +0.72 (feet/pivot anchor carried)', async ({
+  page,
+}) => {
+  await page.evaluate(() => window.__dioramaBuilding.setCameraMode('focus', 'study'))
+  await page.waitForTimeout(450)
+  const z = await page.evaluate(() => window.__dioramaBuilding.dollZ())
+  expect(Math.abs(z - 0.72), `doll z ${z} == Z_ORBIT.character 0.72`).toBeLessThanOrEqual(0.001)
+  /* T8 height metric carried: the Z shift does not change the 1.70m plane height. */
+  const plane = await page.evaluate(() => window.__dioramaBuilding.planeHeightM())
+  expect(Math.abs(plane - 1.7) / 1.7, `plane ${plane} within 2% of 1.70`).toBeLessThanOrEqual(0.02)
+})
+
 test('camera: focus transition config 240-300ms, truck clamped (no scroll-jack)', async ({
   page,
 }) => {

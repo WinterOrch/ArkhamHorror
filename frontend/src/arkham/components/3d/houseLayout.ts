@@ -74,8 +74,21 @@ export const SHELL = {
  * and window openings sit ON the back-wall plane (z = -ROOM_D/2), never floating
  * in the room volume. Offsets are public setup geometry (x from room cx, y from
  * floorY). The back wall is the solid wall of the cross-section (front open). */
+/* SPEC v1.3 T8: four-layer Z orbit (22deg micro-perspective carried; ROOM_D 4.0
+ * adapted). back wall -> wall-attached furniture -> character walk -> section
+ * cut / fog. Prevents character / back-furniture clipping and gives the cutaway
+ * depth layering. The room interior spans backWall..sectionCut (3.52m); the
+ * nominal ROOM_D 4.0 is carried for the roof span / camera bounds. */
+export const Z_ORBIT = {
+  backWall: -1.8 /* back-wall layer (was -ROOM_D/2 = -2.0) */,
+  wallFurniture: -1.05 /* wall-attached furniture layer */,
+  character: 0.72 /* investigator walk layer (paperdoll feet/pivot re-measure +-2%) */,
+  sectionCut: 1.72 /* comic panel frame / section-cut plane (mid of 1.62..1.81) */,
+  fog: 1.81 /* fog overlay front layer */,
+} as const
+
 export const WALL_PLACEMENTS = {
-  wallZ: -ROOM_D / 2 /* back-wall plane */,
+  wallZ: Z_ORBIT.backWall /* back-wall plane (SPEC v1.3 T8: -1.80) */,
   stripDepth: 0.025 /* wall-attached trim depth (D3: 0.02-0.03m) */,
   window: { w: 0.9, h: 1.2, y: 1.5 /* centre height above floor */ },
   door: { w: 0.9, h: 2.0, y: 1.0 /* SPEC v1.1 R6: door W 0.90 */ },

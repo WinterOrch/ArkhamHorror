@@ -133,6 +133,7 @@ void bootStaging()
   resetMetrics: () => dioramaRef.value?.resetMetrics(),
   dpr: () => dioramaRef.value?.dpr() ?? 0,
   planeHeightM: () => dioramaRef.value?.planeHeightM() ?? 0,
+  dollZ: () => dioramaRef.value?.dollZ() ?? 0,
   roomHeightM: () => dioramaRef.value?.roomHeightM() ?? 0,
   roomWidthM: () => dioramaRef.value?.roomWidthM() ?? 0,
   simulateContextLoss: (ms?: number) => dioramaRef.value?.simulateContextLoss(ms),

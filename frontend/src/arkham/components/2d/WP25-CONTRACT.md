@@ -740,3 +740,31 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - **I1–I8** 房子语汇（屋顶/立面/楼梯跑）+封板替红 X（壳升级几何承 IMMERSION 提案；几何 t14／贴图 t18／披露三态不破）。
 - 承前：013 色晕／002 青楔／Lita 签核／全帧证据腿每包。
 - **实施序**：待 t18 HOUSE-IMMERSION-PROPOSAL→t1c VERDICT-IMMERSION（I1–I10）→ego 收敛→t14 实施。**现暂候提案链**（无提案不实施）。部署视觉签核 HOLD 承。
+
+## SPEC v1.3 附录 A 增补 — WP25-11 氛围包 T6/T7/T8 冻值（t14 执行域・pins60 rebind 候 t1g）
+
+**冻版执行令（t6・v1.3-amendment T6/T7/T8）**。t18 bake masters（T1 wobble/T2 grain/T3 五房色板/T4 三段立面/T5 selective-edges）+ t1g pins60 encode 另包；本包＝t14 几何域 T6/T7/T8 + 附录 A 冻值 + 全闸 + manifest。**部署 HOLD 承**（用户先优化视觉・真机时机待裁）。
+
+### T8 四层 Z 轨道（houseLayout `Z_ORBIT` single source・22° 微透视承・ROOM_D 4.0 适配）
+- `backWall −1.80`（背墙层・原 −ROOM_D/2=−2.0）：`WALL_PLACEMENTS.wallZ` + roomShell back wall extrude/glass/albedo back planes（BACK_Z）。
+- `wallFurniture −1.05`（贴墙家具层）：kitContract STUDY_KIT_LAYOUT desk-lamp/bookcase z −1.05（mantel z −1.80 背墙层・wingback z +0.3 free-standing 承）。kitContract import-free 承（值镜像 Z_ORBIT・comment 标注）。
+- `character +0.72`（角色穿行层）：BuildingDiorama doll position z + charContactShadow（原 0.6）；**feet/pivot 锚定复测 ±2% 承**（planeHeightM 1.70m 不变・Z shift 不改 Y metric）。
+- `sectionCut +1.72`（剖面切口层・1.62..1.81 中值）：roomShell 侧墙/楼板 front cut + buildingAssembly comic panel frame z。`fog +1.81`（迷雾前层）。
+- roomShell interior depth **ID = FRONT_Z − BACK_Z = 3.52**（centred ZC −0.04）；侧墙/楼板/albedo planes/UV tiling（rxWallD/rxWainD/ryFloor/ryCeil）用 ID；nominal ROOM_METRES.depth 4.0 承（roof span/camera bounds）。
+
+### T7 剖切 pal8 ink 黑平面（壳厚度承・cream 边框作废）
+- roomShell 左/右隔墙 + 楼板 front cut face 盖 **pal8 ink 纯黑平面**（cutMat `color-mix(in srgb, var(--ink) 60%, black)` ≈ pal8 ink [18,15,11]・**零新增 runtime hex**）at FRONT_Z。
+- buildingAssembly comic panel frame：frameColor ink85%→**ink60%+black**（pure black）・FT 0.1→**0.18**（thick clean 漫画分格黑框）・z room.d/2+0.05→**Z_ORBIT.sectionCut 1.72**。每房四周 thick clean comic panel black frame。
+
+### T6 几何体积光（revealed study・studyKitShapes `buildVolumeLight`・kitPipeline insertStudyKit 挂载）
+- banker-lamp 暖光锥：ConeGeometry(r=0.60·tan30°=0.3464, H0.60, radial4, open) **4 tris**・apex shade bottom y1.0・transparent+depthWrite:false。
+- fireplace 火苗：3 错频四棱锥 ConeGeometry(r0.05, H0.12, radial4, open) **12 tris**（shared geo ×3）・flameBaseY 0.35。
+- 圆形暖 halo：CircleGeometry(r0.15, seg8) **8 tris**・facing +Z。
+- **rendered tris 24 ≤ 30/房**（study total 1720→**1744 ≤ 8000** 帽）；warm color `color-mix(--parchment-bright 70%, --stamp-oxide)`（零新增 hex）；**零动态光**；**idle 静止（rAF0 红线）**——锥/halo 静态 bake 几何・flame scale 1；**flicker 仅 interact/beat one-shot**（gsap 3 错频正弦衰减缩放・fill-none onComplete self-reset scale 1・tween kill）。
+- TEST-ONLY exposes：kit harness `studyVolumeLightTris`/`studyFlickerVolumeLight`/`studyVolumeLightFlameScales`；building harness `dollZ`。shell count blacklist 加 lamp-cone/fire-halo/flame-*（T6 transparent 非 true-3D shell・12 承）。
+
+### 闸（v1.3 T6/T7/T8 包・baseline 无新失败）
+- unit **473/466/7** · tc **5** · eslint **1+73** · fonts **177/2/11** · serif OK corpus3635/union4341/33 · C5 glb**154752**/staging**6737360**/allUvCellOk true（T6 procedural 无 texture・subledger 承 transfer190751/gpu8980901）。
+- smoke **132/0**（building21/kit37/rig16/landscape20/fog16/fullframe2/3d-spike18・+T6/T8 二测试 ×2 forms）；focus gpu textureBytes**18621066**/total**28436106**/withinCap**true**/textures28/decoded0。
+- FULLFRAME 证据腿 23 keys sha256 manifest **0 mismatch**（fullframe spec 6 + kit/study/landscape/lita 9 regen + poster bake）。
+- **pins60 rebind 候 t1g**（strips/kit masters T1–T5 bake 另包）；氛围目视（ego+acceptor）入 SO-O art/materials/scene 复评 ≥2/3 候冻版执行毕。

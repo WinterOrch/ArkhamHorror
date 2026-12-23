@@ -231,13 +231,16 @@ export interface StudyPlacement {
   rotationY?: number
 }
 export const STUDY_KIT_LAYOUT: StudyPlacement[] = [
-  { group: 'desk-lamp', position: [-1.5, 0, -1.0] },
+  /* SPEC v1.3 T8 Z orbit: wall-attached furniture at Z_ORBIT.wallFurniture -1.05;
+   * mantel on the back-wall layer Z_ORBIT.backWall -1.80 (values mirror houseLayout
+   * Z_ORBIT; kitContract stays import-free for node --test). */
+  { group: 'desk-lamp', position: [-1.5, 0, -1.05] },
   { group: 'wingback', position: [-0.3, 0, 0.3] },
   /* SPEC v1.1 §14 A2: bookcase against the LEFT wall, x = -ROOM_W/2 + D/2 =
    * -3.00 + 0.175 = -2.825; rotated +90deg so its back (-Z local) faces the left
    * wall (-X) and the shelf front (+Z local, books) faces into the room (+X).
    * Instanced bookSpines + contact disc are children of the group (rotate along). */
-  { group: 'bookcase', position: [-2.825, 0, -1.0], rotationY: Math.PI / 2 },
+  { group: 'bookcase', position: [-2.825, 0, -1.05], rotationY: Math.PI / 2 },
   { group: 'mantel', position: [0.4, 0, -1.8] },
 ]
 

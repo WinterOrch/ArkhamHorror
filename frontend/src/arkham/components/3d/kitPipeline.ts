@@ -20,6 +20,7 @@ import {
   buildInstancedKnobs,
   buildCandlestickVisual,
   buildLedgerProxy,
+  buildVolumeLight,
   addContactShadow,
   type AuthoredProp,
 } from './studyKitShapes'
@@ -274,6 +275,9 @@ export interface InsertedStudyKit {
   cutoutDepthWrite: boolean
   cutoutAspectCorrect: boolean
   subledger: typeof STUDY_SUBLEDGER
+  /* SPEC v1.3 T6: geometric volume light rendered tris (<=30/room) + one-shot flicker. */
+  volumeLightTris: number
+  flickerVolumeLight: () => void
   setFocusResidency: (focus: boolean) => Promise<void>
   dispose: () => void
 }
@@ -321,6 +325,8 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
     cutoutDepthWrite: true,
     cutoutAspectCorrect: true,
     subledger: STUDY_SUBLEDGER,
+    volumeLightTris: 0,
+    flickerVolumeLight: () => {},
     setFocusResidency: async () => {},
     dispose: () => {},
   }
@@ -538,6 +544,16 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
       }
     }
   }
+  /* SPEC v1.3 T6: geometric volume light into the revealed study (banker-lamp
+   * warm cone + fireplace 3 flame pyramids + halo; idle static, <=30 tris). */
+  const lampPl = layout.find((p) => p.group === 'desk-lamp')
+  const mantelPlV = layout.find((p) => p.group === 'mantel')
+  const volumeLight = buildVolumeLight(
+    lampPl ? lampPl.position : [-1.5, 0, -1.05],
+    mantelPlV ? mantelPlV.position : [0.4, 0, -1.8],
+  )
+  group.add(volumeLight.group)
+
   opts.scene.add(group)
 
   /* P2 DISPOSE-LEDGER: cache each group's bbox height for the metric. WP25-10 ②:
@@ -570,6 +586,8 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
     cutoutDepthWrite,
     cutoutAspectCorrect,
     subledger: STUDY_SUBLEDGER,
+    volumeLightTris: volumeLight.tris,
+    flickerVolumeLight: volumeLight.flicker,
     setFocusResidency,
     dispose: () => {
       opts.scene.remove(group)
@@ -579,6 +597,7 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
       contactShadows.forEach((d) => d.dispose())
       candlestickVisuals.forEach((d) => d.dispose())
       ledgerProxies.forEach((d) => d.dispose())
+      volumeLight.dispose()
       disposables.forEach((d) => d.dispose())
       /* P2: decrement the GPU byte ledger synchronously for every study texture. */
       studyTextures.forEach((t) => opts.unregisterTexture?.(t))

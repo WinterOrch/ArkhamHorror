@@ -32,6 +32,7 @@ import {
   ROOM_BY_KEY,
   ROOM_H,
   ROOM_D,
+  Z_ORBIT,
   type RoomKey,
   type WireLocation,
 } from './houseLayout'
@@ -234,9 +235,9 @@ onMounted(async () => {
     doll = await buildPaperDoll({
       scene: e.scene,
       registerTexture: (t) => e.registerTexture(t),
-      position: [study.cx + 0.4, study.floorY, 0.6],
+      position: [study.cx + 0.4, study.floorY, Z_ORBIT.character] /* T8 walk layer +0.72 */,
     })
-    charContactShadow = addContactShadow(e.scene, 0.35, 0.25, study.cx + 0.4, 0.6)
+    charContactShadow = addContactShadow(e.scene, 0.35, 0.25, study.cx + 0.4, Z_ORBIT.character)
 
     /* SIGNOFF-study: real era-prop kit into the revealed study (t1c r5 10/10
      * PASS + supervision convergence). glb x3 + procedural mantel shell + t18
@@ -372,6 +373,8 @@ defineExpose({
   resetMetrics: () => engine.value?.resetMetrics(),
   dpr: () => engine.value?.renderer.getPixelRatio() ?? 0,
   planeHeightM: () => doll?.heightM ?? 0,
+  /* SPEC v1.3 T8: investigator walk-layer Z (Z_ORBIT.character +0.72). */
+  dollZ: () => doll?.root.position.z ?? 0,
   /* TEST-ONLY (SC-14① staging): expose the live scene so the harness can insert
    * the pinned lita PaperDoll at the study seat. Inert accessor — production
    * rendering is unchanged (no staging param -> no lita insert). */

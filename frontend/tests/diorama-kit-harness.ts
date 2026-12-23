@@ -193,6 +193,16 @@ createApp(Stage).mount('#app')
   studyCutoutDepthWrite: () => studyKit?.cutoutDepthWrite ?? false,
   studyCutoutAspectCorrect: () => studyKit?.cutoutAspectCorrect ?? false,
   studySubledger: () => studyKit?.subledger ?? null,
+  /* SPEC v1.3 T6: volume light rendered tris (<=30/room) + one-shot flicker. */
+  studyVolumeLightTris: () => studyKit?.volumeLightTris ?? 0,
+  studyFlickerVolumeLight: () => studyKit?.flickerVolumeLight(),
+  studyVolumeLightFlameScales: () => {
+    const out: number[][] = []
+    studyKit?.group.traverse((o) => {
+      if (o.name?.startsWith('flame-')) out.push([o.scale.x, o.scale.y, o.scale.z])
+    })
+    return out
+  },
   studyUnrevealedPropCount: () => studyUnrevealed?.propCount ?? -1,
   /* DEFECT-WP25-KIT-ALPHA-RECT: glb secondary plane material state (alphaMap bound
    * -> alphaTest cuts the opaque rectangle). */
@@ -284,6 +294,9 @@ createApp(Stage).mount('#app')
         m.name !== 'candlestick' &&
         m.name !== 'candle' &&
         m.name !== 'ledgerProxy' &&
+        m.name !== 'lamp-cone' &&
+        m.name !== 'fire-halo' &&
+        !m.name.startsWith('flame-') &&
         !STUDY_SECONDARY_MASKS[m.name] &&
         m.visible
       )

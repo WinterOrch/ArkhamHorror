@@ -19,6 +19,7 @@ import {
   SHELL,
   WALL_PLACEMENTS,
   ROOM_D,
+  Z_ORBIT,
   type HouseRoom,
   type RoomKey,
   type RoomState,
@@ -455,12 +456,15 @@ export function buildHouse(
   group.add(new THREE.Mesh(winGeo, winMat))
   disposables.push(winGeo, winMat)
 
-  /* Comic panel frames: a thin border around each room cell (front plane). */
-  const frameColor = tokenColor('color-mix(in srgb, var(--ink) 85%, black)')
+  /* Comic panel frames (SPEC v1.3 T7): a THICK clean pal8-ink pure-black border
+   * around each room cell at the T8 section-cut layer (FRONT_Z 1.72; the former
+   * cream / thin ink-85 frame at room.d/2+0.05 is void). Reads as the cutaway
+   * comic panel black frame; color-mix --ink toward black ~ pal8 ink, zero new hex. */
+  const frameColor = tokenColor('color-mix(in srgb, var(--ink) 60%, black)')
   const frameParts: THREE.BufferGeometry[] = []
-  const FT = 0.1
+  const FT = 0.18
   for (const room of HOUSE_ROOMS) {
-    const z = room.d / 2 + 0.05
+    const z = Z_ORBIT.sectionCut
     const y0 = room.floorY
     const y1 = room.floorY + room.h
     const x0 = room.cx - room.w / 2

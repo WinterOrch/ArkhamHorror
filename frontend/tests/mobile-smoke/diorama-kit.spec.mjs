@@ -228,6 +228,37 @@ test('KIT-ALPHA-RECT: A4 no green bleed on glb secondary colour-map border', asy
   expect(await page.evaluate(() => window.__dioramaKit.studyGreenBleed())).toBe(false)
 })
 
+test('SPEC v1.3 T6: volume light <=30 tris/room, idle static, flicker one-shot self-reset', async ({
+  page,
+}) => {
+  const tris = await page.evaluate(() => window.__dioramaKit.studyVolumeLightTris())
+  expect(tris, `volume light ${tris} tris > 0`).toBeGreaterThan(0)
+  expect(tris, `volume light ${tris} tris <= 30/room`).toBeLessThanOrEqual(30)
+  /* idle STATIC (rAF0 red line): 3 flame scales all 1 before any flicker. */
+  const idle = await page.evaluate(() => window.__dioramaKit.studyVolumeLightFlameScales())
+  expect(idle.length, '3 flame pyramids').toBe(3)
+  for (const s of idle)
+    expect(
+      s.every((v) => Math.abs(v - 1) < 1e-6),
+      'idle flame scale 1',
+    ).toBe(true)
+  /* flicker one-shot: scales perturb mid-tween then self-reset to 1 (fill-none). */
+  await page.evaluate(() => window.__dioramaKit.studyFlickerVolumeLight())
+  await page.waitForTimeout(150)
+  const mid = await page.evaluate(() => window.__dioramaKit.studyVolumeLightFlameScales())
+  expect(
+    mid.some((s) => s.some((v) => Math.abs(v - 1) > 1e-3)),
+    'flicker perturbs flame scales',
+  ).toBe(true)
+  await page.waitForTimeout(700)
+  const done = await page.evaluate(() => window.__dioramaKit.studyVolumeLightFlameScales())
+  for (const s of done)
+    expect(
+      s.every((v) => Math.abs(v - 1) < 1e-6),
+      'flicker self-reset scale 1',
+    ).toBe(true)
+})
+
 test('study dispose expose: studyPostDisposeInfo populated after studyDispose (gap fix)', async ({
   page,
 }) => {

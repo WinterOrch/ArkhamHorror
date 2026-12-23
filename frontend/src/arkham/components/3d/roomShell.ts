@@ -8,6 +8,7 @@
  */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { Z_ORBIT } from './houseLayout'
 
 export const ROOM_METRES = { width: 6, depth: 4, height: 2.8 }
 
@@ -188,7 +189,14 @@ function box(
 }
 
 export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = []): RoomShell {
-  const { width: W, depth: D, height: H } = ROOM_METRES
+  const { width: W, height: H } = ROOM_METRES
+  /* SPEC v1.3 T8 Z orbit: the room interior spans backWall..sectionCut. The
+   * nominal ROOM_METRES.depth (4.0) is carried for reference; the built shell
+   * interior depth ID = 3.52 (back -1.80 -> cut +1.72), centred ZC. */
+  const BACK_Z = Z_ORBIT.backWall
+  const FRONT_Z = Z_ORBIT.sectionCut
+  const ID = FRONT_Z - BACK_Z
+  const ZC = (BACK_Z + FRONT_Z) / 2
   const group = new THREE.Group()
   const disposables: { dispose: () => void }[] = []
 
@@ -200,9 +208,9 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
    * back wall is built separately as a Shape with true window/door holes. */
   const T = 0.12 /* slab thickness (floor-plate thickness cue) */
   const parts: THREE.BufferGeometry[] = [
-    box(W, T, D, 0, -T / 2, 0) /* floor slab, top at y=0 */,
-    box(T, H, D, -W / 2, H / 2, 0) /* left wall */,
-    box(T, H, D, W / 2, H / 2, 0) /* right wall */,
+    box(W, T, ID, 0, -T / 2, ZC) /* floor slab, top at y=0 (T8 interior depth) */,
+    box(T, H, ID, -W / 2, H / 2, ZC) /* left wall */,
+    box(T, H, ID, W / 2, H / 2, ZC) /* right wall */,
   ]
   const shellGeo = mergeGeometries(parts, false)
   parts.forEach((p) => p.dispose())
@@ -211,8 +219,26 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
   group.add(shell)
   disposables.push(shellGeo, shellMat)
 
+  /* SPEC v1.3 T7: section-cut cross-section faces (left/right wall + floor slab
+   * front cut) covered with pal8 ink pure-black planes -> each room reads a thick
+   * clean comic-panel black frame (the former cream cut face is void). Cut faces
+   * sit at the T8 section-cut layer FRONT_Z; color-mix of frozen --ink toward black
+   * approximates pal8 ink [18,15,11] (zero new runtime hex). */
+  const cutMat = new THREE.MeshBasicMaterial({
+    color: tokenColor('color-mix(in srgb, var(--ink) 60%, black)'),
+  })
+  const cutParts: THREE.BufferGeometry[] = [
+    box(T, H, 0.02, -W / 2, H / 2, FRONT_Z) /* left wall cut face */,
+    box(T, H, 0.02, W / 2, H / 2, FRONT_Z) /* right wall cut face */,
+    box(W + T, T, 0.02, 0, -T / 2, FRONT_Z) /* floor slab cut face */,
+  ]
+  const cutGeo = mergeGeometries(cutParts, false)
+  cutParts.forEach((p) => p.dispose())
+  group.add(new THREE.Mesh(cutGeo, cutMat))
+  disposables.push(cutGeo, cutMat)
+
   /* Back wall with true openings (R7): Shape W x H with rectangular holes,
-   * extruded to thickness T, centred on z = -D/2. */
+   * extruded to thickness T, centred on the T8 back-wall layer (BACK_Z). */
   const wallShape = new THREE.Shape()
   wallShape.moveTo(-W / 2, 0)
   wallShape.lineTo(W / 2, 0)
@@ -229,7 +255,7 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
     wallShape.holes.push(hole)
   }
   const backGeo = new THREE.ExtrudeGeometry(wallShape, { depth: T, bevelEnabled: false })
-  backGeo.translate(0, 0, -D / 2 - T / 2)
+  backGeo.translate(0, 0, BACK_Z - T / 2) /* T8: back-wall front face at -1.80 */
   const back = new THREE.Mesh(backGeo, shellMat)
   group.add(back)
   disposables.push(backGeo)
@@ -244,23 +270,23 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
     if (o.kind !== 'window') continue
     const gg = new THREE.PlaneGeometry(o.w, o.h)
     const glass = new THREE.Mesh(gg, glassMat)
-    glass.position.set(o.x, o.y, -D / 2)
+    glass.position.set(o.x, o.y, BACK_Z)
     group.add(glass)
     disposables.push(gg)
   }
   disposables.push(glassMat)
 
   /* Floor surface (separate colour) + ceiling beams. */
-  const floorGeo = new THREE.PlaneGeometry(W, D)
+  const floorGeo = new THREE.PlaneGeometry(W, ID)
   floorGeo.rotateX(-Math.PI / 2)
   const floorMat = new THREE.MeshBasicMaterial({ color: floorColor })
   const floor = new THREE.Mesh(floorGeo, floorMat)
-  floor.position.y = 0.001
+  floor.position.set(0, 0.001, ZC)
   group.add(floor)
   disposables.push(floorGeo, floorMat)
 
   const beamParts: THREE.BufferGeometry[] = []
-  for (let i = -1; i <= 1; i++) beamParts.push(box(W, 0.14, 0.14, 0, H - 0.07, i * (D / 3)))
+  for (let i = -1; i <= 1; i++) beamParts.push(box(W, 0.14, 0.14, 0, H - 0.07, ZC + i * (ID / 3)))
   const beamGeo = mergeGeometries(beamParts, false)
   beamParts.forEach((p) => p.dispose())
   const beamMat = new THREE.MeshBasicMaterial({ color: beamColor })
@@ -292,14 +318,14 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
     const ceilMat = new THREE.MeshBasicMaterial({ map: albedo.ceiling, color: creamTint })
     const flrMat = new THREE.MeshBasicMaterial({ map: albedo.floor })
     const rxWallW = W / WALLPAPER_TILE_W
-    const rxWallD = D / WALLPAPER_TILE_W
+    const rxWallD = ID / WALLPAPER_TILE_W
     const rxWainW = W / WAINSCOT_TILE_W
-    const rxWainD = D / WAINSCOT_TILE_W
+    const rxWainD = ID / WAINSCOT_TILE_W
     const rxFloor = W / FLOOR_TILE_W
-    const ryFloor = D / FLOOR_TILE_D
+    const ryFloor = ID / FLOOR_TILE_D
     const rxCE = W / STRIP_W
     const ryWall = 1 /* strip height == band height -> no vertical stretch */
-    const ryCeil = D / CEIL_STRIP_H
+    const ryCeil = ID / CEIL_STRIP_H
     const planes: THREE.Mesh[] = []
     const add = (m: THREE.Mesh): void => {
       group.add(m)
@@ -309,7 +335,7 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
     /* back wall (inner face z = -D/2 + inset, facing +z). R7: wallpaper carries
      * true window holes; wainscot (0..0.9) sits below the window sill (0.9). */
     const bw = albedoPlane(W, WAINSCOT_H, rxWainW, ryWall, wainMat)
-    bw.position.set(0, WAINSCOT_H / 2, -D / 2 + inset)
+    bw.position.set(0, WAINSCOT_H / 2, BACK_Z + inset)
     add(bw)
     const wallHoles: { x: number; y: number; w: number; h: number }[] = []
     for (const o of openings) {
@@ -319,35 +345,35 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
       if (hy1 > hy0) wallHoles.push({ x: o.x - o.w / 2 + W / 2, y: hy0, w: o.w, h: hy1 - hy0 })
     }
     const bp = albedoHoledPlane(W, WALLPAPER_H, wallHoles, rxWallW, ryWall, wallMat)
-    bp.position.set(-W / 2, WAINSCOT_H, -D / 2 + inset)
+    bp.position.set(-W / 2, WAINSCOT_H, BACK_Z + inset)
     add(bp)
     /* left wall (inner face x = -W/2 + inset, facing +x) */
-    const lw = albedoPlane(D, WAINSCOT_H, rxWainD, ryWall, wainMat)
+    const lw = albedoPlane(ID, WAINSCOT_H, rxWainD, ryWall, wainMat)
     lw.rotation.y = Math.PI / 2
-    lw.position.set(-W / 2 + inset, WAINSCOT_H / 2, 0)
+    lw.position.set(-W / 2 + inset, WAINSCOT_H / 2, ZC)
     add(lw)
-    const lp = albedoPlane(D, WALLPAPER_H, rxWallD, ryWall, wallMat)
+    const lp = albedoPlane(ID, WALLPAPER_H, rxWallD, ryWall, wallMat)
     lp.rotation.y = Math.PI / 2
-    lp.position.set(-W / 2 + inset, WAINSCOT_H + WALLPAPER_H / 2, 0)
+    lp.position.set(-W / 2 + inset, WAINSCOT_H + WALLPAPER_H / 2, ZC)
     add(lp)
     /* right wall (inner face x = W/2 - inset, facing -x) */
-    const rw = albedoPlane(D, WAINSCOT_H, rxWainD, ryWall, wainMat)
+    const rw = albedoPlane(ID, WAINSCOT_H, rxWainD, ryWall, wainMat)
     rw.rotation.y = -Math.PI / 2
-    rw.position.set(W / 2 - inset, WAINSCOT_H / 2, 0)
+    rw.position.set(W / 2 - inset, WAINSCOT_H / 2, ZC)
     add(rw)
-    const rp = albedoPlane(D, WALLPAPER_H, rxWallD, ryWall, wallMat)
+    const rp = albedoPlane(ID, WALLPAPER_H, rxWallD, ryWall, wallMat)
     rp.rotation.y = -Math.PI / 2
-    rp.position.set(W / 2 - inset, WAINSCOT_H + WALLPAPER_H / 2, 0)
+    rp.position.set(W / 2 - inset, WAINSCOT_H + WALLPAPER_H / 2, ZC)
     add(rp)
     /* ceiling (y = H - 0.004, facing down) */
-    const ce = albedoPlane(W, D, rxCE, ryCeil, ceilMat)
+    const ce = albedoPlane(W, ID, rxCE, ryCeil, ceilMat)
     ce.rotation.x = Math.PI / 2
-    ce.position.set(0, H - 0.004, 0)
+    ce.position.set(0, H - 0.004, ZC)
     add(ce)
     /* floor (y = 0.003, facing up; overlays the generic floor colour) */
-    const fl = albedoPlane(W, D, rxFloor, ryFloor, flrMat)
+    const fl = albedoPlane(W, ID, rxFloor, ryFloor, flrMat)
     fl.rotation.x = -Math.PI / 2
-    fl.position.set(0, 0.003, 0)
+    fl.position.set(0, 0.003, ZC)
     add(fl)
     disposables.push(wainMat, wallMat, ceilMat, flrMat)
   }
