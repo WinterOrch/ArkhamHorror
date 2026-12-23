@@ -819,3 +819,35 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - bundle **Game3D-CK44fBbr.js** gz**200.72KB**≤250・main zero three。FULLFRAME manifest**23/0**。
 - visual：bookcase 彩色书脊＋desk/wingback 菱格点纹＋grain 全显（derive5）；backwall-study 暖赭＋wainscot 橙点＋floor-plank grain＋T6 cone＋letter-scatter＋T7 黑框＋T8 Roland✅。
 - **部署 HOLD 承**；氛围目视（ego+acceptor）候冻版执行毕入 SO-O art/materials/scene≥2/3。
+
+## SPEC v1.3.1 附录 A 增补（四）— pins62/pins62-kit rebind 全量 + ATLAS-BUDGET-V13 退休 + WOBBLE-SIGMA 让步
+
+**rebind 全量+退休令（t6）**：pins62（16 件・`rebind-pins-turn62.json`・bake-v131 calibration C1–C6）＋pins62-kit（六件・`rebind-pins-turn62-kit.json`・derive6）rebind public+glb 内嵌；**ATLAS-BUDGET-V13 退休（原帽 153,600 复归）**＋**WOBBLE-SIGMA 让步承**；CI cold 入回执＋manifest＋附录 A。6fde09a 窗由 t6 闭→新窗钉新 HEAD。
+
+### pins62 rebind（16 件・10/10 v13 albedoSha MATCH・public/diorama/v13/）
+- 5 backwall（600x380）＋floor-plank（600x200）/roof-shingle（600x262）/clapboard（600x200）/rail-door（600x10）＋letter-scatter（200x120 albedo+mask）。dims 全承（frozen UV periods unchanged）。
+- **四新核✅16/16**（grain-audit-v131）：grain mean|ΔL|≤0.02（global coverage-weighted・dot α0.065）/白点覆盖≤7%（0–1.79%）/opaqueWhite0/chroma≤0.25（0.071–0.133）/wainscot 无点格（master orange0 gridFalse）/C4 域限（wingback gridFalse・desk pedestal plain・bookcase 侧 plain）。
+- pal32 after16/16＝0・meanL16/16≤0.55（0.189–0.364）・链16/16 α==mask/rgb0/holes0/semi0。
+
+### pins62-kit derive6（6/6 sha MATCH・glb-embedded・public/diorama/kit-study/atlas-*-half.png）
+- desk aac6bc92/3431/pal9・wingback b43ceb36/6982/pal13・bookcase ba0e5c65/6980/pal10・ledger e8433f67/939/pal2・lamp 08db7bda/1876/pal7・inkwell 01ee3f63/854/pal2。**atlasTotal 21,062B**（subtle grain+灰调低熵・turn65 286167 冲突由重 bake 解消）。
+- **σ26/26 PASS**（desk-top **0.0/n40→DESKTOP CLOSED-BY-REBAKE**）；v1 frozen atlas dims 承（staging6737360/gpu8980901 承）。
+- chain：restore pristine glbs→copy derive6 atlas-half→regen-kit-uv→C5。glb sizes bookcase16136/desk-lamp28384/wingback15004＝**glbTotal 59,524**。
+
+### 退休+让步（STUDY_DEVIATIONS）
+- **ATLAS-BUDGET-V13 RETIRED**：derive6 熵减解消冲突（atlasTotal286167→21062≤300000）；**原 glb 帽 153,600(150KB) 复归**（glbTotal59524≤153600）。KIT_GLB_BUDGET_BYTES 320→**150*1024**。
+- **DERIVE5-DESKTOP CLOSED-BY-REBAKE**：derive6 desk-top 0.0/n40 PASS（was 0.3152/n33）；26/26 PASS；retired。
+- **DEVIATION-WP25-V131-WOBBLE-SIGMA APPROVED**（DESKTOP 先例扩展）：7 faces σ FAIL＝wobble 段偏移结（F1 阈下艺术）backwall-study/hallway/attic/parlor＋floor-plank/clapboard/rail-door（0.2547–0.4194）；cellar ×4 n26 INSUFFICIENT 登记。kit derive6 26/26 PASS。禁静默改闸。
+
+### 常数 sync（R14' final-bytes）
+- KIT_GLB_BUDGET_BYTES **150*1024**；STUDY_SUBLEDGER glbBytes **59524**/transferBytes **91532**（glb59524＋ledger-half939＋mantel23006＋portraits8063）；staging6737360/gpu8980901 承。STUDY_SIGMA derive6（desk0.2003/1274・wingback0.1011/944・bookcase0.2041/4602・ledger0/1228・lamp0.0927/162・inkwell0.1768/44 INSUFFICIENT micro 承）。C5 script150KB＋kit spec6＋kitPipeline.test2 sync。
+
+### 闸（baseline 无新失败）
+- unit**473/466/7**·tc**5**·eslint**1+73**·fonts**177/2/11**·serif OK。C5 glb**59524**/glbBudgetOk**true**/staging6737360/allUvCellOk**true**。smoke**132/0**。
+- **COLD transfer**：t1g lane declared **546,349B MET≤1.2MB**（VERDICT-V131-turn68・glbs322444 stale caliber＋ledger13171＋other107318＋enc6 42792＋enc1 60443）；**empirical dev-harness re-measure 732,363B＝0.698MiB≤1.2MB✅**（glb59524＋avif108190＋png8960＋css14323＋JS541366・full cold boot incl JS・R14'）。两者≤帽。
+- focus gpu textureBytes**25589990**/total**35405030**/withinCap**true**/textures31/decoded0 承（dims unchanged）。bundle **Game3D-DgSYIfBC.js** gz**200.71KB**≤250・main zero three。FULLFRAME manifest**23/0**。
+
+### FINDINGS（视觉校准 gap・候 acceptor/ego+t6 裁・非静默）
+- **FINDING-V131-WAINSCOT-BIND**：roomShell back wall 分裂 wainscot plane（lower0.9・`STUDY_ALBEDO_URLS.wainscot`＝study-albedo/wainscot.png 旧 1626B **橙点格**）＋wallpaper plane（upper1.9・backwall-study master）。pins62 backwall master 含三段式 calibrated 凸面 wainscot（无橙点格），但独立 wainscot.png 未随 rebind 更新→**C3 橙点格仍现于 lower wall**。fix 需 roomShell wainscot binding 重构（bind master 三段式或 crop master lower section・UV WAINSCOT_TILE_W5.0 period 适配）＝超 rebind scope・候裁。
+- **FINDING-V131-STUDY-HUE**：bake-v131 backwall-study master＝sage 绿灰（chroma≤0.25 灰调✅），C2 意图 study 暖赭石（cream+ink+ochre）→master hue 绿灰≠暖赭＝t18 art 域候 ego 目视裁。
+- 部署 HOLD 承；氛围目视 ego+acceptor SO-O art/materials/scene≥2/3 承 C7。

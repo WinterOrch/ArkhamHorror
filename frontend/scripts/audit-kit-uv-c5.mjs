@@ -1,5 +1,5 @@
 /* WP25-10 C5 audit (DEVIATION-WP25-UV-01): per-node uv⊆cell + texel density +
- * glb <=320KB/room (v1.3 ATLAS-BUDGET-V13) + decoded staging <=32MB. Reads the regenerated kit-study glb
+ * glb <=150KB/room (v1.3.1 ATLAS-BUDGET-V13 retired, cap restored) + decoded staging <=32MB. Reads the regenerated kit-study glb
  * shells (regen-kit-uv.mjs ①) and verifies each box face's UV lies inside its
  * assigned 3x2 atlas cell (front/back/top row0; bottom/left/right row1), and each
  * cyl32 wrap UV lies in [0,1]. Hand-written glb IO, zero external deps. */
@@ -191,7 +191,7 @@ for (const file of GLBS) {
 const staging = 6737360 /* R9' re-measured study-kit resident albedo+mask decoded (traverse map+alphaMap) */
 const summary = {
   glbTotalBytes: totalGlb,
-  glbBudgetOk: totalGlb <= 320 * 1024,
+  glbBudgetOk: totalGlb <= 150 * 1024,
   decodedStagingBytes: staging,
   stagingBudgetOk: staging <= 32 * 1024 * 1024,
   allUvCellOk: report.every((f) => Object.values(f.nodes).every((n) => n.uvCellOk)),
