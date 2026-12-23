@@ -943,3 +943,30 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - **COLD empirical 689,726B≤1.2MB✅**（+44754 derive7 熵增）。bundle **Game3D-CW_qS-B6.js** gz**200.71KB**≤250・main zero three。FULLFRAME manifest**23/0**。
 - visual：study focus kit **warm-tone**（bookcase colored spines/desk 暖棕木＋brass pulls/wingback red-brown/floor 暖棕 planks）・study backwall 暖赭・wainscot convex C3・T6/T7/T8 承。
 - S**13391**·non-S dirty**0**·HEAD==fork·8089 LAN**200**。部署 HOLD 承。
+
+## SPEC v1.3.1 附录 A 增补（九）— pins64 逐房 quant rebind（turn64・supersedes pins63 masters・kit atlas 承 pins63・窗口前最后 commit）
+
+**令（t6）**：16 masters 逐房 quant 刷新（hallway 雾青灰/attic 冷尘紫/parlor 墨绿/cellar damp brick・study 承）→rebind public strips/背墙＋served==pins64 自证＋kit atlas 承 pins63＋glb/cold/focus 复测＋CI＋manifest→commit＋push→停写候新窗。
+
+### pins64（`rebind-pins-turn64.json`・protocol「per-room subset quant v4・±6 per-band/per-material・DI-11 prevention atlas audit」）
+- **supersedes pins63**（16 masters re-quant per-room subsets）；**kit atlas pins63 derive7 承**（cap approved・`kitAtlas承`＝rebind-pins-turn63.json kit 41058B）。
+- **hueLock**：v4 REVERT to v2+steps（DN cellar＋oxblood study accents restored）；±6 caliber＝per-band/per-material masks（whole-multi-band mean invalid）。**subsetSizes**：study32/hallway29/attic30/cellar31/parlor28（全≤32）。
+- **10 strip/backwall albedo AVIF→v13/ served==pins64 10/10 MATCH✅**：study **3082e585**/hallway a40f41ce/attic 68e93593/cellar 2bae7d72/parlor 67f7e2ba/floor-plank 50f7077b/roof-shingle e780d34f/clapboard 703d137e（承）/rail-door 8f231791/letter-scatter e23eba9e（承・mask e4ba5976 承）。
+- **kit atlas 承 pins63 6/6 MATCH✅**（desk16332/wingback4306/bookcase14806/ledger2131/lamp2629/inkwell854＝41058）；glb 承（glbTotal78340）。**atlasAuditDI11**：atlas derive7 pre-subset era・subset constraint applies to master quant・**atlas re-derive pending next order**・newHex0。
+- **wainscot binding 承 badb312**：rail split 复测全 5 房~0.53（study178/hallway179/cellar179/parlor178/attic178・WAINSCOT_FRAC0.53 承）・三段式承・per-room convex 无点格 C3✅。
+
+### rgbCheck＋逐房 hue（visual confirm）
+- rgbCheck base band rows60-266：**study mean[104.25,96.45,88.25] target[104,96,88] maxD0.45 pass（暖赭承 R−B16）**・hallway[94.64,100.55,97.16] maxD0.64 pass（雾青灰）・attic[86.85,82.85,90.67] maxD0.85 pass（冷尘紫）・parlor[73.01,84.5,72.62] maxD1.01 pass（墨绿）・**cellar[76.4,60.37,49.92] target[76,54,46] maxD6.37 pass:false（damp brick・marginal）**。
+- overview-all 5 房 visual：study 暖赭/hallway 雾青灰/attic 冷尘紫/parlor 墨绿/cellar damp brick・各房 wainscot convex C3・kit warm-tone 承 pins63。
+
+### DEVIATION 登记（候裁/已授权）
+- **DEVIATION-WP25-PINS64-RGB-GAPS（候裁 request）**：backwall-cellar maxD6.37（marginal・snap discrete palette vs continuous master field・master mean74.9,53.2,45.2 within1）；kit-wingback maxD14（sat oxblood110,45,40 study subset attracts leather base px vs target96,48,44・removal breaks highlights brass attraction）；wainscot maxD8.69（t18 convex face95,92,81≠t6 target92,84,74・master-level art delta・turn73 marginal6.49 precedent）。**request：ego marginal acceptance / t18 re-bake wainscot+leather / palette entry addition**＝候 t6/ego 裁・非 silent。
+- **cellarChromaException＝ego-authorized 0.395**（cellar damp brick chroma 0.395>0.25 gate・ego 已授权）。cellarDeskgreenBan＝true。
+- **wingbackChromaExceptionRequest（候裁）**：chromaMean0.2717>gate0.25・cause oxblood leather intrinsic・cellar brick ego-authorization precedent＝候裁。
+
+### 闸（baseline 无新失败）
+- unit**473/466/7**·tc**5**·eslint**1+73**·fonts**177/2/11**·serif OK·smoke**132/0**。
+- **C5 glbTotal78340≤153600✅glbBudgetOk true**（kit 承 pins63）·staging6737360✅·allUvCellOk true。
+- focus gpu textureBytes**24438278**/total**34253318**/withinCap**true**/textures**30**/decoded**0**（dims 承）。
+- **COLD empirical 696,735B≤1.2MB✅**（+7009 pins64 albedo 熵增・study43663B）。bundle **Game3D-CW_qS-B6.js** gz**200.71KB**（code 承 a998ba2・仅 asset swap）・main zero three。FULLFRAME manifest**23/0**。
+- S**13391**·non-S dirty**0**·HEAD==fork·8089 LAN**200**。部署 HOLD 承。
