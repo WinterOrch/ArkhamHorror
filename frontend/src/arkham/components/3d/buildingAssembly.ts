@@ -304,8 +304,14 @@ export function buildHouse(
     g.rotateX(s * slopeAng)
     g.translate(attic.cx, eaveY + SHELL.roofRise / 2, (s * halfDepth) / 2)
     let m: THREE.Mesh
+    /* SPEC v1.2 R1' full-span: the ridge runs the full X 18.30 and both +/-Z
+     * slopes span the whole facade. The attic set-aside seal plane (z~1.22,
+     * nearer the below-eave overview camera) otherwise perspective-occludes the
+     * farther ridge (z~0) over the middle bay, reading as a left-only roof in
+     * the poster. Render the roof planes over the room volumes (depthTest off,
+     * renderOrder 1); the chimney pierces above them (renderOrder 2). */
     if (strips) {
-      const mat = new THREE.MeshBasicMaterial({ map: strips.roof })
+      const mat = new THREE.MeshBasicMaterial({ map: strips.roof, depthTest: false })
       const uv = g.attributes.uv as THREE.BufferAttribute
       for (let i = 0; i < uv.count; i++)
         uv.setXY(i, uv.getX(i) * (roofW / 6.0), uv.getY(i) * (slopeLen / 2.6246))
@@ -313,9 +319,10 @@ export function buildHouse(
       m = new THREE.Mesh(g, mat)
       disposables.push(mat)
     } else {
-      m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: roofColor }))
+      m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: roofColor, depthTest: false }))
       disposables.push(m.material as THREE.Material)
     }
+    m.renderOrder = 1
     group.add(m)
     disposables.push(g)
   }
@@ -327,14 +334,16 @@ export function buildHouse(
   gableShape.closePath()
   const gableGeo = new THREE.ShapeGeometry(gableShape)
   const gableMat = strips
-    ? new THREE.MeshBasicMaterial({ map: strips.clapboard })
+    ? new THREE.MeshBasicMaterial({ map: strips.clapboard, depthTest: false })
     : new THREE.MeshBasicMaterial({
         color: tokenColor('color-mix(in srgb, var(--parchment-dim) 60%, var(--warm-dim))'),
+        depthTest: false,
       })
   for (const s of [-1, 1]) {
     const gable = new THREE.Mesh(gableGeo, gableMat)
     gable.rotation.y = Math.PI / 2
     gable.position.set(attic.cx + (s * roofW) / 2, eaveY, 0)
+    gable.renderOrder = 1 /* co-planar with the roof planes (R1' full span) */
     group.add(gable)
   }
   disposables.push(gableGeo, gableMat)
@@ -345,7 +354,9 @@ export function buildHouse(
   const chimMat = new THREE.MeshBasicMaterial({
     color: tokenColor('color-mix(in srgb, var(--stamp-oxide) 45%, var(--surface-panel))'),
   })
-  group.add(new THREE.Mesh(chimGeo, chimMat))
+  const chimMesh = new THREE.Mesh(chimGeo, chimMat)
+  chimMesh.renderOrder = 2 /* pierces the roof planes (renderOrder 1) */
+  group.add(chimMesh)
   disposables.push(chimGeo, chimMat)
   /* cornice bands at the front/back eave (projection 0.15). */
   const trimColor = tokenColor('color-mix(in srgb, var(--parchment-dim) 70%, var(--warm-dim))')

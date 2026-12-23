@@ -286,11 +286,13 @@ export const GHOUL_V6R6_LAYERS: RigLayer[] = [
 export const GHOUL_PLACEHOLDER_RENDER_HEIGHT_M = GHOUL_RENDER_HEIGHT_M
 
 /* Lita Chantler five-layer rig (VERDICT-01117-v6r3 PASS + REPORT-54 t18
- * full-chain confirmation; lane-edit-v3 pinned bytes, t1b VERDICT-01117-v6r4
+ * full-chain confirmation; lane-edit-v4 pinned bytes, t1b VERDICT-01117-v6r4
  * supplemental PASS / SC-15 zero-regression, public/diorama/chars/01117/).
- * v3 integration (R11): armR sway restored +/-2.5deg; masks re-derived binary
- * lossless from cutout alpha (DEVIATION-WP25-LITA-V3-MASK-LOSSY); armR plane
- * spans the padded 79x263 texture (DEVIATION-WP25-LITA-V3-ARMR-GEOM).
+ * v3 integration (R11): armR sway restored +/-2.5deg; armR plane spans the
+ * padded 79x263 texture. v4 rebind (t1b v3-source-fix SO-AU): masks are binary
+ * lossless from the source (byte-identical to the R11 re-derive) and the pinned
+ * layerPlacement.armR carries the padded scaled [79,263] dims — both former
+ * deviations (LITA-V3-MASK-LOSSY / LITA-V3-ARMR-GEOM) RESOLVED & RETIRED.
  * Metric config from the lane proc: 400px/m, ground pivot [557,1510], declared
  * render height 706px/400 = 1.765m (anatomical 1.65m, poseReduction 1.0). Motion:
  * legs static / torso breath / armL+armR+head sway (lita armR SWAYS, unlike

@@ -1,7 +1,7 @@
 {
  "char": "lita",
  "card": "01117",
- "version": "lane-edit-v3",
+ "version": "lane-edit-v4",
  "canvas": [
   555,
   746
@@ -337,5 +337,6 @@
    2.5
   ],
   "head": 2.5
- }
+ },
+ "maskConvention": "binary lossless: rgb = (cutout alpha>8 ? 255 : 0), mask alpha=255; alpha authority = cutout raw (SC-09); SO-AI solid superseded by t6 v3-source-fix ruling (SO-AU)"
 }

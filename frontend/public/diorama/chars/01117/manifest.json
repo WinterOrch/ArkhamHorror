@@ -1,13 +1,13 @@
 {
   "char": "lita",
   "card": "01117",
-  "version": "lane-edit-v3",
-  "source": "lane-edit-v3 pinned (36 keys, VERDICT-01117-v6r4 SC-15 zero-regression; armR sway +/-2.5 R11)",
+  "version": "lane-edit-v4",
+  "source": "lane-edit-v4 pinned (36 keys; t1b v3-source-fix SO-AU binary lossless masks + armR padded layerPlacement scaled[79,263]; R11 armR sway +/-2.5; VERDICT-01117-v6r4 SC-15 zero-regression)",
   "assetPrefix": "/diorama/chars/01117/v1-lita-",
   "files": {
     "chars-lita-proc.json": {
-      "bytes": 9628,
-      "sha256": "141f80abc5781e429bc3e8dd8ded65a6049345b0fea058c653d030f2d24ae9dc"
+      "bytes": 9813,
+      "sha256": "b9c8de9161f2f4db2eff0948c91f678dfe69a2310238526eb558010eb6bd9e33"
     },
     "v1-lita-legs.scaled.raw": {
       "bytes": 225896,
