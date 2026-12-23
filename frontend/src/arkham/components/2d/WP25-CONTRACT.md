@@ -849,7 +849,7 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 
 ### FINDINGS（视觉校准 gap・候 acceptor/ego+t6 裁・非静默）
 - **FINDING-V131-WAINSCOT-BIND＝FIXED（附录 A 五・wainscot binding 修令）**：roomShell wainscot plane 重构接 pins62 backwall master lower section（UV y-range WAINSCOT_FRAC0.53・凸面 value-step・**禁点格✅**）；独立 wainscot.png 退休；全 5 房 per-room wainscot＝各自 backwall master；served==pins62 直证。C3 橙点格消除。
-- **FINDING-V131-STUDY-HUE**：bake-v131 backwall-study master＝sage 绿灰（chroma≤0.25 灰调✅），C2 意图 study 暖赭石（cream+ink+ochre）→master hue 绿灰≠暖赭＝t18 art 域候 ego 目视裁。
+- **FINDING-V131-STUDY-HUE＝REBOUND・HUE 承候（附录 A 六）**：REPORT-70 turn70 暖赭 refresh rebind（backwall-study albedoSha **d16920e4** served==pins62✅）。然 served master **upperField [83,103,88] G>R>B＝sage 绿灰**・wainscot [79,96,83] 同 sage；仅 railBand [132,115,64] ochre＋upper halftone dots ochre。REPORT-70 称 base 暖灰 (103,96,89) R>B 与实际 field G-dominant 不符→**暖赭裁未达 field 主色**（refresh 仅加 ochre accents）＝t18 art 域・field/wainscot 需真暖赭 R>B 重 bake・候 ego 目视裁。
 - 部署 HOLD 承；氛围目视 ego+acceptor SO-O art/materials/scene≥2/3 承 C7。
 
 ## SPEC v1.3.1 附录 A 增补（五）— wainscot binding 修令（FINDING-V131-WAINSCOT-BIND FIXED・我域修）
@@ -874,3 +874,24 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - **COLD empirical 638,682B≤1.2MB✅**（was732363・−93681 wainscot.png 不再 load）。t1g lane declared 546349 MET 承。
 - bundle **Game3D-CWOpZdJ9.js** gz**200.71KB**≤250・main zero three。FULLFRAME manifest**23/0**。
 - **FINDING-V131-STUDY-HUE 承候 t18**（master sage 绿灰・t6 裁暖赭 muted 重 bake・rebind 同包候）。部署 HOLD 承。
+
+## SPEC v1.3.1 附录 A 增补（六）— study hue＋wainscot 同包 rebind（窗口前最后 commit・REPORT-70 turn70）
+
+**令（t6）**：pins62 study 刷新件（暖赭 muted）＋wainscot binding 修承 badb312→rebind backwall-study＋wainscot 全房间路径 served==pins62 自证＋glb 原帽≤153600 复测＋cold 复测＋CI＋manifest→commit＋push→停写候新冻结窗。
+
+### rebind（served==pins62 自证）
+- REPORT-70 t18 暖赭 refresh：backwall-study master 覆写（srcSha **3d6d1041**・33357B）・t1g encode→pins62 manifest items.backwall-study albedoSha **d16920e4baafc1a6**（studyRefresh turn70・wainscotBindingFix 同包）。
+- copy refreshed enc→`public/diorama/v13/backwall-study-albedo.avif`（6468B）；**repo sha d16920e4==pins62 albedoSha✅MATCH**；余 9 strips/backwalls 承 3a2442e（9/10 MATCH・study 1 刷新）。
+- wainscot binding 承 badb312（UV y-range WAINSCOT_FRAC0.53・全 5 房 per-room wainscot＝各自 backwall master・凸面无点格 C3✅）；study refresh picture-rail 改 ochre 暖带（railZone L0.437・非 dark ink）・三段式承（split row178.6 落 rail 带）。
+
+### FINDING-V131-STUDY-HUE 承候（诚实报・非 silent）
+- served master band RGB：**upperField [83,103,88] G>R>B＝sage**・wainscot [79,96,83] sage・railBand [132,115,64] ochre✅・baseboard [55,54,43]。
+- REPORT-70 称 base 暖灰 (103,96,89) R>B＋「暖赭石书房读感✅非 sage」，然实际 field/wainscot **G-dominant sage**；暖赭仅现于 picture-rail 带＋upper 稀疏菱格 halftone dots（dens0.10）→**field 主色未转暖赭**。creamTint（parchment）multiply 后仍 G-dominant（[78,92,69]）→非 binding 问题・master field 色本身 sage＝t18 art 域。
+- 裁：field/wainscot 需真暖赭 R>B 重 bake（非仅 accents）・候 t18＋ego 目视裁（C2/C7 SO-O）。rebind 机械正确依令 commit。
+
+### 闸（baseline 无新失败）
+- unit**473/466/7**·tc**5**·eslint**1+73**·fonts**177/2/11**·serif OK·smoke**132/0**（building21/kit37/rig16/landscape20/fog16/fullframe2/3d-spike18）。
+- **C5 glbTotal59524≤153600✅glbBudgetOk true**（原帽复测）・decodedStaging6737360✅stagingBudgetOk true・allUvCellOk true。
+- focus gpu textureBytes**24438278**/total**34253318**/withinCap**true**/textures**30**/decoded**0**（dims 承）。
+- **COLD empirical 635,651B≤1.2MB✅**（−3031 refresh avif 6468B）。bundle **Game3D-CWOpZdJ9.js** gz**200.71KB**（code 承 badb312・仅 asset swap）・main zero three。FULLFRAME manifest**23/0**。
+- S**13391**·non-S dirty**0**·HEAD==fork·8089 LAN**200**。部署 HOLD 承。
