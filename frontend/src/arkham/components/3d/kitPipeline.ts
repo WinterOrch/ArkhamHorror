@@ -83,19 +83,13 @@ export {
   type SecondarySilhouette,
 } from './kitContract'
 
-/* WP25-10 ⑤ D6 full-res focus residency (DEFECT-WP25-ATLAS-MISMAP): the glb embeds
- * the half-res atlas (overview budget); at focus the shells swap to the signed-off
- * full-res atlas (wood grain / green leather top / red leather tufting) so material
- * detail reads correctly. mesh name -> full-res atlas key (focus/atlas-<key>.png). */
-const FOCUS_MESH_KEY: Record<string, string> = {
-  'partner-desk': 'desk',
-  'banker-lamp-base': 'lamp',
-  'banker-lamp-stem': 'lamp',
-  'banker-lamp-shade': 'lamp',
-  inkwell: 'inkwell',
-  'wingback-chair': 'wingback',
-  bookcase: 'bookcase',
-}
+/* SPEC v1.2 F2 (VERDICT-SCENE-SPEC-v12 focus texture sub-cap FAIL, t6 override):
+ * the former D6 nearest-x2 full-res kit focus swap (focus/atlas-<key>.png) added
+ * ~20.25MiB at focus -> gpuInfo textureBytes 38.01MiB > the 36MiB sub-cap. Retired
+ * (upscale-focus-nearest2.mjs removed). Focus residency is now the focused room
+ * strips full-res (studyAlbedo, owned by BuildingDiorama) + the kit atlas at 1x
+ * half-res (the embedded glb atlas, never upscaled). Overview evicts full-res
+ * (decoded=0). The kit shells keep their half-res map in every camera mode. */
 
 export interface InsertedKit {
   propCount: number
@@ -306,9 +300,6 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
    * heightCache caches bbox dims so hidden shell geometry can be released. */
   const studyTextures: THREE.Texture[] = []
   const heightCache = new Map<StudyPropId, number>()
-  /* D6 focus residency: shell meshes (name->atlas key) + their embedded half-res
-   * map, and the lazily-loaded full-res focus textures (key->texture). */
-  const shellMeshes: { mesh: THREE.Mesh; key: string; halfMap: THREE.Texture | null }[] = []
   /* threejs-skills authored silhouette shapes (wingback ExtrudeGeometry / lamp
    * LatheGeometry) + collision proxies + contact shadows. */
   const authoredShapes: AuthoredProp[] = []
@@ -318,8 +309,6 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
   /* SPEC v1.1 R8: candlestick / ledger 3D UV proxies (not 2D cutouts). */
   const candlestickVisuals: { dispose: () => void }[] = []
   const ledgerProxies: { dispose: () => void }[] = []
-  const focusTextures = new Map<string, THREE.Texture>()
-  let focusActive = false
   const empty: InsertedStudyKit = {
     propCount: 0,
     glbBytes: 0,
@@ -387,8 +376,6 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
         studyTextures.push(mat.map)
         disposables.push(mat.map)
       }
-      const focusKey = FOCUS_MESH_KEY[mesh.name]
-      if (focusKey) shellMeshes.push({ mesh, key: focusKey, halfMap: mat.map ?? null })
     })
     /* place the whole glb group as a unit (internal composition baked in glb). */
     opts.scene.remove(kit.scene)
@@ -412,10 +399,6 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
         shell.geometry.dispose()
         kit.scene.add(authored.group)
         authoredShapes.push(authored)
-        const idx = shellMeshes.findIndex((s) => s.mesh === shell)
-        const first = authored.group.getObjectByName('wingBack') as THREE.Mesh
-        if (idx >= 0 && first)
-          shellMeshes[idx] = { mesh: first, key: 'wingback', halfMap: mat.map ?? null }
       }
     }
     if (pl.group === 'desk-lamp') {
@@ -433,10 +416,6 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
         shell.geometry.dispose()
         kit.scene.add(authored.group)
         authoredShapes.push(authored)
-        const idx = shellMeshes.findIndex((s) => s.mesh === shell)
-        const shade = authored.group.getObjectByName('lampShade') as THREE.Mesh
-        if (idx >= 0 && shade)
-          shellMeshes[idx] = { mesh: shade, key: 'lamp', halfMap: mat.map ?? null }
       }
     }
   }
@@ -571,53 +550,13 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
 
   const measureHeightM = (prop: StudyPropId): number => heightCache.get(prop) ?? 0
 
-  /* D6 full-res focus residency: swap shell maps to the signed-off full-res atlas
-   * at focus (material detail), revert to the embedded half-res at overview. */
-  const loadFocusTexture = (key: string): Promise<THREE.Texture> =>
-    new Promise((resolve, reject) => {
-      new THREE.TextureLoader().load(
-        `/diorama/kit-study/focus/atlas-${key}.png`,
-        (t) => {
-          t.flipY = false /* glTF UV convention (matches regen per-face UV) */
-          t.colorSpace = THREE.SRGBColorSpace
-          resolve(t)
-        },
-        undefined,
-        reject,
-      )
-    })
-  const setFocusResidency = async (focus: boolean): Promise<void> => {
-    if (focus === focusActive || shellMeshes.length === 0) return
-    focusActive = focus
-    if (focus) {
-      const keys = [...new Set(shellMeshes.map((s) => s.key))]
-      await Promise.all(
-        keys.map(async (key) => {
-          if (!focusTextures.has(key)) {
-            const t = await loadFocusTexture(key)
-            focusTextures.set(key, t)
-            opts.registerTexture?.(t)
-            studyTextures.push(t)
-            disposables.push(t)
-          }
-        }),
-      )
-      for (const s of shellMeshes) {
-        const mat = s.mesh.material as THREE.MeshBasicMaterial
-        const t = focusTextures.get(s.key)
-        if (t) {
-          mat.map = t
-          mat.needsUpdate = true
-        }
-      }
-    } else {
-      for (const s of shellMeshes) {
-        const mat = s.mesh.material as THREE.MeshBasicMaterial
-        mat.map = s.halfMap
-        mat.needsUpdate = true
-      }
-    }
-  }
+  /* SPEC v1.2 F2: the kit atlas stays at 1x half-res (the embedded glb map) in
+   * every camera mode — the former D6 nearest-x2 full-res focus swap is retired
+   * (it pushed gpuInfo textureBytes to 38.01MiB > the 36MiB sub-cap). Focus
+   * material detail comes from the focused room strips full-res (studyAlbedo,
+   * BuildingDiorama-owned); overview evicts full-res (decoded=0). Kept as a no-op
+   * so the BuildingDiorama camera-mode call site stays stable. */
+  const setFocusResidency = async (_focus: boolean): Promise<void> => {}
 
   return {
     propCount: placed.length,

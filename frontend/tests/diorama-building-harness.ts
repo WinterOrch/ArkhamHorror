@@ -126,6 +126,7 @@ void bootStaging()
   lastPromoteTotalMs: () => dioramaRef.value?.lastPromoteTotalMs() ?? 0,
   transitionConfigMs: () => dioramaRef.value?.transitionConfigMs() ?? 0,
   gpuInfo: () => dioramaRef.value?.gpuInfo() ?? null,
+  gpuTextureBreakdown: () => dioramaRef.value?.gpuTextureBreakdown() ?? [],
   frameStats: () => dioramaRef.value?.frameStats() ?? null,
   mode: () => dioramaRef.value?.mode() ?? 'paused',
   rafCount: () => dioramaRef.value?.rafCount() ?? 0,

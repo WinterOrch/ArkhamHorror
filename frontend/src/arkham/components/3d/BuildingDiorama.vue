@@ -139,8 +139,10 @@ async function setCameraMode(mode: CameraMode, room?: RoomKey) {
   await rig.setMode(mode, room)
   cameraMode.value = rig.mode
   fogDirty = true
-  /* WP25-10 ⑤ D6: focus swaps the study shells to the full-res atlas; overview
-   * reverts to the embedded half-res (then evicts for decoded=0). */
+  /* SPEC v1.2 F2 (retires D6 nearest-x2 kit focus swap): focus residency = the
+   * focused room strips full-res (studyAlbedo below) + the kit atlas at 1x half-res
+   * (setFocusResidency is now a no-op; the kit never upscales). Overview evicts the
+   * full-res room-board textures for decoded=0. gpuInfo textureBytes sub-cap 36MiB. */
   await studyKit?.setFocusResidency(mode === 'focus')
   if (mode === 'overview') evictAllTextures() /* overview decoded = 0 */
 }
@@ -363,6 +365,7 @@ defineExpose({
   lastPromoteTotalMs: () => lastPromoteTotalMs,
   transitionConfigMs: () => 270,
   gpuInfo: () => engine.value?.gpuInfo() ?? null,
+  gpuTextureBreakdown: () => engine.value?.gpuTextureBreakdown() ?? [],
   frameStats: () => engine.value?.frameStats() ?? null,
   mode: () => engine.value?.currentMode ?? 'paused',
   rafCount: () => engine.value?.rafCallbackCount ?? 0,

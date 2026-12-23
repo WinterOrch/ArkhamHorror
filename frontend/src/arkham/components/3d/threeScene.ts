@@ -378,6 +378,22 @@ export class ThreeScene {
     }
   }
 
+  /* TEST-ONLY (F2 diagnosis): per-texture sub-ledger breakdown. */
+  gpuTextureBreakdown(): { w: number; h: number; bytes: number; uuid: string }[] {
+    const out: { w: number; h: number; bytes: number; uuid: string }[] = []
+    for (const tex of this.textureRegistry) {
+      const img = tex.image as { width?: number; height?: number } | null
+      if (img?.width && img?.height)
+        out.push({
+          w: img.width,
+          h: img.height,
+          bytes: Math.round(img.width * img.height * 4 * 1.333),
+          uuid: tex.uuid.slice(0, 8),
+        })
+    }
+    return out.sort((a, b) => b.bytes - a.bytes)
+  }
+
   /* ---- disposal ---- */
   dispose(): void {
     if (this.disposed) return

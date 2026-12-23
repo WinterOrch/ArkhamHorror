@@ -90,6 +90,45 @@ test('camera: focus transition config 240-300ms, truck clamped (no scroll-jack)'
   })
 })
 
+test('F2 focus texture sub-cap: focus textureBytes <=36MiB, kit atlas 1x half-res, overview decoded=0', async ({
+  page,
+}) => {
+  /* SPEC v1.2 F2 (VERDICT-SCENE-SPEC-v12): the retired D6 nearest-x2 kit focus
+   * swap pushed focus textureBytes to 38.01MiB > the 36MiB sub-cap. Focus now
+   * keeps the kit atlas at 1x half-res; room strips full-res carry detail. */
+  await page.evaluate(() =>
+    window.__dioramaBuilding.setLocations({ s: { cardCode: 'c01111', revealed: true } }),
+  )
+  await page.evaluate(() => window.__dioramaBuilding.setCameraMode('focus', 'study'))
+  await page.waitForTimeout(900)
+  const focus = await page.evaluate(() => window.__dioramaBuilding.gpuInfo())
+  const SUB_CAP = 36 * 1024 * 1024
+  expect(
+    focus.textureBytes,
+    `focus textureBytes ${focus.textureBytes} <= 36MiB`,
+  ).toBeLessThanOrEqual(SUB_CAP)
+  expect(focus.withinCap, 'focus withinCap (texture sub-cap + GPU hard cap + RT)').toBe(true)
+  /* no nearest-x2 kit focus textures resident (bookcase 1024x1536 / desk 1280x960
+   * / wingback 1024x1024 were the retired D6 focus upscales). */
+  const bd = await page.evaluate(() => window.__dioramaBuilding.gpuTextureBreakdown())
+  const upscaled = bd.filter(
+    (t) =>
+      (t.w === 1024 && t.h === 1536) ||
+      (t.w === 1280 && t.h === 960) ||
+      (t.w === 1024 && t.h === 1024),
+  )
+  expect(upscaled, 'no nearest-x2 kit focus textures').toEqual([])
+  /* overview return evicts full-res room boards -> decoded=0, sub-cap held. */
+  await page.evaluate(() => window.__dioramaBuilding.setCameraMode('overview'))
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => window.__dioramaBuilding.decodedBytes())).toBe(0)
+  const ov = await page.evaluate(() => window.__dioramaBuilding.gpuInfo())
+  expect(ov.textureBytes, `overview textureBytes ${ov.textureBytes} <= 36MiB`).toBeLessThanOrEqual(
+    SUB_CAP,
+  )
+  expect(ov.withinCap).toBe(true)
+})
+
 test('<=2 texture eviction: promote 3 rooms keeps <=2 (LRU), overview evicts all', async ({
   page,
 }) => {
