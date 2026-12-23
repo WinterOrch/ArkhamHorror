@@ -36,13 +36,19 @@ export interface ShellStrips {
   facade: THREE.Texture
   clapboard: THREE.Texture
   seal: THREE.Texture
+  /* SPEC v1.3 pins60: rail-door picture-rail / door-trim albedo (600x10). */
+  rail: THREE.Texture
   dispose: () => void
 }
 const SHELL_STRIP_URLS = {
-  roof: '/diorama/shell-strips/roof.png',
+  /* SPEC v1.3 pins60 (bake-v13 T1 wobble/T2 grain): roof-shingle + clapboard
+   * rebound to the pal32 AVIF masters (frozen UV periods unchanged). facade/seal
+   * carry (not in pins60). */
+  roof: '/diorama/v13/roof-shingle-albedo.avif',
   facade: '/diorama/shell-strips/facade.png',
-  clapboard: '/diorama/shell-strips/clapboard.png',
+  clapboard: '/diorama/v13/clapboard-albedo.avif',
   seal: '/diorama/shell-strips/seal.png',
+  rail: '/diorama/v13/rail-door-albedo.avif',
 }
 export async function loadShellStrips(
   registerTexture: (t: THREE.Texture) => void,
@@ -65,18 +71,20 @@ export async function loadShellStrips(
         reject,
       )
     })
-  const [roof, facade, clapboard, seal] = await Promise.all([
+  const [roof, facade, clapboard, seal, rail] = await Promise.all([
     load(SHELL_STRIP_URLS.roof),
     load(SHELL_STRIP_URLS.facade),
     load(SHELL_STRIP_URLS.clapboard),
     load(SHELL_STRIP_URLS.seal),
+    load(SHELL_STRIP_URLS.rail),
   ])
-  const all = [roof, facade, clapboard, seal]
+  const all = [roof, facade, clapboard, seal, rail]
   return {
     roof,
     facade,
     clapboard,
     seal,
+    rail,
     dispose: () =>
       all.forEach((t) => {
         unregisterTexture(t)
@@ -208,10 +216,16 @@ function openingsFor(room: HouseRoom): WallOpening[] {
   return out
 }
 
-function revealedVolume(room: HouseRoom, studyAlbedo?: StudyAlbedo): RoomVolume {
-  /* WP25-10 ④: only the study binds the D9 wall/ceiling/floor albedo; other
-   * revealed rooms keep the generic color-mix shell. R7: true openings + glass. */
-  const shell = buildRoomShell(room.key === 'study' ? studyAlbedo : undefined, openingsFor(room))
+function revealedVolume(
+  room: HouseRoom,
+  studyAlbedo?: StudyAlbedo,
+  roomAlbedos?: Record<string, StudyAlbedo>,
+): RoomVolume {
+  /* WP25-10 ④ + SPEC v1.3 pins60 T3/T4: the study binds the D9 wall/ceiling/floor
+   * albedo; the other revealed rooms bind their per-room back-wall master (shared
+   * wainscot/ceiling/floor). R7: true openings + glass. */
+  const albedo = room.key === 'study' ? studyAlbedo : roomAlbedos?.[room.key]
+  const shell = buildRoomShell(albedo, openingsFor(room))
   shell.group.position.set(room.cx, room.floorY, 0)
   return { key: room.key, state: 'revealed', group: shell.group, dispose: shell.dispose }
 }
@@ -221,8 +235,9 @@ function volumeFor(
   state: RoomState,
   studyAlbedo?: StudyAlbedo,
   strips?: ShellStrips,
+  roomAlbedos?: Record<string, StudyAlbedo>,
 ): RoomVolume {
-  if (state === 'revealed') return revealedVolume(room, studyAlbedo)
+  if (state === 'revealed') return revealedVolume(room, studyAlbedo, roomAlbedos)
   if (state === 'unrevealed-in-play') return blackVolume(room)
   return sealedVolume(room, strips)
 }
@@ -236,7 +251,11 @@ export interface HouseAssembly {
   /* D4 FLOOR/WALL-BIND: the landscape shell reveals the study POST-mount
    * (setGame fixture); the albedo/strips load after buildHouse, so the assembly
    * must accept them later and rebuild the study room shell with the bake. */
-  setStudyAlbedo: (albedo?: StudyAlbedo, strips?: ShellStrips) => void
+  setStudyAlbedo: (
+    albedo?: StudyAlbedo,
+    strips?: ShellStrips,
+    roomAlbedos?: Record<string, StudyAlbedo>,
+  ) => void
   dispose: () => void
 }
 
@@ -244,6 +263,7 @@ export function buildHouse(
   states: Record<RoomKey, RoomState>,
   studyAlbedo?: StudyAlbedo,
   strips?: ShellStrips,
+  roomAlbedos?: Record<string, StudyAlbedo>,
 ): HouseAssembly {
   const group = new THREE.Group()
   const disposables: { dispose: () => void }[] = []
@@ -251,9 +271,10 @@ export function buildHouse(
   /* mutable refs so setStudyAlbedo (post-mount landscape reveal) rebinds. */
   let albedoRef = studyAlbedo
   let stripsRef = strips
+  let backwallsRef = roomAlbedos
 
   for (const room of HOUSE_ROOMS) {
-    const vol = volumeFor(room, states[room.key], albedoRef, stripsRef)
+    const vol = volumeFor(room, states[room.key], albedoRef, stripsRef, backwallsRef)
     rooms[room.key] = vol
     /* WP25-8: tag the room volume so a raycast hit resolves to its room key. */
     vol.group.userData.roomKey = room.key
@@ -375,6 +396,10 @@ export function buildHouse(
   const trimMat2 = new THREE.MeshBasicMaterial({
     color: tokenColor('color-mix(in srgb, var(--ink) 60%, var(--stamp-oxide) 40%)'),
   })
+  /* SPEC v1.3 pins60: picture rail binds the rail-door albedo (600x10 strip);
+   * baseboard / water table keep the procedural ink-oxide trim color. */
+  const railMat = strips?.rail ? new THREE.MeshBasicMaterial({ map: strips.rail }) : trimMat2
+  if (railMat !== trimMat2) disposables.push(railMat)
   const wz = WALL_PLACEMENTS.wallZ + WALL_PLACEMENTS.stripDepth / 2 + 0.06
   for (const room of HOUSE_ROOMS) {
     /* SPEC v1.1 R7/A2: rail strip breaks at window x±0.40 / door x±0.45 (per
@@ -388,25 +413,30 @@ export function buildHouse(
     if (dx !== undefined) railBreaks.push([room.cx + dx - 0.45, room.cx + dx + 0.45])
     const baseBreaks: [number, number][] =
       dx !== undefined ? [[room.cx + dx - 0.45, room.cx + dx + 0.45]] : []
-    const emit = (y: number, h: number, breaks: [number, number][]) => {
+    const emit = (
+      y: number,
+      h: number,
+      breaks: [number, number][],
+      mat: THREE.Material = trimMat2,
+    ) => {
       const bs = breaks.slice().sort((a, b) => a[0] - b[0])
       let cur = x0
       for (const [b0, b1] of bs) {
         if (b0 > cur) {
           const g = box(b0 - cur, h, WALL_PLACEMENTS.stripDepth, (cur + b0) / 2, y, wz)
-          group.add(new THREE.Mesh(g, trimMat2))
+          group.add(new THREE.Mesh(g, mat))
           disposables.push(g)
         }
         cur = Math.max(cur, b1)
       }
       if (x1 > cur) {
         const g = box(x1 - cur, h, WALL_PLACEMENTS.stripDepth, (cur + x1) / 2, y, wz)
-        group.add(new THREE.Mesh(g, trimMat2))
+        group.add(new THREE.Mesh(g, mat))
         disposables.push(g)
       }
     }
     emit(room.floorY + SHELL.baseboard / 2, SHELL.baseboard, baseBreaks)
-    emit(room.floorY + SHELL.railH, 0.06, railBreaks)
+    emit(room.floorY + SHELL.railH, 0.06, railBreaks, railMat)
   }
   const waterGeo = box(spanW + 0.4, 0.18, WALL_PLACEMENTS.stripDepth, midX, 0.09, wz)
   group.add(new THREE.Mesh(waterGeo, trimMat2))
@@ -486,7 +516,7 @@ export function buildHouse(
     group.remove(old.group)
     old.dispose()
     const room = HOUSE_ROOMS.find((r) => r.key === key)!
-    const vol = volumeFor(room, state, albedoRef, stripsRef)
+    const vol = volumeFor(room, state, albedoRef, stripsRef, backwallsRef)
     rooms[key] = vol
     vol.group.userData.roomKey = key
     group.add(vol.group)
@@ -497,9 +527,14 @@ export function buildHouse(
     rooms,
     decodedBytes: 0,
     setRoomState,
-    setStudyAlbedo: (albedo?: StudyAlbedo, strips?: ShellStrips) => {
+    setStudyAlbedo: (
+      albedo?: StudyAlbedo,
+      strips?: ShellStrips,
+      roomAlbedos?: Record<string, StudyAlbedo>,
+    ) => {
       albedoRef = albedo
       stripsRef = strips
+      if (roomAlbedos) backwallsRef = roomAlbedos
     },
     dispose: () => {
       Object.values(rooms).forEach((r) => r.dispose())

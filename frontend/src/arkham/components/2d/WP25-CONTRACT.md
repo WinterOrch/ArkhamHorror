@@ -768,3 +768,26 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - smoke **132/0**（building21/kit37/rig16/landscape20/fog16/fullframe2/3d-spike18・+T6/T8 二测试 ×2 forms）；focus gpu textureBytes**18621066**/total**28436106**/withinCap**true**/textures28/decoded0。
 - FULLFRAME 证据腿 23 keys sha256 manifest **0 mismatch**（fullframe spec 6 + kit/study/landscape/lita 9 regen + poster bake）。
 - **pins60 rebind 候 t1g**（strips/kit masters T1–T5 bake 另包）；氛围目视（ego+acceptor）入 SO-O art/materials/scene 复评 ≥2/3 候冻版执行毕。
+
+## SPEC v1.3 附录 A 增补（二）— pins60 strips/背墙 rebind + T6 F6 冻参（rebind 分段・kit 六件候 pins61）
+
+**rebind 分段令（t6）**：strips/背墙==pins60（`rebind-pins-turn60.json`・16 masters・t1g turn16 bake-v13）先 rebind + T6/T7/T8 几何（`volume-light-params-F6.json`）；**kit 六件候 pins61（t1g derive5）到后同包或次包**。本包 rebind 10 件（5 backwall + floor-plank/roof-shingle/clapboard/rail-door + letter-scatter）；kit-desk/wingback/bookcase/lamp/ledger/inkwell 承 pins59 F1（atlasF1承 note：bake-v13 kit masters = elevation albedo sources for t14 UV-proxy/rebind per §17，候 pins61）。
+
+### pins60 rebind（public/diorama/v13/・10/10 albedoSha MATCH）
+- **5 per-room backwall**（600x380・T3 五房色板/T4 纹样）：backwall-study/hallway/attic/cellar/parlor-albedo.avif。study 承 via `STUDY_ALBEDO_URLS.wallpaper`；余四房 via `ROOM_BACKWALL_URLS` + `loadRoomAlbedos`（shared wainscot/ceiling/floor・single dispose・per-room StudyAlbedo.dispose no-op）→ `buildHouse/setStudyAlbedo` optional `roomAlbedos` param → `revealedVolume` per-room（study→studyAlbedo/other→roomAlbedos[key]）。BuildingDiorama mount load + watch rebind + dispose。
+- **roof-shingle**（600x262）→`SHELL_STRIP_URLS.roof`；**clapboard**（600x200）→`clapboard`；**floor-plank**（600x200）→`STUDY_ALBEDO_URLS.floor`；**rail-door**（600x10）→`ShellStrips.rail` + picture-rail `railMat`（baseboard/water table 承 procedural ink-oxide）。facade/seal/wainscot/ceiling 承（not in pins60）。
+- **letter-scatter**（200x120 albedo+mask）→insertStudyKit desk-top flat cutout（PlaneGeometry 0.30x0.18・alphaTest0.5・depthWrite:true・flipY=true・desk y0.752・name letter-scatter・shell blacklist 承）。
+- **frozen UV periods unchanged**（bake-v13 rules）→UV tiling 常数承（floor/clapboard dims 改但 period frozen）。pal32 零新增 hex（newHexAfter 0/10）・σ PASS（inkwell micro n-floor exempt）・meanL≤0.55 revealed。
+
+### T6 F6 冻参 rework（volume-light-params-F6.json・revealed study practical ONLY・revealGate）
+- **lightCone**：frustum `CylinderGeometry(radiusTop0.02, radiusBottom0.16, H0.6, radial12, open)` **24 tris**（非 full cone）・apex shade mouth y1.0 axis−Y・**cream/ochre alpha ramp**（opaque apex→transparent base）・texture-free unlit ShaderMaterial（vertical alpha mix(0.03,0.30,vY)・零 decoded bytes）・castShadow false。
+- **flame**：single four-sided pyramid (tetra) `ConeGeometry(0.05,0.12,4,open)` **4 tris**・ochre/cream・idle static。draft「3 错频」realized as 3 sine phases on single tetra scale axes（fits 30-tris budget）。
+- **halo**：plane disc `PlaneGeometry(0.3,0.3)` **2 tris**・alpha0.25 ochre・+Z。
+- **total 30 rendered tris == 30/room cap**（study total **1752 ≤ 8000**）；budget lightCountMax2・shadowMap forbidden（RT≤2MB）・idle static（ambient red-line/reduced-motion）。flicker interact/beat one-shot gsap fill-none self-reset。
+- TEST-ONLY：kit `studyVolumeLightTris`(30)/`studyFlickerVolumeLight`/`studyVolumeLightFlameScales`(1 tetra)；T6 test idle.length1。
+
+### 闸（pins60/F6 包・baseline 无新失败）
+- unit **473/466/7** · tc **5** · eslint **1+73** · fonts **177/2/11** · serif OK · C5 glb**154752**/staging**6737360**/allUvCellOk true（letter cutout 非 glb atlas・C5 staging 承）。
+- smoke **132/0**；focus/overview gpu textureBytes **25589990**（24.4MiB≤36MiB）/total **35405030**/withinCap **true**/textures **31**/decoded **0**（per-room backwall+letter+floor dims 增・仍≤帽）。
+- bundle **Game3D-BaZr1urY.js**（gz 待 final）・main zero three。FULLFRAME manifest **23/0**。
+- **kit 六件 rebind 候 pins61**；氛围目视（ego+acceptor）候冻版执行毕；**部署 HOLD 承**。

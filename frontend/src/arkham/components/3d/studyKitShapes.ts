@@ -401,50 +401,67 @@ export function buildVolumeLight(
   const group = new THREE.Group()
   group.name = 'volume-light'
   const disposables: { dispose: () => void }[] = []
-  const warm = tokenColor('color-mix(in srgb, var(--parchment-bright) 70%, var(--stamp-oxide))')
-  const lightMat = (opacity: number): THREE.MeshBasicMaterial => {
-    const m = new THREE.MeshBasicMaterial({
-      color: warm,
-      transparent: true,
-      opacity,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    })
-    disposables.push(m)
-    return m
-  }
-  /* banker-lamp warm cone: apex at the shade bottom, spreads down H0.60. */
-  const coneH = 0.6
-  const coneR = coneH * Math.tan((30 * Math.PI) / 180) /* 0.3464 (30deg half-angle) */
-  const coneGeo = new THREE.ConeGeometry(coneR, coneH, 4, 1, true) /* 4 tris, open */
-  const cone = new THREE.Mesh(coneGeo, lightMat(0.16))
-  const shadeY = 1.0 /* banker-lamp shade bottom (composition top 1.20) */
-  cone.position.set(lampPos[0], shadeY - coneH / 2, lampPos[2])
+  /* SPEC v1.3 F6 (volume-light-params-F6.json): revealed study practical ONLY
+   * (desk lamp + fireplace ember); unrevealed/sealed = no light/fire (revealGate,
+   * insertStudyKit A1). Zero dynamic light / shadow map forbidden; idle STATIC
+   * (ambient red-line / reduced-motion). Total 30 rendered tris <= 30/room. */
+  const ochre = tokenColor('color-mix(in srgb, var(--parchment-bright) 60%, var(--stamp-oxide))')
+  const cream = tokenColor('var(--parchment-bright)')
+  /* F6 lightCone: frustum radiusTop 0.02 / radiusBottom 0.16 / H 0.60, 12 radial
+   * segments x 2 = 24 tris (open). Apex (top r0.02) at the shade mouth, axis -Y.
+   * cream/ochre ALPHA RAMP (opaque apex -> transparent base), unlit. Texture-free
+   * vertical alpha via a minimal unlit ShaderMaterial (no decoded bytes). */
+  const coneGeo = new THREE.CylinderGeometry(0.02, 0.16, 0.6, 12, 1, true)
+  const coneMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    uniforms: { uColor: { value: new THREE.Color(ochre) } },
+    vertexShader:
+      'varying float vY; void main(){ vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader:
+      'uniform vec3 uColor; varying float vY; void main(){ float a = mix(0.03, 0.30, vY); gl_FragColor = vec4(uColor, a); }',
+  })
+  const cone = new THREE.Mesh(coneGeo, coneMat)
+  const shadeY = 1.0 /* banker-lamp shade mouth (composition top 1.20) */
+  cone.position.set(lampPos[0], shadeY - 0.3, lampPos[2])
   cone.name = 'lamp-cone'
   group.add(cone)
-  disposables.push(coneGeo)
-  /* fireplace 3 out-of-phase quadrilateral flame pyramids (4 tris each = 12). */
+  disposables.push(coneGeo, coneMat)
+  /* F6 flame: single four-sided pyramid (tetra) H0.12 base0.05, 4 tris (open),
+   * ochre/cream, idle static. The draft "3 out-of-phase" flicker is realized as 3
+   * sine phases on the single tetra scale axes (fits the 30-tris budget). */
   const flameGeo = new THREE.ConeGeometry(0.05, 0.12, 4, 1, true)
-  disposables.push(flameGeo)
-  const flames: THREE.Mesh[] = []
+  const flameMat = new THREE.MeshBasicMaterial({
+    color: cream,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  })
+  const flame = new THREE.Mesh(flameGeo, flameMat)
   const flameBaseY = 0.35 /* fireplace opening */
-  for (let i = 0; i < 3; i++) {
-    const f = new THREE.Mesh(flameGeo, lightMat(0.5))
-    f.position.set(fireplacePos[0] - 0.15 + i * 0.15, flameBaseY + 0.06, fireplacePos[2] + 0.13)
-    f.name = `flame-${i}`
-    group.add(f)
-    flames.push(f)
-  }
-  /* circular warm halo r0.15 (8 tris), facing +Z at the flame centre. */
-  const haloGeo = new THREE.CircleGeometry(0.15, 8)
-  const halo = new THREE.Mesh(haloGeo, lightMat(0.22))
+  flame.position.set(fireplacePos[0], flameBaseY + 0.06, fireplacePos[2] + 0.13)
+  flame.name = 'flame-0'
+  group.add(flame)
+  disposables.push(flameGeo, flameMat)
+  /* F6 halo: plane disc r0.15 (0.3x0.3 quad) = 2 tris, alpha 0.25 ochre, +Z. */
+  const haloGeo = new THREE.PlaneGeometry(0.3, 0.3)
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: ochre,
+    transparent: true,
+    opacity: 0.25,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  })
+  const halo = new THREE.Mesh(haloGeo, haloMat)
   halo.position.set(fireplacePos[0], flameBaseY + 0.06, fireplacePos[2] + 0.14)
   halo.name = 'fire-halo'
   group.add(halo)
-  disposables.push(haloGeo)
-  const tris = 4 + 3 * 4 + 8 /* 24 rendered tris <= 30/room */
-  /* idle STATIC; flicker = one-shot (3 out-of-phase sine scales, decaying),
-   * fill-none self-delete (scales reset to 1 on complete; tween killed). */
+  disposables.push(haloGeo, haloMat)
+  const tris = 24 + 4 + 2 /* 30 rendered tris == 30/room cap (F6 budget) */
+  /* idle STATIC; flicker = interact/beat ONE-SHOT (3 out-of-phase sine scales on
+   * the single tetra, decaying), fill-none self-delete (scale reset 1; tween kill). */
   let flickerTween: gsap.core.Tween | null = null
   const flicker = (): void => {
     flickerTween?.kill()
@@ -454,16 +471,14 @@ export function buildVolumeLight(
       duration: 0.6,
       ease: 'none',
       onUpdate: () => {
-        for (let i = 0; i < 3; i++) {
-          const phase = (i * 2 * Math.PI) / 3
-          const decay = 1 - st.t
-          const sx = 1 + 0.25 * Math.sin(st.t * Math.PI * 4 + phase) * decay
-          const sy = 1 + 0.3 * Math.sin(st.t * Math.PI * 5 + phase) * decay
-          flames[i].scale.set(sx, sy, sx)
-        }
+        const decay = 1 - st.t
+        const sx = 1 + 0.25 * Math.sin(st.t * Math.PI * 4) * decay
+        const sy = 1 + 0.3 * Math.sin(st.t * Math.PI * 5 + (2 * Math.PI) / 3) * decay
+        const sz = 1 + 0.25 * Math.sin(st.t * Math.PI * 4 + (4 * Math.PI) / 3) * decay
+        flame.scale.set(sx, sy, sz)
       },
       onComplete: () => {
-        for (const f of flames) f.scale.set(1, 1, 1)
+        flame.scale.set(1, 1, 1)
         flickerTween = null
       },
     })

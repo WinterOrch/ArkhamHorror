@@ -294,6 +294,7 @@ createApp(Stage).mount('#app')
         m.name !== 'candlestick' &&
         m.name !== 'candle' &&
         m.name !== 'ledgerProxy' &&
+        m.name !== 'letter-scatter' &&
         m.name !== 'lamp-cone' &&
         m.name !== 'fire-halo' &&
         !m.name.startsWith('flame-') &&

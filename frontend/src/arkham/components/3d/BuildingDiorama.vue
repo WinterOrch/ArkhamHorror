@@ -17,7 +17,7 @@ import {
   type HouseAssembly,
   type ShellStrips,
 } from './buildingAssembly'
-import { loadStudyAlbedo, type StudyAlbedo } from './roomShell'
+import { loadStudyAlbedo, loadRoomAlbedos, type StudyAlbedo, type RoomAlbedoMap } from './roomShell'
 import { CameraRig, type CameraMode } from './cameraRig'
 import { buildPaperDoll, type PaperDoll } from './PaperDoll3D'
 import { addContactShadow } from './studyKitShapes'
@@ -64,6 +64,8 @@ let studyKit: InsertedStudyKit | null = null
  * textures persist across study room-state rebuilds (setRoomState). */
 let studyAlbedo: StudyAlbedo | null = null
 let shellStrips: ShellStrips | null = null
+/* SPEC v1.3 pins60 T3/T4: per-room back-wall albedo (non-study revealed rooms). */
+let roomAlbedos: RoomAlbedoMap | null = null
 let lastDisposeInfo: { textures: number; geometries: number } | null = null
 let lastPromoteMs = 0
 let lastPromoteTotalMs = 0
@@ -224,7 +226,17 @@ onMounted(async () => {
       (t) => e.registerTexture(t),
       (t) => e.unregisterTexture(t),
     )
-    house = buildHouse(states(), studyAlbedo ?? undefined, shellStrips ?? undefined)
+    /* SPEC v1.3 pins60: per-room back-wall albedo (hallway/attic/cellar/parlor). */
+    roomAlbedos = await loadRoomAlbedos(
+      (t) => e.registerTexture(t),
+      (t) => e.unregisterTexture(t),
+    )
+    house = buildHouse(
+      states(),
+      studyAlbedo ?? undefined,
+      shellStrips ?? undefined,
+      roomAlbedos?.rooms,
+    )
     e.scene.add(house.group)
     textures = new TextureRoomManager((t) => e.registerTexture(t))
     rig = new CameraRig(e.camera, e)
@@ -278,7 +290,7 @@ watch(
         (t) => e.registerTexture(t),
         (t) => e.unregisterTexture(t),
       )
-      house.setStudyAlbedo(studyAlbedo ?? undefined, shellStrips ?? undefined)
+      house.setStudyAlbedo(studyAlbedo ?? undefined, shellStrips ?? undefined, roomAlbedos?.rooms)
     }
     for (const key of Object.keys(s) as RoomKey[]) house.setRoomState(key, s[key])
     /* WP25-10 ⑦: study revealed post-mount (landscape setGame) -> insert kit. */
@@ -295,6 +307,7 @@ onBeforeUnmount(() => {
   studyKit?.dispose()
   studyAlbedo?.dispose()
   shellStrips?.dispose()
+  roomAlbedos?.dispose()
   doll?.dispose()
   charContactShadow?.dispose()
   charContactShadow = null

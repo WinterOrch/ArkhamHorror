@@ -544,6 +544,44 @@ export async function insertStudyKit(opts: InsertStudyKitOptions): Promise<Inser
       }
     }
   }
+  /* SPEC v1.3 pins60: letter-scatter desk-top cutout (200x120 albedo+mask, flat
+   * on the desk surface; alphaTest hard cutout, depthWrite:true, flipY=true). */
+  const letterLoader = new THREE.TextureLoader()
+  const loadLetterTex = (url: string, srgb: boolean): Promise<THREE.Texture> =>
+    new Promise((resolve, reject) => {
+      letterLoader.load(
+        url,
+        (t) => {
+          t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
+          t.flipY = true
+          opts.registerTexture?.(t)
+          studyTextures.push(t)
+          disposables.push(t)
+          resolve(t)
+        },
+        undefined,
+        reject,
+      )
+    })
+  const [letterAlbedo, letterMask] = await Promise.all([
+    loadLetterTex('/diorama/v13/letter-scatter-albedo.avif', true),
+    loadLetterTex('/diorama/v13/letter-scatter-mask.avif', false),
+  ])
+  const letterGeo = new THREE.PlaneGeometry(0.3, 0.18)
+  const letterMat = new THREE.MeshBasicMaterial({
+    map: letterAlbedo,
+    alphaMap: letterMask,
+    alphaTest: 0.5,
+    transparent: false,
+    depthWrite: true,
+  })
+  const letter = new THREE.Mesh(letterGeo, letterMat)
+  letter.rotation.x = -Math.PI / 2
+  letter.position.set(-1.2, 0.752, -0.9)
+  letter.name = 'letter-scatter'
+  group.add(letter)
+  disposables.push(letterGeo, letterMat)
+
   /* SPEC v1.3 T6: geometric volume light into the revealed study (banker-lamp
    * warm cone + fireplace 3 flame pyramids + halo; idle static, <=30 tris). */
   const lampPl = layout.find((p) => p.group === 'desk-lamp')

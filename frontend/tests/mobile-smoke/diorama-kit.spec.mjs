@@ -234,9 +234,9 @@ test('SPEC v1.3 T6: volume light <=30 tris/room, idle static, flicker one-shot s
   const tris = await page.evaluate(() => window.__dioramaKit.studyVolumeLightTris())
   expect(tris, `volume light ${tris} tris > 0`).toBeGreaterThan(0)
   expect(tris, `volume light ${tris} tris <= 30/room`).toBeLessThanOrEqual(30)
-  /* idle STATIC (rAF0 red line): 3 flame scales all 1 before any flicker. */
+  /* idle STATIC (rAF0 red line): F6 single flame tetra scale 1 before flicker. */
   const idle = await page.evaluate(() => window.__dioramaKit.studyVolumeLightFlameScales())
-  expect(idle.length, '3 flame pyramids').toBe(3)
+  expect(idle.length, 'F6 single flame tetra').toBe(1)
   for (const s of idle)
     expect(
       s.every((v) => Math.abs(v - 1) < 1e-6),

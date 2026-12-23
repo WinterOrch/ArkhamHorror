@@ -66,11 +66,25 @@ export interface StudyAlbedo {
 }
 
 export const STUDY_ALBEDO_URLS = {
-  wallpaper: '/diorama/study-albedo/wallpaper.png',
+  /* SPEC v1.3 pins60 (bake-v13 T3 per-room palette/T4 pattern): study back wall
+   * = backwall-study; floor = floor-plank (frozen UV periods unchanged). wainscot/
+   * ceiling carry (not in pins60). */
+  wallpaper: '/diorama/v13/backwall-study-albedo.avif',
   wainscot: '/diorama/study-albedo/wainscot.png',
   ceiling: '/diorama/study-albedo/ceiling.png',
-  floor: '/diorama/study-albedo/floor.png',
+  floor: '/diorama/v13/floor-plank-albedo.avif',
 } as const
+
+/* SPEC v1.3 pins60 T3/T4: per-room back-wall albedo (five narrative palettes).
+ * study carries via STUDY_ALBEDO_URLS.wallpaper; the other four revealed rooms
+ * bind their own back-wall master (wainscot/ceiling/floor shared). */
+export const ROOM_BACKWALL_URLS: Record<string, string> = {
+  study: '/diorama/v13/backwall-study-albedo.avif',
+  hallway: '/diorama/v13/backwall-hallway-albedo.avif',
+  attic: '/diorama/v13/backwall-attic-albedo.avif',
+  cellar: '/diorama/v13/backwall-cellar-albedo.avif',
+  parlor: '/diorama/v13/backwall-parlor-albedo.avif',
+}
 
 /* strip physical tile widths in metres (single source for UV tiling, derived
  * from the D9 texture pattern counts x the scale-ruler period targets, t1c
@@ -120,6 +134,59 @@ export async function loadStudyAlbedo(
     wainscot,
     ceiling,
     floor,
+    dispose: () =>
+      all.forEach((t) => {
+        unregisterTexture(t)
+        t.dispose()
+      }),
+  }
+}
+
+/* SPEC v1.3 pins60 T3/T4: per-room back-wall albedo map for the four non-study
+ * revealed rooms (hallway/attic/cellar/parlor). Each binds its own back-wall
+ * master; wainscot/ceiling/floor are shared (loaded once). The study carries via
+ * loadStudyAlbedo. The map owns texture dispose; per-room StudyAlbedo.dispose is
+ * a no-op (roomShell disposes materials/geometry, the map disposes textures). */
+export interface RoomAlbedoMap {
+  rooms: Record<string, StudyAlbedo>
+  dispose: () => void
+}
+
+export async function loadRoomAlbedos(
+  registerTexture: (t: THREE.Texture) => void,
+  unregisterTexture: (t: THREE.Texture) => void,
+): Promise<RoomAlbedoMap> {
+  const loader = new THREE.TextureLoader()
+  const load = (url: string): Promise<THREE.Texture> =>
+    new Promise((resolve, reject) => {
+      loader.load(
+        url,
+        (t) => {
+          t.wrapS = THREE.RepeatWrapping
+          t.wrapT = THREE.RepeatWrapping
+          t.colorSpace = THREE.SRGBColorSpace
+          t.flipY = true
+          registerTexture(t)
+          resolve(t)
+        },
+        undefined,
+        reject,
+      )
+    })
+  const [wainscot, ceiling, floor] = await Promise.all([
+    load(STUDY_ALBEDO_URLS.wainscot),
+    load(STUDY_ALBEDO_URLS.ceiling),
+    load(STUDY_ALBEDO_URLS.floor),
+  ])
+  const keys = Object.keys(ROOM_BACKWALL_URLS).filter((k) => k !== 'study')
+  const backwalls = await Promise.all(keys.map((k) => load(ROOM_BACKWALL_URLS[k])))
+  const all = [wainscot, ceiling, floor, ...backwalls]
+  const rooms: Record<string, StudyAlbedo> = {}
+  keys.forEach((k, i) => {
+    rooms[k] = { wallpaper: backwalls[i], wainscot, ceiling, floor, dispose: () => {} }
+  })
+  return {
+    rooms,
     dispose: () =>
       all.forEach((t) => {
         unregisterTexture(t)
