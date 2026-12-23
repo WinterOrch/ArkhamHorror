@@ -66,11 +66,12 @@ export interface StudyAlbedo {
 }
 
 export const STUDY_ALBEDO_URLS = {
-  /* SPEC v1.3 pins60 (bake-v13 T3 per-room palette/T4 pattern): study back wall
-   * = backwall-study; floor = floor-plank (frozen UV periods unchanged). wainscot/
-   * ceiling carry (not in pins60). */
+  /* SPEC v1.3.1 pins62 (bake-v131 calibration C1-C6): study back wall =
+   * backwall-study (full three-band master); floor = floor-plank. The wainscot
+   * plane samples the back-wall master lower section via UV y-range
+   * (WAINSCOT_FRAC) -> no separate wainscot.png (C3 convex value-step, no
+   * dot-grid). ceiling carries (not in pins62). */
   wallpaper: '/diorama/v13/backwall-study-albedo.avif',
-  wainscot: '/diorama/study-albedo/wainscot.png',
   ceiling: '/diorama/study-albedo/ceiling.png',
   floor: '/diorama/v13/floor-plank-albedo.avif',
 } as const
@@ -93,8 +94,15 @@ export const ROOM_BACKWALL_URLS: Record<string, string> = {
  * 30 boards -> 3.0m) x plank length 0.60m (6 rows -> 3.6m). The 3.00m generic
  * strip stays for the plain plaster ceiling. */
 const STRIP_W = 3.0
-const WALLPAPER_TILE_W = 1.5 /* 15 stripes x 0.10m period (C5-turn47 pin) */
-const WAINSCOT_TILE_W = 5.0 /* 10 panels x 0.50m panel width */
+/* SPEC v1.3.1 wainscot binding: the pins62 back-wall master is the full
+ * three-band facade 600x380 @200 = 3.00m wide x 1.90m. Tile widths match the
+ * master width (3.00m); frozen periods preserved (wallpaper stripe 0.10m =
+ * 30 stripes, wainscot panel 0.50m = 6 panels). The picture-rail splits the
+ * master at texture-v WAINSCOT_FRAC from the bottom (measured railY 178-179 /
+ * 380 across all 5 rooms): wainscot samples v[0,0.53], wallpaper v[0.53,1]. */
+const WALLPAPER_TILE_W = 3.0 /* master 600px = 30 stripes x 0.10m period */
+const WAINSCOT_TILE_W = 3.0 /* master 600px = 6 panels x 0.50m panel width */
+const WAINSCOT_FRAC = 0.53 /* picture-rail texture-v split (wainscot lower band) */
 const FLOOR_TILE_W = 3.0 /* 30 boards x 0.10m board width (C5-turn47 pin) */
 const FLOOR_TILE_D = 3.6 /* 6 rows x 0.60m board length (plank 0.10x0.60m) */
 const WAINSCOT_H = 0.9
@@ -122,13 +130,15 @@ export async function loadStudyAlbedo(
         reject,
       )
     })
-  const [wallpaper, wainscot, ceiling, floor] = await Promise.all([
+  const [wallpaper, ceiling, floor] = await Promise.all([
     load(STUDY_ALBEDO_URLS.wallpaper),
-    load(STUDY_ALBEDO_URLS.wainscot),
     load(STUDY_ALBEDO_URLS.ceiling),
     load(STUDY_ALBEDO_URLS.floor),
   ])
-  const all = [wallpaper, wainscot, ceiling, floor]
+  /* v1.3.1 wainscot binding: wainscot plane samples the back-wall master lower
+   * section via UV y-range (WAINSCOT_FRAC); wainscot === wallpaper texture. */
+  const wainscot = wallpaper
+  const all = [wallpaper, ceiling, floor]
   return {
     wallpaper,
     wainscot,
@@ -173,17 +183,24 @@ export async function loadRoomAlbedos(
         reject,
       )
     })
-  const [wainscot, ceiling, floor] = await Promise.all([
-    load(STUDY_ALBEDO_URLS.wainscot),
+  const [ceiling, floor] = await Promise.all([
     load(STUDY_ALBEDO_URLS.ceiling),
     load(STUDY_ALBEDO_URLS.floor),
   ])
   const keys = Object.keys(ROOM_BACKWALL_URLS).filter((k) => k !== 'study')
   const backwalls = await Promise.all(keys.map((k) => load(ROOM_BACKWALL_URLS[k])))
-  const all = [wainscot, ceiling, floor, ...backwalls]
+  const all = [ceiling, floor, ...backwalls]
   const rooms: Record<string, StudyAlbedo> = {}
   keys.forEach((k, i) => {
-    rooms[k] = { wallpaper: backwalls[i], wainscot, ceiling, floor, dispose: () => {} }
+    /* v1.3.1: per-room wainscot samples the room's own back-wall master lower
+     * section (UV y-range); wainscot === wallpaper texture. */
+    rooms[k] = {
+      wallpaper: backwalls[i],
+      wainscot: backwalls[i],
+      ceiling,
+      floor,
+      dispose: () => {},
+    }
   })
   return {
     rooms,
@@ -195,17 +212,20 @@ export async function loadRoomAlbedos(
   }
 }
 
-/* A plane whose UVs are scaled to tile a 3.00m strip across the surface metres. */
+/* A plane whose UVs are scaled to tile a strip across the surface metres.
+ * v1.3.1: y0 offsets the UV v-origin so a band can sample a sub-range of the
+ * back-wall master (wainscot lower [0,WAINSCOT_FRAC], wallpaper upper). */
 function albedoPlane(
   w: number,
   h: number,
   rx: number,
   ry: number,
   mat: THREE.Material,
+  y0 = 0,
 ): THREE.Mesh {
   const g = new THREE.PlaneGeometry(w, h)
   const uv = g.attributes.uv as THREE.BufferAttribute
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rx, uv.getY(i) * ry)
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rx, y0 + uv.getY(i) * ry)
   uv.needsUpdate = true
   return new THREE.Mesh(g, mat)
 }
@@ -219,6 +239,7 @@ function albedoHoledPlane(
   rx: number,
   ry: number,
   mat: THREE.Material,
+  y0 = 0,
 ): THREE.Mesh {
   const shape = new THREE.Shape()
   shape.moveTo(0, 0)
@@ -237,7 +258,10 @@ function albedoHoledPlane(
   }
   const g = new THREE.ShapeGeometry(shape)
   const uv = g.attributes.uv as THREE.BufferAttribute
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rx, uv.getY(i) * ry)
+  /* ShapeGeometry UVs are raw local position (0..w, 0..h); normalise by w/h so
+   * the plane tiles rx/ry times (matching albedoPlane), then offset v by y0 to
+   * sample the wallpaper upper sub-range of the back-wall master. */
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) / w) * rx, y0 + (uv.getY(i) / h) * ry)
   uv.needsUpdate = true
   return new THREE.Mesh(g, mat)
 }
@@ -380,6 +404,9 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
      * (no new runtime hex) so the white field settles to a 1930s cream. Wainscot /
      * floor brown stays untinted. */
     const creamTint = tokenColor('var(--parchment)')
+    /* v1.3.1: wainscot === wallpaper back-wall master texture; the wainscot
+     * plane samples its lower section via UV y-range (no cream tint, convex
+     * value-step). wallpaper upper section carries the cream tint. */
     const wainMat = new THREE.MeshBasicMaterial({ map: albedo.wainscot })
     const wallMat = new THREE.MeshBasicMaterial({ map: albedo.wallpaper, color: creamTint })
     const ceilMat = new THREE.MeshBasicMaterial({ map: albedo.ceiling, color: creamTint })
@@ -391,7 +418,8 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
     const rxFloor = W / FLOOR_TILE_W
     const ryFloor = ID / FLOOR_TILE_D
     const rxCE = W / STRIP_W
-    const ryWall = 1 /* strip height == band height -> no vertical stretch */
+    const ryWain = WAINSCOT_FRAC /* wainscot samples master lower v[0,0.53] */
+    const ryWall = 1 - WAINSCOT_FRAC /* wallpaper samples master upper v[0.53,1] */
     const ryCeil = ID / CEIL_STRIP_H
     const planes: THREE.Mesh[] = []
     const add = (m: THREE.Mesh): void => {
@@ -401,7 +429,7 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
     }
     /* back wall (inner face z = -D/2 + inset, facing +z). R7: wallpaper carries
      * true window holes; wainscot (0..0.9) sits below the window sill (0.9). */
-    const bw = albedoPlane(W, WAINSCOT_H, rxWainW, ryWall, wainMat)
+    const bw = albedoPlane(W, WAINSCOT_H, rxWainW, ryWain, wainMat, 0)
     bw.position.set(0, WAINSCOT_H / 2, BACK_Z + inset)
     add(bw)
     const wallHoles: { x: number; y: number; w: number; h: number }[] = []
@@ -411,24 +439,24 @@ export function buildRoomShell(albedo?: StudyAlbedo, openings: WallOpening[] = [
       const hy1 = Math.min(WALLPAPER_H, o.y + o.h / 2 - WAINSCOT_H)
       if (hy1 > hy0) wallHoles.push({ x: o.x - o.w / 2 + W / 2, y: hy0, w: o.w, h: hy1 - hy0 })
     }
-    const bp = albedoHoledPlane(W, WALLPAPER_H, wallHoles, rxWallW, ryWall, wallMat)
+    const bp = albedoHoledPlane(W, WALLPAPER_H, wallHoles, rxWallW, ryWall, wallMat, WAINSCOT_FRAC)
     bp.position.set(-W / 2, WAINSCOT_H, BACK_Z + inset)
     add(bp)
     /* left wall (inner face x = -W/2 + inset, facing +x) */
-    const lw = albedoPlane(ID, WAINSCOT_H, rxWainD, ryWall, wainMat)
+    const lw = albedoPlane(ID, WAINSCOT_H, rxWainD, ryWain, wainMat, 0)
     lw.rotation.y = Math.PI / 2
     lw.position.set(-W / 2 + inset, WAINSCOT_H / 2, ZC)
     add(lw)
-    const lp = albedoPlane(ID, WALLPAPER_H, rxWallD, ryWall, wallMat)
+    const lp = albedoPlane(ID, WALLPAPER_H, rxWallD, ryWall, wallMat, WAINSCOT_FRAC)
     lp.rotation.y = Math.PI / 2
     lp.position.set(-W / 2 + inset, WAINSCOT_H + WALLPAPER_H / 2, ZC)
     add(lp)
     /* right wall (inner face x = W/2 - inset, facing -x) */
-    const rw = albedoPlane(ID, WAINSCOT_H, rxWainD, ryWall, wainMat)
+    const rw = albedoPlane(ID, WAINSCOT_H, rxWainD, ryWain, wainMat, 0)
     rw.rotation.y = -Math.PI / 2
     rw.position.set(W / 2 - inset, WAINSCOT_H / 2, ZC)
     add(rw)
-    const rp = albedoPlane(ID, WALLPAPER_H, rxWallD, ryWall, wallMat)
+    const rp = albedoPlane(ID, WALLPAPER_H, rxWallD, ryWall, wallMat, WAINSCOT_FRAC)
     rp.rotation.y = -Math.PI / 2
     rp.position.set(W / 2 - inset, WAINSCOT_H + WALLPAPER_H / 2, ZC)
     add(rp)

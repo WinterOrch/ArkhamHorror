@@ -848,6 +848,29 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - focus gpu textureBytes**25589990**/total**35405030**/withinCap**true**/textures31/decoded0 承（dims unchanged）。bundle **Game3D-DgSYIfBC.js** gz**200.71KB**≤250・main zero three。FULLFRAME manifest**23/0**。
 
 ### FINDINGS（视觉校准 gap・候 acceptor/ego+t6 裁・非静默）
-- **FINDING-V131-WAINSCOT-BIND**：roomShell back wall 分裂 wainscot plane（lower0.9・`STUDY_ALBEDO_URLS.wainscot`＝study-albedo/wainscot.png 旧 1626B **橙点格**）＋wallpaper plane（upper1.9・backwall-study master）。pins62 backwall master 含三段式 calibrated 凸面 wainscot（无橙点格），但独立 wainscot.png 未随 rebind 更新→**C3 橙点格仍现于 lower wall**。fix 需 roomShell wainscot binding 重构（bind master 三段式或 crop master lower section・UV WAINSCOT_TILE_W5.0 period 适配）＝超 rebind scope・候裁。
+- **FINDING-V131-WAINSCOT-BIND＝FIXED（附录 A 五・wainscot binding 修令）**：roomShell wainscot plane 重构接 pins62 backwall master lower section（UV y-range WAINSCOT_FRAC0.53・凸面 value-step・**禁点格✅**）；独立 wainscot.png 退休；全 5 房 per-room wainscot＝各自 backwall master；served==pins62 直证。C3 橙点格消除。
 - **FINDING-V131-STUDY-HUE**：bake-v131 backwall-study master＝sage 绿灰（chroma≤0.25 灰调✅），C2 意图 study 暖赭石（cream+ink+ochre）→master hue 绿灰≠暖赭＝t18 art 域候 ego 目视裁。
 - 部署 HOLD 承；氛围目视 ego+acceptor SO-O art/materials/scene≥2/3 承 C7。
+
+## SPEC v1.3.1 附录 A 增补（五）— wainscot binding 修令（FINDING-V131-WAINSCOT-BIND FIXED・我域修）
+
+**修令（t6）**：独立 wainscot.png 未随 rebind→C3 橙点格仍现＝t14 域修：roomShell wainscot binding 重构接 pins62 wainscot master（凸面 value-step・禁点格）＋全 5 房 wainscot 路径核＋rebind 自证 served==pins62。V131-STUDY-HUE 候 t18 重 bake（t6 裁暖赭 muted）。
+
+### 重构（roomShell.ts・UV y-range section sampling）
+- **pins62 backwall master＝full three-band facade**（600x380@200＝3.00m×1.90m）：upper wallpaper field＋picture-rail＋lower convex wainscot panels＋baseboard。**picture-rail split measured railY178–179/380 全 5 房→WAINSCOT_FRAC=0.53**（texture-v from bottom）。
+- **wainscot plane** samples master **v[0,0.53]**（lower convex section・no cream tint）；**wallpaper plane** samples master **v[0.53,1]**（upper wallpaper field・creamTint 承）。`albedoPlane`/`albedoHoledPlane` 增 **y0 param**（UV v-origin offset）。
+- **albedoHoledPlane normalize fix**：ShapeGeometry UVs＝raw local position（0..w/0..h・three 0.187 world uvs）→normalize by w/h（`(uv.x/w)*rx`/`y0+(uv.y/h)*ry`）修正 pre-existing w*rx over-tile（wallpaper 24×→rxWallW×）→stripe period 0.10m 冻值复归。
+- **TILE_W sync**：WALLPAPER_TILE_W 1.5→**3.0**（master600px＝30 stripes×0.10m）・WAINSCOT_TILE_W 5.0→**3.0**（6 panels×0.50m）；frozen periods（stripe0.10/panel0.50）承。
+- **wainscot===wallpaper texture**（loadStudyAlbedo/loadRoomAlbedos）：独立 wainscot.png 退休（STUDY_ALBEDO_URLS.wainscot 移除）；per-room wainscot＝各自 backwall master（loadRoomAlbedos rooms[k].wainscot=backwalls[i]）；dispose 去重（all=[wallpaper,ceiling,floor]・wainscot 共享）。
+
+### 全 5 房路径核＋自证
+- study/hallway/attic/cellar/parlor 全 revealed（cardCode 01111/01112/01113/01114/01115）overview cross-section：各房 wainscot＝各自 backwall master lower convex section・**无橙点格✅C3**・baseboard ink 框线凸面 value-step。
+- **served==pins62 直证**：wainscot plane 直接 sample pins62 backwall master（无独立中间文件）；master albedoSha 10/10 MATCH pins62（承附录 A 四）。
+- focus camera 非 study 房 black＝pre-existing framing（hallway hub 无 kit/parlor cx6 镜框偏・非 wainscot bug）；overview cross-section 核全房。
+
+### 闸（baseline 无新失败）
+- unit**473/466/7**·tc**5**·eslint**1+73**·fonts**177/2/11**·serif OK·smoke**132/0**（building21/kit37/rig16/landscape20/fog16/fullframe2/3d-spike18）。
+- focus gpu textureBytes**24438278**（was25589990・−1151712 wainscot.png 独立纹理移除・share backwall master）/total**34253318**/withinCap**true**/textures**30**（was31）/decoded**0**。
+- **COLD empirical 638,682B≤1.2MB✅**（was732363・−93681 wainscot.png 不再 load）。t1g lane declared 546349 MET 承。
+- bundle **Game3D-CWOpZdJ9.js** gz**200.71KB**≤250・main zero three。FULLFRAME manifest**23/0**。
+- **FINDING-V131-STUDY-HUE 承候 t18**（master sage 绿灰・t6 裁暖赭 muted 重 bake・rebind 同包候）。部署 HOLD 承。
