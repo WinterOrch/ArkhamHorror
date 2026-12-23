@@ -915,3 +915,31 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - focus gpu textureBytes**24438278**/total**34253318**/withinCap**true**/textures**30**/decoded**0**（dims 承）。
 - **COLD empirical 644,972B≤1.2MB✅**。bundle **Game3D-CWOpZdJ9.js** gz**200.71KB**（code 承 badb312・仅 asset swap）・main zero three。FULLFRAME manifest**23/0**。
 - S**13391**·non-S dirty**0**·HEAD==fork·8089 LAN**200**。部署 HOLD 承。
+
+## SPEC v1.3.1 附录 A 增补（八）— pins63 全量 rebind（turn74 EFFECTIVE・supersedes pins62・窗口前最后 commit）
+
+**令（t6）**：a602890 窗闭（acceptor gates-baseline 承・艺术 FAIL-superseded）→rebind pins63 全量（16 masters＋kit6 atlas・supersedes pins62）＋wainscot binding 同包＋served==pins63 自证＋glb≤153600/cold/focus 子帽复测＋CI＋manifest→commit＋push→停写候新窗。
+
+### pins63（`rebind-pins-turn63.json`・protocol「pal32 recomposed 25＝pal8+brass+t6 targets+warm-gray・±6 per-material・derive7 green-misbind fixed」）
+- **supersedes**：pins62-kit **VOID（green mis-bind）**＋pins62 strips/backwall→pins63 final quant。**status EFFECTIVE turn74**（EXT approved・wainscot marginal compliant）。
+- **16 items albedoSha 全新**：backwall-study **586ba789**/hallway 5cf3d69e/attic 852f614a/cellar ea70c283/parlor db9ae406/floor-plank 772c3999/roof-shingle ad91e5fe/clapboard 703d137e/rail-door 038b2970/letter-scatter e23eba9e＋kit masters6。**10 strip/backwall albedo AVIF→v13/ served==pins63 10/10 MATCH✅**（＋letter-scatter-mask e4ba5976）。
+- **kit6 derive7 atlas-half**（atlas-derived7/）：desk **16332**/wingback **4306**/bookcase **14806**/ledger **2131**/lamp **2629**/inkwell **854**＝**atlasTotal 41058**≤153600；sha256 6/6 MATCH✅；dims 承（desk640×480/wingback512×512/bookcase512×768/ledger100×177/lamp256×128/inkwell8×12）。
+- **glb chain**：restore pristine（/tmp/glb-backup bookcase48256/desk-lamp35728/wingback13316）→copy derive7 atlas-half→regen-kit-uv→**glb bookcase23964/desk-lamp42048/wingback12328＝glbTotal 78340**≤153600✅。
+
+### wainscot binding 同包承（badb312）
+- UV y-range WAINSCOT_FRAC0.53・全 5 房 per-room wainscot＝各自 backwall master lower convex section・无点格 C3✅。pins63 backwall masters 三段式承（picture-rail split 承）。
+
+### rgbCheck＋rulings＋deviations
+- **rgbCheck**：masters 6/7（wainscot R−B6.49 marginal・t18 delta logged）・quant 7/7 PASS・atlas warm-tone **desk [103.53,83.76,61.96] maxDelta0.47/wingback [96.85,50.44,45.91] maxDelta2.44/bookcase [104,84,62] maxDelta0/lamp-stem [145,116,61] maxDelta6** 全 pass（green mis-bind fixed）。pal32＝25≤32。
+- **DEVIATION-WP25-V131-WOBBLE-SIGMA-EXT APPROVED turn74**：wingback right σ0.3037/n43 FAIL（derive7 sparse n-floor・wobble 段偏移结 F1 阈下艺术）・WOBBLE-SIGMA 先例扩展。wainscot marginal compliant turn74。
+- **DEVIATION-WP25-ROOM-PALETTE amendment**（turn71 承）：+6 gray-ramp/room mix(cream,ink)then hue tint・pal32 recomposed 25≤32・baked 非 runtime hex。
+- **STUDY_SIGMA derive7**：desk0.2003/1274 PASS・bookcase0.2041/4602 PASS・ledger0/1228 PASS・lamp0.0927/162 PASS・**inkwell0.1768/44 PASS pxPerM200**（was INSUFFICIENT400・n44≥30）・**wingback0.3037/43 FAIL**（WOBBLE-EXT）。mantel/candlestick/portraits 承。
+- **STUDY_SUBLEDGER**：glbBytes **78340**/transferBytes **111540**（glb78340＋ledger-half2131＋mantel23006＋portraits8063）/staging6737360/gpu8980901 承（dims 不变）。KIT_GLB_BUDGET_BYTES 150*1024 承。kitPipeline.test＋kit.spec sync（78340/111540＋sigma test rewrite）。
+
+### 闸（baseline 无新失败）
+- unit**473/466/7**·tc**5**·eslint**1+73**·fonts**177/2/11**·serif OK·smoke**132/0**（building21/kit37/rig16/landscape20/fog16/fullframe2/3d-spike18）。
+- **C5 glbTotal78340≤153600✅glbBudgetOk true**·staging6737360✅·allUvCellOk true。
+- focus gpu textureBytes**24438278**/total**34253318**/withinCap**true**/textures**30**/decoded**0**（dims 承）。
+- **COLD empirical 689,726B≤1.2MB✅**（+44754 derive7 熵增）。bundle **Game3D-CW_qS-B6.js** gz**200.71KB**≤250・main zero three。FULLFRAME manifest**23/0**。
+- visual：study focus kit **warm-tone**（bookcase colored spines/desk 暖棕木＋brass pulls/wingback red-brown/floor 暖棕 planks）・study backwall 暖赭・wainscot convex C3・T6/T7/T8 承。
+- S**13391**·non-S dirty**0**·HEAD==fork·8089 LAN**200**。部署 HOLD 承。

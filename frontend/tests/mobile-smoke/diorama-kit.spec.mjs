@@ -95,7 +95,7 @@ test('dispose parity: GPU info back to baseline {0,0}', async ({ page }) => {
 
 /* ==== SIGNOFF-study real era-prop kit (t1c r5 10/10 PASS + convergence) ==== */
 
-test('study real kit: glb x3 total 59524 <=150KB (v1.3.1 pins62-kit), unlit, 4 prop groups', async ({
+test('study real kit: glb x3 total 78340 <=150KB (v1.3.1 pins63), unlit, 4 prop groups', async ({
   page,
 }) => {
   const r = await page.evaluate(() => ({
@@ -103,7 +103,7 @@ test('study real kit: glb x3 total 59524 <=150KB (v1.3.1 pins62-kit), unlit, 4 p
     unlit: window.__dioramaKit.studyUnlit(),
     props: window.__dioramaKit.studyPropCount(),
   }))
-  expect(r.glb).toBe(59524)
+  expect(r.glb).toBe(78340)
   expect(r.glb).toBeLessThanOrEqual(150 * 1024)
   expect(r.unlit, 'KHR_materials_unlit -> MeshBasicMaterial, zero post').toBe(true)
   expect(r.props).toBe(4) /* desk-lamp / wingback / bookcase / mantel */
@@ -162,8 +162,8 @@ test('study real kit: declared sub-ledger registered (transfer/staging/GPU/glb)'
   page,
 }) => {
   const l = await page.evaluate(() => window.__dioramaKit.studySubledger())
-  expect(l.glbBytes).toBe(59524)
-  expect(l.transferBytes).toBe(91532)
+  expect(l.glbBytes).toBe(78340)
+  expect(l.transferBytes).toBe(111540)
   expect(l.decodedAlbedoStaging).toBe(6737360)
   expect(l.gpuTextureResident).toBe(8980901)
 })

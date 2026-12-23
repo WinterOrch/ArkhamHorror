@@ -19,7 +19,7 @@ export type PropId = keyof typeof PROP_METRICS
  * final bytes (R14'); public atlas + glb-embedded == pins59 sha. */
 /* SPEC v1.3.1 ATLAS-BUDGET-V13 RETIRED (t6 ruling): derive6 subtle-grain +
  * gray-tone re-bake resolved the entropy conflict (atlasTotal 286167->21062);
- * original glb cap 153600 (150KB) RESTORED. glbTotal 59524 <= 153600. */
+ * original glb cap 153600 (150KB) RESTORED. glbTotal 78340 <= 153600 (pins63 derive7). */
 export const KIT_GLB_BUDGET_BYTES = 150 * 1024
 export const STAGGER_MAX_MS = 50
 export const STAGGER_STEP_MS = 16 /* <= 50ms gap between successive inserts */
@@ -289,9 +289,13 @@ export const STUDY_SUBLEDGER = {
    * pins62-kit (derive6 bake-v131 subtle-grain/gray-tone, ATLAS-BUDGET-V13
    * RETIRED cap 153600 restored): dims unchanged so staging stays 6737360;
    * glb 322444->59524 (atlas entropy 286167->21062), transfer 356665->91532
-   * (glb 59524 + ledger-half 3152->939 + mantel 23006 + portraits 8063). */
-  glbBytes: 59524,
-  transferBytes: 91532,
+   * (glb 59524 + ledger-half 3152->939 + mantel 23006 + portraits 8063).
+   * pins63 (derive7 bake-v131 pal32 recomposed 25, green-misbind fixed, supersedes
+   * pins62-kit VOID + pins62 strips/backwall): dims unchanged so staging stays
+   * 6737360; glb 59524->78340 (atlas entropy 21062->41058 warm-tone), transfer
+   * 91532->111540 (glb 78340 + ledger-half 939->2131 + mantel 23006 + portraits 8063). */
+  glbBytes: 78340,
+  transferBytes: 111540,
   decodedAlbedoStaging: 6737360,
   gpuTextureResident: 8980901,
 } as const
@@ -305,8 +309,8 @@ export const STUDY_SIGMA: Record<
   'lamp-front': { ratio: 0.0927, n: 162, status: 'PASS', pxPerM: 200 },
   'lamp-side': { ratio: 0.0927, n: 162, status: 'PASS', pxPerM: 200 },
   ledger: { ratio: 0.0, n: 1228, status: 'PASS', pxPerM: 200 },
-  inkwell: { ratio: 0.1768, n: 44, status: 'INSUFFICIENT', pxPerM: 400 },
-  wingback: { ratio: 0.1011, n: 944, status: 'PASS', pxPerM: 200 },
+  inkwell: { ratio: 0.1768, n: 44, status: 'PASS', pxPerM: 200 },
+  wingback: { ratio: 0.3037, n: 43, status: 'FAIL', pxPerM: 200 },
   bookcase: { ratio: 0.2041, n: 4602, status: 'PASS', pxPerM: 200 },
   mantel: { ratio: 0.2095, n: 565, status: 'PASS', pxPerM: 200 },
   candlestick: { ratio: 0.1375, n: 88, status: 'PASS', pxPerM: 200 },
@@ -320,11 +324,15 @@ export const STUDY_DEVIATIONS = {
   'DEVIATION-WP25-SIGMA-MICRO':
     'R-A(ii) inkwell H<20px micro-band exemption APPROVED: @200 H13 n16 ratio 0.1925 / @400 H26 n24 ratio 0.2284; PASS-by-exemption (dual evidence on final bytes + visual style QA).',
   'DEVIATION-WP25-ATLAS-BUDGET-V13':
-    'RETIRED (v1.3.1 t6): derive6 subtle-grain + gray-tone re-bake resolved the entropy conflict (atlasTotal 286167->21062 <= 300000); original glb cap 153600 RESTORED (glbTotal 59524). Superseded by DEVIATION-WP25-V131-WOBBLE-SIGMA.',
+    'RETIRED (v1.3.1 t6): derive6 subtle-grain + gray-tone re-bake resolved the entropy conflict (atlasTotal 286167->21062 <= 300000); original glb cap 153600 RESTORED. pins63 derive7 warm-tone atlasTotal 41058, glbTotal 78340 <= 153600 (cap carried). Superseded by DEVIATION-WP25-V131-WOBBLE-SIGMA.',
   'DEVIATION-WP25-DERIVE5-DESKTOP':
     'CLOSED-BY-REBAKE (v1.3.1): derive6 desk-top sigma 0.0/n40 PASS (was 0.3152/n33 FAIL); wobble segment-offset joints re-baked subtler. 26/26 faces PASS. Retired.',
   'DEVIATION-WP25-V131-WOBBLE-SIGMA':
     't6 art-concession APPROVED (DESKTOP precedent extension): 7 faces sigma FAIL = wobble segment joints (F1 sub-threshold art) backwall-study/hallway/attic/parlor + floor-plank/clapboard/rail-door (0.2547-0.4194); cellar x4 n26 INSUFFICIENT registered (sparse n-floor). kit derive6 26/26 PASS. No silent gate change.',
+  'DEVIATION-WP25-V131-WOBBLE-SIGMA-EXT':
+    'APPROVED turn74 (pins63): wingback right face sigma 0.3037/n43 FAIL (derive7 sparse n-floor, wobble segment joint F1 sub-threshold art); WOBBLE-SIGMA precedent extension. wainscot marginal compliant turn74 (rgbCheck masters 6/7, wainscot R-B 6.49 marginal t18 delta logged). pins62-kit VOID (green mis-bind) superseded by pins63 derive7 warm-tone (desk [103.53,83.76,61.96] / wingback [96.85,50.44,45.91] / bookcase [104,84,62]). No silent gate change.',
+  'DEVIATION-WP25-ROOM-PALETTE':
+    'amendment (turn71 studyRefresh, carried pins63): +6 gray-ramp/room = mix(cream,ink,t{.3,.45,.6}) then hue tint t_base{.9,.8}; pal32 recomposed 25 <= 32 (pal8+brass+t6 targets+warm-gray, +/-6 per-material). gray-ramp baked into masters (not runtime hex, zero-new-hex carried); pal32 subset pal8 union signed master colours carried.',
 } as const
 
 /* glb group asset URLs (the 3 signed glb). */

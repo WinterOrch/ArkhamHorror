@@ -123,10 +123,10 @@ test('A4 edge-extend guard: green-dominant bleed detected, normal edge passes', 
 
 /* ==== SIGNOFF-study real kit contract (t1c r5 10/10 PASS + convergence) ==== */
 
-test('study sub-ledger: glb 59524<=150KB, transfer/staging/GPU declared (v1.3.1 pins62-kit)', () => {
-  assert.equal(STUDY_SUBLEDGER.glbBytes, 59524)
+test('study sub-ledger: glb 78340<=150KB, transfer/staging/GPU declared (v1.3.1 pins63)', () => {
+  assert.equal(STUDY_SUBLEDGER.glbBytes, 78340)
   assert.ok(STUDY_SUBLEDGER.glbBytes <= KIT_GLB_BUDGET_BYTES)
-  assert.equal(STUDY_SUBLEDGER.transferBytes, 91532)
+  assert.equal(STUDY_SUBLEDGER.transferBytes, 111540)
   assert.equal(STUDY_SUBLEDGER.decodedAlbedoStaging, 6737360)
   assert.equal(STUDY_SUBLEDGER.gpuTextureResident, 8980901)
 })
@@ -171,15 +171,16 @@ test('study prop metrics: desk-lamp cluster 1.20 / wingback 1.0 / bookcase 2.2 /
   assert.equal(STUDY_PROP_METRICS.mantel.h, 1.2)
 })
 
-test('study sigma: inkwell PASS-by-exemption (SIGMA-MICRO), others PASS; deviations registered', () => {
-  assert.equal(STUDY_SIGMA.inkwell.status, 'INSUFFICIENT') /* micro-band exemption */
-  assert.equal(STUDY_SIGMA.inkwell.pxPerM, 400)
+test('study sigma: inkwell PASS @200 (derive7), wingback FAIL (WOBBLE-SIGMA-EXT), others PASS; deviations registered', () => {
+  assert.equal(STUDY_SIGMA.inkwell.status, 'PASS') /* derive7 micro-band n44>=30 @200px/m */
+  assert.equal(STUDY_SIGMA.inkwell.pxPerM, 200)
+  assert.equal(STUDY_SIGMA.wingback.status, 'FAIL') /* WOBBLE-SIGMA-EXT turn74 concession */
+  assert.equal(STUDY_SIGMA.wingback.ratio, 0.3037)
   for (const k of [
     'desk',
     'lamp-front',
     'lamp-side',
     'ledger',
-    'wingback',
     'bookcase',
     'mantel',
     'candlestick',
@@ -189,4 +190,5 @@ test('study sigma: inkwell PASS-by-exemption (SIGMA-MICRO), others PASS; deviati
   }
   assert.ok(STUDY_DEVIATIONS['DEVIATION-WP25-ART-RES'])
   assert.ok(STUDY_DEVIATIONS['DEVIATION-WP25-SIGMA-MICRO'])
+  assert.ok(STUDY_DEVIATIONS['DEVIATION-WP25-V131-WOBBLE-SIGMA-EXT'])
 })
