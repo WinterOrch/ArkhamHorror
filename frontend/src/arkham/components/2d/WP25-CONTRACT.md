@@ -849,7 +849,7 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 
 ### FINDINGS（视觉校准 gap・候 acceptor/ego+t6 裁・非静默）
 - **FINDING-V131-WAINSCOT-BIND＝FIXED（附录 A 五・wainscot binding 修令）**：roomShell wainscot plane 重构接 pins62 backwall master lower section（UV y-range WAINSCOT_FRAC0.53・凸面 value-step・**禁点格✅**）；独立 wainscot.png 退休；全 5 房 per-room wainscot＝各自 backwall master；served==pins62 直证。C3 橙点格消除。
-- **FINDING-V131-STUDY-HUE＝REBOUND・HUE 承候（附录 A 六）**：REPORT-70 turn70 暖赭 refresh rebind（backwall-study albedoSha **d16920e4** served==pins62✅）。然 served master **upperField [83,103,88] G>R>B＝sage 绿灰**・wainscot [79,96,83] 同 sage；仅 railBand [132,115,64] ochre＋upper halftone dots ochre。REPORT-70 称 base 暖灰 (103,96,89) R>B 与实际 field G-dominant 不符→**暖赭裁未达 field 主色**（refresh 仅加 ochre accents）＝t18 art 域・field/wainscot 需真暖赭 R>B 重 bake・候 ego 目视裁。
+- **FINDING-V131-STUDY-HUE＝RESOLVED（附录 A 七・turn71 field 再刷新）**：t1g pins62 study 再刷新（srcSha **8b23a21e**・albedoSha **195d2c15** served==pins62✅）。**fieldMeanRGB 复核 upperField [97.42,89.01,73.2] R>G>B・R−B=24.22≥6✅真暖赭**・wainscot [91.15,83.88,69.49] R−B21.66≥6✅・railBand [137.49,110.59,58.43] ochre。field 主色转暖赭（was turn70 sage [83,103,88]）→C2 暖赭意图达・visual 暖赭/tan-brown 读感✅。**DEVIATION-WP25-ROOM-PALETTE amendment**（+6 gray-ramp/room・pal32=27≤32）登记。
 - 部署 HOLD 承；氛围目视 ego+acceptor SO-O art/materials/scene≥2/3 承 C7。
 
 ## SPEC v1.3.1 附录 A 增补（五）— wainscot binding 修令（FINDING-V131-WAINSCOT-BIND FIXED・我域修）
@@ -894,4 +894,24 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - **C5 glbTotal59524≤153600✅glbBudgetOk true**（原帽复测）・decodedStaging6737360✅stagingBudgetOk true・allUvCellOk true。
 - focus gpu textureBytes**24438278**/total**34253318**/withinCap**true**/textures**30**/decoded**0**（dims 承）。
 - **COLD empirical 635,651B≤1.2MB✅**（−3031 refresh avif 6468B）。bundle **Game3D-CWOpZdJ9.js** gz**200.71KB**（code 承 badb312・仅 asset swap）・main zero three。FULLFRAME manifest**23/0**。
+- S**13391**·non-S dirty**0**·HEAD==fork·8089 LAN**200**。部署 HOLD 承。
+
+## SPEC v1.3.1 附录 A 增补（七）— study field 再 rebind（turn71・FINDING-V131-STUDY-HUE RESOLVED・窗口前最后 commit）
+
+**令（t6）**：t1g pins62 study 再刷新（field 真暖赭 R−B≥6）→rebind backwall-study＋served==pins62 自证＋fieldMeanRGB 复核入回执＋glb/cold 复测＋manifest→commit＋push→停写候新冻结窗。
+
+### rebind（served==pins62 自证）＋fieldMeanRGB 复核
+- t1g turn71 再刷新：backwall-study master srcSha **8b23a21e**→pins62 manifest items.backwall-study albedoSha **195d2c15aa7ef381**（studyRefresh turn71・fieldRminusB 声明 26.74・wainscotBindingFix 同包）。
+- copy refreshed enc→`public/diorama/v13/backwall-study-albedo.avif`（5848B）；**repo sha 195d2c15==pins62 albedoSha✅MATCH**；余 9 strips/backwalls 承。
+- **fieldMeanRGB 复核（served AVIF decode・band avg）**：**upperField [97.42,89.01,73.2] R>G>B・R−B=24.22≥6✅真暖赭**（was turn70 sage [83,103,88] G>R）；**wainscot [91.15,83.88,69.49] R−B=21.66≥6✅**；railBand [137.49,110.59,58.43] ochre；baseboard [54.56,53.37,42.04]。声明 26.74（pal32 master）vs 实测 24.22（AVIF encode＋band 区差）均≥6✅。
+- visual：study focus upper wall **暖赭/tan-brown field＋ochre halftone dots**・picture-rail ochre 带・wainscot 暖灰棕 convex 无点格 C3✅・T6/T7/T8 承。kit/floor 绿灰承（独立 masters・非 backwall-study scope）。**C2 暖赭意图达・FINDING RESOLVED**。
+
+### DEVIATION-WP25-ROOM-PALETTE amendment（登记）
+- studyRefresh grayRampExtension：**+6 gray-ramp/room＝mix(cream,ink,t{.3,.45,.6}) then hue tint t_base{.9,.8}**；**pal32=27≤32✅**（study palette 27 色・帽 32 内）。gray-ramp baked 入 master（非 runtime hex・zero-new-hex 承）・pal32⊆pal8∪signed master colours 承。wainscot 凸面 value-step 4 阶承 C3。
+
+### 闸（baseline 无新失败）
+- unit**473/466/7**（首跑 469/461/8＝transient vite dep-scan crash・re-run baseline 复・7 fail 同 zh translation＋Doom#5597）·tc**5**·eslint**1+73**·fonts**177/2/11**·serif OK·smoke**132/0**。
+- **C5 glbTotal59524≤153600✅glbBudgetOk true**·staging6737360✅·allUvCellOk true。
+- focus gpu textureBytes**24438278**/total**34253318**/withinCap**true**/textures**30**/decoded**0**（dims 承）。
+- **COLD empirical 644,972B≤1.2MB✅**。bundle **Game3D-CWOpZdJ9.js** gz**200.71KB**（code 承 badb312・仅 asset swap）・main zero three。FULLFRAME manifest**23/0**。
 - S**13391**·non-S dirty**0**·HEAD==fork·8089 LAN**200**。部署 HOLD 承。
