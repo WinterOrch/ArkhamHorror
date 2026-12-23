@@ -1,6 +1,6 @@
 {
  "summary": {
-  "glbTotalBytes": 156440,
+  "glbTotalBytes": 150224,
   "glbBudgetOk": true,
   "decodedStagingBytes": 5950928,
   "stagingBudgetOk": true,
@@ -119,7 +119,7 @@
   },
   {
    "file": "wingback-chair.glb",
-   "bytes": 22316,
+   "bytes": 16100,
    "nodes": {
     "wingback-chair": {
      "atlas": "wingback",

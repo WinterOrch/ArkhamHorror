@@ -10,10 +10,13 @@ export const PROP_METRICS = {
 } as const
 export type PropId = keyof typeof PROP_METRICS
 
-/* SPEC v1.2 R9' rebind to lane v1 half-res atlas (v1 §12.11 dims: desk 640x480 /
- * bookcase 512x768) raises the embedded-atlas glb sum to 156680B > the former
- * 150KB cap (sum 156440B); DEVIATION-WP25-GLB-BUDGET-REBIND raises the cap to 160KB (reported
- * to t6). wingback 96e20707 re-derive will add ~40KB on arrival (re-budget then). */
+/* SPEC v1.2 R9' + DEVIATION-WP25-WINGBACK-PIN-UPDATE (t6 approved): pins58-refreshed
+ * wingback pin c2d4b914 (512x512, pal11 PNG 8079B) replaces the carried 256x256
+ * 0aaeb21d (14289B); the smaller pal11 PNG lowers the embedded-atlas glb sum to
+ * 150224B, back UNDER the original 150KB cap (153600). The earlier half-res rebind
+ * had raised it to 156440B (DEVIATION-WP25-GLB-BUDGET-REBIND 150->160KB); that
+ * overage is now resolved. Cap kept at 160KB (registered, conservative) — t6 may
+ * retire GLB-BUDGET-REBIND. Re-measured on final bytes (R14'). */
 export const KIT_GLB_BUDGET_BYTES = 160 * 1024
 export const STAGGER_MAX_MS = 50
 export const STAGGER_STEP_MS = 16 /* <= 50ms gap between successive inserts */
@@ -268,11 +271,14 @@ export const STUDY_SUBLEDGER = {
    * base/stem bake, brass palUnique 2): re-measured on final bytes. glbBytes = sum of the 3 glb;
    * transferBytes = glb + ledger-half + mantel/portrait cutouts (cold overview);
    * decodedAlbedoStaging = study-kit resident albedo+mask decoded (group traverse
-   * map+alphaMap); gpuTextureResident = decodedAlbedoStaging x 1.333. */
-  glbBytes: 156440,
-  transferBytes: 192478,
-  decodedAlbedoStaging: 5950928,
-  gpuTextureResident: 7932587,
+   * map+alphaMap); gpuTextureResident = decodedAlbedoStaging x 1.333.
+   * pins58-refreshed (DEVIATION-WP25-WINGBACK-PIN-UPDATE): wingback c2d4b914
+   * 512x512 rebind -> staging 5950928->6737360 (+786432 = 512^2-256^2 x4),
+   * glb 156440->150224 (pal11 PNG smaller), transfer 192478->186262. */
+  glbBytes: 150224,
+  transferBytes: 186262,
+  decodedAlbedoStaging: 6737360,
+  gpuTextureResident: 8980901,
 } as const
 
 /* Per-item sigma (ink density) final-bytes reruns; inkwell PASS-by-exemption. */

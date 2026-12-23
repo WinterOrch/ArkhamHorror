@@ -46,12 +46,13 @@ const SECONDARY_NAMES = new Set([
   'wingback-front',
   'bookcase-front',
 ])
-/* SPEC v1.2 R9': public atlas == lane v1 batch sha (ART-DERIVE half-res, v1 §12.11
- * dims). wingback stays 256x256 until the 96e20707 master re-derive signs off.
- * brass = R9' baked base/stem baseColorTexture (64x64, pal8 brass + ink rings). */
+/* SPEC v1.2 R9' + DEVIATION-WP25-WINGBACK-PIN-UPDATE (t6 approved, VERDICT-PINUPDATE-
+ * turn59): public atlas == pins58-refreshed sha. wingback pin 96e20707 VOID ->
+ * lane derive authoritative c2d4b914 (512x512); runtime W mirror +/-2% = t14
+ * geometry domain. brass = R9' baked base/stem baseColorTexture (64x64, pal8). */
 const ATLAS_DIMS = {
   desk: [640, 480],
-  wingback: [256, 256],
+  wingback: [512, 512],
   bookcase: [512, 768],
   lamp: [256, 128],
   ledger: [100, 177],

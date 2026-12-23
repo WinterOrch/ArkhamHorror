@@ -20,7 +20,7 @@ const ATLAS = {
 /* SPEC v1.2 R9': lane v1 half-res atlas dims (v1 §12.11); brass = baked base/stem. */
 const ATLAS_DIMS = {
   desk: [640, 480],
-  wingback: [256, 256],
+  wingback: [512, 512] /* pins58 c2d4b914 (WINGBACK-PIN-UPDATE; 96e20707 void) */,
   bookcase: [512, 768],
   lamp: [256, 128],
   ledger: [100, 177],
@@ -188,7 +188,7 @@ for (const file of GLBS) {
   }
   report.push({ file, bytes: buf.length, nodes })
 }
-const staging = 5950928 /* R9' re-measured study-kit resident albedo+mask decoded (traverse map+alphaMap) */
+const staging = 6737360 /* R9' re-measured study-kit resident albedo+mask decoded (traverse map+alphaMap) */
 const summary = {
   glbTotalBytes: totalGlb,
   glbBudgetOk: totalGlb <= 160 * 1024,
