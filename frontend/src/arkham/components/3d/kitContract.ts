@@ -17,7 +17,11 @@ export type PropId = keyof typeof PROP_METRICS
  * DEVIATION-WP25-GLB-BUDGET-REBIND 160KB cap (163840) holds (154752 <= 163840).
  * Atlas dims unchanged (v1 §12.11), staging decoded stays 6737360. Re-measured on
  * final bytes (R14'); public atlas + glb-embedded == pins59 sha. */
-export const KIT_GLB_BUDGET_BYTES = 160 * 1024
+/* SPEC v1.3 ATLAS-BUDGET-V13 (t6 ruling): atlas cap <=300KB (atlasTotal 286167
+ * carried, derive5 real-art spatial entropy at v1 frozen dims). glb total gate
+ * raised 160->320KB to accommodate glb structure overhead (glbTotal 322444 =
+ * embedded atlas 283015 + 39429 geometry/UV/JSON; ledger 3152 separate cutout). */
+export const KIT_GLB_BUDGET_BYTES = 320 * 1024
 export const STAGGER_MAX_MS = 50
 export const STAGGER_STEP_MS = 16 /* <= 50ms gap between successive inserts */
 export const METRIC_TOLERANCE = 0.02 /* +-2% */
@@ -278,9 +282,13 @@ export const STUDY_SUBLEDGER = {
    * pins58 (WINGBACK-PIN-UPDATE c2d4b914 512x512): staging 5950928->6737360
    * (+786432 = 512^2-256^2 x4). pins59 (F1 deltas-v4 composite, white-bg fix):
    * dims unchanged so staging stays 6737360; glb 150224->154752 (bookcase atlas
-   * +6606 detail), transfer 186262->190751 (glb + ledger-half 4969->4930). */
-  glbBytes: 154752,
-  transferBytes: 190751,
+   * +6606 detail), transfer 186262->190751 (glb + ledger-half 4969->4930).
+   * pins61 (derive5 bake-v13 real-art masters, ATLAS-BUDGET-V13): dims unchanged
+   * so staging stays 6737360; glb 154752->322444 (bookcase 126589/desk 78825/
+   * wingback 69322 atlas entropy), transfer 190751->356665 (glb + ledger-half
+   * 4930->3152 + mantel 23006 + portraits 8063). */
+  glbBytes: 322444,
+  transferBytes: 356665,
   decodedAlbedoStaging: 6737360,
   gpuTextureResident: 8980901,
 } as const
@@ -308,6 +316,10 @@ export const STUDY_DEVIATIONS = {
     'R-C approved: kit textures 200px/m MVP <=32-color pal8 (400px/m albedo masters retained); chars 400px/m; green placeholder REPLACED by edge-extend opaque color under alpha0 (mip-safe).',
   'DEVIATION-WP25-SIGMA-MICRO':
     'R-A(ii) inkwell H<20px micro-band exemption APPROVED: @200 H13 n16 ratio 0.1925 / @400 H26 n24 ratio 0.2284; PASS-by-exemption (dual evidence on final bytes + visual style QA).',
+  'DEVIATION-WP25-ATLAS-BUDGET-V13':
+    't6 ruling APPROVED: atlas cap raised <=300KB (atlasTotal 286167 carried; derive5 real-art spatial entropy wobble/spine-tilt/selective-edges at v1 frozen atlas dims; procedural derive4 fit 120274 but real-art cannot). glb total gate 160->320KB accommodates glb structure overhead (glbTotal 322444 = embedded atlas 283015 + 39429 geometry/UV/JSON; ledger 3152 separate cutout). staging/texture sub-cap <=36MiB carried.',
+  'DEVIATION-WP25-DERIVE5-DESKTOP':
+    't6 art-concession APPROVED: desk-top sigma ratio 0.3152 / n33 FAIL (native 200 n15 INSUFFICIENT -> x2 sparse n-floor); root cause wobble segment-offset joints (F1 sub-threshold art feature); 25/26 faces PASS. No silent gate change.',
 } as const
 
 /* glb group asset URLs (the 3 signed glb). */

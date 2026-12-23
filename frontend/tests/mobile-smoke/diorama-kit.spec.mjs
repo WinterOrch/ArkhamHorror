@@ -21,12 +21,12 @@ test.beforeEach(async ({ page }, testInfo) => {
   await page.waitForFunction(() => window.__dioramaKit?.ready() === true, null, { timeout: 30000 })
 })
 
-test('boot: kit loads unlit, glb <=160KB, GPU within cap', async ({ page }, testInfo) => {
+test('boot: kit loads unlit, glb <=320KB, GPU within cap', async ({ page }, testInfo) => {
   expect(await page.evaluate(() => window.__dioramaKit.error())).toBeNull()
   expect(await page.evaluate(() => window.__dioramaKit.propCount())).toBeGreaterThan(0)
   expect(await page.evaluate(() => window.__dioramaKit.unlit())).toBe(true)
   const glb = await page.evaluate(() => window.__dioramaKit.glbBytes())
-  expect(glb, `glb ${glb}B <= 160KB`).toBeLessThanOrEqual(160 * 1024)
+  expect(glb, `glb ${glb}B <= 320KB`).toBeLessThanOrEqual(320 * 1024)
   const gpu = await page.evaluate(() => window.__dioramaKit.gpuInfo())
   expect(gpu.withinCap, `GPU ${gpu.totalBytes} <= 60MB`).toBe(true)
   await page.screenshot({
@@ -95,7 +95,7 @@ test('dispose parity: GPU info back to baseline {0,0}', async ({ page }) => {
 
 /* ==== SIGNOFF-study real era-prop kit (t1c r5 10/10 PASS + convergence) ==== */
 
-test('study real kit: glb x3 total 154752 <=160KB (R9 rebind), unlit, 4 prop groups', async ({
+test('study real kit: glb x3 total 322444 <=320KB (v1.3 pins61), unlit, 4 prop groups', async ({
   page,
 }) => {
   const r = await page.evaluate(() => ({
@@ -103,8 +103,8 @@ test('study real kit: glb x3 total 154752 <=160KB (R9 rebind), unlit, 4 prop gro
     unlit: window.__dioramaKit.studyUnlit(),
     props: window.__dioramaKit.studyPropCount(),
   }))
-  expect(r.glb).toBe(154752)
-  expect(r.glb).toBeLessThanOrEqual(160 * 1024)
+  expect(r.glb).toBe(322444)
+  expect(r.glb).toBeLessThanOrEqual(320 * 1024)
   expect(r.unlit, 'KHR_materials_unlit -> MeshBasicMaterial, zero post').toBe(true)
   expect(r.props).toBe(4) /* desk-lamp / wingback / bookcase / mantel */
 })
@@ -162,8 +162,8 @@ test('study real kit: declared sub-ledger registered (transfer/staging/GPU/glb)'
   page,
 }) => {
   const l = await page.evaluate(() => window.__dioramaKit.studySubledger())
-  expect(l.glbBytes).toBe(154752)
-  expect(l.transferBytes).toBe(190751)
+  expect(l.glbBytes).toBe(322444)
+  expect(l.transferBytes).toBe(356665)
   expect(l.decodedAlbedoStaging).toBe(6737360)
   expect(l.gpuTextureResident).toBe(8980901)
 })

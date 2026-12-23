@@ -57,8 +57,8 @@ test('metric tolerance +-2%', () => {
   assert.equal(withinMetricTolerance(2.0, 2.1), false) /* +5% */
 })
 
-test('kit glb budget 160KB (R9 rebind)', () => {
-  assert.equal(KIT_GLB_BUDGET_BYTES, 160 * 1024)
+test('kit glb budget 320KB (v1.3 ATLAS-BUDGET-V13)', () => {
+  assert.equal(KIT_GLB_BUDGET_BYTES, 320 * 1024)
 })
 
 test('secondary cutout discipline: alphaTest + no transparent sort', () => {
@@ -123,10 +123,10 @@ test('A4 edge-extend guard: green-dominant bleed detected, normal edge passes', 
 
 /* ==== SIGNOFF-study real kit contract (t1c r5 10/10 PASS + convergence) ==== */
 
-test('study sub-ledger: glb 154752<=160KB, transfer/staging/GPU declared (v1.2 R9 rebind)', () => {
-  assert.equal(STUDY_SUBLEDGER.glbBytes, 154752)
+test('study sub-ledger: glb 322444<=320KB, transfer/staging/GPU declared (v1.3 pins61)', () => {
+  assert.equal(STUDY_SUBLEDGER.glbBytes, 322444)
   assert.ok(STUDY_SUBLEDGER.glbBytes <= KIT_GLB_BUDGET_BYTES)
-  assert.equal(STUDY_SUBLEDGER.transferBytes, 190751)
+  assert.equal(STUDY_SUBLEDGER.transferBytes, 356665)
   assert.equal(STUDY_SUBLEDGER.decodedAlbedoStaging, 6737360)
   assert.equal(STUDY_SUBLEDGER.gpuTextureResident, 8980901)
 })

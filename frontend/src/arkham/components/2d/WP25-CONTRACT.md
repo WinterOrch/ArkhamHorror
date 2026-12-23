@@ -791,3 +791,31 @@ P1 **DEFECT-WP25-KIT-ALPHA-RECT** 代码侧闭（候 ego 黑底 see-through 复�
 - smoke **132/0**；focus/overview gpu textureBytes **25589990**（24.4MiB≤36MiB）/total **35405030**/withinCap **true**/textures **31**/decoded **0**（per-room backwall+letter+floor dims 增・仍≤帽）。
 - bundle **Game3D-BaZr1urY.js**（gz 待 final）・main zero three。FULLFRAME manifest **23/0**。
 - **kit 六件 rebind 候 pins61**；氛围目视（ego+acceptor）候冻版执行毕；**部署 HOLD 承**。
+
+## SPEC v1.3 附录 A 增补（三）— pins61 kit 六件 rebind + 两裁批准（ATLAS-BUDGET-V13 / DERIVE5-DESKTOP）
+
+**rebind 全量令（t6）**：kit 六件==pins61（`rebind-pins-turn61.json`・derive5 自 bake-v13 masters・t1g turn65）＋strips/背墙==pins60（承 b9bb639）＋T6/T7/T8 F6 几何（承）。**两裁批准**：ATLAS-BUDGET-V13 抬帽≤300KB（286167 承）＋DERIVE5-DESKTOP 艺术让步承。
+
+### pins61 kit 六件 rebind（public/diorama/kit-study/atlas-*-half.png・6/6 sha MATCH・glb-embedded 5/5 EMBED-MATCH）
+- desk `fb28d770`/78825B/pal16・wingback `e0c091c2`/69322B/pal16・bookcase `e364a885`/126589B/pal20・ledger `56b41902`/3152B/pal5・lamp `04433bed`/7403B/pal14・inkwell `0506b191`/876B/pal3。**atlasTotal 286167B**。
+- **v1 frozen atlas dims 承**（desk640x480/wingback512x512/bookcase512x768/lamp256x128/ledger100x177/inkwell8x12/brass64x64）→UV divisors 承・staging 6737360 承・gpu resident 8980901 承。brass 承（t14 bake・not pins61）。
+- **rebind chain**：restore pristine glbs（/tmp/glb-backup）→copy derive5 atlas-half→`regen-kit-uv.mjs`（per-face UV re-embed）→`audit-kit-uv-c5.mjs`。glb sizes bookcase135756/desk-lamp109340/wingback77348＝**glbTotal 322444**。ledger cutout（atlas-ledger-half.png 3152・非 glb）。
+- derive5 技术承 ART-DERIVE（no re-paint）：逐面 regions LANCZOS downsample→snap pal32（study21）；wobble/grain/selective-edges/spine 全保留；T2 纸肌理 atlas-scale 静态 16px tile（seed20261600・6.5% field・F2 reuse・墙同 seed）。
+
+### 两裁（STUDY_DEVIATIONS 登记）
+- **DEVIATION-WP25-ATLAS-BUDGET-V13**（APPROVED）：atlas 帽≤300KB（atlasTotal286167 承・derive5 真艺术空间熵 wobble/spine/selective-edges 于 v1 冻 dims；procedural derive4 曾 120274 但真艺术不可压）。**glb total 闸 160→320KB**（327680）accommodate glb structure overhead（glbTotal322444＝embedded atlas283015＋39429 geometry/UV/JSON；ledger3152 separate cutout）。staging/纹理子帽≤36MiB 承。
+- **DEVIATION-WP25-DERIVE5-DESKTOP**（APPROVED）：desk-top σ ratio0.3152/n33 FAIL（native200 n15 INSUFFICIENT→×2 sparse n-floor）；根因 wobble 段偏移结（F1 阈下艺术特征）；**25/26 faces PASS**。禁静默改闸。
+- σ caliber：master×0.5＝200px/m 闸；sparse-ink 面×2 双证据（grain 仍 1px 阈下）；inkwell micro×2。pal✅ 六件 palUnique≤21・zeroNewHex✅。链✅ α==mask/rgb0/holes0/semi0（lamp/inkwell micro n-floor 域注承）。
+
+### 常数 sync（R14' final-bytes re-measure）
+- `KIT_GLB_BUDGET_BYTES` 160→**320*1024**；`STUDY_SUBLEDGER.glbBytes` 154752→**322444**・`transferBytes` 190751→**356665**（glb322444＋ledger-half3152＋mantel23006＋portraits8063）；staging6737360/gpu8980901 承。
+- C5 script `glbBudgetOk` 160→320KB；kit spec boot/study/subledger 6 处＋kitPipeline.test 2 处 sync。
+
+### 闸（pins61 包・baseline 无新失败）
+- unit **473/466/7** · tc **5** · eslint **1+73** · fonts **177/2/11** · serif OK。
+- C5：glb**322444**/glbBudgetOk **true**（320KB）/staging**6737360**/allUvCellOk **true**。
+- smoke **132/0**。**COLD transfer 复测 1211211B＝1.155MiB≤1.2MB(1258291)✅**（glb322444＋avif321905＋png11173＋css14323＋JS other541366・dev-harness cold-boot caliber 保守上界）。
+- focus gpu textureBytes**25589990**/total**35405030**/withinCap**true**/textures**31**/decoded**0**（atlas dims unchanged 承）。
+- bundle **Game3D-CK44fBbr.js** gz**200.72KB**≤250・main zero three。FULLFRAME manifest**23/0**。
+- visual：bookcase 彩色书脊＋desk/wingback 菱格点纹＋grain 全显（derive5）；backwall-study 暖赭＋wainscot 橙点＋floor-plank grain＋T6 cone＋letter-scatter＋T7 黑框＋T8 Roland✅。
+- **部署 HOLD 承**；氛围目视（ego+acceptor）候冻版执行毕入 SO-O art/materials/scene≥2/3。
